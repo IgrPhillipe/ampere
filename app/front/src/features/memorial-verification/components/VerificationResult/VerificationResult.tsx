@@ -1,3 +1,4 @@
+import { EmptyState } from "@components/EmptyState";
 import { SectionHeading } from "@components/SectionHeading";
 import { Badge } from "@components/ui/badge";
 import { Button } from "@components/ui/button";
@@ -6,15 +7,15 @@ import {
 	projectStatusBadgeVariants,
 	projectStatusLabels,
 } from "@features/projects";
-import { formatDateTime } from "@features/shared";
+import { formatDateTime, useObjectUrl } from "@features/shared";
 import { cn } from "@lib/utils";
 import {
 	type MemorialVerification,
 	useGetVersionMemorial,
 } from "@services/project-versions";
 import { Link } from "@tanstack/react-router";
-import { ArrowRight, CircleCheck, CircleX } from "lucide-react";
-import { type ReactNode, useEffect, useMemo } from "react";
+import { ArrowRight, CircleAlert, CircleCheck, CircleX } from "lucide-react";
+import type { ReactNode } from "react";
 
 import {
 	DOCUMENT_TYPE_LABELS,
@@ -69,32 +70,19 @@ const NOT_RECOGNIZED =
 const isPdf = (file: File) =>
 	file.type === "application/pdf" || file.name.toLowerCase().endsWith(".pdf");
 
-const useObjectUrl = (blob: Blob | undefined) => {
-	const url = useMemo(
-		() => (blob ? URL.createObjectURL(blob) : undefined),
-		[blob],
-	);
-
-	useEffect(
-		() => () => {
-			if (url) URL.revokeObjectURL(url);
-		},
-		[url],
-	);
-
-	return url;
-};
-
 const PdfFrame = ({
 	label,
 	title,
 	blob,
 	isLoading = false,
+	onRetry,
 }: {
 	label: string;
 	title: string;
 	blob: Blob | undefined;
 	isLoading?: boolean;
+	/** Set when the load failed. */
+	onRetry?: () => void;
 }) => {
 	const url = useObjectUrl(blob);
 
@@ -109,13 +97,20 @@ const PdfFrame = ({
 					src={url}
 					className="h-[36rem] w-full border border-border"
 				/>
+			) : onRetry ? (
+				<EmptyState
+					title="Não foi possível abrir o documento"
+					description="Confira o aviso exibido e tente novamente."
+					icon={CircleAlert}
+					action={
+						<Button type="button" variant="outline" onClick={onRetry}>
+							Tentar Novamente
+						</Button>
+					}
+				/>
 			) : isLoading ? (
 				<Skeleton className="h-[36rem] w-full" />
-			) : (
-				<p className="text-sm text-muted-foreground">
-					Não foi possível carregar o PDF.
-				</p>
-			)}
+			) : null}
 		</figure>
 	);
 };
@@ -258,6 +253,9 @@ export const VerificationResult = ({
 								title="Memorial original registrado no AMPERE"
 								blob={original.data}
 								isLoading={original.isLoading}
+								onRetry={
+									original.isError ? () => void original.refetch() : undefined
+								}
 							/>
 						) : null}
 					</div>

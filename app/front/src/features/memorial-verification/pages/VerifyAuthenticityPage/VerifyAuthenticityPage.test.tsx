@@ -301,6 +301,23 @@ describe("VerifyAuthenticityPage", () => {
 		expect(original).toHaveBeenCalledWith("42", 1, false);
 	});
 
+	it("offers to load the original again when it fails", async () => {
+		answerWith({ ...VERIFIED, project: PROJECT });
+		original
+			.mockRejectedValueOnce(new Error("offline"))
+			.mockResolvedValue(new Blob(["%PDF"], { type: "application/pdf" }));
+		render(<VerifyAuthenticityPage initialCode="7F3A-91C2-04BD-2E77" />);
+
+		fireEvent.click(
+			await screen.findByRole("button", { name: "Tentar Novamente" }),
+		);
+
+		expect(
+			await screen.findByTitle("Memorial original registrado no AMPERE"),
+		).toBeInTheDocument();
+		expect(original).toHaveBeenCalledTimes(2);
+	});
+
 	it("puts the uploaded memorial beside the original", async () => {
 		answerWith({ ...VERIFIED, signature: "VALID", project: PROJECT });
 		original.mockResolvedValue(new Blob(["%PDF"], { type: "application/pdf" }));

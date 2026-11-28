@@ -1,11 +1,11 @@
 import { EmptyState } from "@components/EmptyState";
 import { Button } from "@components/ui/button";
 import { Skeleton } from "@components/ui/skeleton";
+import { useObjectUrl } from "@features/shared";
 import { cn } from "@lib/utils";
 import { useGetDocumentFile } from "@services/project-review";
 import type { ProjectDocument } from "@services/submission";
 import { CircleAlert, Download } from "lucide-react";
-import { useEffect, useRef } from "react";
 
 interface PdfViewerProps {
 	projectId: string;
@@ -22,18 +22,7 @@ export const PdfViewer = ({
 	className,
 }: PdfViewerProps) => {
 	const fileQuery = useGetDocumentFile(projectId, document.id);
-	const frameRef = useRef<HTMLIFrameElement>(null);
-	const blob = fileQuery.data?.blob;
-
-	useEffect(() => {
-		const frame = frameRef.current;
-		if (!blob || !frame) return;
-
-		const url = URL.createObjectURL(blob);
-		frame.src = hideToolbar ? `${url}#toolbar=0` : url;
-
-		return () => URL.revokeObjectURL(url);
-	}, [blob, hideToolbar]);
+	const url = useObjectUrl(fileQuery.data?.blob);
 
 	const download = () => {
 		const file = fileQuery.data;
@@ -81,9 +70,9 @@ export const PdfViewer = ({
 						</Button>
 					}
 				/>
-			) : blob ? (
+			) : url ? (
 				<iframe
-					ref={frameRef}
+					src={hideToolbar ? `${url}#toolbar=0` : url}
 					title={`${document.typeLabel}: ${document.filename}`}
 					className="min-h-[32rem] w-full flex-1 border border-border bg-muted"
 				/>
