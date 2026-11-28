@@ -200,8 +200,9 @@ final class CalculationWorkbook {
     addRow(
         sheet,
         "Observação",
-        "O AMPERE registrou esta planilha. Envie o arquivo na página de verificação para"
-            + " conferir que nada mudou; salvar de novo no Excel já muda o arquivo.");
+        "O AMPERE registrou esta planilha. A Neoenergia confere o arquivo na página de"
+            + " verificação, restrita a analistas e administradores; salvar de novo no Excel já"
+            + " muda o arquivo.");
   }
 
   /** Printed on every page, so a paper copy carries the code too. */

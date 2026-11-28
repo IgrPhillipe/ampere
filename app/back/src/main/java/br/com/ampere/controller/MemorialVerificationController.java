@@ -19,7 +19,8 @@ import org.springframework.web.multipart.MultipartFile;
 
 @Tag(
     name = "Memorial verification",
-    description = "Verificação pública da autenticidade do memorial e da planilha de cálculo")
+    description =
+        "Verificação da autenticidade do memorial e da planilha de cálculo, restrita ao analista e ao administrador")
 @RestController
 @RequestMapping("/memorial-verifications")
 public class MemorialVerificationController {

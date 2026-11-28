@@ -111,6 +111,8 @@ import tools.jackson.databind.node.ObjectNode;
 class ProjectVersionIntegrationTest {
 
   private static final String PASSWORD = "senha@123";
+  private static final String VERIFIER_EMAIL = "conferencia@ampere.com";
+  private static final String ADMIN_EMAIL = "admin@ampere.com";
   private static final byte[] PDF = "%PDF-1.7\n%conteúdo".getBytes(StandardCharsets.UTF_8);
 
   @Autowired private MockMvc mockMvc;
@@ -159,6 +161,8 @@ class ProjectVersionIntegrationTest {
 
   private String token;
 
+  private String verifierToken;
+
   private List<Standard> standards;
 
   private User owner;
@@ -201,6 +205,15 @@ class ProjectVersionIntegrationTest {
                 null,
                 null));
     token = token("user@ampere.com");
+    userRepository.save(
+        new User(
+            "Conferência Teste",
+            VERIFIER_EMAIL,
+            passwordEncoder.encode(PASSWORD),
+            UserRole.REVIEWER));
+    userRepository.save(
+        new User("Admin Teste", ADMIN_EMAIL, passwordEncoder.encode(PASSWORD), UserRole.ADMIN));
+    verifierToken = token(VERIFIER_EMAIL);
   }
 
   @Test
@@ -405,8 +418,7 @@ class ProjectVersionIntegrationTest {
     String approvedCode = approvalMemorialRepository.findAll().getFirst().getVerificationCode();
     assertThat(approvedCode).isNotEqualTo(submittedCode);
     assertThat(textOf(approved)).contains(approvedCode);
-    mockMvc
-        .perform(get("/memorial-verifications/" + approvedCode))
+    verifying(get("/memorial-verifications/" + approvedCode))
         .andExpect(jsonPath("$.data.verified").value(true))
         .andExpect(jsonPath("$.data.version").value(1))
         .andExpect(jsonPath("$.data.approvedAt").isNotEmpty());
@@ -564,33 +576,44 @@ class ProjectVersionIntegrationTest {
   }
 
   @Test
-  void theVerificationConfirmsTheCodeOfTheFooterWithoutSignIn() throws Exception {
+  void theVerificationConfirmsTheCodeOfTheFooter() throws Exception {
     Project project = submittedProject("2026-4008");
     String code = codeOf(project, 1);
 
-    mockMvc
-        .perform(get("/memorial-verifications/" + code))
+    verifying(get("/memorial-verifications/" + code))
         .andExpect(status().isOk())
         .andExpect(jsonPath("$.data.verified").value(true))
         .andExpect(jsonPath("$.data.protocol").value("2026-4008"))
         .andExpect(jsonPath("$.data.version").value(1))
         .andExpect(jsonPath("$.data.submittedAt").isNotEmpty());
+    verifying(get("/memorial-verifications/" + code.toLowerCase().replace("-", "")))
+        .andExpect(jsonPath("$.data.verified").value(true));
+  }
+
+  @Test
+  void onlyTheAnalystAndTheAdminVerify() throws Exception {
+    Project project = submittedProject("2026-4047");
+    String path = "/memorial-verifications/" + codeOf(project, 1);
+
+    mockMvc.perform(get(path)).andExpect(status().isUnauthorized());
+    perform(get(path)).andExpect(status().isForbidden());
     mockMvc
         .perform(
-            get("/memorial-verifications/" + code.toLowerCase().replace("-", ""))
-                .header("Authorization", "Bearer token-vencido"))
+            multipart("/memorial-verifications")
+                .file(new MockMultipartFile("file", "memorial.pdf", "application/pdf", PDF)))
+        .andExpect(status().isUnauthorized());
+    mockMvc
+        .perform(get(path).header("Authorization", "Bearer " + token(ADMIN_EMAIL)))
         .andExpect(jsonPath("$.data.verified").value(true));
   }
 
   @Test
   void theVerificationDoesNotConfirmAnUnknownCode() throws Exception {
-    mockMvc
-        .perform(get("/memorial-verifications/0000-0000-0000-0000"))
+    verifying(get("/memorial-verifications/0000-0000-0000-0000"))
         .andExpect(status().isOk())
         .andExpect(jsonPath("$.data.verified").value(false))
         .andExpect(jsonPath("$.data.protocol").doesNotExist());
-    mockMvc
-        .perform(get("/memorial-verifications/curto"))
+    verifying(get("/memorial-verifications/curto"))
         .andExpect(jsonPath("$.data.verified").value(false));
   }
 
@@ -638,8 +661,7 @@ class ProjectVersionIntegrationTest {
         .andExpect(jsonPath("$.data.documentType").value("SUBMISSION_MEMORIAL"))
         .andExpect(jsonPath("$.data.signature").value("VALID"))
         .andExpect(jsonPath("$.data.issuedAt").isNotEmpty());
-    mockMvc
-        .perform(get("/memorial-verifications/" + codeOf(project, 1)))
+    verifying(get("/memorial-verifications/" + codeOf(project, 1)))
         .andExpect(jsonPath("$.data.documentType").value("SUBMISSION_MEMORIAL"))
         .andExpect(jsonPath("$.data.signature").value(nullValue()));
   }
@@ -735,8 +757,7 @@ class ProjectVersionIntegrationTest {
         .andExpect(jsonPath("$.data.documentType").value("SUBMISSION_MEMORIAL"))
         .andExpect(jsonPath("$.data.version").value(2))
         .andExpect(jsonPath("$.data.signature").value("ABSENT"));
-    mockMvc
-        .perform(get("/memorial-verifications/" + code))
+    verifying(get("/memorial-verifications/" + code))
         .andExpect(jsonPath("$.data.verified").value(true));
   }
 
@@ -748,7 +769,8 @@ class ProjectVersionIntegrationTest {
     assertThat(qrCodeOf(memorial))
         .isEqualTo("https://ampere.test/verificar-autenticidade?codigo=" + codeOf(project, 1));
     assertThat(textOf(memorial))
-        .contains("ASSINADO DIGITALMENTE. CONFIRA EM ampere.test/verificar-autenticidade");
+        .contains(
+            "ASSINADO DIGITALMENTE. CONFERÊNCIA INTERNA EM ampere.test/verificar-autenticidade");
   }
 
   @Test
@@ -775,8 +797,7 @@ class ProjectVersionIntegrationTest {
 
   @Test
   void theVerificationRefusesAFileThatIsNotAPdf() throws Exception {
-    mockMvc
-        .perform(
+    verifying(
             multipart("/memorial-verifications")
                 .file(
                     new MockMultipartFile(
@@ -786,20 +807,17 @@ class ProjectVersionIntegrationTest {
   }
 
   @Test
-  void aPublicRouteAnswersMethodNotAllowedWithOrWithoutAToken() throws Exception {
-    perform(delete("/memorial-verifications/0000-0000-0000-0000"))
+  void theVerificationRouteAnswersMethodNotAllowed() throws Exception {
+    verifying(delete("/memorial-verifications/0000-0000-0000-0000"))
         .andExpect(status().isMethodNotAllowed());
-    mockMvc
-        .perform(put("/memorial-verifications/0000-0000-0000-0000"))
+    verifying(put("/memorial-verifications/0000-0000-0000-0000"))
         .andExpect(status().isMethodNotAllowed());
-    perform(get("/memorial-verifications")).andExpect(status().isMethodNotAllowed());
+    verifying(get("/memorial-verifications")).andExpect(status().isMethodNotAllowed());
   }
 
   @Test
   void theVerificationAsksForMultipartWhenTheFileComesInAnotherFormat() throws Exception {
-    mockMvc
-        .perform(
-            post("/memorial-verifications").contentType(MediaType.APPLICATION_JSON).content("{}"))
+    verifying(post("/memorial-verifications").contentType(MediaType.APPLICATION_JSON).content("{}"))
         .andExpect(status().isUnsupportedMediaType())
         .andExpect(jsonPath("$.detail").value("Envie o arquivo como multipart/form-data."));
   }
@@ -1216,8 +1234,13 @@ class ProjectVersionIntegrationTest {
             .param("type", type.name()));
   }
 
+  private ResultActions verifying(AbstractMockHttpServletRequestBuilder<?> request)
+      throws Exception {
+    return mockMvc.perform(request.header("Authorization", "Bearer " + verifierToken));
+  }
+
   private ResultActions verifyFile(byte[] content) throws Exception {
-    return mockMvc.perform(
+    return verifying(
         multipart("/memorial-verifications")
             .file(new MockMultipartFile("file", "memorial.pdf", "application/pdf", content)));
   }

@@ -839,7 +839,8 @@ public class MemorialPdfService {
 
     /** The address keeps its case: the path is case sensitive. */
     private static Phrase signedNotice(Stamp stamp) {
-      Phrase phrase = new Phrase(eyebrow("Assinado digitalmente. Confira em ", FOOTER_FONT));
+      Phrase phrase =
+          new Phrase(eyebrow("Assinado digitalmente. Conferência interna em ", FOOTER_FONT));
       phrase.add(spaced(shortPage(stamp), FOOTER_FONT, 0.6f));
 
       return phrase;

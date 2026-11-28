@@ -238,8 +238,7 @@ class SpreadsheetExportIntegrationTest {
         .andExpect(jsonPath("$.data.version").value(nullValue()))
         .andExpect(jsonPath("$.data.issuedAt").isNotEmpty())
         .andExpect(jsonPath("$.data.signature").value(nullValue()));
-    mockMvc
-        .perform(get("/memorial-verifications/" + code))
+    as(ANALYST, get("/memorial-verifications/" + code))
         .andExpect(jsonPath("$.data.verified").value(true))
         .andExpect(jsonPath("$.data.documentType").value("CALCULATION_SPREADSHEET"));
 
@@ -502,7 +501,8 @@ class SpreadsheetExportIntegrationTest {
   }
 
   private ResultActions verify(byte[] content) throws Exception {
-    return mockMvc.perform(
+    return as(
+        ANALYST,
         multipart("/memorial-verifications")
             .file(
                 new MockMultipartFile(
@@ -647,7 +647,7 @@ class SpreadsheetExportIntegrationTest {
 
   private ResultActions as(
       String email,
-      org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder request)
+      org.springframework.test.web.servlet.request.AbstractMockHttpServletRequestBuilder<?> request)
       throws Exception {
     return mockMvc.perform(request.header("Authorization", "Bearer " + token(email)));
   }
