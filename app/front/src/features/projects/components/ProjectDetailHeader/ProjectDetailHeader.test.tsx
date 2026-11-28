@@ -68,6 +68,24 @@ describe("ProjectDetailHeader", () => {
 		expect(caption("Apontamentos")).toHaveTextContent("02 pendentes");
 	});
 
+	it("shows a loading metric as a block outside the text", () => {
+		render(
+			<ProjectDetailHeader
+				reviewing
+				metrics={[
+					{
+						label: "Apontamentos",
+						value: <span data-testid="carregando" className="block" />,
+					},
+				]}
+				project={makeProjectDetail()}
+			/>,
+		);
+
+		const loading = screen.getByTestId("carregando");
+		expect(loading.parentElement).toBe(cell("Apontamentos"));
+	});
+
 	it("marks an overdue deadline in medium ink", () => {
 		render(
 			<ProjectDetailHeader

@@ -17,7 +17,7 @@ import { cn } from "@lib/utils";
 import type { ProjectDetail } from "@services/projects";
 import type { DeadlineStatus } from "@services/review-queue";
 import { ChevronDown } from "lucide-react";
-import type { ReactNode } from "react";
+import { isValidElement, type ReactNode } from "react";
 
 import {
 	projectStatusLabels,
@@ -72,9 +72,14 @@ const StripCellView = ({
 					className="size-1.5 shrink-0 rounded-full bg-attention"
 				/>
 			) : null}
-			<span title={shrinks ? textOf(value) : undefined} className="truncate">
-				{value ?? "Não informado"}
-			</span>
+			{/* A loading skeleton is a block, so only text goes in the truncating span. */}
+			{isValidElement(value) ? (
+				value
+			) : (
+				<span title={shrinks ? textOf(value) : undefined} className="truncate">
+					{value ?? "Não informado"}
+				</span>
+			)}
 		</dd>
 		{caption ? (
 			<dd
