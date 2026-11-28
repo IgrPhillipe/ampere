@@ -1,15 +1,17 @@
 import { ControlledInput, FormActions } from "@components/form";
+import { PageLayout } from "@components/layout";
+import { SectionHeading } from "@components/SectionHeading";
 import { Button } from "@components/ui/button";
-import { AuthLayout } from "@features/auth";
 import { useZodForm } from "@features/shared";
 import {
 	useVerifyMemorial,
 	type VerifyMemorialInput,
 } from "@services/project-versions";
-import { FileUp } from "lucide-react";
+import { FileUp, RotateCcw } from "lucide-react";
 import { useEffect, useRef } from "react";
 
 import { VerificationResult } from "../../components";
+import { ACCEPTED_FILES } from "../../constants";
 import {
 	normalizeVerificationCode,
 	type VerificationCodeValues,
@@ -24,7 +26,7 @@ interface VerifyAuthenticityPageProps {
 const checkedLabel = (input: VerifyMemorialInput) =>
 	input.by === "code" ? `Código ${input.code}` : `Arquivo ${input.file.name}`;
 
-/** Public: anyone holding a memorial checks it against the registered versions. */
+/** Internal: the analyst or the admin checks a memorial or spreadsheet against the registry. */
 export const VerifyAuthenticityPage = ({
 	initialCode = "",
 }: VerifyAuthenticityPageProps) => {
@@ -35,8 +37,7 @@ export const VerifyAuthenticityPage = ({
 	const verifyCode = ({ code }: VerificationCodeValues) =>
 		verify.mutate({ by: "code", code: normalizeVerificationCode(code) });
 
-	// A code that fails validation hides the answer about the previous one.
-	const submitCode = form.handleSubmit(verifyCode, () => verify.reset());
+	const submitCode = form.handleSubmit(verifyCode);
 
 	const verifyFile = (file: File | undefined) => {
 		if (!file) return;
@@ -54,58 +55,111 @@ export const VerifyAuthenticityPage = ({
 		void submitCode();
 	}, [initialCode, submitCode]);
 
+	const startOver = () => {
+		verify.reset();
+		form.reset({ code: "" });
+	};
+
+	const result =
+		verify.data && verify.variables
+			? { data: verify.data.data, input: verify.variables }
+			: null;
+
 	return (
-		<AuthLayout
-			eyebrow="Memorial descritivo"
+		<PageLayout
+			bleed
 			title="Verificar Autenticidade"
-			description="Confira se um memorial é o mesmo emitido no envio do projeto, pelo código do rodapé ou pelo próprio PDF."
-			note="Qualquer alteração no arquivo muda a impressão digital do PDF, e a verificação falha. Não é preciso entrar no portal."
+			description="Confira se um memorial ou uma planilha de cálculo é o mesmo documento emitido pelo AMPERE, pelo código de verificação ou pelo próprio arquivo."
+			actions={
+				result ? (
+					<Button type="button" variant="outline" onClick={startOver}>
+						<RotateCcw aria-hidden="true" />
+						Nova Verificação
+					</Button>
+				) : undefined
+			}
+			className="mx-auto w-full max-w-page gap-9 pb-0 md:gap-9 md:pb-0"
 		>
-			<form noValidate onSubmit={submitCode} className="flex flex-col gap-5">
-				<ControlledInput
-					control={form.control}
-					name="code"
-					label="Código de Verificação"
-					placeholder="7F3A-91C2-04BD-2E77"
-					autoComplete="off"
-					spellCheck={false}
-					className="font-mono uppercase"
+			{result ? (
+				<VerificationResult
+					result={result.data}
+					checked={checkedLabel(result.input)}
+					file={result.input.by === "file" ? result.input.file : undefined}
 				/>
-
-				<FormActions align="start">
-					<Button type="submit" disabled={verify.isPending}>
-						{verify.isPending ? "Verificando..." : "Verificar Código"}
-					</Button>
-
-					<Button
-						type="button"
-						variant="outline"
-						disabled={verify.isPending}
-						onClick={() => fileInput.current?.click()}
+			) : (
+				<div className="grid flex-1 border-t border-border lg:grid-cols-[minmax(0,1fr)_440px]">
+					<section
+						aria-labelledby="verificacao-entrada"
+						className="flex min-w-0 flex-col gap-5 px-4 py-9 md:px-10"
 					>
-						<FileUp aria-hidden="true" />
-						Enviar o PDF
-					</Button>
-					<input
-						ref={fileInput}
-						type="file"
-						accept="application/pdf,.pdf"
-						className="sr-only"
-						tabIndex={-1}
-						aria-label="PDF do memorial"
-						onChange={(event) => verifyFile(event.target.files?.[0])}
-					/>
-				</FormActions>
-			</form>
+						<SectionHeading id="verificacao-entrada">
+							Código ou Arquivo
+						</SectionHeading>
 
-			{verify.data && verify.variables ? (
-				<div className="flex flex-col gap-2">
-					<p className="font-mono text-2xs tracking-[0.11em] text-faint-foreground uppercase">
-						{checkedLabel(verify.variables)}
-					</p>
-					<VerificationResult result={verify.data.data} />
+						<form
+							noValidate
+							onSubmit={submitCode}
+							className="flex max-w-xl flex-col gap-5"
+						>
+							<ControlledInput
+								control={form.control}
+								name="code"
+								label="Código de Verificação"
+								placeholder="7F3A-91C2-04BD-2E77"
+								autoComplete="off"
+								spellCheck={false}
+								className="font-mono uppercase"
+							/>
+
+							<FormActions align="start">
+								<Button type="submit" disabled={verify.isPending}>
+									{verify.isPending ? "Verificando..." : "Verificar Código"}
+								</Button>
+
+								<Button
+									type="button"
+									variant="outline"
+									disabled={verify.isPending}
+									onClick={() => fileInput.current?.click()}
+								>
+									<FileUp aria-hidden="true" />
+									Enviar Arquivo
+								</Button>
+								<input
+									ref={fileInput}
+									type="file"
+									accept={ACCEPTED_FILES}
+									className="sr-only"
+									tabIndex={-1}
+									aria-label="Arquivo do documento"
+									onChange={(event) => verifyFile(event.target.files?.[0])}
+								/>
+							</FormActions>
+						</form>
+					</section>
+
+					<aside className="border-t border-border px-4 py-9 md:px-10 lg:border-t-0 lg:border-l">
+						<section
+							aria-labelledby="verificacao-como"
+							className="flex flex-col gap-5"
+						>
+							<SectionHeading id="verificacao-como">
+								Como Funciona
+							</SectionHeading>
+							<p className="text-sm text-muted-foreground">
+								O código confirma que o documento está registrado. Só o arquivo
+								atesta que nada mudou: qualquer alteração muda a sua impressão
+								digital, e a verificação falha.
+							</p>
+							<p className="text-sm text-muted-foreground">
+								O memorial em PDF leva a assinatura digital do AMPERE, conferida
+								junto. A planilha em XLSX é conferida pela impressão digital
+								registrada no download.
+							</p>
+						</section>
+					</aside>
 				</div>
-			) : null}
-		</AuthLayout>
+			)}
+		</PageLayout>
 	);
 };

@@ -7,7 +7,9 @@ import {
 	formatDecimal,
 	formatStandards,
 	padCount,
+	useAuthStore,
 } from "@features/shared";
+import { ROLE_ACCESS } from "@lib/route-guard";
 import { cn } from "@lib/utils";
 import type { Calculation } from "@services/calculation";
 import type { ProjectDetail } from "@services/projects";
@@ -78,6 +80,10 @@ export const MemorialPreview = ({
 	onExportCalculation,
 	className,
 }: MemorialPreviewProps) => {
+	const role = useAuthStore((state) => state.user?.role);
+	const canVerify =
+		role !== undefined &&
+		(ROLE_ACCESS.verification as readonly string[]).includes(role);
 	const url = useMemo(
 		() => (memorial ? URL.createObjectURL(memorial.blob) : undefined),
 		[memorial],
@@ -115,13 +121,19 @@ export const MemorialPreview = ({
 					{stamp.verificationCode ? (
 						<span>
 							Código de verificação{" "}
-							<Link
-								to="/verificar-autenticidade"
-								search={{ codigo: stamp.verificationCode }}
-								className="font-mono text-foreground underline-offset-4 hover:underline"
-							>
-								{stamp.verificationCode}
-							</Link>
+							{canVerify ? (
+								<Link
+									to="/verificar-autenticidade"
+									search={{ codigo: stamp.verificationCode }}
+									className="font-mono text-foreground underline-offset-4 hover:underline"
+								>
+									{stamp.verificationCode}
+								</Link>
+							) : (
+								<span className="font-mono text-foreground">
+									{stamp.verificationCode}
+								</span>
+							)}
 							.
 						</span>
 					) : null}

@@ -12,6 +12,21 @@ export const getProjectVersionList = async (projectId: string) => {
 	return projectVersionListResponseSchema.parse(response);
 };
 
+/** The PDF stored at the submission, or at the approval with reservations. */
+export const getVersionMemorial = async (
+	projectId: string,
+	version: number,
+	approval: boolean,
+) => {
+	const response = await http.get(
+		approval
+			? e.approvalMemorial(projectId, version)
+			: e.memorial(projectId, version),
+	);
+
+	return new Blob([await response.blob()], { type: "application/pdf" });
+};
+
 export const verifyMemorialByCode = async (code: string) => {
 	const response = await http.get(e.verifyCode(code)).json<unknown>();
 

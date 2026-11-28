@@ -1,4 +1,5 @@
 import { apiResponseSchema } from "@features/shared";
+import { projectStatusSchema } from "@services/projects";
 import { documentTypeSchema } from "@services/submission";
 import { z } from "zod";
 
@@ -36,14 +37,47 @@ export const projectVersionListResponseSchema = apiResponseSchema(
 	z.array(projectVersionSchema),
 );
 
-/** `verified: false` carries no data: the file or code matches no version. */
+export const issuedDocumentTypeSchema = z.enum([
+	"SUBMISSION_MEMORIAL",
+	"APPROVAL_MEMORIAL",
+	"CALCULATION_SPREADSHEET",
+]);
+
+export type IssuedDocumentType = z.infer<typeof issuedDocumentTypeSchema>;
+
+/** Of an uploaded PDF only: `null` when checking a code or a spreadsheet. */
+export const signatureStatusSchema = z.enum([
+	"VALID",
+	"INVALID",
+	"UNTRUSTED",
+	"ABSENT",
+]);
+
+export type SignatureStatus = z.infer<typeof signatureStatusSchema>;
+
+/** `verified: false` carries no data besides the signature. The new fields are nullish for an API deployed before them. */
 export const memorialVerificationSchema = z.object({
 	verified: z.boolean(),
+	documentType: issuedDocumentTypeSchema.nullish(),
 	protocol: z.string().nullable(),
+	/** `null` on the spreadsheet of a calculation not yet submitted. */
 	version: z.number().int().positive().nullable(),
 	submittedAt: z.iso.datetime({ offset: true }).nullable(),
 	/** Only on the memorial of an approval with reservations. */
 	approvedAt: z.iso.datetime({ offset: true }).nullable(),
+	issuedAt: z.iso.datetime({ offset: true }).nullish(),
+	signature: signatureStatusSchema.nullish(),
+	verificationCode: z.string().nullish(),
+	/** Only for whoever can open the project: the admin, or the analyst assigned to it. */
+	project: z
+		.object({
+			id: z.number().int().positive(),
+			name: z.string(),
+			owner: z.string(),
+			municipality: z.string().nullable(),
+			status: projectStatusSchema,
+		})
+		.nullish(),
 });
 
 export type MemorialVerification = z.infer<typeof memorialVerificationSchema>;

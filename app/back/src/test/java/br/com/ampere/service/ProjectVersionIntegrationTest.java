@@ -25,6 +25,8 @@ import br.com.ampere.domain.DocumentType;
 import br.com.ampere.domain.EntranceStandard;
 import br.com.ampere.domain.GroupKind;
 import br.com.ampere.domain.GroupSpec;
+import br.com.ampere.domain.IssuedDocument;
+import br.com.ampere.domain.IssuedDocumentType;
 import br.com.ampere.domain.LoadCategory;
 import br.com.ampere.domain.LoadItem;
 import br.com.ampere.domain.LoadUsage;
@@ -36,6 +38,7 @@ import br.com.ampere.domain.ProjectEvent;
 import br.com.ampere.domain.ProjectEventType;
 import br.com.ampere.domain.ProjectStatus;
 import br.com.ampere.domain.ProjectVersion;
+import br.com.ampere.domain.ProjectVersionMemorial;
 import br.com.ampere.domain.ResidentialMultifamily;
 import br.com.ampere.domain.Standard;
 import br.com.ampere.domain.SupplyVoltage;
@@ -45,6 +48,7 @@ import br.com.ampere.repository.ApprovalMemorialRepository;
 import br.com.ampere.repository.CalculationRepository;
 import br.com.ampere.repository.ConsumerUnitGroupRepository;
 import br.com.ampere.repository.FindingRepository;
+import br.com.ampere.repository.IssuedDocumentRepository;
 import br.com.ampere.repository.NormativeTableRepository;
 import br.com.ampere.repository.NotificationRepository;
 import br.com.ampere.repository.ProjectDocumentRepository;
@@ -54,19 +58,35 @@ import br.com.ampere.repository.ProjectVersionDocumentRepository;
 import br.com.ampere.repository.ProjectVersionRepository;
 import br.com.ampere.repository.StandardRepository;
 import br.com.ampere.repository.UserRepository;
+import br.com.ampere.security.FlateBomb;
+import br.com.ampere.security.PdfSignatureVerifier;
+import br.com.ampere.security.PdfSigner;
+import br.com.ampere.security.SigningCredentials;
 import br.com.ampere.utils.BrazilianDateFormat;
 import br.com.ampere.utils.MemorialFingerprint;
 import br.com.ampere.utils.Timestamps;
+import com.google.zxing.BinaryBitmap;
+import com.google.zxing.DecodeHintType;
+import com.google.zxing.RGBLuminanceSource;
+import com.google.zxing.common.HybridBinarizer;
+import com.google.zxing.qrcode.QRCodeReader;
 import com.lowagie.text.pdf.PdfReader;
+import com.lowagie.text.pdf.PdfStamper;
 import com.lowagie.text.pdf.parser.PdfTextExtractor;
 import jakarta.persistence.EntityManager;
+import java.awt.image.BufferedImage;
+import java.io.ByteArrayOutputStream;
 import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
 import java.time.OffsetDateTime;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Map;
 import java.util.function.Function;
 import java.util.stream.Collectors;
+import org.apache.pdfbox.Loader;
+import org.apache.pdfbox.pdmodel.PDDocument;
+import org.apache.pdfbox.rendering.PDFRenderer;
 import org.hibernate.Hibernate;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -91,6 +111,8 @@ import tools.jackson.databind.node.ObjectNode;
 class ProjectVersionIntegrationTest {
 
   private static final String PASSWORD = "senha@123";
+  private static final String VERIFIER_EMAIL = "conferencia@ampere.com";
+  private static final String ADMIN_EMAIL = "admin@ampere.com";
   private static final byte[] PDF = "%PDF-1.7\n%conteúdo".getBytes(StandardCharsets.UTF_8);
 
   @Autowired private MockMvc mockMvc;
@@ -131,7 +153,15 @@ class ProjectVersionIntegrationTest {
 
   @Autowired private PlatformTransactionManager transactionManager;
 
+  @Autowired private IssuedDocumentRepository issuedDocumentRepository;
+
+  @Autowired private PdfSignatureVerifier signatureVerifier;
+
+  @Autowired private PdfSigner signer;
+
   private String token;
+
+  private String verifierToken;
 
   private List<Standard> standards;
 
@@ -175,6 +205,15 @@ class ProjectVersionIntegrationTest {
                 null,
                 null));
     token = token("user@ampere.com");
+    userRepository.save(
+        new User(
+            "Conferência Teste",
+            VERIFIER_EMAIL,
+            passwordEncoder.encode(PASSWORD),
+            UserRole.REVIEWER));
+    userRepository.save(
+        new User("Admin Teste", ADMIN_EMAIL, passwordEncoder.encode(PASSWORD), UserRole.ADMIN));
+    verifierToken = token(VERIFIER_EMAIL);
   }
 
   @Test
@@ -425,13 +464,14 @@ class ProjectVersionIntegrationTest {
     String approvedCode = approvalMemorialRepository.findAll().getFirst().getVerificationCode();
     assertThat(approvedCode).isNotEqualTo(submittedCode);
     assertThat(textOf(approved)).contains(approvedCode);
-    mockMvc
-        .perform(get("/memorial-verifications/" + approvedCode))
+    verifying(get("/memorial-verifications/" + approvedCode))
         .andExpect(jsonPath("$.data.verified").value(true))
         .andExpect(jsonPath("$.data.version").value(1))
         .andExpect(jsonPath("$.data.approvedAt").isNotEmpty());
     verifyFile(approved)
         .andExpect(jsonPath("$.data.verified").value(true))
+        .andExpect(jsonPath("$.data.documentType").value("APPROVAL_MEMORIAL"))
+        .andExpect(jsonPath("$.data.signature").value("VALID"))
         .andExpect(jsonPath("$.data.approvedAt").isNotEmpty());
     verifyFile(submitted)
         .andExpect(jsonPath("$.data.verified").value(true))
@@ -582,33 +622,44 @@ class ProjectVersionIntegrationTest {
   }
 
   @Test
-  void theVerificationConfirmsTheCodeOfTheFooterWithoutSignIn() throws Exception {
+  void theVerificationConfirmsTheCodeOfTheFooter() throws Exception {
     Project project = submittedProject("2026-4008");
     String code = codeOf(project, 1);
 
-    mockMvc
-        .perform(get("/memorial-verifications/" + code))
+    verifying(get("/memorial-verifications/" + code))
         .andExpect(status().isOk())
         .andExpect(jsonPath("$.data.verified").value(true))
         .andExpect(jsonPath("$.data.protocol").value("2026-4008"))
         .andExpect(jsonPath("$.data.version").value(1))
         .andExpect(jsonPath("$.data.submittedAt").isNotEmpty());
+    verifying(get("/memorial-verifications/" + code.toLowerCase().replace("-", "")))
+        .andExpect(jsonPath("$.data.verified").value(true));
+  }
+
+  @Test
+  void onlyTheAnalystAndTheAdminVerify() throws Exception {
+    Project project = submittedProject("2026-4047");
+    String path = "/memorial-verifications/" + codeOf(project, 1);
+
+    mockMvc.perform(get(path)).andExpect(status().isUnauthorized());
+    perform(get(path)).andExpect(status().isForbidden());
     mockMvc
         .perform(
-            get("/memorial-verifications/" + code.toLowerCase().replace("-", ""))
-                .header("Authorization", "Bearer token-vencido"))
+            multipart("/memorial-verifications")
+                .file(new MockMultipartFile("file", "memorial.pdf", "application/pdf", PDF)))
+        .andExpect(status().isUnauthorized());
+    mockMvc
+        .perform(get(path).header("Authorization", "Bearer " + token(ADMIN_EMAIL)))
         .andExpect(jsonPath("$.data.verified").value(true));
   }
 
   @Test
   void theVerificationDoesNotConfirmAnUnknownCode() throws Exception {
-    mockMvc
-        .perform(get("/memorial-verifications/0000-0000-0000-0000"))
+    verifying(get("/memorial-verifications/0000-0000-0000-0000"))
         .andExpect(status().isOk())
         .andExpect(jsonPath("$.data.verified").value(false))
         .andExpect(jsonPath("$.data.protocol").doesNotExist());
-    mockMvc
-        .perform(get("/memorial-verifications/curto"))
+    verifying(get("/memorial-verifications/curto"))
         .andExpect(jsonPath("$.data.verified").value(false));
   }
 
@@ -636,6 +687,152 @@ class ProjectVersionIntegrationTest {
   }
 
   @Test
+  void theIssuedMemorialIsSignedByAmpereAndRegisteredWithTheHashOfTheSignedFile() throws Exception {
+    Project project = submittedProject("2026-4041");
+    byte[] memorial = bytes(perform(get(memorialOf(project))));
+
+    PdfSignatureVerifier.Inspection inspection = signatureVerifier.inspect(memorial);
+    assertThat(inspection.outcome()).isEqualTo(PdfSignatureVerifier.Outcome.INTACT);
+    assertThat(inspection.signerSha256()).isEqualTo(signer.certificateSha256());
+    assertThat(sha256Of(project, 1)).isEqualTo(MemorialFingerprint.sha256(memorial));
+
+    IssuedDocument registered =
+        issuedDocumentRepository.findBySha256(MemorialFingerprint.sha256(memorial)).orElseThrow();
+    assertThat(registered.getType()).isEqualTo(IssuedDocumentType.SUBMISSION_MEMORIAL);
+    assertThat(registered.getVerificationCode()).isEqualTo(codeOf(project, 1));
+    assertThat(registered.getSignerCertificateSha256()).isEqualTo(signer.certificateSha256());
+
+    verifyFile(memorial)
+        .andExpect(jsonPath("$.data.verified").value(true))
+        .andExpect(jsonPath("$.data.documentType").value("SUBMISSION_MEMORIAL"))
+        .andExpect(jsonPath("$.data.signature").value("VALID"))
+        .andExpect(jsonPath("$.data.issuedAt").isNotEmpty());
+    verifying(get("/memorial-verifications/" + codeOf(project, 1)))
+        .andExpect(jsonPath("$.data.documentType").value("SUBMISSION_MEMORIAL"))
+        .andExpect(jsonPath("$.data.signature").value(nullValue()));
+  }
+
+  @Test
+  void aMemorialChangedAfterTheSignatureIsRefused() throws Exception {
+    Project project = submittedProject("2026-4042");
+    byte[] memorial = bytes(perform(get(memorialOf(project))));
+
+    // A reader that saves an incremental update keeps the signature, which no longer covers it.
+    PdfReader reader = new PdfReader(memorial);
+    ByteArrayOutputStream updated = new ByteArrayOutputStream();
+    PdfStamper stamper = new PdfStamper(reader, updated, '\0', true);
+    stamper.setInfoDictionary(Map.of("Subject", "Alterado"));
+    stamper.close();
+    verifyFile(updated.toByteArray())
+        .andExpect(jsonPath("$.data.verified").value(false))
+        .andExpect(jsonPath("$.data.signature").value("INVALID"))
+        .andExpect(jsonPath("$.data.protocol").doesNotExist());
+
+    String text = new String(memorial, StandardCharsets.ISO_8859_1);
+    byte[] tampered = memorial.clone();
+    tampered[text.indexOf("/Protocol") + 1] = 'X';
+    verifyFile(tampered)
+        .andExpect(jsonPath("$.data.verified").value(false))
+        .andExpect(jsonPath("$.data.signature").value("INVALID"));
+  }
+
+  @Test
+  void aRegisteredPdfSignedWithAnotherCertificateIsRefused() throws Exception {
+    Project project = draft("2026-4043");
+    byte[] forged =
+        PdfSigner.sign(
+            preview(project),
+            Timestamps.now(),
+            "Memorial do envio",
+            SigningCredentials.selfSigned("CN=AMPERE"));
+    // A row forged in the database still needs the AMPERE signature on the file.
+    register(project, forged, signer.certificateSha256());
+
+    verifyFile(forged)
+        .andExpect(jsonPath("$.data.verified").value(false))
+        .andExpect(jsonPath("$.data.signature").value("UNTRUSTED"));
+  }
+
+  @Test
+  void aMemorialSignedBeforeAKeyRotationStillVerifies() throws Exception {
+    Project project = draft("2026-4048");
+    SigningCredentials previousKey = SigningCredentials.selfSigned("CN=AMPERE");
+    byte[] signed =
+        PdfSigner.sign(preview(project), Timestamps.now(), "Memorial do envio", previousKey);
+    register(project, signed, previousKey.certificateSha256());
+
+    verifyFile(signed)
+        .andExpect(jsonPath("$.data.verified").value(true))
+        .andExpect(jsonPath("$.data.signature").value("VALID"));
+  }
+
+  @Test
+  void aCompressionBombIsAnsweredWithoutInflatingIt() throws Exception {
+    verifyFile(FlateBomb.pdf(256))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.data.verified").value(false))
+        .andExpect(jsonPath("$.data.signature").value("ABSENT"));
+  }
+
+  @Test
+  void aMemorialIssuedBeforeTheSignatureStillVerifiesByItsHash() throws Exception {
+    Project project = submittedProject("2026-4044");
+    Project legacyDraft = draft("2026-4045");
+    perform(post("/projects/" + legacyDraft.getId() + "/calculations"))
+        .andExpect(status().isCreated());
+    byte[] unsigned = bytes(perform(get(memorialOf(legacyDraft))));
+    String sha256 = MemorialFingerprint.sha256(unsigned);
+    String code = MemorialFingerprint.verificationCode(sha256);
+    new TransactionTemplate(transactionManager)
+        .executeWithoutResult(
+            status ->
+                versionRepository.save(
+                    new ProjectVersion(
+                        projectRepository.getReferenceById(project.getId()),
+                        2,
+                        Timestamps.now(),
+                        null,
+                        null,
+                        calculationRepository.getReferenceById(latestCalculation(project).getId()),
+                        new ProjectVersionMemorial("antigo.pdf", unsigned),
+                        sha256,
+                        code)));
+
+    verifyFile(unsigned)
+        .andExpect(jsonPath("$.data.verified").value(true))
+        .andExpect(jsonPath("$.data.documentType").value("SUBMISSION_MEMORIAL"))
+        .andExpect(jsonPath("$.data.version").value(2))
+        .andExpect(jsonPath("$.data.signature").value("ABSENT"));
+    verifying(get("/memorial-verifications/" + code))
+        .andExpect(jsonPath("$.data.verified").value(true));
+  }
+
+  @Test
+  void theFooterQrCodeOpensTheVerificationPageOfTheCode() throws Exception {
+    Project project = submittedProject("2026-4046");
+    byte[] memorial = bytes(perform(get(memorialOf(project))));
+
+    assertThat(qrCodeOf(memorial))
+        .isEqualTo("https://ampere.test/verificar-autenticidade?codigo=" + codeOf(project, 1));
+    assertThat(textOf(memorial))
+        .contains(
+            "ASSINADO DIGITALMENTE. CONFERÊNCIA INTERNA EM ampere.test/verificar-autenticidade");
+  }
+
+  @Test
+  void theSpreadsheetOfASubmittedProjectNamesItsVersionAndVerifies() throws Exception {
+    Project project = submittedProject("2026-4047");
+    byte[] spreadsheet = bytes(perform(get("/projects/" + project.getId() + "/calculation.xlsx")));
+
+    verifyFile(spreadsheet)
+        .andExpect(jsonPath("$.data.verified").value(true))
+        .andExpect(jsonPath("$.data.documentType").value("CALCULATION_SPREADSHEET"))
+        .andExpect(jsonPath("$.data.protocol").value("2026-4047"))
+        .andExpect(jsonPath("$.data.version").value(1))
+        .andExpect(jsonPath("$.data.signature").value(nullValue()));
+  }
+
+  @Test
   void aRegeneratedMemorialDoesNotVerifyEvenWithTheSameData() throws Exception {
     Project project = draft("2026-4010");
     perform(post("/projects/" + project.getId() + "/calculations")).andExpect(status().isCreated());
@@ -646,30 +843,47 @@ class ProjectVersionIntegrationTest {
 
   @Test
   void theVerificationRefusesAFileThatIsNotAPdf() throws Exception {
-    mockMvc
-        .perform(
+    verifying(
             multipart("/memorial-verifications")
                 .file(
                     new MockMultipartFile(
                         "file", "x.pdf", MediaType.APPLICATION_PDF_VALUE, "texto".getBytes())))
-        .andExpect(status().isBadRequest());
+        .andExpect(status().isBadRequest())
+        .andExpect(jsonPath("$.detail").value("Envie o memorial em PDF ou a planilha em XLSX."));
   }
 
   @Test
-  void aPublicRouteAnswersMethodNotAllowedWithOrWithoutAToken() throws Exception {
-    perform(delete("/memorial-verifications/0000-0000-0000-0000"))
-        .andExpect(status().isMethodNotAllowed());
+  void theProjectComesOnlyToWhoeverCanOpenIt() throws Exception {
+    Project project = submittedProject("2026-4048");
+    String code = codeOf(project, 1);
+    String path = "/memorial-verifications/" + code;
+
+    verifying(get(path))
+        .andExpect(jsonPath("$.data.verified").value(true))
+        .andExpect(jsonPath("$.data.verificationCode").value(code))
+        .andExpect(jsonPath("$.data.project").value(nullValue()));
     mockMvc
-        .perform(put("/memorial-verifications/0000-0000-0000-0000"))
+        .perform(get(path).header("Authorization", "Bearer " + token(ADMIN_EMAIL)))
+        .andExpect(jsonPath("$.data.project.id").value(project.getId()))
+        .andExpect(jsonPath("$.data.project.owner").value("Usuário Teste"))
+        .andExpect(jsonPath("$.data.project.status").value("UNDER_REVIEW"));
+    mockMvc
+        .perform(get(path).header("Authorization", "Bearer " + assignedAnalyst(project)))
+        .andExpect(jsonPath("$.data.project.id").value(project.getId()));
+  }
+
+  @Test
+  void theVerificationRouteAnswersMethodNotAllowed() throws Exception {
+    verifying(delete("/memorial-verifications/0000-0000-0000-0000"))
         .andExpect(status().isMethodNotAllowed());
-    perform(get("/memorial-verifications")).andExpect(status().isMethodNotAllowed());
+    verifying(put("/memorial-verifications/0000-0000-0000-0000"))
+        .andExpect(status().isMethodNotAllowed());
+    verifying(get("/memorial-verifications")).andExpect(status().isMethodNotAllowed());
   }
 
   @Test
   void theVerificationAsksForMultipartWhenTheFileComesInAnotherFormat() throws Exception {
-    mockMvc
-        .perform(
-            post("/memorial-verifications").contentType(MediaType.APPLICATION_JSON).content("{}"))
+    verifying(post("/memorial-verifications").contentType(MediaType.APPLICATION_JSON).content("{}"))
         .andExpect(status().isUnsupportedMediaType())
         .andExpect(jsonPath("$.detail").value("Envie o arquivo como multipart/form-data."));
   }
@@ -1093,8 +1307,13 @@ class ProjectVersionIntegrationTest {
             .param("type", type.name()));
   }
 
+  private ResultActions verifying(AbstractMockHttpServletRequestBuilder<?> request)
+      throws Exception {
+    return mockMvc.perform(request.header("Authorization", "Bearer " + verifierToken));
+  }
+
   private ResultActions verifyFile(byte[] content) throws Exception {
-    return mockMvc.perform(
+    return verifying(
         multipart("/memorial-verifications")
             .file(new MockMultipartFile("file", "memorial.pdf", "application/pdf", content)));
   }
@@ -1105,6 +1324,49 @@ class ProjectVersionIntegrationTest {
 
   private static byte[] bytes(ResultActions result) throws Exception {
     return result.andExpect(status().isOk()).andReturn().getResponse().getContentAsByteArray();
+  }
+
+  private byte[] preview(Project project) throws Exception {
+    perform(post("/projects/" + project.getId() + "/calculations")).andExpect(status().isCreated());
+
+    return bytes(perform(get(memorialOf(project))));
+  }
+
+  private void register(Project project, byte[] pdf, String signerCertificateSha256) {
+    new TransactionTemplate(transactionManager)
+        .executeWithoutResult(
+            status ->
+                issuedDocumentRepository.save(
+                    new IssuedDocument(
+                        IssuedDocumentType.SUBMISSION_MEMORIAL,
+                        projectRepository.getReferenceById(project.getId()),
+                        null,
+                        MemorialFingerprint.sha256(pdf),
+                        MemorialFingerprint.randomCode(),
+                        Timestamps.now(),
+                        null,
+                        signerCertificateSha256)));
+  }
+
+  /** Renders the first page and reads the QR code in its bottom right corner. */
+  private static String qrCodeOf(byte[] pdf) throws Exception {
+    try (PDDocument document = Loader.loadPDF(pdf)) {
+      BufferedImage page = new PDFRenderer(document).renderImageWithDPI(0, 200);
+      BufferedImage corner =
+          page.getSubimage(
+              page.getWidth() * 3 / 4,
+              page.getHeight() * 7 / 8,
+              page.getWidth() / 4,
+              page.getHeight() / 8);
+      int[] pixels =
+          corner.getRGB(0, 0, corner.getWidth(), corner.getHeight(), null, 0, corner.getWidth());
+      BinaryBitmap bitmap =
+          new BinaryBitmap(
+              new HybridBinarizer(
+                  new RGBLuminanceSource(corner.getWidth(), corner.getHeight(), pixels)));
+
+      return new QRCodeReader().decode(bitmap, Map.of(DecodeHintType.TRY_HARDER, true)).getText();
+    }
   }
 
   private static String textOf(byte[] pdf) throws Exception {

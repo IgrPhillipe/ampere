@@ -37,11 +37,12 @@ describe("role navigation", () => {
 		]);
 	});
 
-	it("gives the analyst their panel, their projects and the normative tables", () => {
+	it("gives the analyst their panel, their projects, the tables and the verification", () => {
 		expect(labelsOf("reviewer")).toEqual([
 			"Painel",
 			"Projetos",
 			"Tabelas Normativas",
+			"Verificar Autenticidade",
 		]);
 	});
 
@@ -50,6 +51,7 @@ describe("role navigation", () => {
 			"Painel",
 			"Projetos",
 			"Tabelas Normativas",
+			"Verificar Autenticidade",
 			"Usuários",
 		]);
 	});
@@ -141,6 +143,25 @@ describe("pending password change", () => {
 		});
 	});
 
+	it("keeps the search of the route being opened", async () => {
+		signInAs("admin", { mustChangePassword: true });
+
+		await expect(
+			requireAuth()({
+				location: {
+					pathname: "/verificar-autenticidade",
+					href: "/verificar-autenticidade?codigo=7F3A-91C2-04BD-2E77",
+				},
+			}),
+		).rejects.toMatchObject({
+			options: {
+				search: {
+					redirect: "/verificar-autenticidade?codigo=7F3A-91C2-04BD-2E77",
+				},
+			},
+		});
+	});
+
 	it("sends a temporary password to the change from the entry routes", async () => {
 		signInAs("reviewer", { mustChangePassword: true });
 		const location = { state: {} } as Parameters<
@@ -183,18 +204,17 @@ describe("isStandalonePath", () => {
 	it("opens the public pages and the password change without the app shell", () => {
 		expect(isStandalonePath("/entrar")).toBe(true);
 		expect(isStandalonePath("/criar-conta")).toBe(true);
-		expect(isStandalonePath("/verificar-autenticidade")).toBe(true);
 		expect(isStandalonePath("/trocar-senha")).toBe(true);
 	});
 
 	it("takes a typed link with a trailing slash as the same page", () => {
-		expect(isStandalonePath("/verificar-autenticidade/")).toBe(true);
+		expect(isStandalonePath("/criar-conta/")).toBe(true);
 		expect(isStandalonePath("/entrar//")).toBe(true);
 	});
 
 	it("keeps every other page behind the guard", () => {
 		expect(isStandalonePath("/")).toBe(false);
 		expect(isStandalonePath("/projetos")).toBe(false);
-		expect(isStandalonePath("/verificar-autenticidade-falsa")).toBe(false);
+		expect(isStandalonePath("/verificar-autenticidade")).toBe(false);
 	});
 });

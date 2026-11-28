@@ -69,7 +69,7 @@ public class SecurityConfig {
                 auth.requestMatchers(HttpMethod.POST, PUBLIC_AUTH_PATHS)
                     .permitAll()
                     .requestMatchers(VERIFICATION_PATH, VERIFICATION_PATH + "/*")
-                    .permitAll()
+                    .hasAnyRole(REVIEWING_ROLES)
                     .requestMatchers("/docs/**", "/swagger-ui/**", "/v3/api-docs/**")
                     .permitAll()
                     // Before "/users/**": the own profile belongs to every role.
@@ -128,11 +128,7 @@ public class SecurityConfig {
     DefaultBearerTokenResolver resolver = new DefaultBearerTokenResolver();
     return request -> {
       String path = request.getRequestURI().substring(request.getContextPath().length());
-      boolean isPublic =
-          Arrays.asList(PUBLIC_AUTH_PATHS).contains(path)
-              || path.equals(VERIFICATION_PATH)
-              || path.startsWith(VERIFICATION_PATH + "/");
-      return isPublic ? null : resolver.resolve(request);
+      return Arrays.asList(PUBLIC_AUTH_PATHS).contains(path) ? null : resolver.resolve(request);
     };
   }
 

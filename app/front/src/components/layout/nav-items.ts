@@ -36,6 +36,11 @@ export const APP_NAV_ITEMS: NavItem[] = [
 		label: "Tabelas Normativas",
 		roles: ROLE_ACCESS.normativeTables,
 	},
+	{
+		to: "/verificar-autenticidade",
+		label: "Verificar Autenticidade",
+		roles: ROLE_ACCESS.verification,
+	},
 	{ to: "/usuarios", label: "Usuários", roles: ROLE_ACCESS.users },
 ];
 

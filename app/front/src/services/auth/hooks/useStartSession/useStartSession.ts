@@ -24,7 +24,9 @@ export const useStartSession = () => {
 				return;
 			}
 
-			navigate({ to: redirectTo ?? getRoleHomePath(user.role) });
+			navigate(
+				redirectTo ? { href: redirectTo } : { to: getRoleHomePath(user.role) },
+			);
 		},
 		[navigate, setSession],
 	);
