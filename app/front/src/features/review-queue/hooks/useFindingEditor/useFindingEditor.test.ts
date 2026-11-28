@@ -23,14 +23,14 @@ describe("useFindingEditor", () => {
 
 		act(() => result.current.change({ description: "Rever a planta." }));
 
-		expect(result.current.hasText).toBe(true);
+		expect(result.current.hasDraft).toBe(true);
 		expect(result.current.editor).toMatchObject({
 			values: { description: "Rever a planta." },
 		});
 
 		act(() => result.current.reset());
 
-		expect(result.current.hasText).toBe(false);
+		expect(result.current.hasDraft).toBe(false);
 	});
 
 	it("links the composer a shortcut fills in", () => {

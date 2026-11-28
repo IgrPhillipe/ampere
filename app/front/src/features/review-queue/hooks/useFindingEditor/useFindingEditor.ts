@@ -5,9 +5,11 @@ import { toFindingFormValues } from "../../components/FindingsPanel/finding-form
 import type { FindingFormValues } from "../../schemas";
 import type { FindingEditor } from "../../types";
 
-/** Text a replacement would throw away. */
-const hasText = (values: Partial<FindingFormValues>) =>
-	(values.description ?? "").trim() !== "";
+/** What a replacement would throw away: the severity, the description or the standard item. */
+const isDrafted = (values: Partial<FindingFormValues>) =>
+	values.severity !== undefined ||
+	(values.description ?? "").trim() !== "" ||
+	(values.standardItem ?? "").trim() !== "";
 
 /**
  * Which finding the composer holds and what was typed in it; idle keeps it collapsed, and a new
@@ -58,8 +60,8 @@ export const useFindingEditor = () => {
 	return {
 		editor,
 		autoFocus,
-		/** Something typed in the open composer that a replacement would lose. */
-		hasText: editor.mode !== "idle" && hasText(editor.values),
+		/** Something filled in the open composer that a replacement would lose. */
+		hasDraft: editor.mode !== "idle" && isDrafted(editor.values),
 		start,
 		startLinked,
 		edit,

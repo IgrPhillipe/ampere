@@ -131,8 +131,8 @@ export const ProjectReviewWorkspace = ({
 		}
 	};
 
-	// Nothing typed is thrown away: an edit, or a new finding with text, has to be saved or canceled first.
-	const holdsWork = editor.mode === "edit" || findingEditor.hasText;
+	// Nothing typed is thrown away: an edit, or a new finding filled in, has to be saved or canceled first.
+	const holdsWork = editor.mode === "edit" || findingEditor.hasDraft;
 	const keepWork = () => {
 		toast.info(
 			"Salve ou cancele o apontamento em andamento antes de abrir outro.",

@@ -729,6 +729,31 @@ describe("ProjectReviewWorkspace", () => {
 		expect(description()).toHaveValue("Texto digitado.");
 	});
 
+	it("keeps a new finding with only the severity chosen when a shortcut fires", () => {
+		signInAs("reviewer");
+		renderWorkspace();
+		openComposer();
+		fireEvent.click(screen.getByRole("radio", { name: "Ajuste" }));
+
+		fireEvent.click(screen.getByRole("button", { name: "Virar Apontamento" }));
+
+		expect(description()).toHaveValue("");
+		expect(screen.getByRole("radio", { name: "Ajuste" })).toBeChecked();
+	});
+
+	it("keeps a new finding with only the standard item typed when a shortcut fires", () => {
+		signInAs("reviewer");
+		renderWorkspace();
+		openComposer();
+		const item = screen.getByRole("textbox", { name: /^Item da norma/ });
+		fireEvent.change(item, { target: { value: "6.27.3" } });
+
+		fireEvent.click(screen.getByRole("button", { name: "Virar Apontamento" }));
+
+		expect(description()).toHaveValue("");
+		expect(item).toHaveValue("6.27.3");
+	});
+
 	it("lets a shortcut fill a composer opened with nothing typed", () => {
 		signInAs("reviewer");
 		renderWorkspace();
