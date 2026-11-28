@@ -38,5 +38,6 @@ export * from "./StageFindingsNotice";
 export * from "./StepFooter";
 export * from "./StepLayout";
 export * from "./SubmissionChecklistPanel";
+export * from "./SubmissionChecks";
 export * from "./TraceabilityPanel";
 export * from "./ValidationPanel";

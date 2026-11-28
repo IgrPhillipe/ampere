@@ -41,7 +41,7 @@ import { useFindingEditor } from "../../hooks";
 import type { FindingFormValues } from "../../schemas";
 
 /** Sections without a conclusion of their own, where the triage takes the green field. */
-const TRIAGE_SECTIONS: ProjectSectionKey[] = ["overview", "documents"];
+const TRIAGE_SECTIONS: ProjectSectionKey[] = ["overview"];
 
 interface ProjectReviewWorkspaceProps {
 	projectId: string;
