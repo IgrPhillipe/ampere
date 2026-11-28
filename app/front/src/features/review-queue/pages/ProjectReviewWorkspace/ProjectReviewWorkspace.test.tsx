@@ -266,7 +266,9 @@ describe("ProjectReviewWorkspace", () => {
 		renderWorkspace();
 
 		expect(screen.getByText("Nenhum apontamento nesta seção.")).toBeVisible();
-		expect(screen.getByText("Nesta Seção 00")).toBeVisible();
+		expect(
+			screen.getByRole("heading", { level: 3, name: "Nesta Seção 00" }),
+		).toBeVisible();
 		const others = screen.getByRole("button", { name: /Outras Seções 01/ });
 		expect(others).toHaveAttribute("aria-expanded", "false");
 		expect(others).toHaveAttribute("aria-controls", "outras-secoes-lista");

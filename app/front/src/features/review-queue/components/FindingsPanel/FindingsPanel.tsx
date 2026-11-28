@@ -175,7 +175,20 @@ export const FindingsPanel = ({
 			</div>
 		) : (
 			<>
-				<section aria-label="Nesta Seção" className="flex flex-col pt-4">
+				<section
+					aria-labelledby={currentStage ? "nesta-secao-titulo" : undefined}
+					className="flex flex-col pt-4"
+				>
+					{/* Read like "Outras Seções"; the focus lands here when the list empties. */}
+					{currentStage ? (
+						<h3
+							id="nesta-secao-titulo"
+							tabIndex={-1}
+							className={cn(subheading, "py-1.5 focus:outline-none")}
+						>
+							Nesta Seção {padCount(inSection.length)}
+						</h3>
+					) : null}
 					{inSection.length === 0 ? (
 						<p className="border-b border-border py-4 text-sm text-muted-foreground">
 							{currentStage
@@ -257,13 +270,7 @@ export const FindingsPanel = ({
 			<div className="flex flex-col">
 				<SectionHeading
 					id="apontamentos-titulo"
-					meta={
-						findings
-							? currentStage
-								? `Nesta Seção ${padCount(inSection.length)}`
-								: padCount(findings.length)
-							: undefined
-					}
+					meta={findings ? padCount(findings.length) : undefined}
 				>
 					Apontamentos
 				</SectionHeading>
