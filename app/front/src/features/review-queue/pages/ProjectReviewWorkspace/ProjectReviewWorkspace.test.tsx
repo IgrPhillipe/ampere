@@ -416,6 +416,28 @@ describe("ProjectReviewWorkspace", () => {
 		).toBeVisible();
 	});
 
+	it("announces each registration with a new message", async () => {
+		signInAs("reviewer");
+		renderWorkspace();
+		const register = async (text: string) => {
+			openComposer();
+			fireEvent.click(screen.getByRole("radio", { name: "Ajuste" }));
+			fireEvent.click(section());
+			await pickOption("Dados da Edificação");
+			fireEvent.change(description(), { target: { value: text } });
+			fireEvent.click(
+				screen.getByRole("button", { name: "Registrar Apontamento" }),
+			);
+			await screen.findByRole("button", { name: "Novo Apontamento" });
+		};
+
+		await register("Primeiro ajuste.");
+		const first = screen.getByText("Apontamento registrado.");
+		await register("Segundo ajuste.");
+
+		expect(screen.getByText("Apontamento registrado.")).not.toBe(first);
+	});
+
 	it("opens the other sections to reach a finding registered for one", async () => {
 		signInAs("reviewer");
 		state.activeRoute = "/projetos/$id/dados";

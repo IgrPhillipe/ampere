@@ -314,7 +314,10 @@ export const FindingsPanel = ({
 				{/* Kept mounted so the announcement is heard when the text arrives. */}
 				{editable ? (
 					<p role="status" className="sr-only">
-						{createdId ? "Apontamento registrado." : null}
+						{/* A new node per finding, so every registration is announced again. */}
+						{createdId ? (
+							<span key={createdId}>Apontamento registrado.</span>
+						) : null}
 					</p>
 				) : null}
 				{list}
