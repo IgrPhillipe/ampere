@@ -80,10 +80,10 @@ vi.mock("@services/submission", async (importOriginal) => ({
 	useSubmitProject: () => idleMutation({ mutate: state.submit }),
 }));
 
-const renderWorkspace = () =>
+const renderWorkspace = (reviewing = false) =>
 	render(
 		<QueryClientProvider client={new QueryClient()}>
-			<ProjectWorkspace projectId="4" />
+			<ProjectWorkspace projectId="4" reviewing={reviewing} />
 		</QueryClientProvider>,
 	);
 
@@ -371,5 +371,28 @@ describe("ProjectWorkspace", () => {
 		expect(
 			screen.queryByRole("button", { name: "Excluir Projeto" }),
 		).not.toBeInTheDocument();
+	});
+
+	it("leaves the analyst out of the strip for whoever holds the review", () => {
+		signInAs("reviewer");
+		state.project = makeProjectDetail({ reviewerId: "1" });
+		renderWorkspace(true);
+
+		expect(
+			screen.queryByText("Analista", { selector: "dt" }),
+		).not.toBeInTheDocument();
+	});
+
+	it("names the analyst to whoever consults someone else's review", () => {
+		signInAs("admin");
+		state.project = makeProjectDetail({
+			reviewerId: "9",
+			reviewerName: "Ana Analista",
+		});
+		renderWorkspace(true);
+
+		expect(
+			screen.getByText("Analista", { selector: "dt" }).nextElementSibling,
+		).toHaveTextContent("Ana Analista");
 	});
 });
