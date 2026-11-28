@@ -473,6 +473,31 @@ describe("ProjectReviewWorkspace", () => {
 		).toHaveAttribute("aria-expanded", "true");
 	});
 
+	it("does not pull the focus back to a new finding on a refetch", async () => {
+		signInAs("reviewer");
+		state.activeRoute = "/projetos/$id/dados";
+		const { rerender } = renderWorkspace();
+		fireEvent.click(screen.getByRole("button", { name: "Apontar Grupo" }));
+		fireEvent.click(screen.getByRole("radio", { name: "Ajuste" }));
+		fireEvent.change(description(), {
+			target: { value: "Rever a recarga veicular." },
+		});
+		fireEvent.click(
+			screen.getByRole("button", { name: "Registrar Apontamento" }),
+		);
+		await waitFor(() =>
+			expect(document.getElementById("apontamento-2")).toHaveFocus(),
+		);
+
+		const trigger = screen.getByRole("button", { name: "Novo Apontamento" });
+		trigger.focus();
+		// A refetch brings a new list with the same finding in it.
+		state.findings = [...state.findings];
+		rerender(workspace());
+
+		expect(trigger).toHaveFocus();
+	});
+
 	it("starts the next finding on the open tab after saving", async () => {
 		signInAs("reviewer");
 		state.activeRoute = "/projetos/$id/dados";
