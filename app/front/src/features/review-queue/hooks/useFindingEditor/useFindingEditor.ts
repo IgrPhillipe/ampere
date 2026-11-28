@@ -10,16 +10,22 @@ export const useFindingEditor = () => {
 	const [editor, setEditor] = useState<FindingEditor>({ mode: "idle", key: 0 });
 	const [autoFocus, setAutoFocus] = useState(false);
 
-	/** Opens the composer, filled in when a section's shortcut starts it. */
-	const start = (values?: Partial<FindingFormValues>) => {
+	const open = (values: Partial<FindingFormValues>, linked: boolean) => {
 		setEditor((current) => ({
 			mode: "create",
 			key: current.key + 1,
-			values: values ?? {},
-			linked: values !== undefined,
+			values,
+			linked,
 		}));
 		setAutoFocus(true);
 	};
+
+	/** Opens a blank composer, which follows the open tab; safe to pass straight to `onClick`. */
+	const start = () => open({}, false);
+
+	/** Opens the composer filled in by a section's shortcut, which keeps its section. */
+	const startLinked = (values: Partial<FindingFormValues>) =>
+		open(values, true);
 
 	const edit = (finding: Finding) => {
 		setEditor((current) => ({
@@ -36,5 +42,5 @@ export const useFindingEditor = () => {
 		setAutoFocus(false);
 	};
 
-	return { editor, autoFocus, start, edit, reset };
+	return { editor, autoFocus, start, startLinked, edit, reset };
 };

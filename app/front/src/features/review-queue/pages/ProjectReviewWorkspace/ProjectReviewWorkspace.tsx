@@ -143,7 +143,7 @@ export const ProjectReviewWorkspace = ({
 
 	const startLinked = (values: Partial<FindingFormValues>) => {
 		if (holdsWork) return keepWork();
-		findingEditor.start(values);
+		findingEditor.startLinked(values);
 	};
 
 	const editFinding = (finding: Finding) => {
@@ -249,7 +249,7 @@ export const ProjectReviewWorkspace = ({
 					currentStage={sectionStage(section)}
 					autoFocusForm={findingEditor.autoFocus}
 					createdId={createdId}
-					onStart={() => findingEditor.start()}
+					onStart={findingEditor.start}
 					referenceOptions={referenceOptions}
 					isSaving={createMutation.isPending || updateMutation.isPending}
 					pendingId={pendingId}
