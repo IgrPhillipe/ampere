@@ -30,7 +30,10 @@ const StripCellView = ({
 	shrinks = false,
 }: StripCell) => (
 	<div className={cn(cellClassName, shrinks && "lg:min-w-24 lg:shrink")}>
-		<dt className="truncate font-mono text-2xs tracking-[0.11em] text-faint-foreground uppercase">
+		<dt
+			title={label}
+			className="truncate font-mono text-2xs tracking-[0.11em] text-faint-foreground uppercase"
+		>
 			{label}
 		</dt>
 		<dd
@@ -105,7 +108,8 @@ export const ProjectDetailHeader = ({
 
 	return (
 		<header className={cn("flex flex-col border-b border-border", className)}>
-			<div className="flex items-start gap-x-5 border-b border-border px-6 py-4 md:px-10">
+			{/* Below md "Ver Detalhes" takes its own line, so the cells keep the whole width. */}
+			<div className="flex flex-col gap-y-3 border-b border-border px-6 py-4 md:flex-row md:items-start md:gap-x-5 md:px-10">
 				{project ? (
 					<dl className="grid min-w-0 flex-1 grid-cols-2 gap-y-4 lg:flex">
 						{cells.map((cell) => (

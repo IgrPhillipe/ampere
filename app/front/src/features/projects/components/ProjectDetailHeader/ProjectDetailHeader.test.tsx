@@ -92,6 +92,10 @@ describe("ProjectDetailHeader", () => {
 			"title",
 			"Recebido em 22/10/2026",
 		);
+		expect(within(strip()).getByText("Prazo de retorno")).toHaveAttribute(
+			"title",
+			"Prazo de retorno",
+		);
 	});
 
 	it("draws the skeleton of a metric still on its way", () => {

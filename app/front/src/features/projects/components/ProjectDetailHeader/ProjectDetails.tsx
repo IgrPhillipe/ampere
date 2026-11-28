@@ -27,7 +27,7 @@ export const ProjectDetails = ({
 				<Button
 					variant="link"
 					size="sm"
-					className="h-auto shrink-0 self-center px-0"
+					className="h-auto shrink-0 self-start px-0 md:self-center"
 				/>
 			}
 		>
