@@ -35,10 +35,9 @@ const validityOf = ({ status, verifiedAt, supersededAt }: NormativeTable) => {
 		};
 
 	// A superseded revision without its end date would read as still in effect.
-	return {
-		value: formatDate(verifiedAt),
-		detail: status === "PUBLISHED" ? "em vigor" : "fim não registrado",
-	};
+	return status === "PUBLISHED"
+		? { value: `Desde ${formatDate(verifiedAt)}`, detail: null }
+		: { value: formatDate(verifiedAt), detail: "fim não registrado" };
 };
 
 /** The open revision against the one before it, or the one after when it is the first. */
@@ -243,8 +242,7 @@ export const NormativeTableHistory = ({
 				/>
 			) : (
 				<p className="text-sm text-muted-foreground">
-					Esta é a única revisão desta tabela. O comparativo aparece quando
-					outra revisão for cadastrada.
+					Para comparar, é necessário ter ao menos duas revisões desta tabela.
 				</p>
 			)}
 		</div>

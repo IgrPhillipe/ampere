@@ -339,7 +339,9 @@ describe("NormativeTableHistory", () => {
 		render(<NormativeTableHistory table={older} definition={quadro37} />);
 
 		expect(
-			screen.getByText(/Esta é a única revisão desta tabela/),
+			screen.getByText(
+				/Esta é a única revisão desta tabela/,
+			),
 		).toBeVisible();
 		expect(screen.getByText("01 revisão")).toBeVisible();
 		expect(hooks.compare).not.toHaveBeenCalled();
@@ -397,8 +399,7 @@ describe("NormativeTableHistory navigation", () => {
 		const currentValidity = within(validityField(currentRow));
 		const replacedValidity = within(validityField(replacedRow));
 
-		expect(currentValidity.getByText("15/11/2026")).toBeVisible();
-		expect(currentValidity.getByText("em vigor")).toBeVisible();
+		expect(currentValidity.getByText("Desde 15/11/2026")).toBeVisible();
 		expect(replacedValidity.getByText("10/07/2026")).toBeVisible();
 		expect(replacedValidity.getByText("até 15/11/2026")).toBeVisible();
 	});
@@ -415,7 +416,7 @@ describe("NormativeTableHistory navigation", () => {
 
 		const validity = within(validityField(replacedRow));
 
-		expect(validity.queryByText("em vigor")).not.toBeInTheDocument();
+		expect(validity.queryByText(/Desde/)).not.toBeInTheDocument();
 		expect(validity.getByText("fim não registrado")).toBeVisible();
 	});
 });
