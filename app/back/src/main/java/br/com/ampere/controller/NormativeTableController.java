@@ -8,6 +8,7 @@ import br.com.ampere.domain.SortDirection;
 import br.com.ampere.dto.ApiResponse;
 import br.com.ampere.dto.NormativeTableCodeResponse;
 import br.com.ampere.dto.NormativeTableComparisonResponse;
+import br.com.ampere.dto.NormativeTableListItemResponse;
 import br.com.ampere.dto.NormativeTablePublicationRequest;
 import br.com.ampere.dto.NormativeTableRequest;
 import br.com.ampere.dto.NormativeTableResponse;
@@ -91,7 +92,7 @@ public class NormativeTableController {
         responseCode = "400",
         description = "Parâmetros inválidos")
   })
-  public ApiResponse<List<NormativeTableResponse>> list(
+  public ApiResponse<List<NormativeTableListItemResponse>> list(
       @Parameter(description = "Termo buscado na identificação, no título, no item ou na norma")
           @RequestParam(required = false)
           String search,
@@ -260,7 +261,7 @@ public class NormativeTableController {
     service.delete(id, emailOf(jwt), userOf(jwt));
   }
 
-  private List<NormativeTableResponse> listingsOf(List<NormativeTableEntry> entries) {
+  private List<NormativeTableListItemResponse> listingsOf(List<NormativeTableEntry> entries) {
     PersonNames names =
         namesOf(
             entries.stream()
@@ -268,7 +269,9 @@ public class NormativeTableController {
                 .filter(Objects::nonNull)
                 .toList());
 
-    return entries.stream().map(entry -> NormativeTableResponse.listing(entry, names)).toList();
+    return entries.stream()
+        .map(entry -> NormativeTableListItemResponse.from(entry, names))
+        .toList();
   }
 
   private List<NormativeTableResponse> summaries(List<NormativeTable> tables) {

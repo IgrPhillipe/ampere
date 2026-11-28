@@ -220,6 +220,8 @@ class NormativeTableHistoryIntegrationTest {
         .andExpect(jsonPath("$.data[0].status").value("PUBLISHED"))
         .andExpect(jsonPath("$.data[0].revisionCount").value(2))
         .andExpect(jsonPath("$.data[0].pendingRevision").doesNotExist())
+        .andExpect(jsonPath("$.data[0].rows").doesNotExist())
+        .andExpect(jsonPath("$.data[0].table").doesNotExist())
         .andExpect(jsonPath("$.data[1].status").value("DRAFT"))
         .andExpect(jsonPath("$.data[1].revisionCount").value(1));
     mockMvc
