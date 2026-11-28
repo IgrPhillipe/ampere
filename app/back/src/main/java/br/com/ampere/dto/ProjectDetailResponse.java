@@ -81,11 +81,15 @@ public record ProjectDetailResponse(
             description =
                 "Normas aplicáveis; após o primeiro envio, as revisões fixadas no cálculo enviado")
         List<StandardResponse> standards,
-    String applicableStandards,
     @Schema(
             description =
-                "Data em que as revisões das normas foram fixadas, no primeiro envio; nula antes"
-                    + " dele")
+                "As normas de standards numa linha, como \"DIS-NOR-053 REV 06 e DIS-NOR-030 REV"
+                    + " 07\"; após o primeiro envio, o par fixado no cálculo da versão 1")
+        String applicableStandards,
+    @Schema(
+            description =
+                "Data da versão 1, em que as revisões das normas foram fixadas; submittedAt"
+                    + " enquanto a versão 1 não está gravada; nula antes do primeiro envio")
         OffsetDateTime standardsFixedAt,
     List<DemandRuleResponse> demandRules,
     TechnicalResponsibleResponse technicalResponsible) {
