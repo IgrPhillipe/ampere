@@ -63,10 +63,7 @@ public class MemorialVerificationService {
   public record ProjectInfo(
       Long id, String name, String owner, String municipality, ProjectStatus status) {}
 
-  /**
-   * verified is null when nothing matches; signature is null except for an uploaded PDF; project is
-   * null when nothing matches or the user cannot open it.
-   */
+  /** Nulls: verified without a match, signature off an uploaded PDF, project if not openable. */
   public record Result(Verified verified, SignatureStatus signature, ProjectInfo project) {}
 
   /** A file found in issued_document, or only in the version tables that predate it. */
