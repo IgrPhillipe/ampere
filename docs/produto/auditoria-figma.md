@@ -2,6 +2,8 @@
 
 Comparação do front com o [Protótipo Hi-Fi](https://www.figma.com/design/tbMeH3sx9YwDVb6oz7bCBG/Prot%C3%B3tipo-HI-FI), feita em 08/11/2026 sobre a `main` (`2fbcc02d`).
 
+**Documento vivo:** quando uma divergência muda, a linha passa a descrever o estado atual, com a data da revisão.
+
 **Exceção decidida:** a mesa bege com a folha flutuante não é adotada. As telas seguem em página branca de largura total.
 
 **Regra:** o Figma é a fonte do estilo. O front se ajusta a ele, e o Figma não muda. Telas sem protótipo seguem o mesmo sistema, a partir do padrão mais próximo.
@@ -41,7 +43,7 @@ O [`design-system-front.md`](../tecnico/design-system-front.md) põe o site da N
 | 2 | Situação | Texto mono em versalete, sem cor | Pílula colorida (verde, vermelha, azul, amarela) | Alta | `badge.tsx`, `ProjectStatusBadge`, `DeadlineStatusBadge`, `UserRoleBadge`, `UserStatusBadge`, `NormativeTableStatusBadge` |
 | 3 | Linha que pede ação | Barra de 2 px na margem esquerda | Ícone circular vermelho ou amarelo, ou barra de 4 px vermelha | Alta | `AttentionIndicator`, `ActionRequiredList`, `DataTable` |
 | 4 | Vermelho | Não existe | Excluir, remover anexo, parecer da reprovação, erro de campo, toasts `richColors` | Alta | `button.tsx` (`destructive*`), `field.tsx`, `ReviewOpinion`, `SubmissionChecklistPanel`, `Providers.tsx` |
-| 5 | Campo de conclusão | Um por tela, `#00702E`, dentro da folha | Faixa de ponta a ponta, tile ativo em segundo verde, ausente na análise, no memorial e na correção, encostado nas bordas em Dados | Alta | Componente compartilhado para `FilterTiles`, `DashboardIndicators`, `ValidationPanel`, `TraceabilityPanel`, `ReworkPanel`, `SubmissionChecklistPanel`, `ProjectDataPage` |
+| 5 | Campo de conclusão | Um por tela, `#00702E`, dentro da folha | Faixa de ponta a ponta, tile ativo em segundo verde, ausente no memorial e na correção, encostado nas bordas em Dados. Na análise, a triagem automática é o campo da Visão Geral, no topo da coluna de apontamentos (28/11/2026) | Alta | Componente compartilhado para `FilterTiles`, `DashboardIndicators`, `ValidationPanel`, `TraceabilityPanel`, `ReworkPanel`, `SubmissionChecklistPanel`, `ProjectDataPage` |
 | 6 | Cabeçalho de página | Eyebrow em versalete, título 40 Medium, descrição em coluna à direita | Sem eyebrow, título 30 SemiBold, descrição embaixo | Média | `PageLayout` |
 | 7 | Título de seção | 19 Medium com fio de 1,5 px em tinta | 20 SemiBold com fio de 1 ou 2 px | Média | Novo `SectionHeading` |
 | 8 | Cabeçalho de tabela | Mono 10,5 em versalete, tom fraco, fio 1,5 px em tinta | Sans 12 SemiBold, fio 2 px verde, ícones de ordenação | Média | `components/ui/table.tsx`, `DataTable` |
@@ -70,7 +72,7 @@ O [`design-system-front.md`](../tecnico/design-system-front.md) põe o site da N
 
 | Tela | Principais divergências além dos padrões | Severidade |
 | :--- | :--- | :-: |
-| Cabeçalho do projeto | Breadcrumb, endereço e 8 a 10 métricas ocupam cerca de 330 px; o h1 é o nome do projeto e falta o par "ETAPA 0X" e nome da etapa; dois primários por tela (cabeçalho e rodapé) | Alta |
+| Cabeçalho do projeto | Resolvido em 28/11/2026: faixa de 2 a 5 células por papel e situação, com o resto em "Ver Detalhes"; a trilha nomeia a etapa ("Etapa 0X: nome") acima do nome; as ações do cabeçalho são links de texto e o primário fica no rodapé | Baixa |
 | Faixa de etapas | 7 abas sem índice, com ícones e pílula laranja; Figma tem 5 etapas com índice mono e fio de 2 px | Alta |
 | H2 Dados | `/projetos/novo` sem faixa de etapas nem ficha; campo da norma encostado nas bordas; contadores em sans | Alta |
 | H3 Unidades | "Calcular Demanda" liberado em contorno verde; coluna Fator mostra "AUTO" | Média |
@@ -85,7 +87,7 @@ O [`design-system-front.md`](../tecnico/design-system-front.md) põe o site da N
 | Tela | Principais divergências além dos padrões | Severidade |
 | :--- | :--- | :-: |
 | H6 Fila | 11 colunas: a tabela estoura a folha em 1440 px e corta o "Analisar"; 6 tiles clicáveis no lugar de 4 indicadores; prazo em pílula colorida | Alta |
-| H7 Análise | Sem campo de conclusão da triagem; abre na Visão Geral, não na Memória de Cálculo | Alta |
+| H7 Análise | Abre na Visão Geral, não na Memória de Cálculo, com as conferências do envio; a triagem automática é o campo de conclusão dela, no topo da coluna de apontamentos (28/11/2026) | Baixa |
 | H8 Histórico | O analista vê três colunas e a linha do tempo fica espremida; botão de ordenação verde | Alta |
 | H17 Usuários | Perfil e situação em pílulas coloridas; ações num menu ⋮ no lugar de links visíveis; senha temporária em diálogo, não em faixa | Alta |
 | Tabelas Normativas | Situação em pílulas; "Revisar" em botão verde; filtros em dropdowns | Alta |
