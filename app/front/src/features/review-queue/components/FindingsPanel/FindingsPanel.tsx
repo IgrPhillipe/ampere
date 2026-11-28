@@ -88,6 +88,7 @@ export const FindingsPanel = ({
 		project ? isReservation(finding, project) : false;
 
 	const [showsElsewhere, setShowsElsewhere] = useState(false);
+	const elsewhereOpen = showsElsewhere || editingElsewhere;
 	const [openedId, setOpenedId] = useState<string | null>(null);
 	const opened = findings?.find((finding) => finding.id === openedId);
 	const trigger = useRef<HTMLButtonElement>(null);
@@ -230,7 +231,8 @@ export const FindingsPanel = ({
 						<h3 id="outras-secoes-titulo">
 							<button
 								type="button"
-								aria-expanded={showsElsewhere || editingElsewhere}
+								aria-expanded={elsewhereOpen}
+								aria-controls="outras-secoes-lista"
 								onClick={() => setShowsElsewhere((shows) => !shows)}
 								className={cn(
 									subheading,
@@ -242,12 +244,14 @@ export const FindingsPanel = ({
 									aria-hidden="true"
 									className={cn(
 										"size-3.5 transition-transform",
-										showsElsewhere && "rotate-180",
+										elsewhereOpen && "rotate-180",
 									)}
 								/>
 							</button>
 						</h3>
-						{showsElsewhere || editingElsewhere ? renderList(elsewhere) : null}
+						<div id="outras-secoes-lista">
+							{elsewhereOpen ? renderList(elsewhere) : null}
+						</div>
 					</section>
 				) : null}
 			</>
