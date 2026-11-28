@@ -249,7 +249,9 @@ describe("ProjectReviewWorkspace", () => {
 			name: /A ART não traz a assinatura do responsável técnico/,
 		});
 
-		expect(trigger).toHaveAttribute("aria-expanded", "false");
+		// The trigger gives way to the form and hands it the focus, so it is no disclosure.
+		expect(trigger).not.toHaveAttribute("aria-expanded");
+		expect(trigger).not.toHaveAttribute("aria-controls");
 		expect(
 			row.compareDocumentPosition(trigger) & Node.DOCUMENT_POSITION_FOLLOWING,
 		).toBeTruthy();

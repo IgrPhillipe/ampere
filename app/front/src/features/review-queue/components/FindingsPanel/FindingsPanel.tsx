@@ -27,8 +27,6 @@ import {
 import { FindingForm } from "./FindingForm";
 import { COMPOSER_TRIGGER_ID, findingRowId } from "./finding-focus-ids";
 
-const composerId = "novo-apontamento";
-
 interface FindingsPanelProps extends FindingCardActions {
 	findings?: Finding[];
 	isLoading?: boolean;
@@ -233,8 +231,6 @@ export const FindingsPanel = ({
 					type="button"
 					variant="link"
 					className="h-auto self-start px-0"
-					aria-expanded={false}
-					aria-controls={composerId}
 					onClick={onStart}
 				>
 					<Plus aria-hidden="true" />
@@ -285,7 +281,6 @@ export const FindingsPanel = ({
 			{/* One place in the tree for both placements, so the history never remounts a draft. */}
 			{composer ? (
 				<div
-					id={composerId}
 					className={cn(
 						"flex flex-col",
 						placement === "side" ? "pt-4" : "pt-9.5 lg:pt-0",
