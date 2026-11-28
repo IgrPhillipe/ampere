@@ -165,8 +165,8 @@ O procedimento e as armadilhas conhecidas estão em
 e em `app/front/.migration/`.
 
 Já portados e prontos para uso: `avatar`, `badge`, `button`, `card`, `checkbox`,
-`dialog`, `dropdown-menu`, `field`, `input`, `label`, `popover`, `select`,
-`separator`, `sheet`, `skeleton`, `switch`, `table`, `tabs`, `textarea`.
+`dialog`, `dropdown-menu`, `field`, `input`, `label`, `popover`, `radio-group`,
+`select`, `separator`, `sheet`, `skeleton`, `switch`, `table`, `tabs`, `textarea`.
 
 As regras visuais, tokens e variantes estão em
 [`design-system-front.md`](design-system-front.md). Componentes de feature não
@@ -648,8 +648,8 @@ um item antes de a rota existir.
 > gera componentes **Radix**. Todo componente novo precisa ser portado.
 
 Já portados, prontos para importar: `avatar`, `badge`, `button`, `card`, `checkbox`,
-`dialog`, `dropdown-menu`, `field`, `input`, `label`, `popover`, `select`,
-`separator`, `sheet`, `skeleton`, `switch`, `table`, `tabs`, `textarea`.
+`dialog`, `dropdown-menu`, `field`, `input`, `label`, `popover`, `radio-group`,
+`select`, `separator`, `sheet`, `skeleton`, `switch`, `table`, `tabs`, `textarea`.
 
 Para um componente fora da lista:
 
