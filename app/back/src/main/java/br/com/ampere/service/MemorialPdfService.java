@@ -8,6 +8,7 @@ import br.com.ampere.domain.ConsumerUnitGroup;
 import br.com.ampere.domain.DemandContext;
 import br.com.ampere.domain.DemandStep;
 import br.com.ampere.domain.Finding;
+import br.com.ampere.domain.FixedStandards;
 import br.com.ampere.domain.Project;
 import br.com.ampere.domain.ProjectVersion;
 import br.com.ampere.domain.ProjectVersionMemorial;
@@ -46,7 +47,9 @@ import java.math.BigDecimal;
 import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.Locale;
+import java.util.Objects;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -243,28 +246,33 @@ public class MemorialPdfService {
     Document document = new Document(PageSize.A4, MARGIN, MARGIN, 56, BOTTOM_MARGIN);
     PdfWriter writer = PdfWriter.getInstance(document, output);
     writer.setPageEvent(new MemorialPageFrame(project.getProtocol(), stamp));
-    describe(document, writer, project, stamp);
+    // The screens show the pair the first version froze; the PDF prints the same one.
+    FixedStandards applied =
+        contexts.fixedStandards(project).orElseGet(() -> standardsOf(calculation));
+    String standards = label(applied);
+    describe(document, writer, project, stamp, standards);
     document.open();
 
-    addHeader(document, project, stamp);
-    addStamp(document, project, calculation, groups);
+    addHeader(document, project, stamp, standards);
+    addStamp(document, standards, calculation, groups);
     addIdentification(document, project, calculation);
     addConsumerUnits(document, groups, contexts.contextFor(project));
     addCalculationSteps(document, calculation);
     addDemandTotals(document, calculation);
-    addAppliedStandards(document, calculation, demandCalculationService.revisionsFixedAt(project));
+    addAppliedStandards(
+        document, applied, calculation, demandCalculationService.revisionsFixedAt(project));
     addReservations(document, project, reservations);
 
     document.close();
     return output.toByteArray();
   }
 
-  private static void describe(Document document, PdfWriter writer, Project project, Stamp stamp) {
+  private static void describe(
+      Document document, PdfWriter writer, Project project, Stamp stamp, String standards) {
     String protocol = project.getProtocol();
     String version = stamp == null ? "Prévia" : String.valueOf(stamp.version());
     User owner = project.getOwner();
     String designer = owner == null ? EMPTY : owner.getName();
-    String standards = standards(project);
 
     document.addTitle("Memorial de Cálculo de Demanda " + protocol);
     document.addAuthor(designer);
@@ -279,7 +287,7 @@ public class MemorialPdfService {
         .put(new PdfName("Standards"), new PdfString(standards, PdfString.TEXT_UNICODE));
   }
 
-  private static void addHeader(Document document, Project project, Stamp stamp) {
+  private static void addHeader(Document document, Project project, Stamp stamp, String standards) {
     Paragraph brand = new Paragraph("", BRAND_FONT);
     brand.add(spaced("AMPERE", BRAND_FONT, 1.5f));
     brand.add(new Chunk("   ", EYEBROW_FONT));
@@ -297,8 +305,7 @@ public class MemorialPdfService {
     Paragraph heading = new Paragraph("Memorial de Cálculo de Demanda", TITLE_FONT);
     heading.setLeading(0, 1.2f);
     title.addElement(heading);
-    Paragraph subtitle =
-        new Paragraph(standards(project) + ", " + project.getName(), SUBTITLE_FONT);
+    Paragraph subtitle = new Paragraph(standards + ", " + project.getName(), SUBTITLE_FONT);
     subtitle.setSpacingBefore(4);
     title.addElement(subtitle);
     title.setPaddingRight(16);
@@ -319,9 +326,12 @@ public class MemorialPdfService {
   }
 
   private static void addStamp(
-      Document document, Project project, Calculation calculation, List<ConsumerUnitGroup> groups) {
+      Document document,
+      String standards,
+      Calculation calculation,
+      List<ConsumerUnitGroup> groups) {
     PdfPTable stamp = table(new float[] {28, 24, 24, 24});
-    addStampCell(stamp, "Norma aplicada", standards(project), true);
+    addStampCell(stamp, "Norma aplicada", standards, true);
     addStampCell(stamp, "Unidades", units(groups), false);
     addStampCell(
         stamp, "Demanda prevista", decimal(calculation.getFinalTotalDemand()) + " kVA", false);
@@ -547,7 +557,10 @@ public class MemorialPdfService {
   }
 
   private static void addAppliedStandards(
-      Document document, Calculation calculation, OffsetDateTime revisionsFixedAt) {
+      Document document,
+      FixedStandards pair,
+      Calculation calculation,
+      OffsetDateTime revisionsFixedAt) {
     addSection(document, 5, "Normas Aplicadas");
     if (revisionsFixedAt != null) {
       document.add(
@@ -557,17 +570,15 @@ public class MemorialPdfService {
                   + "."));
     }
     PdfPTable fields = fields();
-    if (calculation.getMainStandard() != null) {
+    if (pair.mainStandard() != null) {
       addField(
-          fields,
-          "Norma principal",
-          standard(calculation.getMainStandard(), calculation.getMainStandardRevision()));
+          fields, "Norma principal", standard(pair.mainStandard(), pair.mainStandardRevision()));
     }
-    if (calculation.getSecondaryStandard() != null) {
+    if (pair.secondaryStandard() != null) {
       addField(
           fields,
           "Norma complementar",
-          standard(calculation.getSecondaryStandard(), calculation.getSecondaryStandardRevision()));
+          standard(pair.secondaryStandard(), pair.secondaryStandardRevision()));
     }
     document.add(fields);
 
@@ -718,10 +729,27 @@ public class MemorialPdfService {
     return chunk;
   }
 
-  private static String standards(Project project) {
+  /** Before the first version is saved, the pair the calculation recorded. */
+  private static FixedStandards standardsOf(Calculation calculation) {
+    return new FixedStandards(
+        null,
+        calculation.getMainStandard(),
+        calculation.getMainStandardRevision(),
+        calculation.getSecondaryStandard(),
+        calculation.getSecondaryStandardRevision());
+  }
+
+  private static String label(FixedStandards standards) {
     String names =
-        project.getStandards().stream()
-            .map(standard -> standard(standard.getName(), standard.getRevision()))
+        Stream.of(
+                standards.mainStandard() == null
+                    ? null
+                    : standard(standards.mainStandard(), standards.mainStandardRevision()),
+                standards.secondaryStandard() == null
+                    ? null
+                    : standard(
+                        standards.secondaryStandard(), standards.secondaryStandardRevision()))
+            .filter(Objects::nonNull)
             .collect(Collectors.joining(" e "));
     return names.isEmpty() ? EMPTY : names;
   }

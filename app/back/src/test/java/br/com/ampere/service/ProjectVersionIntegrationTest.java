@@ -369,6 +369,25 @@ class ProjectVersionIntegrationTest {
   }
 
   @Test
+  void theMemorialOfAResubmissionPrintsTheStandardsTheFirstSubmissionFixed() throws Exception {
+    Project project = submittedProject("2026-4064");
+    publishRevision("DIS-NOR-053", "REV 08");
+    resubmit(project, "Correção após a nova revisão.");
+    assertThat(latestCalculation(project).getMainStandardRevision()).isEqualTo("REV 08");
+
+    String memorial =
+        textOf(bytes(perform(get("/projects/" + project.getId() + "/versions/2/memorial"))));
+    // The consulted tables keep the revision the calculation recorded for each of them.
+    String beforeTheTables = memorial.substring(0, memorial.indexOf("IDENTIFICAÇÃO NORMA ITEM"));
+
+    assertThat(beforeTheTables)
+        .contains("DIS-NOR-053 REV 06 e DIS-NOR-030 REV 07, Residencial")
+        .contains("Revisões normativas fixadas na data do primeiro envio")
+        .contains("Norma principalDIS-NOR-053 REV 06")
+        .doesNotContain("REV 08");
+  }
+
+  @Test
   void aNewRevisionOutdatesAProjectAwaitingSubmissionAndTheSubmissionTakesIt() throws Exception {
     Project project = project("2026-4061", ProjectStatus.AWAITING_SUBMISSION);
     perform(post("/projects/" + project.getId() + "/calculations")).andExpect(status().isCreated());

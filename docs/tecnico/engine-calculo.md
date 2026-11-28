@@ -377,6 +377,8 @@ Fixar pelo ID cobre a publicação que cai entre o cálculo e o envio. `revision
 
 No detalhe do projeto (`GET /projects/{id}`), `standards` traz as normas aplicáveis vigentes antes do primeiro envio. Depois dele, traz o par de normas e revisões gravado no cálculo da versão 1, e `standardsFixedAt`, a data dessa versão. `standardsFixedAt` é nulo antes do primeiro envio. Enquanto a versão 1 não está gravada, `standards` segue com as normas vigentes e `standardsFixedAt` usa `Project.submittedAt`. A consulta lê só a data e o par de normas, sem carregar o cálculo nem o snapshot.
 
+O memorial em PDF usa o mesmo par (`ProjectDemandContexts.fixedStandards`) no título, no carimbo "Norma aplicada", nos metadados e em "Normas Aplicadas". O cálculo de um reenvio continua gravando a revisão vigente em `mainStandardRevision`, mas o memorial da versão 2 em diante imprime a revisão fixada na versão 1. Antes da versão 1 estar gravada, o PDF usa o par gravado no cálculo. A tabela "Tabelas normativas consultadas" mostra a revisão que o cálculo gravou para cada tabela, lida da norma no momento do cálculo.
+
 Na subida, `NormativeTableValidityMigration` preenche o `supersededAt` das revisões antigas com a próxima publicação do mesmo código. A operação é idempotente. Sem publicação posterior conhecida, o fim fica em branco e a revisão substituída não é escolhida. Cálculo antigo sem `normativeTableIds` é comparado pelas referências gravadas e pela data de publicação das tabelas atuais.
 
 A revisão da norma inteira (pendência 34) continua fora deste escopo.
