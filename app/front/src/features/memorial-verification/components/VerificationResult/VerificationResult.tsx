@@ -24,6 +24,8 @@ import {
 
 interface VerificationResultProps {
 	result: MemorialVerification;
+	/** A code only proves the registry entry; the file proves nothing changed. */
+	by: "code" | "file";
 	/** What was checked: the code typed or the file name. */
 	checked: string;
 	/** The file sent, shown beside the original when it is a PDF. */
@@ -55,6 +57,11 @@ const showsIssue = ({
 	approvedAt === null &&
 	(submittedAt === null ||
 		new Date(issuedAt).getTime() !== new Date(submittedAt).getTime());
+
+const AUTHENTIC = {
+	code: "Código registrado. Para atestar o arquivo, envie o PDF ou o XLSX.",
+	file: "O documento corresponde a um registro do AMPERE, sem nenhuma alteração.",
+} as const;
 
 const NOT_RECOGNIZED =
 	"O documento não corresponde a nenhum registro do AMPERE. Um arquivo alterado depois do download não passa na verificação; o código impresso continua levando ao documento original.";
@@ -198,6 +205,7 @@ const missingPreview = (result: MemorialVerification) => {
 /** The answer of the check: the documents in the main area, the status and project beside them. */
 export const VerificationResult = ({
 	result,
+	by,
 	checked,
 	file,
 }: VerificationResultProps) => {
@@ -289,9 +297,7 @@ export const VerificationResult = ({
 								: "Documento Não Reconhecido"}
 						</p>
 						<p className="text-sm text-muted-foreground">
-							{result.verified
-								? "O documento corresponde a um registro do AMPERE, sem nenhuma alteração."
-								: NOT_RECOGNIZED}
+							{result.verified ? AUTHENTIC[by] : NOT_RECOGNIZED}
 						</p>
 						{reason ? (
 							<p className="border-l-2 border-destructive bg-muted px-4 py-3 text-sm text-foreground">

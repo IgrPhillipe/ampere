@@ -133,6 +133,12 @@ describe("VerifyAuthenticityPage", () => {
 		expect(screen.getByText("2026-0481")).toBeInTheDocument();
 		expect(screen.getByText("22/08/2026 às 14:30")).toBeInTheDocument();
 		expect(screen.getByText("Código 7F3A-91C2-04BD-2E77")).toBeInTheDocument();
+		expect(
+			screen.getByText(
+				"Código registrado. Para atestar o arquivo, envie o PDF ou o XLSX.",
+			),
+		).toBeInTheDocument();
+		expect(screen.queryByText(/sem nenhuma alteração/)).not.toBeInTheDocument();
 	});
 
 	it("tells when an uploaded PDF matches no version", async () => {
@@ -170,6 +176,7 @@ describe("VerifyAuthenticityPage", () => {
 		expect(await screen.findByText("Documento Autêntico")).toBeInTheDocument();
 		expect(screen.getByText("Memorial do envio")).toBeInTheDocument();
 		expect(screen.getByText("Válida, feita pelo AMPERE")).toBeInTheDocument();
+		expect(screen.getByText(/sem nenhuma alteração/)).toBeInTheDocument();
 		expect(screen.queryByText("Emitido em")).not.toBeInTheDocument();
 	});
 

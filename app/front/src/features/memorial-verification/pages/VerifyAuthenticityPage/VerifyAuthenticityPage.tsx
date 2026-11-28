@@ -83,6 +83,7 @@ export const VerifyAuthenticityPage = ({
 			{result ? (
 				<VerificationResult
 					result={result.data}
+					by={result.input.by}
 					checked={checkedLabel(result.input)}
 					file={result.input.by === "file" ? result.input.file : undefined}
 				/>
