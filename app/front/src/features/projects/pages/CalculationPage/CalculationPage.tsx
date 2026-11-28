@@ -21,7 +21,6 @@ import {
 	AutomaticVerification,
 	CalculationSteps,
 	LoadComposition,
-	NormativeRevisionNotice,
 	StageFindingsNotice,
 	StepFooter,
 	StepLayout,
@@ -80,7 +79,6 @@ export const CalculationPage = ({ projectId }: CalculationPageProps) => {
 
 	return (
 		<div className="flex flex-1 flex-col">
-			<NormativeRevisionNotice fixedAt={result?.revisionsFixedAt} />
 			{outdated ? (
 				<div
 					role="status"
