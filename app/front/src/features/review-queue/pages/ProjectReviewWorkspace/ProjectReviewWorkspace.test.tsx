@@ -156,6 +156,7 @@ vi.mock("@services/calculation", async (importOriginal) => ({
 					},
 				],
 				totals: { finalKva: 76 },
+				warningsCount: 0,
 			},
 		}),
 }));
@@ -717,6 +718,17 @@ describe("ProjectReviewWorkspace", () => {
 		expect(cell.nextElementSibling?.nextElementSibling).toHaveTextContent(
 			"02 pendentes",
 		);
+	});
+
+	it.each([
+		["/projetos/$id", true],
+		["/projetos/$id/documentos", false],
+	])("shows the automatic triage only on the overview (%s)", (route, shown) => {
+		signInAs("reviewer");
+		state.activeRoute = route;
+		renderWorkspace();
+
+		expect(screen.queryByText("Triagem automática") !== null).toBe(shown);
 	});
 
 	it("starts a finding from an item of a section", () => {
