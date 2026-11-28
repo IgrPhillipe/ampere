@@ -37,6 +37,9 @@ const OUTCOME_MESSAGES = {
 interface FindingsPanelProps extends FindingCardActions {
 	findings?: Finding[];
 	isLoading?: boolean;
+	/** The list failed to load: a retry takes the skeleton's place. */
+	isError?: boolean;
+	onRetry?: () => void;
 	editable: boolean;
 	/** On an approved project, the unresolved findings are reservations. */
 	project?: Pick<ProjectDetail, "status">;
@@ -62,6 +65,8 @@ interface FindingsPanelProps extends FindingCardActions {
 export const FindingsPanel = ({
 	findings,
 	isLoading = false,
+	isError = false,
+	onRetry,
 	editable,
 	project,
 	editor,
@@ -188,78 +193,86 @@ export const FindingsPanel = ({
 	const subheading =
 		"font-mono text-2xs tracking-[0.11em] text-faint-foreground uppercase";
 
-	const list =
-		isLoading || !findings ? (
-			<div aria-busy="true" className="flex flex-col gap-3 pt-4">
-				<Skeleton className="h-5 w-40" />
-				<Skeleton className="h-16 w-full" />
-			</div>
-		) : (
-			<>
+	const list = isError ? (
+		<div className="flex flex-col items-start gap-3 border-b border-border py-4">
+			<p className="text-sm text-muted-foreground">
+				Não foi possível carregar os apontamentos.
+			</p>
+			<Button type="button" variant="outline" size="sm" onClick={onRetry}>
+				Tentar Novamente
+			</Button>
+		</div>
+	) : isLoading || !findings ? (
+		<div aria-busy="true" className="flex flex-col gap-3 pt-4">
+			<Skeleton className="h-5 w-40" />
+			<Skeleton className="h-16 w-full" />
+		</div>
+	) : (
+		<>
+			<section
+				aria-labelledby={currentStage ? "nesta-secao-titulo" : undefined}
+				className="flex flex-col pt-4"
+			>
+				{/* Read like "Outras Seções"; the focus lands here when the list empties. */}
+				{currentStage ? (
+					<h3
+						id="nesta-secao-titulo"
+						tabIndex={-1}
+						className={cn(subheading, "py-1.5 focus:outline-none")}
+					>
+						Nesta Seção {padCount(inSection.length)}
+					</h3>
+				) : null}
+				{inSection.length === 0 ? (
+					<p className="border-b border-border py-4 text-sm text-muted-foreground">
+						{currentStage
+							? "Nenhum apontamento nesta seção."
+							: "Nenhum apontamento registrado."}
+					</p>
+				) : (
+					renderList(
+						inSection,
+						currentStage ? "nesta-secao-titulo" : "apontamentos-titulo",
+					)
+				)}
+			</section>
+
+			{elsewhere.length > 0 ? (
 				<section
-					aria-labelledby={currentStage ? "nesta-secao-titulo" : undefined}
+					aria-labelledby="outras-secoes-titulo"
 					className="flex flex-col pt-4"
 				>
-					{/* Read like "Outras Seções"; the focus lands here when the list empties. */}
-					{currentStage ? (
-						<h3
-							id="nesta-secao-titulo"
-							tabIndex={-1}
-							className={cn(subheading, "py-1.5 focus:outline-none")}
+					<h3 id="outras-secoes-titulo">
+						<button
+							id="outras-secoes-botao"
+							type="button"
+							aria-expanded={elsewhereOpen}
+							aria-controls="outras-secoes-lista"
+							onClick={toggleElsewhere}
+							className={cn(
+								subheading,
+								"flex w-full items-center justify-between gap-3 py-1.5 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
+							)}
 						>
-							Nesta Seção {padCount(inSection.length)}
-						</h3>
-					) : null}
-					{inSection.length === 0 ? (
-						<p className="border-b border-border py-4 text-sm text-muted-foreground">
-							{currentStage
-								? "Nenhum apontamento nesta seção."
-								: "Nenhum apontamento registrado."}
-						</p>
-					) : (
-						renderList(
-							inSection,
-							currentStage ? "nesta-secao-titulo" : "apontamentos-titulo",
-						)
-					)}
-				</section>
-
-				{elsewhere.length > 0 ? (
-					<section
-						aria-labelledby="outras-secoes-titulo"
-						className="flex flex-col pt-4"
-					>
-						<h3 id="outras-secoes-titulo">
-							<button
-								id="outras-secoes-botao"
-								type="button"
-								aria-expanded={elsewhereOpen}
-								aria-controls="outras-secoes-lista"
-								onClick={toggleElsewhere}
+							Outras Seções {padCount(elsewhere.length)}
+							<ChevronDown
+								aria-hidden="true"
 								className={cn(
-									subheading,
-									"flex w-full items-center justify-between gap-3 py-1.5 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
+									"size-3.5 transition-transform",
+									elsewhereOpen && "rotate-180",
 								)}
-							>
-								Outras Seções {padCount(elsewhere.length)}
-								<ChevronDown
-									aria-hidden="true"
-									className={cn(
-										"size-3.5 transition-transform",
-										elsewhereOpen && "rotate-180",
-									)}
-								/>
-							</button>
-						</h3>
-						<div id="outras-secoes-lista">
-							{elsewhereOpen
-								? renderList(elsewhere, "outras-secoes-botao")
-								: null}
-						</div>
-					</section>
-				) : null}
-			</>
-		);
+							/>
+						</button>
+					</h3>
+					<div id="outras-secoes-lista">
+						{elsewhereOpen
+							? renderList(elsewhere, "outras-secoes-botao")
+							: null}
+					</div>
+				</section>
+			) : null}
+		</>
+	);
 
 	const composer =
 		editable && editor.mode !== "edit" ? (

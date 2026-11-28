@@ -210,7 +210,8 @@ export const ProjectReviewWorkspace = ({
 			metrics={[
 				{
 					label: "Apontamentos",
-					value: findings ? (
+					// Without the list the figure is unknown, and the column offers the retry.
+					value: findingsQuery.isError ? undefined : findings ? (
 						`${padCount(availability.blockingCount)} ${availability.blockingCount === 1 ? "bloqueante" : "bloqueantes"}`
 					) : (
 						<Skeleton className="h-5 w-24" />
@@ -266,6 +267,8 @@ export const ProjectReviewWorkspace = ({
 					}
 					findings={findings}
 					isLoading={findingsQuery.isPending}
+					isError={findingsQuery.isError}
+					onRetry={() => void findingsQuery.refetch()}
 					editable={actions.createFindings}
 					project={project}
 					editor={editor}

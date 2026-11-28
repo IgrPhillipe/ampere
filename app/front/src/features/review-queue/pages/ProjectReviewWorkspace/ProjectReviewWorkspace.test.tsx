@@ -24,6 +24,8 @@ const state = vi.hoisted(() => ({
 	reviewerId: "1" as string | null,
 	reviewerName: null as string | null,
 	openError: null as unknown,
+	findingsFailed: false,
+	refetchFindings: vi.fn(),
 	activeRoute: "/projetos/$id",
 	openReview: vi.fn(),
 	findings: [] as Finding[],
@@ -127,7 +129,15 @@ vi.mock("@services/project-review", async (importOriginal) => ({
 			error: state.openError,
 			mutate: state.openReview,
 		}),
-	useGetFindingList: () => loadedQuery({ data: state.findings }),
+	useGetFindingList: () =>
+		state.findingsFailed
+			? {
+					data: undefined,
+					isPending: false,
+					isError: true,
+					refetch: state.refetchFindings,
+				}
+			: loadedQuery({ data: state.findings }),
 	useCreateFinding: () => idleMutation({ mutate: state.createFinding }),
 	useUpdateFinding: () =>
 		idleMutation({
@@ -214,6 +224,8 @@ describe("ProjectReviewWorkspace", () => {
 		state.findings = [makeFinding({ status: "DRAFT", version: 1 })];
 		state.reviewerName = null;
 		state.openError = null;
+		state.findingsFailed = false;
+		state.refetchFindings.mockClear();
 		state.activeRoute = "/projetos/$id";
 	});
 
@@ -1026,6 +1038,24 @@ describe("ProjectReviewWorkspace", () => {
 
 		expect(value.querySelector('[data-slot="skeleton"]')).toBeInTheDocument();
 		expect(value).not.toHaveTextContent("...");
+	});
+
+	it("offers a retry instead of loading forever when the findings fail", () => {
+		signInAs("reviewer");
+		state.findingsFailed = true;
+		renderWorkspace();
+
+		expect(
+			screen.getByText("Apontamentos", { selector: "dt" }).nextElementSibling,
+		).toHaveTextContent("Não informado");
+		expect(
+			screen.getByText("Não foi possível carregar os apontamentos."),
+		).toBeVisible();
+		expect(document.querySelector("aside [aria-busy=true]")).toBeNull();
+
+		fireEvent.click(screen.getByRole("button", { name: "Tentar Novamente" }));
+
+		expect(state.refetchFindings).toHaveBeenCalled();
 	});
 
 	it("counts the blocking and pending findings in the strip", () => {
