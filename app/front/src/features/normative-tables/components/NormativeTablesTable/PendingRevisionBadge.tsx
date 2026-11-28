@@ -1,5 +1,10 @@
 import { Badge } from "@components/ui/badge";
 
+import {
+	pendingRevisionBadgeVariant,
+	pendingRevisionLabel,
+} from "../../constants";
+
 export const PendingRevisionBadge = () => (
-	<Badge variant="warning">Revisão Pendente</Badge>
+	<Badge variant={pendingRevisionBadgeVariant}>{pendingRevisionLabel}</Badge>
 );

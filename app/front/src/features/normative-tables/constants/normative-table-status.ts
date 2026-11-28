@@ -11,3 +11,7 @@ export const normativeTableStatusBadgeVariants = {
 	PUBLISHED: "success",
 	SUPERSEDED: "neutral",
 } as const satisfies Record<NormativeTableStatus, string>;
+
+export const pendingRevisionLabel = "Revisão Pendente";
+
+export const pendingRevisionBadgeVariant = "warning";
