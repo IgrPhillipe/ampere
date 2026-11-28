@@ -114,7 +114,12 @@ vi.mock("@services/project-review", async (importOriginal) => ({
 	useGetFindingList: () =>
 		loadedQuery({ data: [makeFinding({ status: "DRAFT", version: 1 })] }),
 	useCreateFinding: () => idleMutation({ mutate: state.createFinding }),
-	useUpdateFinding: () => idleMutation(),
+	useUpdateFinding: () =>
+		idleMutation({
+			mutate: vi.fn((_: unknown, options?: { onSuccess?: () => void }) =>
+				options?.onSuccess?.(),
+			),
+		}),
 	useDeleteFinding: () => idleMutation(),
 	useResolveFinding: () => idleMutation(),
 	useDecideProjectReview: () => idleMutation(),
@@ -483,6 +488,19 @@ describe("ProjectReviewWorkspace", () => {
 		);
 
 		fireEvent.click(screen.getByRole("button", { name: "Cancelar" }));
+
+		await waitFor(() =>
+			expect(screen.getByRole("button", { name: "Editar" })).toHaveFocus(),
+		);
+	});
+
+	it("gives the focus back to the row after saving an edit", async () => {
+		signInAs("reviewer");
+		renderWorkspace();
+		fireEvent.click(screen.getByRole("button", { name: "Editar" }));
+		fireEvent.click(screen.getByRole("radio", { name: "Ajuste" }));
+
+		fireEvent.click(screen.getByRole("button", { name: "Salvar Apontamento" }));
 
 		await waitFor(() =>
 			expect(screen.getByRole("button", { name: "Editar" })).toHaveFocus(),

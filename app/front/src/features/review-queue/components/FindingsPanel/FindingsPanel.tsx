@@ -114,6 +114,14 @@ export const FindingsPanel = ({
 		row.focus();
 	}, [createdId, findings]);
 
+	const submit = (values: FindingFormValues) => {
+		// A saved edit closes the form; focus goes back to the row it came from.
+		if (editor.mode === "edit") {
+			returnFocus.current = `${rowId({ id: editor.findingId })}-editar`;
+		}
+		onSubmit(values);
+	};
+
 	const cancel = () => {
 		returnFocus.current =
 			editor.mode === "edit"
@@ -148,7 +156,7 @@ export const FindingsPanel = ({
 					referenceOptions={referenceOptions}
 					isPending={isSaving}
 					autoFocus={autoFocusForm}
-					onSubmit={onSubmit}
+					onSubmit={submit}
 					onCancel={cancel}
 				/>
 			</section>
