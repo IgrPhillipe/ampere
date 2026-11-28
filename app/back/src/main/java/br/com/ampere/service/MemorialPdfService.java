@@ -22,7 +22,6 @@ import br.com.ampere.security.PdfSigner;
 import br.com.ampere.utils.BrazilianDateFormat;
 import br.com.ampere.utils.BrazilianNumberFormat;
 import br.com.ampere.utils.MemorialFingerprint;
-import br.com.ampere.utils.QrCode;
 import br.com.ampere.utils.Timestamps;
 import com.google.zxing.common.BitMatrix;
 import com.lowagie.text.Chunk;
@@ -856,7 +855,7 @@ public class MemorialPdfService {
 
     /** Drawn as vector modules, with a link over it for whoever reads the PDF on screen. */
     private static void qrCode(PdfContentByte canvas, Rectangle page, String url) {
-      BitMatrix modules = QrCode.modules(url);
+      BitMatrix modules = MemorialQrCode.modules(url);
       float module = QR_SIZE / modules.getWidth();
       float left = page.getWidth() - MARGIN - QR_SIZE;
       float bottom = 12;
