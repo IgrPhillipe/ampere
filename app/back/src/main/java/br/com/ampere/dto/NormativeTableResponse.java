@@ -5,6 +5,7 @@ import br.com.ampere.domain.NormativeTableCode;
 import br.com.ampere.domain.NormativeTableStatus;
 import br.com.ampere.service.PersonNames;
 import com.fasterxml.jackson.annotation.JsonInclude;
+import io.swagger.v3.oas.annotations.media.Schema;
 import java.time.OffsetDateTime;
 import java.util.List;
 
@@ -27,7 +28,8 @@ public record NormativeTableResponse(
     String verifiedBy,
     String verifiedByName,
     OffsetDateTime verifiedAt,
-    OffsetDateTime supersededAt,
+    @Schema(description = "Aprovação da revisão que a substituiu; só na substituída")
+        OffsetDateTime supersededAt,
     List<NormativeTableRowResponse> rows) {
 
   public static NormativeTableResponse summary(NormativeTable table, PersonNames names) {

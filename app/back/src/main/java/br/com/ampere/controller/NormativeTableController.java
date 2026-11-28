@@ -82,8 +82,8 @@ public class NormativeTableController {
   @Operation(
       operationId = "listNormativeTables",
       summary =
-          "Lista uma linha por tabela, com a revisão vigente ou, sem ela, a aguardando revisão,"
-              + " filtradas e ordenadas")
+          "Lista uma linha por tabela, com a vigente ou, sem ela, o rascunho; com filtro ou"
+              + " busca, a linha mostra a revisão que casa, mesmo a substituída ou o rascunho")
   @ApiResponses({
     @io.swagger.v3.oas.annotations.responses.ApiResponse(
         responseCode = "200",
@@ -96,7 +96,10 @@ public class NormativeTableController {
       @Parameter(description = "Termo buscado na identificação, no título, no item ou na norma")
           @RequestParam(required = false)
           String search,
-      @Parameter(description = "Situações usadas para filtrar as tabelas; repita o parâmetro")
+      @Parameter(
+              description =
+                  "Situações das revisões; repita o parâmetro. A tabela entra pela revisão que"
+                      + " casa, e a linha mostra essa revisão")
           @RequestParam(name = "status", required = false)
           List<NormativeTableStatus> statuses,
       @Parameter(description = "Coluna usada na ordenação (code, registeredAt, verifiedAt)")
