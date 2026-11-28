@@ -276,6 +276,17 @@ describe("ProjectReviewWorkspace", () => {
 		expect(screen.getByText(/A ART não traz a assinatura/)).toBeVisible();
 	});
 
+	it("words the empty list for a screen without a section", () => {
+		signInAs("reviewer");
+		state.findings = [];
+		renderWorkspace();
+
+		expect(screen.getByText("Nenhum apontamento registrado.")).toBeVisible();
+		expect(
+			screen.queryByText("Nenhum apontamento nesta seção."),
+		).not.toBeInTheDocument();
+	});
+
 	it("keeps the list before the composer below the history", () => {
 		signInAs("reviewer");
 		state.activeRoute = "/projetos/$id/historico";

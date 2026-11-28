@@ -216,7 +216,9 @@ export const FindingsPanel = ({
 				<section aria-label="Nesta Seção" className="flex flex-col pt-4">
 					{inSection.length === 0 ? (
 						<p className="border-b border-border py-4 text-sm text-muted-foreground">
-							Nenhum apontamento nesta seção.
+							{currentStage
+								? "Nenhum apontamento nesta seção."
+								: "Nenhum apontamento registrado."}
 						</p>
 					) : (
 						renderList(inSection)
