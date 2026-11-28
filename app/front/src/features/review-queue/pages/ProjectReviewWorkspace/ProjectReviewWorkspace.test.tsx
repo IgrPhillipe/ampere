@@ -307,6 +307,29 @@ describe("ProjectReviewWorkspace", () => {
 		expect(others.querySelector("svg")).toHaveClass("rotate-180");
 	});
 
+	it("collapses the other sections during an edit without losing it", () => {
+		signInAs("reviewer");
+		const { rerender } = renderWorkspace();
+		fireEvent.click(
+			screen.getByRole("button", { name: "Editar apontamento 01" }),
+		);
+		fireEvent.change(description(), { target: { value: "Texto em edição." } });
+		state.activeRoute = "/projetos/$id/dados";
+		rerender(workspace());
+		const others = screen.getByRole("button", { name: /Outras Seções 01/ });
+
+		fireEvent.click(others);
+
+		expect(others).toHaveAttribute("aria-expanded", "false");
+		expect(
+			screen.queryByRole("textbox", { name: /^Descrição/ }),
+		).not.toBeInTheDocument();
+
+		fireEvent.click(others);
+
+		expect(description()).toHaveValue("Texto em edição.");
+	});
+
 	it("keeps the list before the composer below the history", () => {
 		signInAs("reviewer");
 		state.activeRoute = "/projetos/$id/historico";

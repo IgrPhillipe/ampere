@@ -25,12 +25,19 @@ export const useFindingFocus = ({
 	createdId,
 }: FindingFocusOptions) => {
 	const editingId = editor.mode === "edit" ? editor.findingId : undefined;
-	// A finding edited from another section keeps its list open.
 	const editingElsewhere = elsewhere.some(
 		(finding) => finding.id === editingId,
 	);
 
 	const [showsElsewhere, setShowsElsewhere] = useState(false);
+
+	// An edit that lands in another section opens that list once; it may then collapse, since the editor keeps the draft.
+	const [revealedEdit, setRevealedEdit] = useState<number>();
+	if (editingElsewhere && revealedEdit !== editor.key) {
+		setRevealedEdit(editor.key);
+		setShowsElsewhere(true);
+	}
+
 	const trigger = useRef<HTMLButtonElement>(null);
 	// Where focus returns once the composer closes: its trigger, or the edited row's Editar.
 	const returnFocus = useRef<string | null>(null);
@@ -70,8 +77,6 @@ export const useFindingFocus = ({
 
 	/** Call before the composer closes: an edit goes back to its row's Editar, a new finding to the trigger. */
 	const closeComposer = () => {
-		// A row edited from another section stays reachable once the form closes.
-		if (editingElsewhere) setShowsElsewhere(true);
 		returnFocus.current =
 			editor.mode === "edit"
 				? findingEditButtonId(editor.findingId)
@@ -79,7 +84,7 @@ export const useFindingFocus = ({
 	};
 
 	return {
-		elsewhereOpen: showsElsewhere || editingElsewhere,
+		elsewhereOpen: showsElsewhere,
 		toggleElsewhere: () => setShowsElsewhere((shows) => !shows),
 		trigger,
 		closeComposer,
