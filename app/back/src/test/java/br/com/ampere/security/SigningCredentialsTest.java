@@ -6,6 +6,8 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import java.io.ByteArrayOutputStream;
 import java.security.KeyStore;
 import java.security.cert.Certificate;
+import java.time.Duration;
+import java.time.Instant;
 import java.util.Base64;
 import org.junit.jupiter.api.Test;
 
@@ -28,6 +30,58 @@ class SigningCredentialsTest {
         .hasMessageContaining("SIGNING_KEYSTORE");
     assertThat(SigningCredentials.resolve(new SigningProperties(null, null), false).certificate())
         .isNotNull();
+  }
+
+  @Test
+  void productionRefusesAKeyThatDoesNotMatchTheCertificate() throws Exception {
+    SigningCredentials other = SigningCredentials.selfSigned("CN=Outro");
+    String mismatched = keystore(new SigningCredentials(other.key(), AMPERE.chain()), "senha");
+
+    assertThatThrownBy(
+            () -> SigningCredentials.resolve(new SigningProperties(mismatched, "senha"), true))
+        .isInstanceOf(IllegalStateException.class)
+        .hasMessageContaining("não corresponde ao certificado");
+  }
+
+  @Test
+  void productionRefusesAnExpiredCertificate() throws Exception {
+    Instant now = Instant.now();
+    String expired =
+        keystore(
+            SigningCredentials.selfSigned(
+                "CN=AMPERE", now.minus(Duration.ofDays(400)), now.minus(Duration.ofDays(1))),
+            "senha");
+
+    assertThatThrownBy(
+            () -> SigningCredentials.resolve(new SigningProperties(expired, "senha"), true))
+        .isInstanceOf(IllegalStateException.class)
+        .hasMessageContaining("venceu");
+  }
+
+  @Test
+  void productionRefusesACertificateNotYetInForce() throws Exception {
+    Instant now = Instant.now();
+    String early =
+        keystore(
+            SigningCredentials.selfSigned(
+                "CN=AMPERE", now.plus(Duration.ofDays(1)), now.plus(Duration.ofDays(400))),
+            "senha");
+
+    assertThatThrownBy(
+            () -> SigningCredentials.resolve(new SigningProperties(early, "senha"), true))
+        .isInstanceOf(IllegalStateException.class)
+        .hasMessageContaining("só vale a partir");
+  }
+
+  @Test
+  void outsideProductionABrokenKeystoreOnlyWarns() throws Exception {
+    SigningCredentials other = SigningCredentials.selfSigned("CN=Outro");
+    String mismatched = keystore(new SigningCredentials(other.key(), AMPERE.chain()), "senha");
+
+    assertThat(
+            SigningCredentials.resolve(new SigningProperties(mismatched, "senha"), false)
+                .certificateSha256())
+        .isEqualTo(AMPERE.certificateSha256());
   }
 
   static String keystore(SigningCredentials credentials, String password) throws Exception {

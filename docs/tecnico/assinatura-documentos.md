@@ -69,6 +69,8 @@ A resposta traz também `documentType` e `issuedAt`. Sem correspondência, `veri
 | `SIGNING_KEYSTORE_PASSWORD` | Senha do PKCS12 |
 | `FRONT_URL` | Origem do front, base do link e do QR code. Obrigatória no profile `prod`, em `https` e fora de `localhost`: o link fica para sempre dentro do PDF assinado |
 
+Ao subir, a API assina um texto de teste com a chave do `SIGNING_KEYSTORE`, confere a assinatura com o certificado e confere a validade dele. Chave que não corresponde ao certificado, certificado vencido ou ainda não válido impedem a subida no profile `prod`; fora dele, a API registra um aviso no log e sobe.
+
 Fora de `prod`, sem `FRONT_URL`, os links apontam para `http://localhost:5173`; sem `SIGNING_KEYSTORE`, a API gera um certificado efêmero (`CN=AMPERE (desenvolvimento)`) a cada subida e registra um aviso no log. Os testes usam esse caminho. Nenhuma chave real fica no repositório.
 
 Gerar o PKCS12 de produção (validade de 5 anos):

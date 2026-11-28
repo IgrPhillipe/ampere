@@ -4,13 +4,17 @@ import br.com.ampere.utils.MemorialFingerprint;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.math.BigInteger;
+import java.nio.charset.StandardCharsets;
 import java.security.GeneralSecurityException;
 import java.security.KeyPair;
 import java.security.KeyPairGenerator;
 import java.security.KeyStore;
 import java.security.PrivateKey;
+import java.security.Signature;
 import java.security.cert.Certificate;
 import java.security.cert.CertificateEncodingException;
+import java.security.cert.CertificateExpiredException;
+import java.security.cert.CertificateNotYetValidException;
 import java.security.cert.X509Certificate;
 import java.time.Duration;
 import java.time.Instant;
@@ -36,6 +40,8 @@ public record SigningCredentials(PrivateKey key, List<X509Certificate> chain) {
   private static final Logger log = LoggerFactory.getLogger(SigningCredentials.class);
 
   static final String DEVELOPMENT_SUBJECT = "CN=AMPERE (desenvolvimento), O=AMPERE, C=BR";
+
+  private static final byte[] PROBE = "AMPERE".getBytes(StandardCharsets.US_ASCII);
 
   public SigningCredentials {
     if (chain.isEmpty()) {
@@ -76,7 +82,57 @@ public record SigningCredentials(PrivateKey key, List<X509Certificate> chain) {
       return selfSigned(DEVELOPMENT_SUBJECT);
     }
 
-    return load(keystore, properties.password());
+    return checked(load(keystore, properties.password()), isProduction);
+  }
+
+  /** A probe signed with the key and checked with the certificate, which must be in force. */
+  static SigningCredentials checked(SigningCredentials credentials, boolean isProduction) {
+    String problem = credentials.problem(new Date());
+    if (problem == null) {
+      return credentials;
+    }
+    if (isProduction) {
+      throw new IllegalStateException(problem);
+    }
+    log.warn("{} Os documentos assinados nesta execução não serão aceitos.", problem);
+
+    return credentials;
+  }
+
+  private String problem(Date now) {
+    X509Certificate certificate = certificate();
+    try {
+      certificate.checkValidity(now);
+    } catch (CertificateExpiredException expired) {
+      return "O certificado de SIGNING_KEYSTORE venceu em " + certificate.getNotAfter() + ".";
+    } catch (CertificateNotYetValidException early) {
+      return "O certificado de SIGNING_KEYSTORE só vale a partir de "
+          + certificate.getNotBefore()
+          + ".";
+    }
+    try {
+      Signature signature = Signature.getInstance(signatureAlgorithm());
+      signature.initSign(key);
+      signature.update(PROBE);
+      byte[] signed = signature.sign();
+      signature.initVerify(certificate.getPublicKey());
+      signature.update(PROBE);
+      if (!signature.verify(signed)) {
+        return "A chave de SIGNING_KEYSTORE não corresponde ao certificado.";
+      }
+    } catch (GeneralSecurityException failure) {
+      return "A chave de SIGNING_KEYSTORE não assina com o certificado: " + failure.getMessage();
+    }
+
+    return null;
+  }
+
+  /** The JCA name of the signature the key makes. */
+  public String signatureAlgorithm() {
+    return switch (key.getAlgorithm()) {
+      case "EC" -> "SHA256withECDSA";
+      default -> "SHA256withRSA";
+    };
   }
 
   static SigningCredentials load(String base64, String password) {
@@ -102,18 +158,23 @@ public record SigningCredentials(PrivateKey key, List<X509Certificate> chain) {
 
   /** A fresh RSA key with a self-signed certificate, for development and tests. */
   public static SigningCredentials selfSigned(String subject) {
+    Instant now = Instant.now();
+
+    return selfSigned(subject, now.minus(Duration.ofDays(1)), now.plus(Duration.ofDays(3650)));
+  }
+
+  static SigningCredentials selfSigned(String subject, Instant notBefore, Instant notAfter) {
     try {
       KeyPairGenerator generator = KeyPairGenerator.getInstance("RSA");
       generator.initialize(2048);
       KeyPair pair = generator.generateKeyPair();
       X500Name name = new X500Name(subject);
-      Instant now = Instant.now();
       JcaX509v3CertificateBuilder builder =
           new JcaX509v3CertificateBuilder(
               name,
-              BigInteger.valueOf(now.toEpochMilli()),
-              Date.from(now.minus(Duration.ofDays(1))),
-              Date.from(now.plus(Duration.ofDays(3650))),
+              BigInteger.valueOf(System.nanoTime()),
+              Date.from(notBefore),
+              Date.from(notAfter),
               name,
               pair.getPublic());
       builder.addExtension(Extension.basicConstraints, true, new BasicConstraints(false));
