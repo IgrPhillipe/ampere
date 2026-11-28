@@ -33,18 +33,21 @@ public class MemorialVerificationService {
   private final ApprovalMemorialRepository approvalMemorialRepository;
   private final PdfSignatureVerifier signatureVerifier;
   private final TrustedCertificates trustedCertificates;
+  private final ProjectService projectService;
 
   public MemorialVerificationService(
       IssuedDocumentRepository issuedDocumentRepository,
       ProjectVersionRepository versionRepository,
       ApprovalMemorialRepository approvalMemorialRepository,
       PdfSignatureVerifier signatureVerifier,
-      TrustedCertificates trustedCertificates) {
+      TrustedCertificates trustedCertificates,
+      ProjectService projectService) {
     this.issuedDocumentRepository = issuedDocumentRepository;
     this.versionRepository = versionRepository;
     this.approvalMemorialRepository = approvalMemorialRepository;
     this.signatureVerifier = signatureVerifier;
     this.trustedCertificates = trustedCertificates;
+    this.projectService = projectService;
   }
 
   /** version is null for an unsubmitted calculation; approvedAt only for an approval memorial. */
@@ -121,11 +124,10 @@ public class MemorialVerificationService {
     return result(verified, signature, user);
   }
 
-  private static Result result(
-      Verified verified, SignatureStatus signature, AuthenticatedUser user) {
+  private Result result(Verified verified, SignatureStatus signature, AuthenticatedUser user) {
     Project project = verified == null ? null : verified.project();
     ProjectInfo info =
-        project == null || !ProjectService.isVisibleTo(project, user)
+        project == null || !projectService.canOpen(project, user)
             ? null
             : new ProjectInfo(
                 project.getId(),

@@ -13,7 +13,7 @@ class MemorialVerificationServiceTest {
   private static final AuthenticatedUser DESIGNER = AuthenticatedUser.of("7", "user");
 
   private final MemorialVerificationService service =
-      new MemorialVerificationService(null, null, null, null, null);
+      new MemorialVerificationService(null, null, null, null, null, null);
 
   @Test
   void refusesTheDesignerACodeCheck() {

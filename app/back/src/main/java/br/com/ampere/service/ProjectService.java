@@ -188,7 +188,7 @@ public class ProjectService {
   public Project findById(Long id, AuthenticatedUser user) {
     Project project =
         projectRepository.findDetailById(id).orElseThrow(() -> new NotFoundException(NOT_FOUND));
-    if (!isVisibleTo(project, user)) {
+    if (!canOpen(project, user)) {
       // Same answer as a missing id, so another owner's project is not revealed.
       throw new NotFoundException(NOT_FOUND);
     }
@@ -298,7 +298,8 @@ public class ProjectService {
     return findById(id, user);
   }
 
-  static boolean isVisibleTo(Project project, AuthenticatedUser user) {
+  /** The designer opens their own projects, the analyst the assigned ones, the admin all. */
+  public boolean canOpen(Project project, AuthenticatedUser user) {
     return switch (user.projectVisibility()) {
       case OWN -> project.isOwnedBy(user.id());
       case ASSIGNED -> project.wasSubmitted() && project.isAssignedTo(user.id());
