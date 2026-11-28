@@ -3,7 +3,12 @@ import { describe, expect, it } from "vitest";
 
 import { makeProjectDetail } from "@/test/fixtures/project-detail";
 
-import { type CellOptions, cellsOf, detailsOf } from "./project-strip";
+import {
+	type CellOptions,
+	cellsOf,
+	demandOf,
+	detailsOf,
+} from "./project-strip";
 
 const designer: CellOptions = {
 	reviewing: false,
@@ -67,6 +72,13 @@ describe("cellsOf", () => {
 		);
 
 		expect(protocol.value).toBe("2026-1004 v02");
+	});
+});
+
+describe("demandOf", () => {
+	it("words a project without a calculation", () => {
+		expect(demandOf({ demandKva: null })).toBe("Sem cálculo");
+		expect(demandOf({ demandKva: 61.2 })).toBe("61,2 kVA");
 	});
 });
 

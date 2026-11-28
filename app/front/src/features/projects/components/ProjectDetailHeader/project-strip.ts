@@ -31,6 +31,9 @@ export type StripFact = "sent" | "reviewer" | "demand" | "lastActivity";
 const dated = (label: string, value?: string | null) =>
 	value ? `${label} ${formatDate(value)}` : undefined;
 
+export const demandOf = (project: Pick<ProjectDetail, "demandKva">) =>
+	project.demandKva === null ? "Sem cálculo" : formatKva(project.demandKva, 1);
+
 const statusOfFrozenDeadline = (daysRemaining: number): DeadlineStatus => {
 	if (daysRemaining < 0) return "OVERDUE";
 	if (daysRemaining === 0) return "DUE_TODAY";
@@ -127,10 +130,7 @@ export const cellsOf = (
 			standards,
 			{
 				label: "Demanda aprovada",
-				value:
-					project.demandKva === null
-						? "Sem cálculo"
-						: formatKva(project.demandKva, 1),
+				value: demandOf(project),
 				covers: ["demand"],
 			},
 			...metrics,
@@ -168,10 +168,7 @@ export const detailsOf = (
 		},
 		{
 			label: "Demanda",
-			value:
-				project.demandKva === null
-					? "Sem cálculo"
-					: formatKva(project.demandKva, 1),
+			value: demandOf(project),
 			fact: "demand",
 		},
 	];
