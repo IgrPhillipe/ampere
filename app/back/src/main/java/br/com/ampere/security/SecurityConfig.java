@@ -43,6 +43,11 @@ public class SecurityConfig {
 
   private static final int VERIFICATIONS_PER_MINUTE = 20;
 
+  /** Each download registers a row in issued_document, so a GET loop must not grow it freely. */
+  private static final String CALCULATION_EXPORT_PATH = "/projects/*/calculation.xlsx";
+
+  private static final int CALCULATION_EXPORTS_PER_MINUTE = 10;
+
   private static final String ADMIN = UserRole.ADMIN.name();
 
   private static final String DESIGNER = UserRole.USER.name();
@@ -119,6 +124,15 @@ public class SecurityConfig {
                     .matcher(HttpMethod.POST, VERIFICATION_PATH),
                 VERIFICATIONS_PER_MINUTE,
                 ProblemDetailAuthenticationHandler.TOO_MANY_VERIFICATIONS_MESSAGE,
+                handler,
+                System::currentTimeMillis),
+            BearerTokenAuthenticationFilter.class)
+        .addFilterAfter(
+            new UserRateLimitFilter(
+                PathPatternRequestMatcher.withDefaults()
+                    .matcher(HttpMethod.GET, CALCULATION_EXPORT_PATH),
+                CALCULATION_EXPORTS_PER_MINUTE,
+                ProblemDetailAuthenticationHandler.TOO_MANY_EXPORTS_MESSAGE,
                 handler,
                 System::currentTimeMillis),
             BearerTokenAuthenticationFilter.class)

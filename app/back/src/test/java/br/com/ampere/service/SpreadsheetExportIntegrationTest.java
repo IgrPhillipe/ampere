@@ -387,6 +387,21 @@ class SpreadsheetExportIntegrationTest {
   }
 
   @Test
+  void limitsTheDownloadsOfEachUserAndRegistersNoRefusedOne() throws Exception {
+    Project project = calculated("2026-2004");
+    for (int downloaded = 0; downloaded < 10; downloaded++) {
+      xlsx(project);
+    }
+
+    as(DESIGNER, get(xlsxOf(project)))
+        .andExpect(status().isTooManyRequests())
+        .andExpect(header().exists("Retry-After"))
+        .andExpect(jsonPath("$.detail").value(containsString("Muitas exportações da planilha")));
+    assertThat(issuedDocumentRepository.count()).isEqualTo(10);
+    as(ADMIN, get(xlsxOf(project))).andExpect(status().isOk());
+  }
+
+  @Test
   void answersNotFoundWithoutACalculation() throws Exception {
     Project project = projectRepository.save(project("2026-2001"));
 

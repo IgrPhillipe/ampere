@@ -32,7 +32,7 @@ Os PDFs enviados pelo projetista (ART, diagrama, planta) e os CSVs de lista e fi
 
 ## Planilha XLSX
 
-Cada download gera uma cópia nova, com código aleatório e linha própria no registro. A aba "Autenticidade" traz protocolo, versão, data e autor da emissão, código e link de verificação; o rodapé de impressão de todas as abas repete protocolo, versão e código.
+Cada download gera uma cópia nova, com código aleatório e linha própria no registro. Para o registro não crescer sem limite a partir de um `GET`, cada usuário baixa até 10 planilhas por minuto; acima disso a API responde `429` com `Retry-After` e não registra nada. A aba "Autenticidade" traz protocolo, versão, data e autor da emissão, código e link de verificação; o rodapé de impressão de todas as abas repete protocolo, versão e código.
 
 A planilha não tem assinatura criptográfica: a garantia é o hash registrado. Salvar de novo no Excel muda os bytes, e a verificação pelo arquivo falha.
 

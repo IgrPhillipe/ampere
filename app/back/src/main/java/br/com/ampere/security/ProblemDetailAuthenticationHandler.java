@@ -24,6 +24,8 @@ public class ProblemDetailAuthenticationHandler
       "Troque a senha temporária para continuar.";
   static final String TOO_MANY_VERIFICATIONS_MESSAGE =
       "Muitas verificações em pouco tempo. Aguarde um minuto e tente novamente.";
+  static final String TOO_MANY_EXPORTS_MESSAGE =
+      "Muitas exportações da planilha em pouco tempo. Aguarde um minuto e tente novamente.";
 
   /** Lets the client tell this refusal from a missing permission and open the change. */
   static final String PASSWORD_CHANGE_REQUIRED_CODE = "PASSWORD_CHANGE_REQUIRED";
