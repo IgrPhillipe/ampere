@@ -8,6 +8,10 @@ interface VerifySearch {
 	codigo?: string;
 }
 
+/** The designer who scans the QR code lands on the panel with this notice. */
+const VERIFICATION_DENIED =
+	"A verificação de autenticidade dos documentos é feita pela Neoenergia.";
+
 const VerifyRoute = () => {
 	const { codigo } = Route.useSearch();
 
@@ -15,7 +19,9 @@ const VerifyRoute = () => {
 };
 
 export const Route = createFileRoute("/verificar-autenticidade")({
-	beforeLoad: requireRoles(ROLE_ACCESS.verification),
+	beforeLoad: requireRoles(ROLE_ACCESS.verification, {
+		deniedMessage: VERIFICATION_DENIED,
+	}),
 	validateSearch: (search: Record<string, unknown>): VerifySearch => ({
 		codigo: typeof search.codigo === "string" ? search.codigo : undefined,
 	}),

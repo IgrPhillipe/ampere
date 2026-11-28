@@ -4,9 +4,12 @@ import {
 	groupNavItemsByRole,
 } from "@components/layout/nav-items";
 import { type UserRole, useAuthStore } from "@features/shared";
-import { afterEach, describe, expect, it } from "vitest";
+import { toast } from "sonner";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { signInAs } from "@/test/fixtures/project-detail";
+
+vi.mock("sonner", () => ({ toast: { info: vi.fn() } }));
 
 import {
 	getRoleHomePath,
@@ -106,6 +109,31 @@ describe("redirectSignedIn", () => {
 		await expect(requireRoles(ROLE_ACCESS.users)()).rejects.toMatchObject({
 			options: { to: "/painel" },
 		});
+	});
+
+	it("tells the designer why a linked area sent them home", async () => {
+		signInAs("user");
+
+		await expect(
+			requireRoles(ROLE_ACCESS.verification, {
+				deniedMessage: "A verificação é feita pela Neoenergia.",
+			})(),
+		).rejects.toMatchObject({ options: { to: "/painel" } });
+		expect(toast.info).toHaveBeenCalledWith(
+			"A verificação é feita pela Neoenergia.",
+		);
+	});
+
+	it("says nothing to whoever the area is open to", async () => {
+		vi.mocked(toast.info).mockClear();
+		signInAs("reviewer");
+
+		await expect(
+			requireRoles(ROLE_ACCESS.verification, {
+				deniedMessage: "A verificação é feita pela Neoenergia.",
+			})(),
+		).resolves.toBeUndefined();
+		expect(toast.info).not.toHaveBeenCalled();
 	});
 
 	it("lets the visitor and the logout through", async () => {
