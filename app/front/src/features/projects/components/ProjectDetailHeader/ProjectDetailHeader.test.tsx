@@ -223,6 +223,26 @@ describe("ProjectDetailHeader", () => {
 		expect(detail("Dias suspensos")).toHaveTextContent("4 dias");
 	});
 
+	it("lets the analyst name give way on a narrow line", () => {
+		// jsdom has no layout: the classes stand in for the 1024px measurement.
+		render(
+			<ProjectDetailHeader
+				reviewing
+				metrics={[{ label: "Apontamentos", value: "01 bloqueante" }]}
+				project={makeProjectDetail({ reviewerName: "Alice Analista" })}
+			/>,
+		);
+
+		const cellOf = (label: string) =>
+			within(strip()).getByText(label).parentElement;
+
+		expect(cellOf("Analista")).toHaveClass("lg:shrink", "lg:min-w-24");
+		for (const label of ["Protocolo", "Prazo de retorno", "Normas aplicadas"]) {
+			expect(cellOf(label)).toHaveClass("flex-none");
+			expect(cellOf(label)).not.toHaveClass("lg:shrink");
+		}
+	});
+
 	it("names the details dialog", () => {
 		render(<ProjectDetailHeader project={makeProjectDetail()} />);
 
