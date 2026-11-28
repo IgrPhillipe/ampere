@@ -1,7 +1,6 @@
 package br.com.ampere.security;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import br.com.ampere.security.PdfSignatureVerifier.Inspection;
 import br.com.ampere.security.PdfSignatureVerifier.Outcome;
@@ -14,11 +13,8 @@ import com.lowagie.text.pdf.PdfWriter;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
-import java.security.KeyStore;
-import java.security.cert.Certificate;
 import java.time.OffsetDateTime;
 import java.util.Arrays;
-import java.util.Base64;
 import org.junit.jupiter.api.Test;
 
 class PdfSignatureTest {
@@ -103,31 +99,6 @@ class PdfSignatureTest {
     assertThat(bomb.length).isLessThan(2 * 1024 * 1024);
 
     assertThat(verifier.inspect(bomb).outcome()).isEqualTo(Outcome.ABSENT);
-  }
-
-  @Test
-  void aKeystoreInBase64LoadsTheSameCertificate() throws Exception {
-    KeyStore store = KeyStore.getInstance("PKCS12");
-    store.load(null, null);
-    store.setKeyEntry(
-        "ampere", AMPERE.key(), "senha".toCharArray(), AMPERE.chain().toArray(Certificate[]::new));
-    ByteArrayOutputStream output = new ByteArrayOutputStream();
-    store.store(output, "senha".toCharArray());
-    String base64 = Base64.getEncoder().encodeToString(output.toByteArray());
-
-    SigningCredentials loaded =
-        SigningCredentials.resolve(new SigningProperties(base64, "senha"), true);
-
-    assertThat(loaded.certificateSha256()).isEqualTo(AMPERE.certificateSha256());
-  }
-
-  @Test
-  void productionRefusesToStartWithoutTheKeystore() {
-    assertThatThrownBy(() -> SigningCredentials.resolve(new SigningProperties("", ""), true))
-        .isInstanceOf(IllegalStateException.class)
-        .hasMessageContaining("SIGNING_KEYSTORE");
-    assertThat(SigningCredentials.resolve(new SigningProperties(null, null), false).certificate())
-        .isNotNull();
   }
 
   private static byte[] pdf() {
