@@ -386,7 +386,10 @@ describe("NormativeTableHistory navigation", () => {
 		const currentValidity = within(validityField(currentRow));
 		const replacedValidity = within(validityField(replacedRow));
 
-		expect(currentValidity.getByText("Desde 15/11/2026")).toBeVisible();
+		expect(currentValidity.getByText("Desde 15/11/2026")).toHaveAttribute(
+			"datetime",
+			"2026-11-15T12:00:00Z",
+		);
 		expect(replacedValidity.getByText("10/07/2026 a 15/11/2026")).toBeVisible();
 	});
 
