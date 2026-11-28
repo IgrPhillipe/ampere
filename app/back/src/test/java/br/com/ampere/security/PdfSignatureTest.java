@@ -15,6 +15,8 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.time.OffsetDateTime;
 import java.util.Arrays;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import org.junit.jupiter.api.Test;
 
 class PdfSignatureTest {
@@ -94,11 +96,51 @@ class PdfSignatureTest {
   }
 
   @Test
+  void aSecondByteRangeMakesTheFileInvalidEvenWhenBothRangesHold() {
+    PdfSigner signer = new PdfSigner(AMPERE);
+    // Zero padded, so the copy in the reason keeps the length once it holds the real numbers.
+    byte[] probe = signer.sign(pdf(), NOW, byteRange(0, 0, 0));
+    long[] real = wholeRange(probe);
+    byte[] signed = signer.sign(pdf(), NOW, byteRange(real[0], real[1], real[2]));
+    assertThat(wholeRange(signed)).containsExactly(real);
+    assertThat(byteRanges(signed)).isGreaterThan(1);
+
+    assertThat(verifier.inspect(signed).outcome()).isEqualTo(Outcome.INVALID);
+  }
+
+  @Test
   void aCompressionBombIsReadWithoutExpandingIt() {
     byte[] bomb = FlateBomb.pdf(256);
     assertThat(bomb.length).isLessThan(2 * 1024 * 1024);
 
     assertThat(verifier.inspect(bomb).outcome()).isEqualTo(Outcome.ABSENT);
+  }
+
+  private static final Pattern BYTE_RANGE =
+      Pattern.compile("/ByteRange\\s*\\[\\s*0\\s+(\\d+)\\s+(\\d+)\\s+(\\d+)\\s*\\]");
+
+  private static String byteRange(long firstLength, long secondStart, long secondLength) {
+    return String.format(
+        "/ByteRange [0 %010d %010d %010d]", firstLength, secondStart, secondLength);
+  }
+
+  private static long[] wholeRange(byte[] signed) {
+    Matcher matcher = BYTE_RANGE.matcher(new String(signed, StandardCharsets.ISO_8859_1));
+    while (matcher.find()) {
+      long[] range = {
+        Long.parseLong(matcher.group(1)),
+        Long.parseLong(matcher.group(2)),
+        Long.parseLong(matcher.group(3))
+      };
+      if (range[1] + range[2] == signed.length) {
+        return range;
+      }
+    }
+    throw new AssertionError("Sem /ByteRange que cubra o arquivo.");
+  }
+
+  private static long byteRanges(byte[] signed) {
+    return BYTE_RANGE.matcher(new String(signed, StandardCharsets.ISO_8859_1)).results().count();
   }
 
   private static byte[] pdf() {

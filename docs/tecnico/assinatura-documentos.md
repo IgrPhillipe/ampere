@@ -48,14 +48,14 @@ A planilha não tem assinatura criptográfica: a garantia é o hash registrado. 
 
 A resposta traz o código do documento registrado e, para quem pode abrir o projeto (o administrador ou o analista atribuído), o projeto: id, nome, projetista, município e situação. O resultado toma o lugar do formulário: o PDF original na área principal, lido de `/versions/{number}/memorial` ou `/approval-memorial`, com o PDF enviado ao lado quando há um; na lateral, o resultado, o registro e o projeto com o link para ele. "Nova Verificação" volta ao formulário. A planilha original não é guardada, só o hash, então não há original para exibir.
 
-A assinatura é lida dos bytes crus: o `/ByteRange` precisa começar em 0, terminar no fim do arquivo e deixar de fora exatamente a string `/Contents`. Nenhum parser de PDF roda e nenhum stream é descomprimido, então um arquivo hostil (uma bomba de compressão, por exemplo) custa no máximo o próprio tamanho. Uma assinatura guardada dentro de um stream comprimido aparece como ausente.
+A assinatura é lida dos bytes crus: o arquivo tem um único `/ByteRange`, que precisa começar em 0, terminar no fim do arquivo e deixar de fora exatamente a string `/Contents`. Um segundo `/ByteRange` responde `INVALID` antes de qualquer conferência criptográfica, porque o memorial tem uma assinatura só. Nenhum parser de PDF roda e nenhum stream é descomprimido. O custo de um arquivo hostil (uma bomba de compressão ou milhares de cópias do dicionário de assinatura, por exemplo) fica em uma leitura linear dos bytes e no máximo uma conferência de CMS. Uma assinatura guardada dentro de um stream comprimido aparece como ausente.
 
 O campo `signature` da resposta, só no PDF enviado:
 
 | Valor | Quando |
 | :--- | :--- |
 | `VALID` | Íntegra e feita pelo AMPERE: o certificado atual ou um que já assinou um documento registrado, para valer depois de uma troca de chave |
-| `INVALID` | Bytes alterados depois da assinatura, atualização incremental acrescentada ou assinatura ilegível |
+| `INVALID` | Bytes alterados depois da assinatura, atualização incremental acrescentada, mais de um `/ByteRange` ou assinatura ilegível |
 | `UNTRUSTED` | Íntegra, mas feita com outro certificado |
 | `ABSENT` | Sem assinatura |
 

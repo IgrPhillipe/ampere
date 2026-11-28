@@ -5,10 +5,8 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.security.cert.CertificateException;
 import java.security.cert.X509Certificate;
-import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HexFormat;
-import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import org.bouncycastle.asn1.ASN1InputStream;
@@ -36,7 +34,7 @@ public class PdfSignatureVerifier {
   public enum Outcome {
     /** No signature dictionary in the file, as in the memorials issued before the signature. */
     ABSENT,
-    /** Signed, but the bytes changed after it, or the signature does not cover the whole file. */
+    /** Changed after the signature, not covering the whole file, or signed more than once. */
     INVALID,
     /** Intact, covering the whole file; the signer still needs to be checked. */
     INTACT
@@ -59,31 +57,19 @@ public class PdfSignatureVerifier {
   public Inspection inspect(byte[] pdf) {
     // ISO-8859-1 maps each byte to one char, so string offsets are file offsets.
     String text = new String(pdf, StandardCharsets.ISO_8859_1);
-    List<Range> ranges = new ArrayList<>();
     Matcher matcher = BYTE_RANGE.matcher(text);
-    while (matcher.find()) {
-      Range range = range(matcher, pdf.length);
-      if (range == null) {
-        return Inspection.of(Outcome.INVALID);
-      }
-      ranges.add(range);
-    }
-    if (ranges.isEmpty()) {
+    if (!matcher.find()) {
       return Inspection.of(Outcome.ABSENT);
     }
-
-    Inspection whole = Inspection.of(Outcome.INVALID);
-    for (Range range : ranges) {
-      Inspection inspection = check(pdf, text, range);
-      if (inspection.outcome() != Outcome.INTACT) {
-        return Inspection.of(Outcome.INVALID);
-      }
-      if (range.secondStart() + range.secondLength() == pdf.length) {
-        whole = inspection;
-      }
+    Range range = range(matcher, pdf.length);
+    // The memorial carries one signature: a second one is refused before any CMS is checked.
+    if (range == null
+        || matcher.find()
+        || range.secondStart() + range.secondLength() != pdf.length) {
+      return Inspection.of(Outcome.INVALID);
     }
 
-    return whole;
+    return check(pdf, text, range);
   }
 
   /** The two ranges around /Contents, or null when they do not frame a gap within the file. */
