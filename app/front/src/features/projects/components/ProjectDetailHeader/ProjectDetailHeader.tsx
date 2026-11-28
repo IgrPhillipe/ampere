@@ -30,7 +30,7 @@ const StripCellView = ({
 	shrinks = false,
 }: StripCell) => (
 	<div className={cn(cellClassName, shrinks && "lg:min-w-24 lg:shrink")}>
-		<dt className="truncate font-mono text-2xs tracking-[0.11em] whitespace-nowrap text-faint-foreground uppercase">
+		<dt className="truncate font-mono text-2xs tracking-[0.11em] text-faint-foreground uppercase">
 			{label}
 		</dt>
 		<dd
@@ -51,7 +51,7 @@ const StripCellView = ({
 		{caption ? (
 			<dd
 				title={plainText(caption)}
-				className="truncate font-mono text-2xs whitespace-nowrap text-faint-foreground"
+				className="truncate font-mono text-2xs text-faint-foreground"
 			>
 				<StripTextView text={caption} />
 			</dd>

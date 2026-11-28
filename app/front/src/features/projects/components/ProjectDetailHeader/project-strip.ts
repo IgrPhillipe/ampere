@@ -81,7 +81,7 @@ export interface CellOptions {
 	metrics: HeaderMetric[];
 }
 
-/** Four or five fixed cells per role and status; the rest waits in the details. */
+/** Two to five fixed cells per role and status; the rest waits in the details. */
 export const cellsOf = (
 	project: ProjectDetail,
 	{ reviewing, correcting, showReviewer, metrics }: CellOptions,

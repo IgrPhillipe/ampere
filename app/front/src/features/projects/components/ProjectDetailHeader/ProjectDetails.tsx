@@ -37,7 +37,7 @@ export const ProjectDetails = ({
 		<PopoverContent
 			align="end"
 			aria-label="Detalhes do projeto"
-			className="w-80 rounded-none p-5"
+			className="w-80 p-5"
 		>
 			<dl className="flex flex-col">
 				{detailsOf(project, reviewing, strip).map(({ label, value }) => (
