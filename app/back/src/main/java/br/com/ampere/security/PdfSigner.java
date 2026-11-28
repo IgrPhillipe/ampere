@@ -67,11 +67,6 @@ public class PdfSigner {
   }
 
   public byte[] sign(byte[] pdf, OffsetDateTime signedAt, String reason) {
-    return sign(pdf, signedAt, reason, credentials);
-  }
-
-  public static byte[] sign(
-      byte[] pdf, OffsetDateTime signedAt, String reason, SigningCredentials credentials) {
     try {
       PdfReader reader = new PdfReader(pdf);
       ByteArrayOutputStream output = new ByteArrayOutputStream();

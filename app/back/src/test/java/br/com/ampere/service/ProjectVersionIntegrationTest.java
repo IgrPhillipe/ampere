@@ -740,11 +740,8 @@ class ProjectVersionIntegrationTest {
   void aRegisteredPdfSignedWithAnotherCertificateIsRefused() throws Exception {
     Project project = draft("2026-4043");
     byte[] forged =
-        PdfSigner.sign(
-            preview(project),
-            Timestamps.now(),
-            "Memorial do envio",
-            SigningCredentials.selfSigned("CN=AMPERE"));
+        new PdfSigner(SigningCredentials.selfSigned("CN=AMPERE"))
+            .sign(preview(project), Timestamps.now(), "Memorial do envio");
     // A row forged in the database still needs the AMPERE signature on the file.
     register(project, forged, signer.certificateSha256());
 
@@ -758,7 +755,7 @@ class ProjectVersionIntegrationTest {
     Project project = draft("2026-4048");
     SigningCredentials previousKey = SigningCredentials.selfSigned("CN=AMPERE");
     byte[] signed =
-        PdfSigner.sign(preview(project), Timestamps.now(), "Memorial do envio", previousKey);
+        new PdfSigner(previousKey).sign(preview(project), Timestamps.now(), "Memorial do envio");
     register(project, signed, previousKey.certificateSha256());
 
     verifyFile(signed)

@@ -31,7 +31,7 @@ class PdfSignatureTest {
 
   @Test
   void aSignedPdfIsIntactAndNamesItsSigner() throws IOException {
-    byte[] signed = PdfSigner.sign(pdf(), NOW, "Emissão", AMPERE);
+    byte[] signed = new PdfSigner(AMPERE).sign(pdf(), NOW, "Emissão");
 
     Inspection inspection = verifier.inspect(signed);
     assertThat(inspection.outcome()).isEqualTo(Outcome.INTACT);
@@ -47,7 +47,7 @@ class PdfSignatureTest {
 
   @Test
   void aByteChangedAfterTheSignatureBreaksIt() {
-    byte[] signed = PdfSigner.sign(pdf(), NOW, "Emissão", AMPERE);
+    byte[] signed = new PdfSigner(AMPERE).sign(pdf(), NOW, "Emissão");
     String text = new String(signed, StandardCharsets.ISO_8859_1);
     int title = text.indexOf("Memorial de teste");
     assertThat(title).isPositive();
@@ -60,7 +60,7 @@ class PdfSignatureTest {
 
   @Test
   void contentAppendedAfterTheSignatureIsNotCovered() {
-    byte[] signed = PdfSigner.sign(pdf(), NOW, "Emissão", AMPERE);
+    byte[] signed = new PdfSigner(AMPERE).sign(pdf(), NOW, "Emissão");
     byte[] appended = Arrays.copyOf(signed, signed.length + 1);
     appended[signed.length] = '\n';
 
@@ -69,7 +69,7 @@ class PdfSignatureTest {
 
   @Test
   void anotherCertificateSignsIntactButIsNotTheAmpereOne() {
-    Inspection inspection = verifier.inspect(PdfSigner.sign(pdf(), NOW, "Emissão", OTHER));
+    Inspection inspection = verifier.inspect(new PdfSigner(OTHER).sign(pdf(), NOW, "Emissão"));
 
     assertThat(inspection.outcome()).isEqualTo(Outcome.INTACT);
     assertThat(inspection.signerSha256())
