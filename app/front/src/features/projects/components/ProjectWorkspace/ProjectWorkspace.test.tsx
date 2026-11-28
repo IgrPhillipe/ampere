@@ -204,9 +204,11 @@ describe("ProjectWorkspace", () => {
 		state.project = makeProjectDetail();
 		renderWorkspace();
 
+		// The strip already dates the submission.
 		expect(screen.getByRole("status")).toHaveTextContent(
-			"Enviado em 02/10/2026. Os dados ficam bloqueados até o parecer do analista.",
+			/^Os dados ficam bloqueados até o parecer do analista\.$/,
 		);
+		expect(screen.getAllByText(/Enviado em 02\/10\/2026/)).toHaveLength(1);
 	});
 
 	it("lets the owner send a complete draft from any section", () => {

@@ -3,7 +3,7 @@ import { EmptyState } from "@components/EmptyState";
 import { PageLayout } from "@components/layout";
 import { Button } from "@components/ui/button";
 import { Skeleton } from "@components/ui/skeleton";
-import { formatDate, type UserRole, useAuthStore } from "@features/shared";
+import { type UserRole, useAuthStore } from "@features/shared";
 import { getHttpStatus } from "@lib/api-error";
 import { cn } from "@lib/utils";
 import { useDeleteProject } from "@services/projects";
@@ -334,18 +334,8 @@ export const ProjectWorkspace = ({
 								aria-hidden="true"
 								className="size-4 shrink-0 text-faint-foreground"
 							/>
-							<span>
-								{project.submittedAt ? (
-									<>
-										Enviado em{" "}
-										<time dateTime={project.submittedAt}>
-											{formatDate(project.submittedAt)}
-										</time>
-										.{" "}
-									</>
-								) : null}
-								Os dados ficam bloqueados até o parecer do analista.
-							</span>
+							{/* The strip above already dates the submission. */}
+							<span>Os dados ficam bloqueados até o parecer do analista.</span>
 						</p>
 					) : null}
 					{notices}
