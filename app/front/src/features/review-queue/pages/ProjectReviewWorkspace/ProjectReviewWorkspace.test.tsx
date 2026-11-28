@@ -608,13 +608,16 @@ describe("ProjectReviewWorkspace", () => {
 		state.activeRoute = "/projetos/$id/unidades";
 		renderWorkspace();
 		fireEvent.click(screen.getByRole("button", { name: "Apontar Grupo" }));
+		const unlink = await screen.findByRole("button", {
+			name: "Remover vínculo",
+		});
+		unlink.focus();
+		expect(unlink).toHaveFocus();
 
-		fireEvent.click(
-			await screen.findByRole("button", { name: "Remover vínculo" }),
-		);
+		fireEvent.click(unlink);
 
 		expect(link()).toHaveTextContent("Vinculado a: Unidades Consumidoras");
-		expect(description()).toHaveFocus();
+		await waitFor(() => expect(description()).toHaveFocus());
 	});
 
 	it("moves the focus to the section when the link changes", async () => {
