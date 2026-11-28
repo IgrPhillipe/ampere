@@ -3,6 +3,7 @@ package br.com.ampere.service;
 import br.com.ampere.domain.BuildingType;
 import br.com.ampere.domain.Finding;
 import br.com.ampere.domain.FindingStatus;
+import br.com.ampere.domain.FixedRevisions;
 import br.com.ampere.domain.Project;
 import br.com.ampere.domain.ProjectStatus;
 import br.com.ampere.domain.ProjectVisibility;
@@ -68,6 +69,7 @@ public class ProjectService {
   private final UserRepository userRepository;
   private final ProjectCreation projectCreation;
   private final ApplicableStandards applicableStandards;
+  private final ProjectDemandContexts demandContexts;
 
   public ProjectService(
       ProjectRepository projectRepository,
@@ -78,7 +80,8 @@ public class ProjectService {
       ProjectEventRepository eventRepository,
       UserRepository userRepository,
       ProjectCreation projectCreation,
-      ApplicableStandards applicableStandards) {
+      ApplicableStandards applicableStandards,
+      ProjectDemandContexts demandContexts) {
     this.projectRepository = projectRepository;
     this.findingRepository = findingRepository;
     this.groupRepository = groupRepository;
@@ -88,6 +91,7 @@ public class ProjectService {
     this.userRepository = userRepository;
     this.projectCreation = projectCreation;
     this.applicableStandards = applicableStandards;
+    this.demandContexts = demandContexts;
   }
 
   @Transactional(readOnly = true)
@@ -197,6 +201,7 @@ public class ProjectService {
   ProjectSummary summarize(Project project) {
     Long projectId = project.getId();
     List<Long> projectIds = List.of(projectId);
+    FixedRevisions fixed = demandContexts.fixedRevisions(project);
 
     return new ProjectSummary(
         project,
@@ -204,7 +209,9 @@ public class ProjectService {
         groupRepository.unitsPerProject(projectIds).getOrDefault(projectId, 0L),
         latestDemands(projectIds).get(projectId),
         eventRepository.findLastOccurredAt(projectId),
-        project.reviewTimeline(LocalDate.now(Timestamps.ZONE), Timestamps.ZONE));
+        project.reviewTimeline(LocalDate.now(Timestamps.ZONE), Timestamps.ZONE),
+        fixed == null ? null : fixed.fixedAt(),
+        demandContexts.fixedCalculation(project).orElse(null));
   }
 
   public ProjectSummary create(

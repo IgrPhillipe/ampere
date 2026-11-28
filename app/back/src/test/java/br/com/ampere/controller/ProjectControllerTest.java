@@ -341,7 +341,7 @@ class ProjectControllerTest {
   void createsProjectAndAnswersCreated() throws Exception {
     ProjectService service = mock(ProjectService.class);
     when(service.create(any(), any(), any(), eq(DESIGNER)))
-        .thenReturn(new ProjectSummary(draft(), 0, 0, null, null, NO_TIMELINE));
+        .thenReturn(new ProjectSummary(draft(), 0, 0, null, null, NO_TIMELINE, null, null));
 
     mockMvc(service)
         .perform(post("/projects").contentType(MediaType.APPLICATION_JSON).content(validBody()))
@@ -359,7 +359,7 @@ class ProjectControllerTest {
   void passesTheOwnerIdOfTheBodyToTheService() throws Exception {
     ProjectService service = mock(ProjectService.class);
     when(service.create(any(), eq(5L), any(), eq(DESIGNER)))
-        .thenReturn(new ProjectSummary(draft(), 0, 0, null, null, NO_TIMELINE));
+        .thenReturn(new ProjectSummary(draft(), 0, 0, null, null, NO_TIMELINE, null, null));
 
     mockMvc(service)
         .perform(
@@ -373,7 +373,7 @@ class ProjectControllerTest {
   void passesTheReviewerIdOfTheBodyToTheService() throws Exception {
     ProjectService service = mock(ProjectService.class);
     when(service.create(any(), any(), eq(7L), eq(DESIGNER)))
-        .thenReturn(new ProjectSummary(draft(), 0, 0, null, null, NO_TIMELINE));
+        .thenReturn(new ProjectSummary(draft(), 0, 0, null, null, NO_TIMELINE, null, null));
 
     mockMvc(service)
         .perform(
@@ -443,7 +443,8 @@ class ProjectControllerTest {
     OffsetDateTime lastActivityAt = OffsetDateTime.parse("2026-10-16T14:20:00Z");
     when(service.detail(4L, DESIGNER))
         .thenReturn(
-            new ProjectSummary(project, 3, 8, new BigDecimal("61.2"), lastActivityAt, NO_TIMELINE));
+            new ProjectSummary(
+                project, 3, 8, new BigDecimal("61.2"), lastActivityAt, NO_TIMELINE, null, null));
 
     mockMvc(service)
         .perform(get("/projects/4"))

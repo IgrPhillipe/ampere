@@ -247,7 +247,8 @@ class ProjectServiceTest {
         mock(ProjectEventRepository.class),
         mock(UserRepository.class),
         creation,
-        mock(ApplicableStandards.class));
+        mock(ApplicableStandards.class),
+        mock(ProjectDemandContexts.class));
   }
 
   private static ProjectService service(
@@ -268,7 +269,8 @@ class ProjectServiceTest {
         mock(ProjectEventRepository.class),
         mock(UserRepository.class),
         mock(ProjectCreation.class),
-        mock(ApplicableStandards.class));
+        mock(ApplicableStandards.class),
+        mock(ProjectDemandContexts.class));
   }
 
   private static ProjectParameters parameters() {

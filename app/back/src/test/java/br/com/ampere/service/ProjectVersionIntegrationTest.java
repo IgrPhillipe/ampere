@@ -274,6 +274,52 @@ class ProjectVersionIntegrationTest {
   }
 
   @Test
+  void aDraftShowsTheLiveStandardsWithoutAFixedDate() throws Exception {
+    Project project = draft("2026-4062");
+    publishRevision("DIS-NOR-053", "REV 08");
+
+    perform(get("/projects/" + project.getId()))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.data.standards[0].name").value("DIS-NOR-053"))
+        .andExpect(jsonPath("$.data.standards[0].revision").value("REV 08"))
+        .andExpect(jsonPath("$.data.standards[1].name").value("DIS-NOR-030"))
+        .andExpect(
+            jsonPath("$.data.applicableStandards").value("DIS-NOR-053 REV 08 e DIS-NOR-030 REV 07"))
+        .andExpect(jsonPath("$.data.standardsFixedAt").value(nullValue()));
+  }
+
+  @Test
+  void aSubmittedProjectShowsTheStandardsItsRevisionsWereFixedWith() throws Exception {
+    Project project = submittedProject("2026-4063");
+    publishRevision("DIS-NOR-053", "REV 08");
+    resubmit(project, "Correção após a nova revisão.");
+
+    String body =
+        perform(get("/projects/" + project.getId()))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.data.standards", hasSize(2)))
+            .andExpect(jsonPath("$.data.standards[0].name").value("DIS-NOR-053"))
+            .andExpect(jsonPath("$.data.standards[0].revision").value("REV 06"))
+            .andExpect(jsonPath("$.data.standards[1].revision").value("REV 07"))
+            .andExpect(
+                jsonPath("$.data.applicableStandards")
+                    .value("DIS-NOR-053 REV 06 e DIS-NOR-030 REV 07"))
+            .andReturn()
+            .getResponse()
+            .getContentAsString();
+
+    assertThat(latestCalculation(project).getMainStandardRevision()).isEqualTo("REV 08");
+    assertThat(
+            OffsetDateTime.parse(
+                objectMapper.readTree(body).at("/data/standardsFixedAt").asString()))
+        .isAtSameInstantAs(
+            versionRepository
+                .findByProjectIdAndNumber(project.getId(), 1)
+                .orElseThrow()
+                .getSubmittedAt());
+  }
+
+  @Test
   void aNewRevisionOutdatesAProjectAwaitingSubmissionAndTheSubmissionTakesIt() throws Exception {
     Project project = project("2026-4061", ProjectStatus.AWAITING_SUBMISSION);
     perform(post("/projects/" + project.getId() + "/calculations")).andExpect(status().isCreated());
@@ -881,6 +927,13 @@ class ProjectVersionIntegrationTest {
             get(versionsOf(project) + "/1/documents/ART/file")
                 .header("Authorization", "Bearer " + other))
         .andExpect(status().isNotFound());
+  }
+
+  private void publishRevision(String name, String revision) {
+    Standard standard =
+        standards.stream().filter(each -> each.getName().equals(name)).findFirst().orElseThrow();
+    setField(standard, "revision", revision);
+    standardRepository.save(standard);
   }
 
   private Calculation latestCalculation(Project project) {
