@@ -387,8 +387,7 @@ describe("NormativeTableHistory navigation", () => {
 		const replacedValidity = within(validityField(replacedRow));
 
 		expect(currentValidity.getByText("Desde 15/11/2026")).toBeVisible();
-		expect(replacedValidity.getByText("10/07/2026")).toBeVisible();
-		expect(replacedValidity.getByText("até 15/11/2026")).toBeVisible();
+		expect(replacedValidity.getByText("10/07/2026 a 15/11/2026")).toBeVisible();
 	});
 
 	it("never shows a superseded revision missing its end date as in effect", () => {

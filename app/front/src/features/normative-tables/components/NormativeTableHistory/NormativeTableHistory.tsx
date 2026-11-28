@@ -30,8 +30,8 @@ const validityOf = ({ status, verifiedAt, supersededAt }: NormativeTable) => {
 	if (!verifiedAt) return { value: null, detail: null };
 	if (supersededAt)
 		return {
-			value: formatDate(verifiedAt),
-			detail: `até ${formatDate(supersededAt)}`,
+			value: `${formatDate(verifiedAt)} a ${formatDate(supersededAt)}`,
+			detail: null,
 		};
 
 	// A superseded revision without its end date would read as still in effect.
