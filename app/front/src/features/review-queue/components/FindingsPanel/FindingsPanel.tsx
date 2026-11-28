@@ -1,4 +1,3 @@
-import { ConclusionField } from "@components/ConclusionField";
 import { SectionHeading } from "@components/SectionHeading";
 import { Button } from "@components/ui/button";
 import { Skeleton } from "@components/ui/skeleton";
@@ -14,8 +13,9 @@ import { cn } from "@lib/utils";
 import type { Finding, FindingStage } from "@services/project-review";
 import type { ProjectDetail } from "@services/projects";
 import { ChevronDown, Plus } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { type ReactNode, useState } from "react";
 
+import { useFindingFocus } from "../../hooks/useFindingFocus";
 import type { FindingFormValues } from "../../schemas";
 import type { FindingEditor } from "../../types";
 import { isDraftFinding } from "../ReviewDecision/review-decision";
@@ -24,12 +24,8 @@ import {
 	FindingCard,
 	type FindingCardActions,
 } from "./FindingCard";
-import {
-	COMPOSER_TRIGGER_ID,
-	findingEditButtonId,
-	findingRowId,
-} from "./finding-focus-ids";
 import { FindingForm } from "./FindingForm";
+import { COMPOSER_TRIGGER_ID, findingRowId } from "./finding-focus-ids";
 
 const composerId = "novo-apontamento";
 
@@ -51,8 +47,8 @@ interface FindingsPanelProps extends FindingCardActions {
 	onSubmit: (values: FindingFormValues) => void;
 	onCancelEdit: () => void;
 	onDraftChange?: (values: Partial<FindingFormValues>) => void;
-	/** Warnings of the automatic checks; shown as the screen's conclusion when given. */
-	triageAlerts?: number;
+	/** The screen's conclusion above the list, such as the automatic triage. */
+	conclusion?: ReactNode;
 	/** `below` spreads the list and the composer side by side under the section. */
 	placement?: "side" | "below";
 	className?: string;
@@ -74,7 +70,7 @@ export const FindingsPanel = ({
 	onSubmit,
 	onCancelEdit,
 	onDraftChange,
-	triageAlerts,
+	conclusion,
 	placement = "side",
 	className,
 	...actions
@@ -86,67 +82,13 @@ export const FindingsPanel = ({
 		? (findings?.filter((finding) => finding.stage !== currentStage) ?? [])
 		: [];
 	const editingId = editor.mode === "edit" ? editor.findingId : undefined;
-	// A finding edited from another section keeps its list open.
-	const editingElsewhere = elsewhere.some(
-		(finding) => finding.id === editingId,
-	);
 	const reservationOf = (finding: Finding) =>
 		project ? isReservation(finding, project) : false;
 
-	const [showsElsewhere, setShowsElsewhere] = useState(false);
-	const elsewhereOpen = showsElsewhere || editingElsewhere;
+	const { elsewhereOpen, toggleElsewhere, trigger, closeComposer } =
+		useFindingFocus({ editor, findings, elsewhere, createdId });
 	const [openedId, setOpenedId] = useState<string | null>(null);
 	const opened = findings?.find((finding) => finding.id === openedId);
-	const trigger = useRef<HTMLButtonElement>(null);
-	// Where focus returns once the composer closes: its trigger, or the edited row's Editar.
-	const returnFocus = useRef<string | null>(null);
-
-	useEffect(() => {
-		if (editor.mode !== "idle" || !returnFocus.current) return;
-
-		const target = returnFocus.current;
-		returnFocus.current = null;
-		(document.getElementById(target) ?? trigger.current)?.focus();
-	}, [editor]);
-
-	// A finding registered for another section opens that list once, where it first shows up.
-	const [revealedId, setRevealedId] = useState<string>();
-	if (
-		createdId &&
-		revealedId !== createdId &&
-		findings?.some((finding) => finding.id === createdId)
-	) {
-		setRevealedId(createdId);
-		if (elsewhere.some((finding) => finding.id === createdId)) {
-			setShowsElsewhere(true);
-		}
-	}
-
-	const focusedCreated = useRef<string | undefined>(undefined);
-
-	useEffect(() => {
-		if (!createdId || focusedCreated.current === createdId) return;
-
-		const row = document.getElementById(findingRowId(createdId));
-		if (!row) return;
-
-		focusedCreated.current = createdId;
-		row.focus();
-	}, [createdId, findings]);
-
-	// A row edited from another section stays reachable once the form closes.
-	const keepEditedRowOpen = () => {
-		if (editingElsewhere) setShowsElsewhere(true);
-	};
-
-	// An edit goes back to its row's Editar; a new finding to the trigger until its row arrives.
-	const closeComposer = () => {
-		keepEditedRowOpen();
-		returnFocus.current =
-			editor.mode === "edit"
-				? findingEditButtonId(editor.findingId)
-				: COMPOSER_TRIGGER_ID;
-	};
 
 	const submit = (values: FindingFormValues) => {
 		closeComposer();
@@ -256,7 +198,7 @@ export const FindingsPanel = ({
 								type="button"
 								aria-expanded={elsewhereOpen}
 								aria-controls="outras-secoes-lista"
-								onClick={() => setShowsElsewhere((shows) => !shows)}
+								onClick={toggleElsewhere}
 								className={cn(
 									subheading,
 									"flex w-full items-center justify-between gap-3 py-1.5 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
@@ -313,18 +255,7 @@ export const FindingsPanel = ({
 				className,
 			)}
 		>
-			{triageAlerts !== undefined && placement === "side" ? (
-				<ConclusionField
-					label="Triagem automática"
-					value={padCount(triageAlerts)}
-					caption={
-						triageAlerts === 1
-							? "Alerta para conferência humana"
-							: "Alertas para conferência humana"
-					}
-					className="mb-9.5"
-				/>
-			) : null}
+			{conclusion ? <div className="mb-9.5">{conclusion}</div> : null}
 
 			<div className="flex flex-col">
 				<SectionHeading

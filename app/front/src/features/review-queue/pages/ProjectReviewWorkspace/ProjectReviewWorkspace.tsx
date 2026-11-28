@@ -1,3 +1,4 @@
+import { ConclusionField } from "@components/ConclusionField";
 import { Skeleton } from "@components/ui/skeleton";
 import {
 	buildFindingReferenceOptions,
@@ -234,10 +235,20 @@ export const ProjectReviewWorkspace = ({
 			aside={(section, placement) => (
 				<FindingsPanel
 					placement={placement}
-					triageAlerts={
-						TRIAGE_SECTIONS.includes(section)
-							? calculation?.warningsCount
-							: undefined
+					conclusion={
+						placement === "side" &&
+						TRIAGE_SECTIONS.includes(section) &&
+						calculation ? (
+							<ConclusionField
+								label="Triagem automática"
+								value={padCount(calculation.warningsCount)}
+								caption={
+									calculation.warningsCount === 1
+										? "Alerta para conferência humana"
+										: "Alertas para conferência humana"
+								}
+							/>
+						) : undefined
 					}
 					findings={findings}
 					isLoading={findingsQuery.isPending}
