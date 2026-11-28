@@ -6,4 +6,5 @@ export * from "./formatPercent";
 export * from "./formatPhone";
 export * from "./formatPlace";
 export * from "./formatPostalCode";
+export * from "./formatStandards";
 export * from "./toSearchParams";

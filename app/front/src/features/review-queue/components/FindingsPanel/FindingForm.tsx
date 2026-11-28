@@ -11,12 +11,13 @@ import {
 	findingStageLabels,
 } from "@features/projects";
 import { useZodForm } from "@features/shared";
-import type { FindingStage } from "@services/project-review";
-import { useEffect, useRef } from "react";
-import { useWatch } from "react-hook-form";
+import { cn } from "@lib/utils";
+import type { FindingSeverity, FindingStage } from "@services/project-review";
+import { X } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { Controller, useWatch } from "react-hook-form";
 
 import { type FindingFormValues, findingFormSchema } from "../../schemas";
-import type { FindingEditor } from "../../types";
 
 const EMPTY_VALUES: Partial<FindingFormValues> = {
 	reference: "",
@@ -26,8 +27,17 @@ const EMPTY_VALUES: Partial<FindingFormValues> = {
 
 const BLANK_STAGE = "" as FindingStage;
 
+const SEVERITIES = Object.entries(findingSeverityLabels) as [
+	FindingSeverity,
+	string,
+][];
+
 interface FindingFormProps {
-	editor: FindingEditor;
+	/** Values the form opens with: a shortcut's link or the finding being edited. */
+	values: Partial<FindingFormValues>;
+	isEditing: boolean;
+	/** A blank form moves with the open tab; a shortcut's or an edit's keeps its section. */
+	followsTab: boolean;
 	currentStage?: FindingStage;
 	referenceOptions: FindingReferenceOptions;
 	isPending: boolean;
@@ -37,7 +47,9 @@ interface FindingFormProps {
 }
 
 export const FindingForm = ({
-	editor,
+	values,
+	isEditing,
+	followsTab,
 	currentStage,
 	referenceOptions,
 	isPending,
@@ -48,16 +60,19 @@ export const FindingForm = ({
 	const form = useZodForm(findingFormSchema, {
 		...EMPTY_VALUES,
 		stage: currentStage,
-		...editor.values,
+		...values,
 	});
 	const stage = useWatch({ control: form.control, name: "stage" });
+	const reference = useWatch({ control: form.control, name: "reference" });
 	const description = useWatch({ control: form.control, name: "description" });
 	const referenceLabel = stage ? findingReferenceLabels[stage] : null;
 	const references = stage ? referenceOptions[stage] : {};
 	const hasReferences = Object.keys(references).length > 0;
-	const isEditing = editor.mode === "edit";
 	const previousStage = useRef(stage);
 	const syncedStage = useRef(currentStage);
+	// Opened without a section, the form starts on the selects.
+	const [changingLink, setChangingLink] = useState(!stage);
+	const showsLink = Boolean(stage) && !changingLink;
 
 	useEffect(() => {
 		if (autoFocus) form.setFocus("description");
@@ -72,48 +87,141 @@ export const FindingForm = ({
 
 	useEffect(() => {
 		if (syncedStage.current === currentStage) return;
-		if (isEditing || autoFocus || description.trim() !== "") return;
+		if (!followsTab || description.trim() !== "") return;
 
 		syncedStage.current = currentStage;
 		// An undefined value would fall back to the stage the field mounted with.
 		form.reset({ ...form.getValues(), stage: currentStage ?? BLANK_STAGE });
-	}, [autoFocus, currentStage, description, form, isEditing]);
+	}, [currentStage, description, followsTab, form]);
+
+	const link =
+		stage && reference && referenceLabel
+			? `${referenceLabel} ${references[reference] ?? reference}`
+			: stage
+				? findingStageLabels[stage]
+				: null;
 
 	return (
 		<form
 			noValidate
 			aria-label={isEditing ? "Editar apontamento" : "Novo apontamento"}
 			onSubmit={form.handleSubmit(onSubmit)}
+			onKeyDown={(event) => {
+				if (event.key !== "Escape" || event.defaultPrevented) return;
+				// An open select closes on its own Escape.
+				const target = event.target as HTMLElement;
+				if (
+					target.closest('[role="listbox"]') ||
+					target.getAttribute("aria-expanded") === "true"
+				)
+					return;
+
+				event.preventDefault();
+				onCancel();
+			}}
 			className="flex flex-col gap-4"
 		>
-			<div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-1">
-				<ControlledSelect
-					control={form.control}
-					name="severity"
-					label="Gravidade"
-					items={findingSeverityLabels}
-					required
-				/>
+			<Controller
+				control={form.control}
+				name="severity"
+				render={({ field, fieldState }) => (
+					<div className="flex flex-col gap-2">
+						<span
+							id="gravidade-titulo"
+							className="font-mono text-2xs tracking-[0.11em] text-faint-foreground uppercase"
+						>
+							Gravidade
+							<span aria-hidden="true" className="ml-0.5">
+								*
+							</span>
+						</span>
+						<div
+							role="radiogroup"
+							aria-labelledby="gravidade-titulo"
+							aria-required="true"
+							aria-invalid={Boolean(fieldState.error)}
+							className="grid grid-cols-2"
+						>
+							{SEVERITIES.map(([value, label], position) => {
+								const checked = field.value === value;
 
-				<ControlledSelect
-					control={form.control}
-					name="stage"
-					label="Seção"
-					items={findingStageLabels}
-					required
-				/>
-			</div>
+								return (
+									<button
+										key={value}
+										type="button"
+										role="radio"
+										aria-checked={checked}
+										ref={position === 0 ? field.ref : undefined}
+										onClick={() => field.onChange(value)}
+										className={cn(
+											"h-9 border border-border text-sm font-medium transition-colors focus-visible:z-10 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
+											position > 0 && "-ml-px",
+											checked
+												? "border-foreground bg-foreground text-background"
+												: "text-muted-foreground hover:text-foreground",
+										)}
+									>
+										{label}
+									</button>
+								);
+							})}
+						</div>
+						{fieldState.error ? (
+							<p role="alert" className="text-sm text-destructive">
+								{fieldState.error.message}
+							</p>
+						) : null}
+					</div>
+				)}
+			/>
 
-			{referenceLabel ? (
-				<ControlledSelect
-					control={form.control}
-					name="reference"
-					label={referenceLabel}
-					items={references}
-					placeholder={hasReferences ? "Seção inteira" : "Nada a vincular"}
-					disabled={!hasReferences}
-				/>
-			) : null}
+			{showsLink ? (
+				<div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
+					<span className="inline-flex min-w-0 items-center gap-1.5 border border-border py-1 pr-1.5 pl-2.5">
+						<span className="truncate">Vinculado a: {link}</span>
+						{reference ? (
+							<button
+								type="button"
+								aria-label="Remover vínculo"
+								onClick={() => form.setValue("reference", "")}
+								className="shrink-0 text-muted-foreground hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+							>
+								<X aria-hidden="true" className="size-3.5" />
+							</button>
+						) : null}
+					</span>
+					<Button
+						type="button"
+						variant="link"
+						size="sm"
+						className="h-auto px-0"
+						onClick={() => setChangingLink(true)}
+					>
+						Alterar
+					</Button>
+				</div>
+			) : (
+				<>
+					<ControlledSelect
+						control={form.control}
+						name="stage"
+						label="Seção"
+						items={findingStageLabels}
+						required
+					/>
+
+					{referenceLabel ? (
+						<ControlledSelect
+							control={form.control}
+							name="reference"
+							label={referenceLabel}
+							items={references}
+							placeholder={hasReferences ? "Seção inteira" : "Nada a vincular"}
+							disabled={!hasReferences}
+						/>
+					) : null}
+				</>
+			)}
 
 			<ControlledTextarea
 				control={form.control}
@@ -133,11 +241,9 @@ export const FindingForm = ({
 			/>
 
 			<div className="flex justify-end gap-2">
-				{isEditing || autoFocus ? (
-					<Button type="button" variant="ghost" onClick={onCancel}>
-						Cancelar
-					</Button>
-				) : null}
+				<Button type="button" variant="ghost" onClick={onCancel}>
+					Cancelar
+				</Button>
 
 				<Button type="submit" variant="outline" disabled={isPending}>
 					{isEditing ? "Salvar Apontamento" : "Registrar Apontamento"}

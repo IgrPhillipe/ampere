@@ -23,6 +23,7 @@ import {
 	ProjectSummary,
 	ResubmissionPanel,
 	ReviewOpinion,
+	SubmissionChecks,
 	useWorkspaceReviewing,
 } from "../../components";
 import {
@@ -164,6 +165,15 @@ export const ProjectOverviewPage = ({
 						project={project}
 						reservations={reservations}
 						referenceOptions={referenceOptions}
+					/>
+				) : null}
+
+				{reviewing ? (
+					<SubmissionChecks
+						projectId={projectId}
+						checklist={checklist}
+						validation={workspace.validation}
+						calculation={calculation}
 					/>
 				) : null}
 

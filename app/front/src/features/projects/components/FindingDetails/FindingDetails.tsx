@@ -208,6 +208,8 @@ interface FindingRowProps {
 	onOpen: (finding: Finding) => void;
 	/** Text links under the finding, outside the button that opens it. */
 	actions?: ReactNode;
+	/** Lets the list move focus to the row, as after registering it. */
+	id?: string;
 }
 
 /** One line per finding in a list; the details and the actions open in a dialog. */
@@ -220,8 +222,13 @@ export const FindingRow = ({
 	isSelected = false,
 	onOpen,
 	actions,
+	id,
 }: FindingRowProps) => (
-	<li className="flex gap-3 border-b border-border py-4">
+	<li
+		id={id}
+		tabIndex={id ? -1 : undefined}
+		className="flex gap-3 border-b border-border py-4 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
+	>
 		{index === undefined ? null : (
 			<span
 				aria-hidden="true"

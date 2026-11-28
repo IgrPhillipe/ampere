@@ -27,98 +27,110 @@ export interface FindingCardActions {
 	onResolve: (finding: Finding, resolution: FindingResolution) => void;
 }
 
-interface FindingCardProps extends FindingCardActions {
+interface FindingActionsProps extends FindingCardActions {
 	finding: Finding;
-	/** An adjustment the approval left unresolved: the designer does not answer it. */
-	reservation?: boolean;
-	referenceOptions: FindingReferenceOptions;
-	editable: boolean;
 	pendingId?: string;
 }
 
-export const FindingCard = ({
+/** The row's own actions: edit or delete a draft, accept or reopen what the designer answered. */
+export const FindingActions = ({
 	finding,
-	reservation = false,
-	referenceOptions,
-	editable,
 	pendingId,
 	onEdit,
 	onDelete,
 	onResolve,
-}: FindingCardProps) => {
-	const reference = describeFindingReference(finding, referenceOptions);
-	const isDraft = isDraftFinding(finding);
+}: FindingActionsProps) => {
 	const isPending = pendingId === finding.id;
+	const link = "h-auto px-0";
+
+	if (isDraftFinding(finding)) {
+		return (
+			<>
+				<Button
+					id={`apontamento-${finding.id}-editar`}
+					type="button"
+					variant="link"
+					size="sm"
+					className={link}
+					disabled={isPending}
+					onClick={() => onEdit(finding)}
+				>
+					Editar
+				</Button>
+				<Button
+					type="button"
+					variant="destructive-ghost"
+					size="sm"
+					className={link}
+					disabled={isPending}
+					onClick={() => onDelete(finding)}
+				>
+					Excluir
+				</Button>
+			</>
+		);
+	}
+
 	return (
-		<div className="flex flex-col gap-4">
-			<FindingSummary
-				finding={finding}
-				reference={reference}
-				showVersion={!isDraft}
-				reservation={reservation}
-			/>
-
-			<FindingAnswer
-				title="Resposta do Projetista"
-				text={finding.response}
-				fallback={
-					reservation
-						? "Ressalva da aprovação: o projetista não responde."
-						: (designerAnswers[finding.status] ?? undefined)
-				}
-				respondedAt={finding.respondedAt}
-			/>
-
-			{editable ? (
-				<div className="flex flex-wrap items-center justify-end gap-x-5 gap-y-2">
-					{isDraft ? (
-						<>
-							<Button
-								type="button"
-								variant="destructive-ghost"
-								className="h-auto px-0"
-								disabled={isPending}
-								onClick={() => onDelete(finding)}
-							>
-								Excluir
-							</Button>
-							<Button
-								type="button"
-								variant="link"
-								className="h-auto px-0"
-								disabled={isPending}
-								onClick={() => onEdit(finding)}
-							>
-								Editar
-							</Button>
-						</>
-					) : (
-						<>
-							{finding.status === "OPEN" ? null : (
-								<Button
-									type="button"
-									variant="link"
-									className="h-auto px-0"
-									disabled={isPending}
-									onClick={() => onResolve(finding, "REOPEN")}
-								>
-									Reabrir
-								</Button>
-							)}
-							{finding.status === "RESOLVED" ? null : (
-								<Button
-									type="button"
-									size="sm"
-									disabled={isPending}
-									onClick={() => onResolve(finding, "ACCEPT")}
-								>
-									{finding.respondedAt ? "Aceitar Correção" : "Aceitar"}
-								</Button>
-							)}
-						</>
-					)}
-				</div>
-			) : null}
-		</div>
+		<>
+			{finding.status === "RESOLVED" ? null : (
+				<Button
+					type="button"
+					variant="link"
+					size="sm"
+					className={link}
+					disabled={isPending}
+					onClick={() => onResolve(finding, "ACCEPT")}
+				>
+					{finding.respondedAt ? "Aceitar Correção" : "Aceitar"}
+				</Button>
+			)}
+			{finding.status === "OPEN" ? null : (
+				<Button
+					type="button"
+					variant="link"
+					size="sm"
+					className={link}
+					disabled={isPending}
+					onClick={() => onResolve(finding, "REOPEN")}
+				>
+					Reabrir
+				</Button>
+			)}
+		</>
 	);
 };
+
+interface FindingCardProps {
+	finding: Finding;
+	/** An adjustment the approval left unresolved: the designer does not answer it. */
+	reservation?: boolean;
+	referenceOptions: FindingReferenceOptions;
+}
+
+/** The whole finding with the designer's answer, for reading what the row cuts short. */
+export const FindingCard = ({
+	finding,
+	reservation = false,
+	referenceOptions,
+}: FindingCardProps) => (
+	<div className="flex flex-col gap-4">
+		<FindingSummary
+			finding={finding}
+			reference={describeFindingReference(finding, referenceOptions)}
+			showVersion={!isDraftFinding(finding)}
+			reservation={reservation}
+		/>
+
+		<FindingAnswer
+			title="Resposta do Projetista"
+			text={finding.response}
+			fallback={
+				reservation
+					? "Ressalva da aprovação: o projetista não responde."
+					: (designerAnswers[finding.status] ?? undefined)
+			}
+			respondedAt={finding.respondedAt}
+		/>
+	</div>
+);

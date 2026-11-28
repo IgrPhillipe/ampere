@@ -5,17 +5,19 @@ import { toFindingFormValues } from "../../components/FindingsPanel/finding-form
 import type { FindingFormValues } from "../../schemas";
 import type { FindingEditor } from "../../types";
 
-/** Which finding the side form holds; a new `key` remounts the form with fresh values. */
+/** Which finding the composer holds; idle keeps it collapsed, and a new `key` remounts it with fresh values. */
 export const useFindingEditor = () => {
-	const [editor, setEditor] = useState<FindingEditor>({
-		mode: "create",
-		key: 0,
-		values: {},
-	});
+	const [editor, setEditor] = useState<FindingEditor>({ mode: "idle", key: 0 });
 	const [autoFocus, setAutoFocus] = useState(false);
 
-	const start = (values: Partial<FindingFormValues>) => {
-		setEditor((current) => ({ mode: "create", key: current.key + 1, values }));
+	/** Opens the composer, filled in when a section's shortcut starts it. */
+	const start = (values?: Partial<FindingFormValues>) => {
+		setEditor((current) => ({
+			mode: "create",
+			key: current.key + 1,
+			values: values ?? {},
+			linked: values !== undefined,
+		}));
 		setAutoFocus(true);
 	};
 
@@ -30,11 +32,7 @@ export const useFindingEditor = () => {
 	};
 
 	const reset = () => {
-		setEditor((current) => ({
-			mode: "create",
-			key: current.key + 1,
-			values: {},
-		}));
+		setEditor((current) => ({ mode: "idle", key: current.key + 1 }));
 		setAutoFocus(false);
 	};
 

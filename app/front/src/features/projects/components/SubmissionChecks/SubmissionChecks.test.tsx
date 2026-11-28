@@ -1,0 +1,56 @@
+import { render, screen } from "@testing-library/react";
+import type { ReactNode } from "react";
+import { describe, expect, it, vi } from "vitest";
+
+import { makeChecklist } from "@/test/fixtures/project-detail";
+
+import { SubmissionChecks } from "./SubmissionChecks";
+
+vi.mock("@tanstack/react-router", () => ({
+	Link: ({ children }: { children: ReactNode }) => (
+		<a href="/projetos/4/calculo">{children}</a>
+	),
+}));
+
+const validation = (pendingCount: number) => ({
+	canCalculate: pendingCount === 0,
+	pendingCount,
+	totalGroups: 1,
+	totalUnits: 4,
+	totalDeclaredLoadKw: 100,
+});
+
+describe("SubmissionChecks", () => {
+	it("confirms a complete checklist and units without pending groups", () => {
+		render(
+			<SubmissionChecks
+				projectId="4"
+				checklist={makeChecklist({
+					items: [{ key: "ART", label: "ART", completed: true }],
+				})}
+				validation={validation(0)}
+			/>,
+		);
+
+		expect(screen.getByText("Checklist completo")).toBeVisible();
+		expect(screen.getByText("Sem pendências de unidades")).toBeVisible();
+		expect(screen.queryByRole("link")).not.toBeInTheDocument();
+	});
+
+	it("links the verification alerts to the calculation", () => {
+		render(
+			<SubmissionChecks
+				projectId="4"
+				validation={validation(1)}
+				calculation={{ warningsCount: 2 } as never}
+			/>,
+		);
+
+		expect(screen.getByText("01 pendência nas unidades")).toBeVisible();
+		expect(
+			screen.getByRole("link", {
+				name: /02 alertas da verificação automática/,
+			}),
+		).toHaveAttribute("href", "/projetos/4/calculo");
+	});
+});

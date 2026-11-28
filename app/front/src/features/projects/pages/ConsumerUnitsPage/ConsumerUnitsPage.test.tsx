@@ -22,6 +22,7 @@ import {
 	signInAs,
 } from "@/test/fixtures/project-detail";
 
+import { ProjectWorkspaceContext } from "../../components";
 import { ConsumerUnitsPage } from "./ConsumerUnitsPage";
 
 const state = vi.hoisted(() => ({
@@ -71,10 +72,12 @@ vi.mock("@services/calculation", async (importOriginal) => ({
 	useRunCalculation: () => idleMutation(),
 }));
 
-const renderPage = (projectId = "4") =>
+const renderPage = (projectId = "4", reviewing = false) =>
 	render(
 		<QueryClientProvider client={new QueryClient()}>
-			<ConsumerUnitsPage projectId={projectId} />
+			<ProjectWorkspaceContext value={{ reviewing, registrar: {} }}>
+				<ConsumerUnitsPage projectId={projectId} />
+			</ProjectWorkspaceContext>
 		</QueryClientProvider>,
 	);
 
@@ -771,6 +774,32 @@ describe("ConsumerUnitsPage", () => {
 				expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
 			});
 			expect(state.respondFinding.mutate).not.toHaveBeenCalled();
+		});
+	});
+
+	describe("for the analyst", () => {
+		it("opens on the groups, without the validation panel", () => {
+			state.project = makeProjectDetail({ id: "4" });
+			renderPage("4", true);
+
+			expect(
+				screen.queryByText("Validação em Tempo Real"),
+			).not.toBeInTheDocument();
+			expect(
+				screen.queryByText(/impede[m]? o cálculo/),
+			).not.toBeInTheDocument();
+			expect(
+				screen.getByRole("heading", { name: "Grupos de Unidades" }),
+			).toBeVisible();
+		});
+
+		it("flags the pending groups a submitted project still has", () => {
+			state.project = makeProjectDetail({ id: "4" });
+			state.validation = { ...state.validation, pendingCount: 2 };
+			renderPage("4", true);
+
+			expect(screen.getByText(/02 pendências impedem o cálculo/)).toBeVisible();
+			state.validation = { ...state.validation, pendingCount: 0 };
 		});
 	});
 });

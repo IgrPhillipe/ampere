@@ -3,7 +3,7 @@ import type { Finding } from "@services/project-review";
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
-import { FindingCard } from "./FindingCard";
+import { FindingActions, FindingCard } from "./FindingCard";
 
 const finding: Finding = {
 	id: "1",
@@ -37,7 +37,13 @@ const renderCard = (overrides: Partial<Finding>, reservation = false) =>
 			finding={{ ...finding, ...overrides }}
 			reservation={reservation}
 			referenceOptions={referenceOptions}
-			editable
+		/>,
+	);
+
+const renderActions = (overrides: Partial<Finding>) =>
+	render(
+		<FindingActions
+			finding={{ ...finding, ...overrides }}
 			onEdit={vi.fn()}
 			onDelete={vi.fn()}
 			onResolve={vi.fn()}
@@ -45,12 +51,6 @@ const renderCard = (overrides: Partial<Finding>, reservation = false) =>
 	);
 
 describe("FindingCard", () => {
-	it("accepts a finding the designer never answered", () => {
-		renderCard({});
-
-		expect(screen.getByRole("button", { name: "Aceitar" })).toBeInTheDocument();
-	});
-
 	it("reads an unresolved finding of an approved project as a reservation", () => {
 		renderCard({}, true);
 
@@ -61,8 +61,37 @@ describe("FindingCard", () => {
 		expect(screen.queryByText("Aberto")).not.toBeInTheDocument();
 	});
 
-	it("accepts the correction of an answered finding", () => {
+	it("shows the designer's answer without acting on it", () => {
 		renderCard({
+			status: "FIXED",
+			response: "Data atualizada.",
+			respondedAt: "2026-10-06T12:00:00Z",
+		});
+
+		expect(screen.getByText("Data atualizada.")).toBeInTheDocument();
+		expect(screen.queryByRole("button")).not.toBeInTheDocument();
+	});
+});
+
+describe("FindingActions", () => {
+	it("edits or deletes a draft", () => {
+		renderActions({ status: "DRAFT" });
+
+		expect(screen.getByRole("button", { name: "Editar" })).toBeInTheDocument();
+		expect(screen.getByRole("button", { name: "Excluir" })).toBeInTheDocument();
+	});
+
+	it("accepts a finding the designer never answered", () => {
+		renderActions({});
+
+		expect(screen.getByRole("button", { name: "Aceitar" })).toBeInTheDocument();
+		expect(
+			screen.queryByRole("button", { name: "Reabrir" }),
+		).not.toBeInTheDocument();
+	});
+
+	it("accepts the correction of an answered finding or reopens it", () => {
+		renderActions({
 			status: "FIXED",
 			response: "Data atualizada.",
 			respondedAt: "2026-10-06T12:00:00Z",
@@ -71,5 +100,6 @@ describe("FindingCard", () => {
 		expect(
 			screen.getByRole("button", { name: "Aceitar Correção" }),
 		).toBeInTheDocument();
+		expect(screen.getByRole("button", { name: "Reabrir" })).toBeInTheDocument();
 	});
 });

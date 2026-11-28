@@ -3,6 +3,7 @@ package br.com.ampere.dto;
 import br.com.ampere.domain.BrazilianState;
 import br.com.ampere.domain.BuildingCategory;
 import br.com.ampere.domain.BuildingType;
+import br.com.ampere.domain.Calculation;
 import br.com.ampere.domain.ConnectionType;
 import br.com.ampere.domain.DeadlineStatus;
 import br.com.ampere.domain.EntranceStandard;
@@ -19,7 +20,9 @@ import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Objects;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 /** A project with the technical parameters and the standards it is calculated under. */
 public record ProjectDetailResponse(
@@ -77,8 +80,16 @@ public record ProjectDetailResponse(
     SupplyVoltage voltage,
     ConnectionType connectionType,
     EntranceStandard entranceStandard,
-    List<StandardResponse> standards,
+    @Schema(
+            description =
+                "Normas aplicáveis; após o primeiro envio, as revisões fixadas no cálculo enviado")
+        List<StandardResponse> standards,
     String applicableStandards,
+    @Schema(
+            description =
+                "Data em que as revisões das normas foram fixadas, no primeiro envio; nula antes"
+                    + " dele")
+        OffsetDateTime standardsFixedAt,
     List<DemandRuleResponse> demandRules,
     TechnicalResponsibleResponse technicalResponsible) {
 
@@ -86,8 +97,7 @@ public record ProjectDetailResponse(
     Project project = summary.project();
     BuildingType buildingType = project.getBuildingType();
     List<StandardResponse> standards =
-        project.getStandards().stream()
-            .map(StandardResponse::from)
+        standardsOf(summary)
             .sorted(Comparator.comparing(standard -> StandardName.of(standard.name())))
             .toList();
     ReviewTimeline timeline = summary.timeline();
@@ -130,8 +140,30 @@ public record ProjectDetailResponse(
         buildingType.getEntranceStandard(),
         standards,
         standards.stream().map(StandardResponse::label).collect(Collectors.joining(" e ")),
+        summary.standardsFixedAt(),
         buildingType.demandRules().stream().map(DemandRuleResponse::from).toList(),
         TechnicalResponsibleResponse.of(project.getOwner()));
+  }
+
+  /** The pair the submitted run froze; before the first submission, the live applicable set. */
+  private static Stream<StandardResponse> standardsOf(ProjectSummary summary) {
+    Calculation fixed = summary.fixedCalculation();
+    List<StandardResponse> frozen =
+        fixed == null
+            ? List.of()
+            : Stream.of(
+                    standard(fixed.getMainStandard(), fixed.getMainStandardRevision()),
+                    standard(fixed.getSecondaryStandard(), fixed.getSecondaryStandardRevision()))
+                .filter(Objects::nonNull)
+                .toList();
+
+    return frozen.isEmpty()
+        ? summary.project().getStandards().stream().map(StandardResponse::from)
+        : frozen.stream();
+  }
+
+  private static StandardResponse standard(String name, String revision) {
+    return name == null ? null : new StandardResponse(name, revision);
   }
 
   private static String idOf(User user) {

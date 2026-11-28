@@ -1,8 +1,10 @@
 import { ConclusionField } from "@components/ConclusionField";
 import { Skeleton } from "@components/ui/skeleton";
-import { formatDecimal, formatKva } from "@features/shared";
+import { formatDecimal } from "@features/shared";
 import { cn } from "@lib/utils";
 import type { Calculation } from "@services/calculation";
+
+import { traceabilityRowsOf } from "./traceability-rows";
 
 interface TraceabilityPanelProps {
 	calculation?: Calculation;
@@ -10,42 +12,12 @@ interface TraceabilityPanelProps {
 	className?: string;
 }
 
-const OUTSIDE_TABLES = "Com a distribuidora";
-
-const cable = ({ circuits, cableSectionMm2 }: Calculation["traceability"]) =>
-	circuits === null || cableSectionMm2 === null
-		? OUTSIDE_TABLES
-		: `${circuits > 1 ? `${circuits} × ` : ""}${formatDecimal(cableSectionMm2, 0)} mm²`;
-
-const breaker = ({ breakerAmps, breakerPoles }: Calculation["traceability"]) =>
-	breakerAmps === null
-		? OUTSIDE_TABLES
-		: `${formatDecimal(breakerAmps, 0)} A ${breakerPoles}`;
-
 export const TraceabilityPanel = ({
 	calculation,
 	isLoading = false,
 	className,
 }: TraceabilityPanelProps) => {
-	const rows = calculation
-		? [
-				["Demanda calculada", formatKva(calculation.totals.calculatedKva)],
-				[
-					"Mínimo por tensão",
-					calculation.totals.minimumKva === null
-						? "Fora das Tabelas 1 e 2"
-						: formatKva(calculation.totals.minimumKva),
-				],
-				["Tensão de fornecimento", calculation.traceability.voltage],
-				[
-					"Corrente projetada",
-					`${formatDecimal(calculation.traceability.currentAmps, 1)} A`,
-				],
-				["Padrão de entrada", calculation.traceability.entranceStandard],
-				["Proteção geral", breaker(calculation.traceability)],
-				["Ramal de entrada", cable(calculation.traceability)],
-			]
-		: [];
+	const rows = calculation ? traceabilityRowsOf(calculation) : [];
 	return (
 		<aside
 			aria-labelledby="resultado-titulo"

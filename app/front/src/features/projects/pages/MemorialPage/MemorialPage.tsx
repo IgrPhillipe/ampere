@@ -15,8 +15,8 @@ import { ArrowRight, Calculator, CircleAlert } from "lucide-react";
 import {
 	CalculationExportButton,
 	MemorialPreview,
-	NormativeRevisionNotice,
 	StepFooter,
+	StepLayout,
 	SubmissionChecklistPanel,
 } from "../../components";
 import { getMemorialStamp, mayHaveOfficialMemorial } from "../../constants";
@@ -148,22 +148,23 @@ export const MemorialPage = ({ projectId }: MemorialPageProps) => {
 
 	return (
 		<div className="flex flex-1 flex-col">
-			<NormativeRevisionNotice fixedAt={calculation?.revisionsFixedAt} />
 			{submissionQuery.isError ? (
 				<div className="flex-1 px-6 py-8 md:px-10">{content}</div>
 			) : (
-				<div className="grid flex-1 @5xl:grid-cols-[minmax(0,1fr)_400px]">
+				<StepLayout
+					stacks="after"
+					panel={
+						<SubmissionChecklistPanel
+							projectId={projectId}
+							checklist={submissionQuery.data?.data}
+							isLoading={submissionQuery.isPending}
+							editable={false}
+							summary
+						/>
+					}
+				>
 					<div className="min-w-0 px-6 py-8 md:px-10">{content}</div>
-
-					<SubmissionChecklistPanel
-						projectId={projectId}
-						checklist={submissionQuery.data?.data}
-						isLoading={submissionQuery.isPending}
-						editable={false}
-						summary
-						className="border-t border-border @5xl:border-t-0 @5xl:border-l"
-					/>
-				</div>
+				</StepLayout>
 			)}
 
 			{canEdit ? (

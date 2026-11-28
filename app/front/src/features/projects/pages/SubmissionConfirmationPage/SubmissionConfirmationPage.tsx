@@ -10,6 +10,7 @@ import {
 	formatDate,
 	formatDateTime,
 	formatKva,
+	formatStandards,
 	padCount,
 } from "@features/shared";
 import dayjs from "@lib/dayjs";
@@ -211,16 +212,8 @@ export const SubmissionConfirmationPage = ({
 					{project.name}
 				</SummaryCell>
 				<SummaryCell label="Norma aplicada">
-					{project.standards.length > 0
-						? project.standards.map((standard, index) => (
-								<span key={standard.name}>
-									{index > 0 ? " e " : null}
-									<span className="whitespace-nowrap">
-										{standard.name} {standard.revision}
-									</span>
-								</span>
-							))
-						: "Não informada"}
+					{formatStandards(project.standards, project.standardsFixedAt).label ||
+						"Não informada"}
 				</SummaryCell>
 				<SummaryCell label="Responsável técnico">
 					{technicalResponsibleOf(project)}

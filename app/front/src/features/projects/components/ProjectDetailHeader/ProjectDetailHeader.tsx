@@ -1,18 +1,22 @@
+import { describeDeadline, formatDays } from "@components/DeadlineStatusBadge";
+import { Button } from "@components/ui/button";
 import {
-	DeadlineStatusBadge,
-	describeDeadline,
-	formatDays,
-} from "@components/DeadlineStatusBadge";
+	Popover,
+	PopoverContent,
+	PopoverTrigger,
+} from "@components/ui/popover";
 import { Skeleton } from "@components/ui/skeleton";
 import {
 	formatDate,
 	formatKva,
 	formatPostalCode,
+	formatStandards,
 	padCount,
 } from "@features/shared";
 import { cn } from "@lib/utils";
 import type { ProjectDetail } from "@services/projects";
 import type { DeadlineStatus } from "@services/review-queue";
+import { ChevronDown } from "lucide-react";
 import type { ReactNode } from "react";
 
 import {
@@ -21,77 +25,55 @@ import {
 	wasApproved,
 } from "../../constants";
 
-interface StripCellProps {
+export interface HeaderMetric {
 	label: string;
-	isLoading: boolean;
-	/** Full text for a value cut to fit the strip. */
-	title?: string;
-	className?: string;
-	children?: ReactNode;
+	value?: ReactNode;
+	caption?: ReactNode;
 }
 
-/** A cell of the Figma "ficha": versalete label over a mono value, split by a short rule. */
-const StripCell = ({
-	label,
-	isLoading,
-	title,
-	className,
-	children,
-}: StripCellProps) => (
-	<div
-		className={cn(
-			"relative flex min-w-0 flex-auto flex-col gap-1.5 pr-4 not-first:pl-4 not-first:before:absolute not-first:before:top-0.5 not-first:before:bottom-0.5 not-first:before:left-0 not-first:before:w-px not-first:before:bg-border",
-			className,
-		)}
-	>
-		<dt className="truncate font-mono text-2xs tracking-[0.11em] text-faint-foreground uppercase">
+interface StripCell extends HeaderMetric {
+	/** Deadline reached: medium ink and the attention dot of the tabs. */
+	attention?: boolean;
+}
+
+/** The divider and gap of the tabs, on every cell but the first of each visual row. */
+const cellClassName =
+	"relative flex min-w-0 flex-none flex-col gap-1 before:absolute before:top-1/2 before:left-0 before:hidden before:h-5 before:w-px before:-translate-y-1/2 before:bg-border even:pl-5 even:before:block lg:pr-5 lg:pl-5 lg:before:block lg:first:pl-0 lg:first:before:hidden";
+
+const StripCellView = ({ label, value, caption, attention }: StripCell) => (
+	<div className={cellClassName}>
+		<dt className="font-mono text-2xs tracking-[0.11em] whitespace-nowrap text-faint-foreground uppercase">
 			{label}
 		</dt>
-		<dd title={title} className="truncate font-mono text-sm text-foreground">
-			{children ??
-				(isLoading ? <Skeleton className="h-5 w-24" /> : "Não informado")}
+		<dd
+			className={cn(
+				"flex items-center gap-2 font-mono text-sm whitespace-nowrap text-foreground",
+				attention && "font-medium",
+			)}
+		>
+			{attention ? (
+				<span
+					aria-hidden="true"
+					className="size-1.5 shrink-0 rounded-full bg-attention"
+				/>
+			) : null}
+			{value ?? "Não informado"}
 		</dd>
+		{caption ? (
+			<dd className="font-mono text-2xs whitespace-nowrap text-faint-foreground">
+				{caption}
+			</dd>
+		) : null}
 	</div>
 );
 
-const StripDate = ({ value }: { value: string }) => (
-	<time dateTime={value}>{formatDate(value)}</time>
-);
+const dated = (label: string, value?: string | null) =>
+	value ? `${label} ${formatDate(value)}` : undefined;
 
 const statusOfFrozenDeadline = (daysRemaining: number): DeadlineStatus => {
 	if (daysRemaining < 0) return "OVERDUE";
 	if (daysRemaining === 0) return "DUE_TODAY";
 	return "ON_TIME";
-};
-
-export interface HeaderMetric {
-	label: string;
-	value?: ReactNode;
-}
-
-/** The date that matters most for where the project stands. */
-const milestoneOf = (project: ProjectDetail, reviewing: boolean) => {
-	if (reviewing && project.submittedAt)
-		return { label: "Recebido em", value: project.submittedAt };
-	if (project.status === "REJECTED" && project.reviewedAt)
-		return { label: "Devolvido em", value: project.reviewedAt };
-	if (wasApproved(project.status) && project.reviewedAt)
-		return { label: "Aprovado em", value: project.reviewedAt };
-
-	return { label: "Última movimentação", value: project.lastActivityAt };
-};
-
-/** The whole deadline for a cell cut to fit the strip. */
-const deadlineTitleOf = ({
-	reviewDeadline,
-	deadlineStatus,
-	daysRemaining,
-}: ProjectDetail) => {
-	if (!reviewDeadline) return undefined;
-	if (!deadlineStatus || daysRemaining == null)
-		return formatDate(reviewDeadline);
-
-	return `${formatDate(reviewDeadline)}, ${describeDeadline(deadlineStatus, daysRemaining, { withRemaining: true })}`;
 };
 
 const addressOf = (project: ProjectDetail) =>
@@ -103,6 +85,222 @@ const addressOf = (project: ProjectDetail) =>
 		.filter(Boolean)
 		.join(", ");
 
+const deadlineCell = (project: ProjectDetail): StripCell => ({
+	label: "Prazo de retorno",
+	value:
+		project.deadlineStatus && project.daysRemaining != null
+			? describeDeadline(project.deadlineStatus, project.daysRemaining, {
+					withRemaining: true,
+				})
+			: project.reviewDeadline
+				? formatDate(project.reviewDeadline)
+				: "Prazo indisponível",
+	caption: dated("Até", project.reviewDeadline),
+	attention:
+		project.deadlineStatus === "OVERDUE" ||
+		project.deadlineStatus === "DUE_TODAY",
+});
+
+interface CellOptions {
+	reviewing: boolean;
+	correcting: boolean;
+	showReviewer: boolean;
+	metrics: HeaderMetric[];
+}
+
+/** Four or five fixed cells per role and status; the rest waits in the details. */
+const cellsOf = (
+	project: ProjectDetail,
+	{ reviewing, correcting, showReviewer, metrics }: CellOptions,
+): StripCell[] => {
+	const version = correcting ? projectVersion(project) : project.reviewCycle;
+	const protocol = (caption?: string): StripCell => ({
+		label: "Protocolo",
+		value: `${project.protocol}${version > 0 ? ` v${padCount(version)}` : ""}`,
+		caption,
+	});
+	const norms = formatStandards(project.standards, project.standardsFixedAt);
+	const standards: StripCell = {
+		label: "Normas aplicadas",
+		value: norms.main ?? "Não informada",
+		caption: norms.others,
+	};
+	const reviewer: StripCell = {
+		label: "Analista",
+		value: project.reviewerName ?? "Aguardando atribuição",
+	};
+
+	if (project.status === "UNDER_REVIEW") {
+		return reviewing
+			? [
+					protocol(dated("Recebido em", project.submittedAt)),
+					deadlineCell(project),
+					standards,
+					...metrics,
+					...(showReviewer ? [reviewer] : []),
+				]
+			: [
+					protocol(dated("Enviado em", project.submittedAt)),
+					deadlineCell(project),
+					standards,
+					reviewer,
+				];
+	}
+
+	if (project.status === "REJECTED") {
+		return [
+			protocol(dated("Devolvido em", project.reviewedAt)),
+			{
+				label: "Apontamentos em aberto",
+				value: padCount(project.openFindingsCount),
+			},
+			standards,
+			...metrics,
+		];
+	}
+
+	if (wasApproved(project.status)) {
+		return [
+			protocol(dated("Aprovado em", project.reviewedAt)),
+			{
+				label:
+					project.status === "EXPIRED" ? "Validade encerrada" : "Válido até",
+				value: project.approvalValidUntil
+					? formatDate(project.approvalValidUntil)
+					: undefined,
+			},
+			standards,
+			{
+				label: "Demanda aprovada",
+				value:
+					project.demandKva === null
+						? "Sem cálculo"
+						: formatKva(project.demandKva, 1),
+			},
+			...metrics,
+		];
+	}
+
+	return [
+		protocol(dated("Última movimentação", project.lastActivityAt)),
+		standards,
+		...metrics,
+	];
+};
+
+/** Everything the strip leaves out, in the order it is asked about. */
+const detailsOf = (project: ProjectDetail, reviewing: boolean) => {
+	const reviewClock =
+		project.status === "UNDER_REVIEW" || project.status === "REJECTED";
+	const rows: { label: string; value: string }[] = [
+		{
+			label: "Responsável técnico",
+			value: project.technicalResponsible
+				? `${project.technicalResponsible.name}, CREA ${project.technicalResponsible.crea}`
+				: "Não informado",
+		},
+		{
+			label: "Unidades",
+			value: `${padCount(project.consumerUnitsCount)} ${project.consumerUnitsCount === 1 ? "unidade" : "unidades"}`,
+		},
+		{
+			label: "Demanda",
+			value:
+				project.demandKva === null
+					? "Sem cálculo"
+					: formatKva(project.demandKva, 1),
+		},
+	];
+
+	if (project.submittedAt) {
+		rows.push({
+			label: reviewing ? "Recebido em" : "Enviado em",
+			value: formatDate(project.submittedAt),
+		});
+	}
+	if (reviewClock && project.elapsedDays != null) {
+		rows.push({
+			label: "Dias corridos",
+			value: formatDays(project.elapsedDays),
+		});
+	}
+	if (reviewClock && project.suspendedDays) {
+		rows.push({
+			label: "Dias suspensos",
+			value: formatDays(project.suspendedDays),
+		});
+	}
+	if (
+		project.status === "REJECTED" &&
+		project.reviewSuspended &&
+		project.daysRemaining != null
+	) {
+		rows.push({
+			label: "Prazo suspenso",
+			value: describeDeadline(
+				statusOfFrozenDeadline(project.daysRemaining),
+				project.daysRemaining,
+				{ withRemaining: true },
+			),
+		});
+	}
+	if (project.reviewerName) {
+		rows.push({ label: "Analista", value: project.reviewerName });
+	}
+	rows.push({
+		label: "Última movimentação",
+		value: formatDate(project.lastActivityAt),
+	});
+
+	return rows;
+};
+
+const ProjectDetails = ({
+	project,
+	reviewing,
+}: {
+	project: ProjectDetail;
+	reviewing: boolean;
+}) => (
+	<Popover>
+		<PopoverTrigger
+			render={
+				<Button
+					variant="link"
+					size="sm"
+					className="h-auto shrink-0 self-center px-0"
+				/>
+			}
+		>
+			Ver Detalhes
+			<ChevronDown aria-hidden="true" />
+		</PopoverTrigger>
+		<PopoverContent align="end" className="w-80 rounded-none p-5">
+			<dl className="flex flex-col">
+				{detailsOf(project, reviewing).map(({ label, value }) => (
+					<div
+						key={label}
+						className="flex items-baseline justify-between gap-4 border-b border-border-soft py-2 first:pt-0"
+					>
+						<dt className="font-mono text-2xs tracking-[0.11em] text-faint-foreground uppercase">
+							{label}
+						</dt>
+						<dd className="text-right font-mono text-sm text-foreground">
+							{value}
+						</dd>
+					</div>
+				))}
+			</dl>
+			{project.standardsFixedAt ? (
+				<p className="mt-3 text-sm text-muted-foreground">
+					Revisões fixadas no primeiro envio, em{" "}
+					{formatDate(project.standardsFixedAt)}.
+				</p>
+			) : null}
+		</PopoverContent>
+	</Popover>
+);
+
 interface ProjectDetailHeaderProps {
 	project?: ProjectDetail;
 	/** Read as the eyebrow above the name. */
@@ -113,6 +311,8 @@ interface ProjectDetailHeaderProps {
 	reviewing?: boolean;
 	/** The designer sees the version a rejected project is being corrected into. */
 	correcting?: boolean;
+	/** Whoever is not the responsible analyst sees who is. */
+	showReviewer?: boolean;
 	/** Page-specific figures shown after the project's own. */
 	metrics?: HeaderMetric[];
 	/** Text links beside the name; the screen's primary stays in the footer. */
@@ -127,157 +327,39 @@ export const ProjectDetailHeader = ({
 	reanalysis = false,
 	reviewing = false,
 	correcting = false,
+	showReviewer = true,
 	metrics = [],
 	actions,
 	className,
 }: ProjectDetailHeaderProps) => {
-	const version = project
-		? correcting
-			? projectVersion(project)
-			: project.reviewCycle
-		: 0;
-	const standards = project?.standards.map(
-		({ name, revision }) => `${name} ${revision}`,
-	);
-	const responsible = project?.technicalResponsible
-		? `${project.technicalResponsible.name}, CREA ${project.technicalResponsible.crea}`
-		: undefined;
-	const milestone = project ? milestoneOf(project, reviewing) : undefined;
-	const suspendedReview =
-		project?.status === "REJECTED" && project.reviewSuspended;
-	// The review clock only matters while the project is still in the cycle.
-	const reviewClock =
-		project?.status === "UNDER_REVIEW" || project?.status === "REJECTED";
+	const cells = project
+		? cellsOf(project, { reviewing, correcting, showReviewer, metrics })
+		: [];
 
 	return (
 		<header className={cn("flex flex-col border-b border-border", className)}>
-			<dl className="flex flex-wrap gap-y-4 border-b border-border px-6 py-3.5 md:px-10">
-				<StripCell isLoading={isLoading} label="Protocolo">
-					{project ? (
-						<>
-							{project.protocol}
-							{version > 0 ? (
-								<span className="ml-2.5">v{padCount(version)}</span>
-							) : null}
-						</>
-					) : undefined}
-				</StripCell>
+			<div className="flex items-start gap-x-5 border-b border-border px-6 py-4 md:px-10">
+				{project ? (
+					<dl className="grid min-w-0 flex-1 grid-cols-2 gap-y-4 lg:flex">
+						{cells.map((cell) => (
+							<StripCellView key={cell.label} {...cell} />
+						))}
+					</dl>
+				) : isLoading ? (
+					<div aria-busy="true" className="flex flex-1 gap-5">
+						<Skeleton className="h-9 w-32" />
+						<Skeleton className="h-9 w-32" />
+					</div>
+				) : (
+					<div className="flex-1" />
+				)}
 
-				<StripCell
-					isLoading={isLoading}
-					label="Norma aplicada"
-					title={standards?.join(" e ")}
-				>
-					{standards?.[0]}
-				</StripCell>
-
-				<StripCell
-					isLoading={isLoading}
-					label="Responsável técnico"
-					title={responsible}
-				>
-					{responsible}
-				</StripCell>
-
-				<StripCell isLoading={isLoading} label="Unidades">
-					{project
-						? `${padCount(project.consumerUnitsCount)} ${project.consumerUnitsCount === 1 ? "unidade" : "unidades"}`
-						: undefined}
-				</StripCell>
-
-				<StripCell isLoading={isLoading} label="Demanda">
-					{project
-						? project.demandKva === null
-							? "Sem cálculo"
-							: formatKva(project.demandKva, 1)
-						: undefined}
-				</StripCell>
-
-				{project?.status === "UNDER_REVIEW" ? (
-					<>
-						<StripCell
-							isLoading={isLoading}
-							label="Retorno até"
-							title={deadlineTitleOf(project)}
-						>
-							{project.reviewDeadline ? (
-								<>
-									<StripDate value={project.reviewDeadline} />
-									{project.deadlineStatus && project.daysRemaining != null ? (
-										<DeadlineStatusBadge
-											deadlineStatus={project.deadlineStatus}
-											daysRemaining={project.daysRemaining}
-											withRemaining
-											className="ml-2.5"
-										/>
-									) : null}
-								</>
-							) : (
-								"Prazo indisponível"
-							)}
-						</StripCell>
-						<StripCell isLoading={isLoading} label="Analista">
-							{project.reviewerName ?? "Aguardando atribuição"}
-						</StripCell>
-					</>
+				{project ? (
+					<ProjectDetails project={project} reviewing={reviewing} />
 				) : null}
+			</div>
 
-				{suspendedReview ? (
-					<StripCell isLoading={isLoading} label="Prazo suspenso">
-						{project.daysRemaining == null
-							? "Prazo indisponível"
-							: describeDeadline(
-									statusOfFrozenDeadline(project.daysRemaining),
-									project.daysRemaining,
-									{ withRemaining: true },
-								)}
-					</StripCell>
-				) : null}
-
-				{reviewClock && project.elapsedDays != null ? (
-					<StripCell isLoading={isLoading} label="Dias corridos">
-						{formatDays(project.elapsedDays)}
-					</StripCell>
-				) : null}
-
-				{reviewClock && project.suspendedDays != null ? (
-					<StripCell isLoading={isLoading} label="Dias suspensos">
-						{formatDays(project.suspendedDays)}
-					</StripCell>
-				) : null}
-
-				{project &&
-				wasApproved(project.status) &&
-				project.approvalValidUntil ? (
-					<StripCell
-						isLoading={isLoading}
-						label={
-							project.status === "EXPIRED" ? "Validade encerrada" : "Válido até"
-						}
-					>
-						<StripDate value={project.approvalValidUntil} />
-					</StripCell>
-				) : null}
-
-				<StripCell
-					isLoading={isLoading}
-					label={milestone?.label ?? "Última movimentação"}
-				>
-					{milestone ? <StripDate value={milestone.value} /> : undefined}
-				</StripCell>
-
-				{metrics.map((metric) => (
-					<StripCell
-						key={metric.label}
-						isLoading={isLoading}
-						label={metric.label}
-					>
-						{metric.value}
-					</StripCell>
-				))}
-			</dl>
-
-			<div className="flex flex-col gap-5 px-6 pt-7 pb-6 md:px-10 lg:flex-row lg:items-end lg:justify-between">
+			<div className="flex flex-col gap-5 px-6 pt-6 pb-6 md:px-10 lg:flex-row lg:items-end lg:justify-between">
 				<div className="flex min-w-0 flex-col gap-3">
 					{breadcrumb}
 

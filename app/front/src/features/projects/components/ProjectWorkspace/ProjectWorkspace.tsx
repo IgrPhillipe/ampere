@@ -3,12 +3,7 @@ import { EmptyState } from "@components/EmptyState";
 import { PageLayout } from "@components/layout";
 import { Button } from "@components/ui/button";
 import { Skeleton } from "@components/ui/skeleton";
-import {
-	formatDate,
-	padCount,
-	type UserRole,
-	useAuthStore,
-} from "@features/shared";
+import { formatDate, type UserRole, useAuthStore } from "@features/shared";
 import { getHttpStatus } from "@lib/api-error";
 import { cn } from "@lib/utils";
 import { useDeleteProject } from "@services/projects";
@@ -99,6 +94,7 @@ export const ProjectWorkspace = ({
 }: ProjectWorkspaceProps) => {
 	const navigate = useNavigate();
 	const role = useAuthStore((state) => state.user?.role);
+	const userId = useAuthStore((state) => state.user?.id);
 	const workspace = useProjectWorkspace(projectId);
 	const { project, projectQuery, permissions, checklist } = workspace;
 	const current = useCurrentSection();
@@ -129,16 +125,6 @@ export const ProjectWorkspace = ({
 					]),
 				)
 			: workspace.sections;
-
-	const designerMetrics: HeaderMetric[] =
-		project && project.reviewCycle > 0
-			? [
-					{
-						label: "Apontamentos em aberto",
-						value: padCount(project.openFindingsCount),
-					},
-				]
-			: [];
 
 	const notSent =
 		project?.status === "DRAFT" || project?.status === "AWAITING_SUBMISSION";
@@ -323,7 +309,8 @@ export const ProjectWorkspace = ({
 						reanalysis={reanalysis}
 						reviewing={reviewing}
 						correcting={detailActions.resubmit}
-						metrics={reviewing ? metrics : (metrics ?? designerMetrics)}
+						metrics={metrics}
+						showReviewer={!userId || project?.reviewerId !== userId}
 						actions={
 							assignAction ? (
 								<>
@@ -376,10 +363,18 @@ export const ProjectWorkspace = ({
 							"flex flex-1 flex-col",
 							asideContent &&
 								placement === "side" &&
-								"lg:grid lg:grid-cols-[minmax(0,1fr)_400px]",
+								"lg:grid lg:grid-cols-[minmax(0,1fr)_22rem] xl:grid-cols-[minmax(0,1fr)_25rem]",
 						)}
 					>
-						<div className="@container flex min-w-0 flex-1 flex-col">
+						<div
+							className={cn(
+								"@container flex min-w-0 flex-1 flex-col",
+								// The divider lives here so it spans the row even when the findings column is shorter.
+								asideContent &&
+									placement === "side" &&
+									"lg:border-r lg:border-border",
+							)}
+						>
 							{/* The analyst's workspace replaces this one once the project loads, so an earlier section would mount twice. */}
 							{project ? (
 								<Outlet />
@@ -398,7 +393,9 @@ export const ProjectWorkspace = ({
 							<div
 								className={cn(
 									"border-t border-border",
-									placement === "side" && "lg:border-t-0 lg:border-l",
+									// Pinned under the app header, scrolling on its own while the section scrolls in <main>.
+									placement === "side" &&
+										"lg:sticky lg:top-0 lg:max-h-[calc(100svh-var(--ds-size-header))] lg:self-start lg:overflow-y-auto lg:border-t-0",
 								)}
 							>
 								{asideContent}

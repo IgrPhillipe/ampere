@@ -41,7 +41,7 @@ import { useFindingEditor } from "../../hooks";
 import type { FindingFormValues } from "../../schemas";
 
 /** Sections without a conclusion of their own, where the triage takes the green field. */
-const TRIAGE_SECTIONS: ProjectSectionKey[] = ["overview", "documents"];
+const TRIAGE_SECTIONS: ProjectSectionKey[] = ["overview"];
 
 interface ProjectReviewWorkspaceProps {
 	projectId: string;
@@ -91,6 +91,7 @@ export const ProjectReviewWorkspace = ({
 	const findingEditor = useFindingEditor();
 	const { editor } = findingEditor;
 	const [decision, setDecision] = useState<ReviewDecision | null>(null);
+	const [createdId, setCreatedId] = useState<string>();
 
 	const referenceOptions = buildFindingReferenceOptions({
 		groups: groupsQuery.data?.data ?? [],
@@ -118,7 +119,12 @@ export const ProjectReviewWorkspace = ({
 		} else {
 			createMutation.mutate(
 				{ projectId, payload },
-				{ onSuccess: findingEditor.reset },
+				{
+					onSuccess: (response) => {
+						findingEditor.reset();
+						setCreatedId(response?.data.id);
+					},
+				},
 			);
 		}
 	};
@@ -167,12 +173,13 @@ export const ProjectReviewWorkspace = ({
 			breadcrumbRoot={{ label: "Projetos", to: "/projetos" }}
 			metrics={[
 				{
-					label: "Pendências",
-					value: findings ? padCount(availability.pendingCount) : undefined,
-				},
-				{
-					label: "Bloqueantes",
-					value: findings ? padCount(availability.blockingCount) : undefined,
+					label: "Apontamentos",
+					value: findings
+						? `${padCount(availability.blockingCount)} ${availability.blockingCount === 1 ? "bloqueante" : "bloqueantes"}`
+						: "...",
+					caption: findings
+						? `${padCount(availability.pendingCount)} ${availability.pendingCount === 1 ? "pendente" : "pendentes"}`
+						: undefined,
 				},
 			]}
 			attention={{
@@ -212,11 +219,12 @@ export const ProjectReviewWorkspace = ({
 					findings={findings}
 					isLoading={findingsQuery.isPending}
 					editable={actions.createFindings}
-					underReview={isUnderReview}
 					project={project}
 					editor={editor}
 					currentStage={sectionStage(section)}
 					autoFocusForm={findingEditor.autoFocus}
+					createdId={createdId}
+					onStart={() => findingEditor.start()}
 					referenceOptions={referenceOptions}
 					isSaving={createMutation.isPending || updateMutation.isPending}
 					pendingId={pendingId}

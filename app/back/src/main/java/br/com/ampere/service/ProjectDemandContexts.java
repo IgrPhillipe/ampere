@@ -9,11 +9,13 @@ import br.com.ampere.domain.NormativeTableCode;
 import br.com.ampere.domain.NormativeTableSet;
 import br.com.ampere.domain.NormativeTableStatus;
 import br.com.ampere.domain.Project;
+import br.com.ampere.domain.ProjectVersion;
 import br.com.ampere.repository.NormativeTableRepository;
 import br.com.ampere.repository.ProjectVersionRepository;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import tools.jackson.databind.JsonNode;
@@ -65,12 +67,23 @@ public class ProjectDemandContexts {
     if (project.getSubmittedAt() == null) {
       return null;
     }
-    return versionRepository
-        .findByProjectIdAndNumber(project.getId(), FIRST_VERSION)
+    return firstVersion(project)
         .map(
             first -> new FixedRevisions(first.getSubmittedAt(), tableIdsOf(first.getCalculation())))
         // The first submission issues its memorial before its version is saved.
         .orElseGet(() -> new FixedRevisions(project.getSubmittedAt(), Map.of()));
+  }
+
+  /** The run the revisions were fixed with; empty before the first version is saved. */
+  @Transactional(readOnly = true)
+  public Optional<Calculation> fixedCalculation(Project project) {
+    return project.getSubmittedAt() == null
+        ? Optional.empty()
+        : firstVersion(project).map(ProjectVersion::getCalculation);
+  }
+
+  private Optional<ProjectVersion> firstVersion(Project project) {
+    return versionRepository.findByProjectIdAndNumber(project.getId(), FIRST_VERSION);
   }
 
   /** Read once by a caller that checks many drafts. */

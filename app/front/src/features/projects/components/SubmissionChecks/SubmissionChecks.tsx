@@ -1,0 +1,82 @@
+import { SectionHeading } from "@components/SectionHeading";
+import { padCount } from "@features/shared";
+import type { Calculation } from "@services/calculation";
+import type { GroupValidation } from "@services/consumer-units";
+import type { SubmissionChecklist } from "@services/submission";
+import { Link } from "@tanstack/react-router";
+import { ArrowRight, Check } from "lucide-react";
+import type { ReactNode } from "react";
+
+const Line = ({ done, children }: { done: boolean; children: ReactNode }) => (
+	<li className="flex items-center gap-3 border-b border-border-soft py-2.5 text-sm text-foreground">
+		{done ? (
+			<Check aria-hidden="true" className="size-4 shrink-0" />
+		) : (
+			<span
+				aria-hidden="true"
+				className="mx-[5px] size-1.5 shrink-0 rounded-full bg-attention"
+			/>
+		)}
+		{children}
+	</li>
+);
+
+interface SubmissionChecksProps {
+	projectId: string;
+	checklist?: SubmissionChecklist;
+	validation?: GroupValidation;
+	calculation?: Calculation | null;
+}
+
+/** What the automatic checks already settled about the submission, for the analyst's first look. */
+export const SubmissionChecks = ({
+	projectId,
+	checklist,
+	validation,
+	calculation,
+}: SubmissionChecksProps) => {
+	const missing = checklist?.items.filter((item) => !item.completed).length;
+	const pending = validation?.pendingCount;
+	const warnings = calculation?.warningsCount;
+
+	if (missing === undefined && pending === undefined && !warnings) return null;
+
+	return (
+		<section aria-labelledby="conferencias-envio-titulo">
+			<SectionHeading id="conferencias-envio-titulo">
+				Conferências do Envio
+			</SectionHeading>
+			<ul className="mt-2 flex flex-col">
+				{missing === undefined ? null : (
+					<Line done={missing === 0}>
+						{missing === 0
+							? "Checklist completo"
+							: `${padCount(missing)} ${missing === 1 ? "item do checklist pendente" : "itens do checklist pendentes"}`}
+					</Line>
+				)}
+				{pending === undefined ? null : (
+					<Line done={pending === 0}>
+						{pending === 0
+							? "Sem pendências de unidades"
+							: `${padCount(pending)} ${pending === 1 ? "pendência nas unidades" : "pendências nas unidades"}`}
+					</Line>
+				)}
+				{warnings ? (
+					<Line done={false}>
+						<Link
+							to="/projetos/$id/calculo"
+							params={{ id: projectId }}
+							className="inline-flex items-center gap-1.5 underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+						>
+							{padCount(warnings)}{" "}
+							{warnings === 1
+								? "alerta da verificação automática"
+								: "alertas da verificação automática"}
+							<ArrowRight aria-hidden="true" className="size-3.5" />
+						</Link>
+					</Line>
+				) : null}
+			</ul>
+		</section>
+	);
+};

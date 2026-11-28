@@ -1,7 +1,8 @@
+import { AttentionIndicator } from "@components/AttentionIndicator";
 import { EmptyState } from "@components/EmptyState";
 import { SectionHeading } from "@components/SectionHeading";
 import { Button } from "@components/ui/button";
-import { useZodForm } from "@features/shared";
+import { padCount, useZodForm } from "@features/shared";
 import { useRunCalculation } from "@services/calculation";
 import {
 	type ConsumerUnitGroup,
@@ -24,6 +25,7 @@ import {
 	type OpenedGroup,
 	StageFindingsNotice,
 	StepFooter,
+	StepLayout,
 	useFindingRegistrar,
 	ValidationPanel,
 } from "../../components";
@@ -197,7 +199,39 @@ export const ConsumerUnitsPage = ({ projectId }: ConsumerUnitsPageProps) => {
 						/>
 					</div>
 				) : (
-					<div className="grid flex-1 @5xl:grid-cols-[minmax(0,1fr)_400px]">
+					<StepLayout
+						stacks="before"
+						context={
+							validation && validation.pendingCount > 0 ? (
+								<p className="flex items-center gap-2 text-sm text-foreground">
+									<AttentionIndicator
+										message={{
+											severity: "critical",
+											title: "Pendência nas unidades",
+											details: [
+												"O projeto foi enviado com grupos que ainda bloqueiam o cálculo.",
+											],
+										}}
+									/>
+									{padCount(validation.pendingCount)}{" "}
+									{validation.pendingCount === 1
+										? "pendência impede o cálculo"
+										: "pendências impedem o cálculo"}
+								</p>
+							) : undefined
+						}
+						panel={
+							<ValidationPanel
+								groups={groups}
+								validation={validation}
+								isLoading={validationQuery.isPending || groupsQuery.isPending}
+								counterId={pendingCounterId}
+								onOpenIssue={(group, issue) =>
+									setOpened({ group, focusField: issue.field })
+								}
+							/>
+						}
+					>
 						<section
 							aria-labelledby="grupos-titulo"
 							className="min-w-0 px-6 py-8 md:px-10"
@@ -265,18 +299,7 @@ export const ConsumerUnitsPage = ({ projectId }: ConsumerUnitsPageProps) => {
 								}
 							/>
 						</section>
-
-						<ValidationPanel
-							groups={groups}
-							validation={validation}
-							isLoading={validationQuery.isPending || groupsQuery.isPending}
-							counterId={pendingCounterId}
-							className="order-first border-b border-border @5xl:order-none @5xl:border-b-0 @5xl:border-l"
-							onOpenIssue={(group, issue) =>
-								setOpened({ group, focusField: issue.field })
-							}
-						/>
-					</div>
+					</StepLayout>
 				)}
 
 				{isEditable ? (
