@@ -66,6 +66,39 @@ describe("SubmissionChecks", () => {
 		expect(document.querySelector("[aria-busy=true]")).not.toBeInTheDocument();
 	});
 
+	it("flags the one check that failed and keeps the others", () => {
+		render(
+			<SubmissionChecks
+				projectId="4"
+				validation={validation(0)}
+				calculation={{ warningsCount: 0 } as never}
+				errors={{ checklist: true }}
+			/>,
+		);
+
+		expect(
+			screen.getByText("Não foi possível conferir o checklist"),
+		).toBeVisible();
+		expect(screen.getByText("Sem pendências de unidades")).toBeVisible();
+		expect(
+			screen.getByText("Verificação automática sem alertas"),
+		).toBeVisible();
+	});
+
+	it("tells once that nothing loaded when every check failed", () => {
+		render(
+			<SubmissionChecks
+				projectId="4"
+				errors={{ checklist: true, validation: true, calculation: true }}
+			/>,
+		);
+
+		expect(
+			screen.getByText("Não foi possível carregar as conferências do envio."),
+		).toBeVisible();
+		expect(screen.queryByRole("list")).not.toBeInTheDocument();
+	});
+
 	it("holds its place while the checks load", () => {
 		render(<SubmissionChecks projectId="4" isLoading />);
 
@@ -73,6 +106,7 @@ describe("SubmissionChecks", () => {
 			screen.getByRole("heading", { name: "Conferências do Envio" }),
 		).toBeVisible();
 		expect(document.querySelector("[aria-busy=true]")).toBeInTheDocument();
+		expect(screen.queryByRole("list")).not.toBeInTheDocument();
 	});
 
 	it("links the verification alerts to the calculation", () => {

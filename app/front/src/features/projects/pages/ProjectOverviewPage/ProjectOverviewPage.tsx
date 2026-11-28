@@ -179,6 +179,11 @@ export const ProjectOverviewPage = ({
 							workspace.validationQuery.isPending ||
 							workspace.calculationQuery.isPending
 						}
+						errors={{
+							checklist: workspace.submissionQuery.isError,
+							validation: workspace.validationQuery.isError,
+							calculation: workspace.calculationQuery.isError,
+						}}
 					/>
 				) : null}
 
