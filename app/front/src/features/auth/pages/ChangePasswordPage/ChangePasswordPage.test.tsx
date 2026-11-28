@@ -50,11 +50,15 @@ describe("ChangePasswordPage", () => {
 			options.onSuccess(),
 		);
 
-		render(<ChangePasswordPage redirectTo="/tabelas-normativas" />);
+		render(
+			<ChangePasswordPage redirectTo="/verificar-autenticidade?codigo=7F3A-91C2-04BD-2E77" />,
+		);
 		submitPasswords();
 
 		await waitFor(() =>
-			expect(mockNavigate).toHaveBeenCalledWith({ to: "/tabelas-normativas" }),
+			expect(mockNavigate).toHaveBeenCalledWith({
+				href: "/verificar-autenticidade?codigo=7F3A-91C2-04BD-2E77",
+			}),
 		);
 		expect(mockChangePassword.mock.lastCall?.[0]).toEqual({
 			currentPassword: "Tmp12345",

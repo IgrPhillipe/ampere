@@ -1,6 +1,6 @@
 import { ControlledInput, FormActions } from "@components/form";
+import { PageLayout } from "@components/layout";
 import { Button } from "@components/ui/button";
-import { AuthLayout } from "@features/auth";
 import { useZodForm } from "@features/shared";
 import {
 	useVerifyMemorial,
@@ -25,7 +25,7 @@ interface VerifyAuthenticityPageProps {
 const checkedLabel = (input: VerifyMemorialInput) =>
 	input.by === "code" ? `Código ${input.code}` : `Arquivo ${input.file.name}`;
 
-/** Public: anyone holding a memorial or spreadsheet checks it against the registry. */
+/** Internal: the analyst or the admin checks a memorial or spreadsheet against the registry. */
 export const VerifyAuthenticityPage = ({
 	initialCode = "",
 }: VerifyAuthenticityPageProps) => {
@@ -59,13 +59,15 @@ export const VerifyAuthenticityPage = ({
 	}, [initialCode, submitCode]);
 
 	return (
-		<AuthLayout
-			eyebrow="Documentos oficiais"
+		<PageLayout
 			title="Verificar Autenticidade"
 			description="Confira se um memorial ou uma planilha de cálculo é o mesmo documento emitido pelo AMPERE, pelo código de verificação ou pelo próprio arquivo."
-			note="O memorial em PDF leva a assinatura digital do AMPERE. Qualquer alteração no arquivo muda a sua impressão digital, e a verificação falha. Pelo código, a página confirma o registro; só o arquivo atesta que nada mudou. Não é preciso entrar no portal."
 		>
-			<form noValidate onSubmit={submitCode} className="flex flex-col gap-5">
+			<form
+				noValidate
+				onSubmit={submitCode}
+				className="flex max-w-xl flex-col gap-5"
+			>
 				<ControlledInput
 					control={form.control}
 					name="code"
@@ -108,6 +110,18 @@ export const VerifyAuthenticityPage = ({
 				open={resultOpen}
 				onOpenChange={setResultOpen}
 			/>
-		</AuthLayout>
+			<p className="flex max-w-xl gap-3 text-xs text-muted-foreground">
+				<span
+					aria-hidden="true"
+					className="mt-1.5 size-1.5 shrink-0 rounded-full bg-border-strong"
+				/>
+				<span>
+					O memorial em PDF leva a assinatura digital do AMPERE. Qualquer
+					alteração no arquivo muda a sua impressão digital, e a verificação
+					falha. Pelo código, a página confirma o registro; só o arquivo atesta
+					que nada mudou.
+				</span>
+			</p>
+		</PageLayout>
 	);
 };

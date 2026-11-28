@@ -18,6 +18,8 @@ export const ROLE_ACCESS = {
 	/** The project page itself: the analyst reads and reviews it there. */
 	projectWorkspace: ["user", "reviewer", "admin"],
 	normativeTables: ["reviewer", "admin"],
+	/** Checks an issued memorial or spreadsheet against the registry. */
+	verification: ["reviewer", "admin"],
 	users: ["admin"],
 } as const satisfies Record<string, readonly UserRole[]>;
 
@@ -34,7 +36,7 @@ export const getRoleHomePath = (role: UserRole) => ROLE_FALLBACK[role];
 export const PASSWORD_CHANGE_PATH = "/trocar-senha";
 
 /** Routes that need no session. Everything else goes through the guard. */
-const PUBLIC_PATHS = ["/criar-conta", "/entrar", "/verificar-autenticidade"];
+const PUBLIC_PATHS = ["/criar-conta", "/entrar"];
 
 /** Rendered without the app shell; each one guards itself. */
 const STANDALONE_PATHS = [...PUBLIC_PATHS, PASSWORD_CHANGE_PATH];
@@ -45,7 +47,7 @@ export const isStandalonePath = (pathname: string) =>
 
 interface GuardContext {
 	/** The route being opened, which `window.location` still lags behind. */
-	location: { pathname: string };
+	location: { pathname: string; href?: string };
 }
 
 /** Use in the `beforeLoad` of a route that requires a session. */
@@ -53,7 +55,11 @@ export const requireAuth = () => async (context?: GuardContext) => {
 	await waitForAuthHydration();
 
 	const { isAuthenticated, user } = useAuthStore.getState();
-	const pathname = context?.location.pathname ?? location.pathname;
+	// The search goes along, so a QR code link keeps its code through the sign-in.
+	const pathname =
+		context?.location.href ??
+		context?.location.pathname ??
+		location.pathname + location.search;
 
 	if (!isAuthenticated || !user) {
 		throw redirect({ to: "/entrar", search: { redirect: pathname } });

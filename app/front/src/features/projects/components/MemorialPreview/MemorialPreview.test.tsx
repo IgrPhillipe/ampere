@@ -1,6 +1,8 @@
 import { render, screen } from "@testing-library/react";
 import type { ReactNode } from "react";
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+import { signInAs } from "@/test/fixtures/project-detail";
 
 import { MemorialPreview } from "./MemorialPreview";
 
@@ -22,6 +24,8 @@ vi.mock("@tanstack/react-router", async (importOriginal) => ({
 }));
 
 describe("MemorialPreview", () => {
+	beforeEach(() => signInAs("reviewer"));
+
 	it("marks a draft memorial as a preview without a code", () => {
 		render(<MemorialPreview stamp={null} />);
 
@@ -62,6 +66,22 @@ describe("MemorialPreview", () => {
 			"href",
 			"/verificar-autenticidade?codigo=7F3A-91C2-04BD-2E77",
 		);
+	});
+
+	it("shows the designer the code without the internal verification link", () => {
+		signInAs("user");
+		render(
+			<MemorialPreview
+				stamp={{
+					kind: "submission",
+					version: 3,
+					verificationCode: "7F3A-91C2-04BD-2E77",
+				}}
+			/>,
+		);
+
+		expect(screen.getByText("7F3A-91C2-04BD-2E77")).toBeInTheDocument();
+		expect(screen.queryByRole("link")).not.toBeInTheDocument();
 	});
 
 	it("names the approval memorial with its own code", () => {

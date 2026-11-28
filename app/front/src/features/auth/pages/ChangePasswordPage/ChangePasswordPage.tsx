@@ -25,9 +25,11 @@ export const ChangePasswordPage = ({ redirectTo }: ChangePasswordPageProps) => {
 	const { form, isPending, submit } = useChangePasswordForm({
 		onSuccess: () => {
 			updateUser({ mustChangePassword: false });
-			void navigate({
-				to: redirectTo ?? (role ? getRoleHomePath(role) : "/"),
-			});
+			void navigate(
+				redirectTo
+					? { href: redirectTo }
+					: { to: role ? getRoleHomePath(role) : "/" },
+			);
 		},
 	});
 
