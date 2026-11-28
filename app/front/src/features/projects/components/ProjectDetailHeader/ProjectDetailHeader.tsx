@@ -29,7 +29,13 @@ const StripCellView = ({
 	attention,
 	shrinks = false,
 }: StripCell) => (
-	<div className={cn(cellClassName, shrinks && "lg:min-w-24 lg:shrink")}>
+	<div
+		data-shrinks={shrinks || undefined}
+		className={cn(
+			cellClassName,
+			"lg:data-shrinks:min-w-24 lg:data-shrinks:shrink",
+		)}
+	>
 		<dt
 			title={label}
 			className="truncate font-mono text-2xs tracking-[0.11em] text-faint-foreground uppercase"
@@ -37,10 +43,8 @@ const StripCellView = ({
 			{label}
 		</dt>
 		<dd
-			className={cn(
-				"flex items-center gap-2 font-mono text-sm whitespace-nowrap text-foreground",
-				attention && "font-medium",
-			)}
+			data-attention={attention || undefined}
+			className="flex items-center gap-2 font-mono text-sm whitespace-nowrap text-foreground data-attention:font-medium"
 		>
 			{attention ? <AttentionDot /> : null}
 			{isLoading ? (

@@ -319,8 +319,8 @@ describe("ProjectReviewWorkspace", () => {
 
 		const others = screen.getByRole("button", { name: /Outras Seções 01/ });
 
+		// The chevron turns on `aria-expanded`, so the state is what to check.
 		expect(others).toHaveAttribute("aria-expanded", "true");
-		expect(others.querySelector("svg")).toHaveClass("rotate-180");
 	});
 
 	it("collapses the other sections during an edit without losing it", () => {

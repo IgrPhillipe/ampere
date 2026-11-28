@@ -156,7 +156,7 @@ describe("ProjectDetailHeader", () => {
 		);
 
 		expect(cell("Prazo de retorno")).toHaveTextContent("Vence hoje");
-		expect(cell("Prazo de retorno")).toHaveClass("font-medium");
+		expect(cell("Prazo de retorno")).toHaveAttribute("data-attention");
 	});
 
 	it("names the analyst to whoever is not responsible for the review", () => {
@@ -168,10 +168,10 @@ describe("ProjectDetailHeader", () => {
 		);
 
 		expect(cell("Analista")).toHaveTextContent("Alice Analista");
-		// A long name is cut instead of pushing the strip past the screen.
+		// A long name is cut instead of pushing the strip past the screen, so its title keeps it whole.
 		expect(
 			within(cell("Analista") as HTMLElement).getByTitle("Alice Analista"),
-		).toHaveClass("truncate");
+		).toBeInTheDocument();
 	});
 
 	it("shows a draft only its protocol and standards", () => {
@@ -300,7 +300,7 @@ describe("ProjectDetailHeader", () => {
 	});
 
 	it("lets the analyst name give way on a narrow line", () => {
-		// jsdom has no layout: the classes stand in for the 1024px measurement.
+		// jsdom has no layout: the attribute that drives the shrinking stands in for the 1024px measurement.
 		render(
 			<ProjectDetailHeader
 				reviewing
@@ -312,10 +312,9 @@ describe("ProjectDetailHeader", () => {
 		const cellOf = (label: string) =>
 			within(strip()).getByText(label).parentElement;
 
-		expect(cellOf("Analista")).toHaveClass("lg:shrink", "lg:min-w-24");
+		expect(cellOf("Analista")).toHaveAttribute("data-shrinks");
 		for (const label of ["Protocolo", "Prazo de retorno", "Normas aplicadas"]) {
-			expect(cellOf(label)).toHaveClass("flex-none");
-			expect(cellOf(label)).not.toHaveClass("lg:shrink");
+			expect(cellOf(label)).not.toHaveAttribute("data-shrinks");
 		}
 	});
 

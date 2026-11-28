@@ -251,16 +251,13 @@ export const FindingsPanel = ({
 							onClick={toggleElsewhere}
 							className={cn(
 								subheading,
-								"flex w-full items-center justify-between gap-3 py-1.5 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
+								"group/others flex w-full items-center justify-between gap-3 py-1.5 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
 							)}
 						>
 							Outras Seções {padCount(elsewhere.length)}
 							<ChevronDown
 								aria-hidden="true"
-								className={cn(
-									"size-3.5 transition-transform",
-									elsewhereOpen && "rotate-180",
-								)}
+								className="size-3.5 transition-transform group-aria-expanded/others:rotate-180"
 							/>
 						</button>
 					</h3>
