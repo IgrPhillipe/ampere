@@ -288,6 +288,30 @@ describe("ProjectReviewWorkspace", () => {
 		);
 	});
 
+	it("moves the severity with the arrow keys", async () => {
+		signInAs("reviewer");
+		renderWorkspace();
+		openComposer();
+
+		const blocking = screen.getByRole("radio", { name: "Bloqueante" });
+		fireEvent.click(blocking);
+		blocking.focus();
+		fireEvent.keyDown(blocking, { key: "ArrowRight" });
+
+		await waitFor(() =>
+			expect(screen.getByRole("radio", { name: "Ajuste" })).toHaveAttribute(
+				"aria-checked",
+				"true",
+			),
+		);
+		// Roving tab stop: only the checked option takes the Tab.
+		expect(screen.getByRole("radio", { name: "Ajuste" })).toHaveAttribute(
+			"tabindex",
+			"0",
+		);
+		expect(blocking).toHaveAttribute("tabindex", "-1");
+	});
+
 	it("updates an empty form when the project section changes", async () => {
 		signInAs("reviewer");
 		const { rerender } = renderWorkspace();
