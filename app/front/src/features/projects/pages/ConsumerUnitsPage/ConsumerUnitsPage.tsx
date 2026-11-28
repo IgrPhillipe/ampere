@@ -107,7 +107,9 @@ export const ConsumerUnitsPage = ({ projectId }: ConsumerUnitsPageProps) => {
 	const groups = groupsQuery.data?.data ?? [];
 	const validation = validationQuery.data?.data;
 	const canCalculate = validation?.canCalculate ?? false;
-	const { canEdit: isEditable } = useProjectPermissions(project);
+	const { canEdit } = useProjectPermissions(project);
+	// Whoever reviews only reads, the manager on a rejected project included.
+	const isEditable = canEdit && !reviewing;
 	const { respondFindings: canRespond } = useProjectDetailActions({
 		status: project?.status,
 		ownerId: project?.ownerId,

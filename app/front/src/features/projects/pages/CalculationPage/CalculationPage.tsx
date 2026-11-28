@@ -53,8 +53,10 @@ export const CalculationPage = ({ projectId }: CalculationPageProps) => {
 		"CALCULATION",
 	);
 	const validation = validationQuery.data?.data;
-	const { canEdit: isEditable, canRecalculate } =
-		useProjectPermissions(project);
+	const permissions = useProjectPermissions(project);
+	// Whoever reviews only reads, the manager on a rejected project included.
+	const isEditable = permissions.canEdit && !reviewing;
+	const canRecalculate = permissions.canRecalculate && !reviewing;
 	const canCalculate = validation?.canCalculate ?? false;
 
 	const result = latestQuery.data?.data;

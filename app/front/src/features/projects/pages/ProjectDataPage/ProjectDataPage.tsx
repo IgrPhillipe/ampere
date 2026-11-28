@@ -123,7 +123,8 @@ export const ProjectDataPage = ({ projectId }: ProjectDataPageProps) => {
 	const { canEdit } = useProjectPermissions(project);
 	const reviewing = useWorkspaceReviewing();
 	const isAdmin = useAuthStore((state) => state.user?.role === "admin");
-	const isEditable = projectId === undefined || canEdit;
+	// Whoever reviews only reads, the manager on a rejected project included.
+	const isEditable = projectId === undefined || (canEdit && !reviewing);
 	const choosesOwner = isAdmin && projectId === undefined;
 	const isSaving = createProject.isPending || updateProject.isPending;
 

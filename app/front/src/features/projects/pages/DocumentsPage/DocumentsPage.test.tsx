@@ -103,6 +103,19 @@ describe("DocumentsPage", () => {
 		Reflect.deleteProperty(URL, "revokeObjectURL");
 	});
 
+	it("keeps the uploads away from the manager consulting a rejected project", () => {
+		signInAs("admin");
+		state.project = makeProjectDetail({ status: "REJECTED", ownerId: "2" });
+		renderPage(vi.fn());
+
+		expect(
+			screen.queryByRole("button", { name: /^Anexar/ }),
+		).not.toBeInTheDocument();
+		expect(
+			screen.getByRole("heading", { name: "Documentos Anexados" }),
+		).toBeVisible();
+	});
+
 	it("leaves the designer's findings notice out of the analyst's view", () => {
 		signInAs("reviewer");
 		state.project = makeProjectDetail({ status: "REJECTED" });

@@ -10,6 +10,7 @@ import {
 	idleMutation,
 	loadedQuery,
 	makeProjectDetail,
+	signInAs,
 } from "@/test/fixtures/project-detail";
 
 import { ProjectWorkspaceContext } from "../../components";
@@ -197,6 +198,20 @@ describe("MemorialPage", () => {
 		render(<MemorialPage projectId="4" />);
 
 		expect(screen.getByText("Checagem Antes do Envio")).toBeInTheDocument();
+	});
+
+	it("keeps the step footer away from the manager consulting a rejected project", () => {
+		signInAs("admin");
+		state.status = "REJECTED";
+		render(
+			<ProjectWorkspaceContext value={{ reviewing: true, registrar: {} }}>
+				<MemorialPage projectId="4" />
+			</ProjectWorkspaceContext>,
+		);
+
+		expect(
+			screen.queryByRole("button", { name: /Ir para Documentos/ }),
+		).not.toBeInTheDocument();
 	});
 
 	it("opens the analyst's memorial without the submission checklist", () => {

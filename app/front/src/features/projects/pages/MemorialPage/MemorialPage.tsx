@@ -18,6 +18,7 @@ import {
 	StepFooter,
 	StepLayout,
 	SubmissionChecklistPanel,
+	useWorkspaceReviewing,
 } from "../../components";
 import { getMemorialStamp, mayHaveOfficialMemorial } from "../../constants";
 import { useProjectPermissions } from "../../hooks";
@@ -38,7 +39,10 @@ export const MemorialPage = ({ projectId }: MemorialPageProps) => {
 	const submissionQuery = useGetSubmission(projectId);
 
 	const project = projectQuery.data?.data;
-	const { canEdit } = useProjectPermissions(project);
+	const reviewing = useWorkspaceReviewing();
+	const permissions = useProjectPermissions(project);
+	// Whoever reviews only reads, the manager on a rejected project included.
+	const canEdit = permissions.canEdit && !reviewing;
 	// Only a project out of edition can hold a stored memorial; the versions say which one.
 	const checksVersions =
 		project !== undefined && mayHaveOfficialMemorial(project.status);

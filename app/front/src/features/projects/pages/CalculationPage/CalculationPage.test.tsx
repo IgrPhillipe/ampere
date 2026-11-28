@@ -18,6 +18,7 @@ import { CalculationPage } from "./CalculationPage";
 const state = vi.hoisted(() => ({
 	project: undefined as unknown,
 	findings: [] as unknown[],
+	outdated: false,
 }));
 
 const calculation: Calculation = {
@@ -102,7 +103,8 @@ vi.mock("@services/consumer-units", async (importOriginal) => ({
 
 vi.mock("@services/calculation", async (importOriginal) => ({
 	...(await importOriginal<typeof import("@services/calculation")>()),
-	useGetLatestCalculation: () => loadedQuery({ data: calculation }),
+	useGetLatestCalculation: () =>
+		loadedQuery({ data: { ...calculation, outdated: state.outdated } }),
 	useRunCalculation: () => idleMutation(),
 }));
 
@@ -136,6 +138,21 @@ describe("CalculationPage", () => {
 		signInAs("user");
 		state.project = makeProjectDetail();
 		state.findings = [];
+		state.outdated = false;
+	});
+
+	it("keeps the footer and the recalculation away from the manager consulting", () => {
+		signInAs("admin");
+		state.project = makeProjectDetail({ status: "REJECTED", ownerId: "2" });
+		state.outdated = true;
+		renderPage(true);
+
+		expect(
+			screen.queryByRole("button", { name: /Ir para o Memorial/ }),
+		).not.toBeInTheDocument();
+		expect(
+			screen.queryByRole("button", { name: /Recalcular/ }),
+		).not.toBeInTheDocument();
 	});
 
 	it("leaves the designer's findings notice out of the analyst's view", () => {

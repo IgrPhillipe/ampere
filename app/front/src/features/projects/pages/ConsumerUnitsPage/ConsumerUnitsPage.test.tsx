@@ -141,6 +141,23 @@ const makeLoadGroup = (
 });
 
 describe("ConsumerUnitsPage", () => {
+	it("keeps the editing away from the manager consulting a rejected project", () => {
+		signInAs("admin");
+		state.project = makeProjectDetail({
+			id: "4",
+			status: "REJECTED",
+			ownerId: "2",
+		});
+		renderPage("4", true);
+
+		expect(
+			screen.queryByRole("button", { name: /Adicionar Grupo/ }),
+		).not.toBeInTheDocument();
+		expect(
+			screen.queryByRole("button", { name: /Calcular Demanda/ }),
+		).not.toBeInTheDocument();
+	});
+
 	it("leaves the designer's findings notice out of the analyst's view", () => {
 		signInAs("reviewer");
 		state.project = makeProjectDetail({ id: "4", status: "REJECTED" });

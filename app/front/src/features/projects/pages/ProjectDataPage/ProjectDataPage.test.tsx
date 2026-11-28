@@ -218,6 +218,16 @@ describe("ProjectDataPage", () => {
 		);
 	});
 
+	it("keeps the step footer away from the manager consulting a rejected project", () => {
+		signInAs("admin");
+		state.project = makeProjectDetail({ status: "REJECTED", ownerId: "2" });
+		renderPage("4", true);
+
+		expect(
+			screen.queryByRole("button", { name: /Avançar para Unidades/ }),
+		).not.toBeInTheDocument();
+	});
+
 	it("leaves the designer's findings notice out of the analyst's view", () => {
 		signInAs("reviewer");
 		state.project = makeProjectDetail({ status: "REJECTED" });

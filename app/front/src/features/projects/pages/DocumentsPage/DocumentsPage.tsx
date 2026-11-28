@@ -48,7 +48,9 @@ export const DocumentsPage = ({ projectId }: DocumentsPageProps) => {
 		"DOCUMENTS",
 	);
 	const checklist = submissionQuery.data?.data;
-	const { canEditDocuments: editable } = useProjectPermissions(project);
+	const { canEditDocuments } = useProjectPermissions(project);
+	// Whoever reviews only reads, the manager on a rejected project included.
+	const editable = canEditDocuments && !reviewing;
 	const { respondFindings: canRespond } = useProjectDetailActions({
 		status: project?.status,
 		ownerId: project?.ownerId,
