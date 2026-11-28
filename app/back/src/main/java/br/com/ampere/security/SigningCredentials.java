@@ -94,7 +94,7 @@ public record SigningCredentials(PrivateKey key, List<X509Certificate> chain) {
     if (isProduction) {
       throw new IllegalStateException(problem);
     }
-    log.warn("{} Os documentos assinados nesta execução não serão aceitos.", problem);
+    log.warn("{} Em produção a API não sobe assim.", problem);
 
     return credentials;
   }
