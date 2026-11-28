@@ -9,6 +9,7 @@ import java.security.cert.Certificate;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.Base64;
+import java.util.List;
 import org.junit.jupiter.api.Test;
 
 class SigningCredentialsTest {
@@ -18,17 +19,21 @@ class SigningCredentialsTest {
   @Test
   void aKeystoreInBase64LoadsTheSameCertificate() throws Exception {
     SigningCredentials loaded =
-        SigningCredentials.resolve(new SigningProperties(keystore(AMPERE, "senha"), "senha"), true);
+        SigningCredentials.resolve(
+            new SigningProperties(keystore(AMPERE, "senha"), "senha", List.of()), true);
 
     assertThat(loaded.certificateSha256()).isEqualTo(AMPERE.certificateSha256());
   }
 
   @Test
   void productionRefusesToStartWithoutTheKeystore() {
-    assertThatThrownBy(() -> SigningCredentials.resolve(new SigningProperties("", ""), true))
+    assertThatThrownBy(
+            () -> SigningCredentials.resolve(new SigningProperties("", "", List.of()), true))
         .isInstanceOf(IllegalStateException.class)
         .hasMessageContaining("SIGNING_KEYSTORE");
-    assertThat(SigningCredentials.resolve(new SigningProperties(null, null), false).certificate())
+    assertThat(
+            SigningCredentials.resolve(new SigningProperties(null, null, List.of()), false)
+                .certificate())
         .isNotNull();
   }
 
@@ -38,7 +43,9 @@ class SigningCredentialsTest {
     String mismatched = keystore(new SigningCredentials(other.key(), AMPERE.chain()), "senha");
 
     assertThatThrownBy(
-            () -> SigningCredentials.resolve(new SigningProperties(mismatched, "senha"), true))
+            () ->
+                SigningCredentials.resolve(
+                    new SigningProperties(mismatched, "senha", List.of()), true))
         .isInstanceOf(IllegalStateException.class)
         .hasMessageContaining("não corresponde ao certificado");
   }
@@ -53,7 +60,9 @@ class SigningCredentialsTest {
             "senha");
 
     assertThatThrownBy(
-            () -> SigningCredentials.resolve(new SigningProperties(expired, "senha"), true))
+            () ->
+                SigningCredentials.resolve(
+                    new SigningProperties(expired, "senha", List.of()), true))
         .isInstanceOf(IllegalStateException.class)
         .hasMessageContaining("venceu");
   }
@@ -68,7 +77,8 @@ class SigningCredentialsTest {
             "senha");
 
     assertThatThrownBy(
-            () -> SigningCredentials.resolve(new SigningProperties(early, "senha"), true))
+            () ->
+                SigningCredentials.resolve(new SigningProperties(early, "senha", List.of()), true))
         .isInstanceOf(IllegalStateException.class)
         .hasMessageContaining("só vale a partir");
   }
@@ -79,7 +89,7 @@ class SigningCredentialsTest {
     String mismatched = keystore(new SigningCredentials(other.key(), AMPERE.chain()), "senha");
 
     assertThat(
-            SigningCredentials.resolve(new SigningProperties(mismatched, "senha"), false)
+            SigningCredentials.resolve(new SigningProperties(mismatched, "senha", List.of()), false)
                 .certificateSha256())
         .isEqualTo(AMPERE.certificateSha256());
   }

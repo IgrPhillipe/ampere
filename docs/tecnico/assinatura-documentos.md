@@ -44,7 +44,7 @@ A planilha não tem assinatura criptográfica: a garantia é o hash registrado. 
 | :--- | :--- |
 | Código | Existe no registro (ou numa versão antiga). Confirma o documento, não o arquivo em mãos |
 | XLSX | O SHA-256 está no registro |
-| PDF | O SHA-256 está no registro **e** a assinatura está íntegra, cobre o arquivo inteiro e foi feita com um certificado do AMPERE. Memorial antigo, sem assinatura, passa só pelo hash |
+| PDF | O SHA-256 está no registro **e** a assinatura está íntegra, cobre o arquivo inteiro e foi feita com um certificado confiável. Memorial antigo, sem assinatura e sem linha no registro, passa só pelo hash de `project_version` ou `approval_memorial` |
 
 A resposta traz o código do documento registrado e, para quem pode abrir o projeto (o administrador ou o analista atribuído), o projeto: id, nome, projetista, município e situação. O resultado toma o lugar do formulário: o PDF original na área principal, lido de `/versions/{number}/memorial` ou `/approval-memorial`, com o PDF enviado ao lado quando há um; na lateral, o resultado, o registro e o projeto com o link para ele. "Nova Verificação" volta ao formulário. A planilha original não é guardada, só o hash, então não há original para exibir.
 
@@ -54,10 +54,12 @@ O campo `signature` da resposta, só no PDF enviado:
 
 | Valor | Quando |
 | :--- | :--- |
-| `VALID` | Íntegra e feita pelo AMPERE: o certificado atual ou um que já assinou um documento registrado, para valer depois de uma troca de chave |
+| `VALID` | Íntegra e feita com um certificado confiável: o atual ou um aposentado listado em `SIGNING_TRUSTED_FINGERPRINTS` |
 | `INVALID` | Bytes alterados depois da assinatura, atualização incremental acrescentada, mais de um `/ByteRange` ou assinatura ilegível |
-| `UNTRUSTED` | Íntegra, mas feita com outro certificado |
+| `UNTRUSTED` | Íntegra, mas feita com um certificado fora da configuração, mesmo que uma linha do registro aponte para ele |
 | `ABSENT` | Sem assinatura |
+
+A confiança vem só da configuração, nunca do banco: uma linha forjada em `issued_document` não torna um certificado confiável. O PDF que tem linha no registro sempre exige `VALID`; `ABSENT` só é aceito pelo caminho antigo, quando o hash está em `project_version` ou `approval_memorial` sem linha no registro.
 
 A resposta traz também `documentType` e `issuedAt`. Sem correspondência, `verified` é falso e só `signature` vem preenchido.
 
@@ -67,6 +69,7 @@ A resposta traz também `documentType` e `issuedAt`. Sem correspondência, `veri
 | :--- | :--- |
 | `SIGNING_KEYSTORE` | PKCS12 com a chave e o certificado do AMPERE, em base64. Obrigatória no profile `prod` |
 | `SIGNING_KEYSTORE_PASSWORD` | Senha do PKCS12 |
+| `SIGNING_TRUSTED_FINGERPRINTS` | SHA-256 dos certificados aposentados, separados por vírgula. Opcional; o certificado atual é sempre confiável |
 | `FRONT_URL` | Origem do front, base do link e do QR code. Obrigatória no profile `prod`, em `https` e fora de `localhost`: o link fica para sempre dentro do PDF assinado |
 
 Ao subir, a API assina um texto de teste com a chave do `SIGNING_KEYSTORE`, confere a assinatura com o certificado e confere a validade dele. Chave que não corresponde ao certificado, certificado vencido ou ainda não válido impedem a subida no profile `prod`; fora dele, a API registra um aviso no log e sobe.
@@ -89,4 +92,8 @@ base64 -i ampere.p12 | tr -d '\n'
 
 O resultado do último comando vai em `SIGNING_KEYSTORE`. Guarde `ampere.p12` e a senha fora do repositório e apague `ampere.key`.
 
-Trocar a chave não invalida o que já foi emitido: o certificado antigo continua aceito porque está gravado nos documentos que assinou.
+Trocar a chave exige listar o certificado antigo em `SIGNING_TRUSTED_FINGERPRINTS`, ou os memoriais que ele assinou deixam de conferir. O SHA-256 sai de:
+
+```bash
+openssl x509 -in ampere.crt -noout -fingerprint -sha256
+```

@@ -424,6 +424,7 @@ Central do sino do cabeçalho, para projetista, analista e gestor. Sem e-mail. C
 | `CORS_PREVIEW_ORIGINS` | Não | `https://ampere-*-igrph.vercel.app` | Deploy previews do front na Vercel, somados a `CORS_ALLOWED_ORIGINS`. O padrão cobre `ampere-<hash>-igrph.vercel.app` e `ampere-git-<branch>-igrph.vercel.app` |
 | `SIGNING_KEYSTORE` | Em produção | | PKCS12 do certificado do AMPERE em base64, que assina os memoriais. Sem ela o profile `prod` não sobe. Fora de produção, a API gera um certificado efêmero por execução e avisa no log |
 | `SIGNING_KEYSTORE_PASSWORD` | Com `SIGNING_KEYSTORE` | | Senha do PKCS12 |
+| `SIGNING_TRUSTED_FINGERPRINTS` | Não | vazio | SHA-256 dos certificados aposentados, separados por vírgula, aceitos com o atual na verificação do PDF. Aceita o formato do `openssl` (`AB:CD:...`). Valor que não é um SHA-256 impede a subida |
 | `FRONT_URL` | Em produção | `http://localhost:5173` | Origem do front, base do link de verificação e do QR code dos documentos. No profile `prod`, ausente, sem `https` ou apontando para `localhost`, a API não sobe. Em produção: `https://ampere-virid.vercel.app` |
 | `NOTIFICATIONS_CRON` | Não | `0 0 6 * * *` | Horário da varredura diária de prazos e validade das notificações (cron do Spring, fuso de Recife). `-` desliga, inclusive a varredura ao subir |
 | `DDL_AUTO` | Não | `update` | Alavanca de recuperação de schema. `create` apaga e recria o schema a cada inicialização; use uma vez e **remova a variável** |

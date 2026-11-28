@@ -14,7 +14,7 @@ import br.com.ampere.repository.IssuedDocumentRepository;
 import br.com.ampere.repository.ProjectVersionRepository;
 import br.com.ampere.security.PdfSignatureVerifier;
 import br.com.ampere.security.PdfSignatureVerifier.Inspection;
-import br.com.ampere.security.PdfSigner;
+import br.com.ampere.security.TrustedCertificates;
 import br.com.ampere.utils.MemorialFingerprint;
 import java.time.OffsetDateTime;
 import java.util.Arrays;
@@ -32,19 +32,19 @@ public class MemorialVerificationService {
   private final ProjectVersionRepository versionRepository;
   private final ApprovalMemorialRepository approvalMemorialRepository;
   private final PdfSignatureVerifier signatureVerifier;
-  private final PdfSigner signer;
+  private final TrustedCertificates trustedCertificates;
 
   public MemorialVerificationService(
       IssuedDocumentRepository issuedDocumentRepository,
       ProjectVersionRepository versionRepository,
       ApprovalMemorialRepository approvalMemorialRepository,
       PdfSignatureVerifier signatureVerifier,
-      PdfSigner signer) {
+      TrustedCertificates trustedCertificates) {
     this.issuedDocumentRepository = issuedDocumentRepository;
     this.versionRepository = versionRepository;
     this.approvalMemorialRepository = approvalMemorialRepository;
     this.signatureVerifier = signatureVerifier;
-    this.signer = signer;
+    this.trustedCertificates = trustedCertificates;
   }
 
   /** version is null for an unsubmitted calculation; approvedAt only for an approval memorial. */
@@ -66,8 +66,8 @@ public class MemorialVerificationService {
    */
   public record Result(Verified verified, SignatureStatus signature, ProjectInfo project) {}
 
-  /** A registered file, and whether it was signed when issued. */
-  private record Match(Verified verified, boolean signed) {}
+  /** A file found in issued_document, or only in the version tables that predate it. */
+  private record Match(Verified verified, boolean registered) {}
 
   @Transactional(readOnly = true)
   public Result byCode(String code, AuthenticatedUser user) {
@@ -105,12 +105,12 @@ public class MemorialVerificationService {
     }
 
     SignatureStatus signature = signature(signatureVerifier.inspect(content));
-    // A signed memorial needs its signature intact; one issued before the signature has none.
+    // The registry only holds signed memorials; no signature is accepted only before it existed.
     Verified verified =
         match
             .filter(
                 found ->
-                    found.signed()
+                    found.registered()
                         ? signature == SignatureStatus.VALID
                         : signature == SignatureStatus.ABSENT)
             .map(Match::verified)
@@ -138,7 +138,7 @@ public class MemorialVerificationService {
   private Optional<Match> registeredFile(String sha256) {
     return issuedDocumentRepository
         .findBySha256(sha256)
-        .map(document -> new Match(registered(document), document.isSigned()))
+        .map(document -> new Match(registered(document), true))
         .or(
             () ->
                 versionRepository
@@ -156,14 +156,10 @@ public class MemorialVerificationService {
       case ABSENT -> SignatureStatus.ABSENT;
       case INVALID -> SignatureStatus.INVALID;
       case INTACT ->
-          trusted(inspection.signerSha256()) ? SignatureStatus.VALID : SignatureStatus.UNTRUSTED;
+          trustedCertificates.trusts(inspection.signerSha256())
+              ? SignatureStatus.VALID
+              : SignatureStatus.UNTRUSTED;
     };
-  }
-
-  /** The current certificate, or one that signed a registered document before a key rotation. */
-  private boolean trusted(String certificateSha256) {
-    return certificateSha256.equals(signer.certificateSha256())
-        || issuedDocumentRepository.existsBySignerCertificateSha256(certificateSha256);
   }
 
   private static Verified registered(IssuedDocument document) {

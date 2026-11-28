@@ -97,6 +97,8 @@ import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.test.context.DynamicPropertyRegistry;
+import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.test.web.servlet.request.AbstractMockHttpServletRequestBuilder;
@@ -114,6 +116,14 @@ class ProjectVersionIntegrationTest {
   private static final String VERIFIER_EMAIL = "conferencia@ampere.com";
   private static final String ADMIN_EMAIL = "admin@ampere.com";
   private static final byte[] PDF = "%PDF-1.7\n%conteúdo".getBytes(StandardCharsets.UTF_8);
+
+  /** Signed documents before a rotation; trusted only because the configuration names it. */
+  private static final SigningCredentials RETIRED_KEY = SigningCredentials.selfSigned("CN=AMPERE");
+
+  @DynamicPropertySource
+  static void trustTheRetiredKey(DynamicPropertyRegistry registry) {
+    registry.add("ampere.signing.trusted-fingerprints", RETIRED_KEY::certificateSha256);
+  }
 
   @Autowired private MockMvc mockMvc;
 
@@ -751,16 +761,40 @@ class ProjectVersionIntegrationTest {
   }
 
   @Test
-  void aMemorialSignedBeforeAKeyRotationStillVerifies() throws Exception {
+  void aMemorialSignedWithARetiredCertificateOfTheConfigurationStillVerifies() throws Exception {
     Project project = draft("2026-4048");
-    SigningCredentials previousKey = SigningCredentials.selfSigned("CN=AMPERE");
     byte[] signed =
-        new PdfSigner(previousKey).sign(preview(project), Timestamps.now(), "Memorial do envio");
-    register(project, signed, previousKey.certificateSha256());
+        new PdfSigner(RETIRED_KEY).sign(preview(project), Timestamps.now(), "Memorial do envio");
+    register(project, signed, RETIRED_KEY.certificateSha256());
 
     verifyFile(signed)
         .andExpect(jsonPath("$.data.verified").value(true))
         .andExpect(jsonPath("$.data.signature").value("VALID"));
+  }
+
+  @Test
+  void aRowNamingACertificateOutOfTheConfigurationIsRefused() throws Exception {
+    Project project = draft("2026-4049");
+    SigningCredentials unknownKey = SigningCredentials.selfSigned("CN=AMPERE");
+    byte[] signed =
+        new PdfSigner(unknownKey).sign(preview(project), Timestamps.now(), "Memorial do envio");
+    // The row would have made the certificate trusted when trust came from the database.
+    register(project, signed, unknownKey.certificateSha256());
+
+    verifyFile(signed)
+        .andExpect(jsonPath("$.data.verified").value(false))
+        .andExpect(jsonPath("$.data.signature").value("UNTRUSTED"));
+  }
+
+  @Test
+  void aForgedRowForAnUnsignedPdfIsRefused() throws Exception {
+    Project project = draft("2026-4050");
+    byte[] unsigned = preview(project);
+    register(project, unsigned, null);
+
+    verifyFile(unsigned)
+        .andExpect(jsonPath("$.data.verified").value(false))
+        .andExpect(jsonPath("$.data.signature").value("ABSENT"));
   }
 
   @Test

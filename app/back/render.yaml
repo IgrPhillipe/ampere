@@ -5,6 +5,7 @@
 #   JWT_SECRET                 token signing secret, at least 32 characters
 #   SIGNING_KEYSTORE           PKCS12 of the AMPERE certificate, in base64 (required in prod)
 #   SIGNING_KEYSTORE_PASSWORD  password of that PKCS12
+#   SIGNING_TRUSTED_FINGERPRINTS  SHA-256 of the retired certificates, comma separated (optional)
 #   FRONT_URL                  front-end origin, e.g. https://ampere-virid.vercel.app
 version: "1"
 projects:

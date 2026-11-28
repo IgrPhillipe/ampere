@@ -124,8 +124,4 @@ public class IssuedDocument {
   public String getSignerCertificateSha256() {
     return signerCertificateSha256;
   }
-
-  public boolean isSigned() {
-    return signerCertificateSha256 != null;
-  }
 }
