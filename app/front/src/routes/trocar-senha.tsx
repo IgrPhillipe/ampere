@@ -1,6 +1,9 @@
 import { ChangePasswordPage } from "@features/auth";
 import { pageTitle } from "@lib/page-title";
-import { requirePendingPasswordChange } from "@lib/route-guard";
+import {
+	internalRedirect,
+	requirePendingPasswordChange,
+} from "@lib/route-guard";
 import { createFileRoute } from "@tanstack/react-router";
 
 interface ChangePasswordSearch {
@@ -16,7 +19,7 @@ const ChangePasswordRoute = () => {
 export const Route = createFileRoute("/trocar-senha")({
 	beforeLoad: requirePendingPasswordChange(),
 	validateSearch: (search: Record<string, unknown>): ChangePasswordSearch => ({
-		redirect: typeof search.redirect === "string" ? search.redirect : undefined,
+		redirect: internalRedirect(search.redirect),
 	}),
 	head: () => ({ meta: [{ title: pageTitle("Troca de Senha") }] }),
 	component: ChangePasswordRoute,

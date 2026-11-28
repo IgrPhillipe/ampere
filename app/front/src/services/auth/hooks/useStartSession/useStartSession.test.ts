@@ -48,4 +48,36 @@ describe("useStartSession", () => {
 
 		expect(mockNavigate).toHaveBeenCalledWith({ to: "/projetos" });
 	});
+
+	it("ignora um destino fora do app e abre a página inicial do papel", () => {
+		const { result } = renderHook(() => useStartSession());
+
+		result.current(sessionOf(false), "https://example.com");
+
+		expect(mockNavigate).toHaveBeenCalledWith({ to: "/projetos" });
+	});
+
+	it("não leva um destino fora do app para a troca de senha", () => {
+		const { result } = renderHook(() => useStartSession());
+
+		result.current(sessionOf(true), "//evil.com");
+
+		expect(mockNavigate).toHaveBeenCalledWith({
+			to: "/trocar-senha",
+			search: { redirect: undefined },
+		});
+	});
+
+	it("segue para o caminho interno com a query do QR code", () => {
+		const { result } = renderHook(() => useStartSession());
+
+		result.current(
+			sessionOf(false),
+			"/verificar-autenticidade?codigo=7F3A-91C2-04BD-2E77",
+		);
+
+		expect(mockNavigate).toHaveBeenCalledWith({
+			href: "/verificar-autenticidade?codigo=7F3A-91C2-04BD-2E77",
+		});
+	});
 });

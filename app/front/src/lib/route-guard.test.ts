@@ -10,6 +10,7 @@ import { signInAs } from "@/test/fixtures/project-detail";
 
 import {
 	getRoleHomePath,
+	internalRedirect,
 	isStandalonePath,
 	ROLE_ACCESS,
 	redirectSignedIn,
@@ -216,5 +217,30 @@ describe("isStandalonePath", () => {
 		expect(isStandalonePath("/")).toBe(false);
 		expect(isStandalonePath("/projetos")).toBe(false);
 		expect(isStandalonePath("/verificar-autenticidade")).toBe(false);
+	});
+});
+
+describe("internalRedirect", () => {
+	it.each([
+		"https://example.com",
+		"//evil.com",
+		"/\\evil.com",
+		"/\t/evil.com",
+		"javascript:alert(1)",
+		"projetos",
+		"",
+	])("ignora %j, que sairia do app", (value) => {
+		expect(internalRedirect(value)).toBeUndefined();
+	});
+
+	it("mantém um caminho interno com a query do QR code", () => {
+		expect(
+			internalRedirect("/verificar-autenticidade?codigo=7F3A-91C2-04BD-2E77"),
+		).toBe("/verificar-autenticidade?codigo=7F3A-91C2-04BD-2E77");
+	});
+
+	it("ignora o que não é texto", () => {
+		expect(internalRedirect(["/projetos"])).toBeUndefined();
+		expect(internalRedirect(undefined)).toBeUndefined();
 	});
 });

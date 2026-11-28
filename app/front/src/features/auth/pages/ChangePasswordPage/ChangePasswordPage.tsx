@@ -1,7 +1,7 @@
 import { FormActions } from "@components/form";
 import { Button } from "@components/ui/button";
 import { useAuthStore } from "@features/shared";
-import { getRoleHomePath } from "@lib/route-guard";
+import { getRoleHomePath, internalRedirect } from "@lib/route-guard";
 import { useLogout } from "@services/auth";
 import { useNavigate } from "@tanstack/react-router";
 
@@ -25,10 +25,9 @@ export const ChangePasswordPage = ({ redirectTo }: ChangePasswordPageProps) => {
 	const { form, isPending, submit } = useChangePasswordForm({
 		onSuccess: () => {
 			updateUser({ mustChangePassword: false });
+			const target = internalRedirect(redirectTo);
 			void navigate(
-				redirectTo
-					? { href: redirectTo }
-					: { to: role ? getRoleHomePath(role) : "/" },
+				target ? { href: target } : { to: role ? getRoleHomePath(role) : "/" },
 			);
 		},
 	});

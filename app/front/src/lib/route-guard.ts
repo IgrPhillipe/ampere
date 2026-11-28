@@ -35,6 +35,21 @@ export const getRoleHomePath = (role: UserRole) => ROLE_FALLBACK[role];
 /** A temporary password keeps the user here until they replace it. */
 export const PASSWORD_CHANGE_PATH = "/trocar-senha";
 
+const ORIGIN_PROBE = "https://ampere.invalid";
+
+/** A `?redirect=` that stays in the app: never `//host`, `/\\host` or a control character. */
+export const internalRedirect = (value: unknown): string | undefined => {
+	if (typeof value !== "string" || !value.startsWith("/")) return undefined;
+	if (value.includes("\\")) return undefined;
+	if ([...value].some((character) => character.charCodeAt(0) < 0x20)) {
+		return undefined;
+	}
+
+	return new URL(value, ORIGIN_PROBE).origin === ORIGIN_PROBE
+		? value
+		: undefined;
+};
+
 /** Routes that need no session. Everything else goes through the guard. */
 const PUBLIC_PATHS = ["/criar-conta", "/entrar"];
 
