@@ -1,4 +1,5 @@
 import { SectionHeading } from "@components/SectionHeading";
+import { Skeleton } from "@components/ui/skeleton";
 import { padCount } from "@features/shared";
 import type { Calculation } from "@services/calculation";
 import type { GroupValidation } from "@services/consumer-units";
@@ -26,6 +27,8 @@ interface SubmissionChecksProps {
 	checklist?: SubmissionChecklist;
 	validation?: GroupValidation;
 	calculation?: Calculation | null;
+	/** While any of the three queries is still on its way. */
+	isLoading?: boolean;
 }
 
 /** What the automatic checks already settled about the submission, for the analyst's first look. */
@@ -34,18 +37,34 @@ export const SubmissionChecks = ({
 	checklist,
 	validation,
 	calculation,
+	isLoading = false,
 }: SubmissionChecksProps) => {
 	const missing = checklist?.items.filter((item) => !item.completed).length;
 	const pending = validation?.pendingCount;
 	const warnings = calculation?.warningsCount;
 
-	if (missing === undefined && pending === undefined && !warnings) return null;
+	const unavailable =
+		!isLoading &&
+		missing === undefined &&
+		pending === undefined &&
+		warnings === undefined;
 
 	return (
 		<section aria-labelledby="conferencias-envio-titulo">
 			<SectionHeading id="conferencias-envio-titulo">
 				Conferências do Envio
 			</SectionHeading>
+			{isLoading ? (
+				<div aria-busy="true" className="mt-2 flex flex-col gap-2 py-2.5">
+					<Skeleton className="h-5 w-48" />
+					<Skeleton className="h-5 w-56" />
+				</div>
+			) : null}
+			{unavailable ? (
+				<p className="mt-2 py-2.5 text-sm text-muted-foreground">
+					Não foi possível carregar as conferências do envio.
+				</p>
+			) : null}
 			<ul className="mt-2 flex flex-col">
 				{missing === undefined ? null : (
 					<Line done={missing === 0}>
@@ -61,7 +80,9 @@ export const SubmissionChecks = ({
 							: `${padCount(pending)} ${pending === 1 ? "pendência nas unidades" : "pendências nas unidades"}`}
 					</Line>
 				)}
-				{warnings ? (
+				{warnings === 0 ? (
+					<Line done>Verificação automática sem alertas</Line>
+				) : warnings ? (
 					<Line done={false}>
 						<Link
 							to="/projetos/$id/calculo"

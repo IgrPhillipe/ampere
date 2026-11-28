@@ -68,6 +68,50 @@ describe("ProjectDetailHeader", () => {
 		expect(caption("Apontamentos")).toHaveTextContent("02 pendentes");
 	});
 
+	it("keeps every cut value readable in its title", () => {
+		render(
+			<ProjectDetailHeader
+				reviewing
+				project={makeProjectDetail({
+					standards,
+					submittedAt: "2026-10-22T12:00:00Z",
+				})}
+			/>,
+		);
+
+		expect(
+			within(cell("Normas aplicadas") as HTMLElement).getByTitle(
+				"DIS-NOR-053 REV 06",
+			),
+		).toBeInTheDocument();
+		expect(caption("Normas aplicadas")).toHaveAttribute(
+			"title",
+			"e DIS-NOR-030 REV 07",
+		);
+		expect(caption("Protocolo")).toHaveAttribute(
+			"title",
+			"Recebido em 22/10/2026",
+		);
+	});
+
+	it("shows a loading metric as a block outside the text", () => {
+		render(
+			<ProjectDetailHeader
+				reviewing
+				metrics={[
+					{
+						label: "Apontamentos",
+						value: <span data-testid="carregando" className="block" />,
+					},
+				]}
+				project={makeProjectDetail()}
+			/>,
+		);
+
+		const loading = screen.getByTestId("carregando");
+		expect(loading.parentElement).toBe(cell("Apontamentos"));
+	});
+
 	it("marks an overdue deadline in medium ink", () => {
 		render(
 			<ProjectDetailHeader
@@ -92,6 +136,10 @@ describe("ProjectDetailHeader", () => {
 		);
 
 		expect(cell("Analista")).toHaveTextContent("Alice Analista");
+		// A long name is cut instead of pushing the strip past the screen.
+		expect(
+			within(cell("Analista") as HTMLElement).getByTitle("Alice Analista"),
+		).toHaveClass("truncate");
 	});
 
 	it("shows a draft only its protocol and standards", () => {
@@ -191,7 +239,9 @@ describe("ProjectDetailHeader", () => {
 		);
 		expect(detail("Unidades")).toHaveTextContent("01 unidade");
 		expect(detail("Demanda")).toHaveTextContent("Sem cálculo");
-		expect(detail("Enviado em")).toHaveTextContent("02/10/2026");
+		// The strip already dates the submission and names the analyst.
+		expect(screen.getAllByText(/Enviado em/)).toHaveLength(1);
+		expect(screen.getAllByText("Analista")).toHaveLength(1);
 		expect(detail("Dias corridos")).toHaveTextContent("12 dias");
 		expect(screen.queryByText("Dias suspensos")).not.toBeInTheDocument();
 		expect(
@@ -215,6 +265,78 @@ describe("ProjectDetailHeader", () => {
 
 		expect(detail("Prazo suspenso")).toHaveTextContent("1 dia restante");
 		expect(detail("Dias suspensos")).toHaveTextContent("4 dias");
+	});
+
+	it("lets the analyst name give way on a narrow line", () => {
+		// jsdom has no layout: the classes stand in for the 1024px measurement.
+		render(
+			<ProjectDetailHeader
+				reviewing
+				metrics={[{ label: "Apontamentos", value: "01 bloqueante" }]}
+				project={makeProjectDetail({ reviewerName: "Alice Analista" })}
+			/>,
+		);
+
+		const cellOf = (label: string) =>
+			within(strip()).getByText(label).parentElement;
+
+		expect(cellOf("Analista")).toHaveClass("lg:shrink", "lg:min-w-24");
+		for (const label of ["Protocolo", "Prazo de retorno", "Normas aplicadas"]) {
+			expect(cellOf(label)).toHaveClass("flex-none");
+			expect(cellOf(label)).not.toHaveClass("lg:shrink");
+		}
+	});
+
+	it("names the details dialog", () => {
+		render(<ProjectDetailHeader project={makeProjectDetail()} />);
+
+		openDetails();
+
+		expect(
+			screen.getByRole("dialog", { name: "Detalhes do projeto" }),
+		).toBeInTheDocument();
+	});
+
+	it("dates the submission in the details when the strip does not", () => {
+		render(
+			<ProjectDetailHeader
+				project={makeProjectDetail({
+					status: "APPROVED",
+					reviewedAt: "2026-11-10T12:00:00Z",
+					reviewerName: "Alice Analista",
+				})}
+			/>,
+		);
+
+		const detail = openDetails();
+
+		expect(detail("Enviado em")).toHaveTextContent("02/10/2026");
+		expect(detail("Analista")).toHaveTextContent("Alice Analista");
+	});
+
+	it("leaves out of the details what a draft and an approval already show", () => {
+		const { unmount } = render(
+			<ProjectDetailHeader
+				project={makeProjectDetail({ status: "DRAFT", reviewCycle: 0 })}
+			/>,
+		);
+		openDetails();
+
+		expect(screen.getAllByText(/Última movimentação/)).toHaveLength(1);
+		unmount();
+
+		render(
+			<ProjectDetailHeader
+				project={makeProjectDetail({
+					status: "APPROVED",
+					reviewedAt: "2026-11-10T12:00:00Z",
+				})}
+			/>,
+		);
+		openDetails();
+
+		expect(screen.getByText("Demanda aprovada")).toBeInTheDocument();
+		expect(screen.queryByText("Demanda")).not.toBeInTheDocument();
 	});
 
 	it("does not claim fixed revisions for a draft", () => {

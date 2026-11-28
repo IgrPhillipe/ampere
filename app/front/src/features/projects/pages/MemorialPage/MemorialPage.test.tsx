@@ -12,6 +12,7 @@ import {
 	makeProjectDetail,
 } from "@/test/fixtures/project-detail";
 
+import { ProjectWorkspaceContext } from "../../components";
 import { MemorialPage } from "./MemorialPage";
 
 const state = vi.hoisted(() => ({
@@ -84,7 +85,7 @@ vi.mock("@services/project-versions", async (importOriginal) => ({
 
 vi.mock("../../components", async (importOriginal) => ({
 	...(await importOriginal<typeof import("../../components")>()),
-	SubmissionChecklistPanel: () => null,
+	SubmissionChecklistPanel: () => <p>Checagem Antes do Envio</p>,
 }));
 
 vi.mock("@tanstack/react-router", async (importOriginal) => ({
@@ -190,5 +191,26 @@ describe("MemorialPage", () => {
 		expect(screen.queryByText(/Prévia/)).not.toBeInTheDocument();
 		fireEvent.click(screen.getByRole("button", { name: "Tentar Novamente" }));
 		expect(state.versionsRefetch).toHaveBeenCalled();
+	});
+
+	it("keeps the submission checklist beside the designer's memorial", () => {
+		render(<MemorialPage projectId="4" />);
+
+		expect(screen.getByText("Checagem Antes do Envio")).toBeInTheDocument();
+	});
+
+	it("opens the analyst's memorial without the submission checklist", () => {
+		render(
+			<ProjectWorkspaceContext value={{ reviewing: true, registrar: {} }}>
+				<MemorialPage projectId="4" />
+			</ProjectWorkspaceContext>,
+		);
+
+		expect(
+			screen.getByRole("heading", { name: "Memorial" }),
+		).toBeInTheDocument();
+		expect(
+			screen.queryByText("Checagem Antes do Envio"),
+		).not.toBeInTheDocument();
 	});
 });

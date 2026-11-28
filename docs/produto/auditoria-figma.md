@@ -85,7 +85,7 @@ O [`design-system-front.md`](../tecnico/design-system-front.md) põe o site da N
 | Tela | Principais divergências além dos padrões | Severidade |
 | :--- | :--- | :-: |
 | H6 Fila | 11 colunas: a tabela estoura a folha em 1440 px e corta o "Analisar"; 6 tiles clicáveis no lugar de 4 indicadores; prazo em pílula colorida | Alta |
-| H7 Análise | Sem campo de conclusão da triagem; formulário de apontamento antes da lista; abre na Visão Geral, não na Memória de Cálculo | Alta |
+| H7 Análise | Sem campo de conclusão da triagem; abre na Visão Geral, não na Memória de Cálculo | Alta |
 | H8 Histórico | O analista vê três colunas e a linha do tempo fica espremida; botão de ordenação verde | Alta |
 | H17 Usuários | Perfil e situação em pílulas coloridas; ações num menu ⋮ no lugar de links visíveis; senha temporária em diálogo, não em faixa | Alta |
 | Tabelas Normativas | Situação em pílulas; "Revisar" em botão verde; filtros em dropdowns | Alta |

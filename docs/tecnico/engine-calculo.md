@@ -373,7 +373,9 @@ Depois do primeiro envio, as revisões ficam fixadas pela versão 1 do protocolo
 - tabela que o cálculo da versão 1 usou: a mesma revisão, pelo ID gravado, inclusive `SUPERSEDED`;
 - tabela usada pela primeira vez num reenvio: a revisão vigente na data da versão 1, com `verifiedAt <= data < supersededAt`. A revisão atual não tem fim de vigência.
 
-Fixar pelo ID cobre a publicação que cai entre o cálculo e o envio. `revisionsFixedAt`, no retorno do cálculo, traz a data da versão 1; a tela de cálculo, a do memorial e o PDF mostram essa data. Mudança nos dados do projeto continua exigindo recálculo.
+Fixar pelo ID cobre a publicação que cai entre o cálculo e o envio. `revisionsFixedAt`, no retorno do cálculo, traz a data da versão 1. O memorial em PDF mostra essa data, e na tela ela aparece em "Ver Detalhes" do cabeçalho do projeto ("Revisões fixadas no primeiro envio, em dd/mm/aaaa") e na norma, como "fixada em dd/mm/aaaa". Mudança nos dados do projeto continua exigindo recálculo.
+
+No detalhe do projeto (`GET /projects/{id}`), `standards` traz as normas aplicáveis vigentes antes do primeiro envio. Depois dele, traz o par de normas e revisões gravado no cálculo da versão 1, e `standardsFixedAt`, a data dessa versão. `standardsFixedAt` é nulo antes do primeiro envio. Enquanto a versão 1 não está gravada, `standards` segue com as normas vigentes e `standardsFixedAt` usa `Project.submittedAt`. A consulta lê só a data e o par de normas, sem carregar o cálculo nem o snapshot.
 
 Na subida, `NormativeTableValidityMigration` preenche o `supersededAt` das revisões antigas com a próxima publicação do mesmo código. A operação é idempotente. Sem publicação posterior conhecida, o fim fica em branco e a revisão substituída não é escolhida. Cálculo antigo sem `normativeTableIds` é comparado pelas referências gravadas e pela data de publicação das tabelas atuais.
 

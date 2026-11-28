@@ -46,6 +46,7 @@ interface FindingsPanelProps extends FindingCardActions {
 	onStart: () => void;
 	onSubmit: (values: FindingFormValues) => void;
 	onCancelEdit: () => void;
+	onDraftChange?: (hasText: boolean) => void;
 	/** Warnings of the automatic checks; shown as the screen's conclusion when given. */
 	triageAlerts?: number;
 	/** `below` spreads the list and the composer side by side under the section. */
@@ -68,6 +69,7 @@ export const FindingsPanel = ({
 	onStart,
 	onSubmit,
 	onCancelEdit,
+	onDraftChange,
 	triageAlerts,
 	placement = "side",
 	className,
@@ -88,6 +90,7 @@ export const FindingsPanel = ({
 		project ? isReservation(finding, project) : false;
 
 	const [showsElsewhere, setShowsElsewhere] = useState(false);
+	const elsewhereOpen = showsElsewhere || editingElsewhere;
 	const [openedId, setOpenedId] = useState<string | null>(null);
 	const opened = findings?.find((finding) => finding.id === openedId);
 	const trigger = useRef<HTMLButtonElement>(null);
@@ -102,6 +105,17 @@ export const FindingsPanel = ({
 		(document.getElementById(target) ?? trigger.current)?.focus();
 	}, [editor]);
 
+	// A finding registered for another section opens that list, once, to be reached.
+	const [revealedId, setRevealedId] = useState<string>();
+	if (
+		createdId &&
+		revealedId !== createdId &&
+		elsewhere.some((finding) => finding.id === createdId)
+	) {
+		setRevealedId(createdId);
+		setShowsElsewhere(true);
+	}
+
 	const focusedCreated = useRef<string | undefined>(undefined);
 
 	useEffect(() => {
@@ -114,7 +128,23 @@ export const FindingsPanel = ({
 		row.focus();
 	}, [createdId, findings]);
 
+	// A row edited from another section stays reachable once the form closes.
+	const keepEditedRowOpen = () => {
+		if (editingElsewhere) setShowsElsewhere(true);
+	};
+
+	const submit = (values: FindingFormValues) => {
+		keepEditedRowOpen();
+		// A saved edit goes back to its row; a new one to the trigger until its row arrives.
+		returnFocus.current =
+			editor.mode === "edit"
+				? `${rowId({ id: editor.findingId })}-editar`
+				: "novo-apontamento-botao";
+		onSubmit(values);
+	};
+
 	const cancel = () => {
+		keepEditedRowOpen();
 		returnFocus.current =
 			editor.mode === "edit"
 				? `${rowId({ id: editor.findingId })}-editar`
@@ -148,8 +178,9 @@ export const FindingsPanel = ({
 					referenceOptions={referenceOptions}
 					isPending={isSaving}
 					autoFocus={autoFocusForm}
-					onSubmit={onSubmit}
+					onSubmit={submit}
 					onCancel={cancel}
+					onDraftChange={onDraftChange}
 				/>
 			</section>
 		);
@@ -200,7 +231,9 @@ export const FindingsPanel = ({
 				<section aria-label="Nesta Seção" className="flex flex-col pt-4">
 					{inSection.length === 0 ? (
 						<p className="border-b border-border py-4 text-sm text-muted-foreground">
-							Nenhum apontamento nesta seção.
+							{currentStage
+								? "Nenhum apontamento nesta seção."
+								: "Nenhum apontamento registrado."}
 						</p>
 					) : (
 						renderList(inSection)
@@ -215,7 +248,8 @@ export const FindingsPanel = ({
 						<h3 id="outras-secoes-titulo">
 							<button
 								type="button"
-								aria-expanded={showsElsewhere || editingElsewhere}
+								aria-expanded={elsewhereOpen}
+								aria-controls="outras-secoes-lista"
 								onClick={() => setShowsElsewhere((shows) => !shows)}
 								className={cn(
 									subheading,
@@ -227,12 +261,14 @@ export const FindingsPanel = ({
 									aria-hidden="true"
 									className={cn(
 										"size-3.5 transition-transform",
-										showsElsewhere && "rotate-180",
+										elsewhereOpen && "rotate-180",
 									)}
 								/>
 							</button>
 						</h3>
-						{showsElsewhere || editingElsewhere ? renderList(elsewhere) : null}
+						<div id="outras-secoes-lista">
+							{elsewhereOpen ? renderList(elsewhere) : null}
+						</div>
 					</section>
 				) : null}
 			</>
@@ -299,7 +335,10 @@ export const FindingsPanel = ({
 				{/* Kept mounted so the announcement is heard when the text arrives. */}
 				{editable ? (
 					<p role="status" className="sr-only">
-						{createdId ? "Apontamento registrado." : null}
+						{/* A new node per finding, so every registration is announced again. */}
+						{createdId ? (
+							<span key={createdId}>Apontamento registrado.</span>
+						) : null}
 					</p>
 				) : null}
 				{list}

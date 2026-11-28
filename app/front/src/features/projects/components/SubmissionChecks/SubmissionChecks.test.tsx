@@ -7,9 +7,15 @@ import { makeChecklist } from "@/test/fixtures/project-detail";
 import { SubmissionChecks } from "./SubmissionChecks";
 
 vi.mock("@tanstack/react-router", () => ({
-	Link: ({ children }: { children: ReactNode }) => (
-		<a href="/projetos/4/calculo">{children}</a>
-	),
+	Link: ({
+		children,
+		to,
+		params,
+	}: {
+		children: ReactNode;
+		to: string;
+		params: { id: string };
+	}) => <a href={to.replace("$id", params.id)}>{children}</a>,
 }));
 
 const validation = (pendingCount: number) => ({
@@ -37,10 +43,42 @@ describe("SubmissionChecks", () => {
 		expect(screen.queryByRole("link")).not.toBeInTheDocument();
 	});
 
-	it("links the verification alerts to the calculation", () => {
+	it("confirms a calculation without verification alerts", () => {
 		render(
 			<SubmissionChecks
 				projectId="4"
+				validation={validation(0)}
+				calculation={{ warningsCount: 0 } as never}
+			/>,
+		);
+
+		expect(
+			screen.getByText("Verificação automática sem alertas"),
+		).toBeVisible();
+	});
+
+	it("tells when the checks could not load instead of loading forever", () => {
+		render(<SubmissionChecks projectId="4" />);
+
+		expect(
+			screen.getByText("Não foi possível carregar as conferências do envio."),
+		).toBeVisible();
+		expect(document.querySelector("[aria-busy=true]")).not.toBeInTheDocument();
+	});
+
+	it("holds its place while the checks load", () => {
+		render(<SubmissionChecks projectId="4" isLoading />);
+
+		expect(
+			screen.getByRole("heading", { name: "Conferências do Envio" }),
+		).toBeVisible();
+		expect(document.querySelector("[aria-busy=true]")).toBeInTheDocument();
+	});
+
+	it("links the verification alerts to the calculation", () => {
+		render(
+			<SubmissionChecks
+				projectId="7"
 				validation={validation(1)}
 				calculation={{ warningsCount: 2 } as never}
 			/>,
@@ -51,6 +89,6 @@ describe("SubmissionChecks", () => {
 			screen.getByRole("link", {
 				name: /02 alertas da verificação automática/,
 			}),
-		).toHaveAttribute("href", "/projetos/4/calculo");
+		).toHaveAttribute("href", "/projetos/7/calculo");
 	});
 });

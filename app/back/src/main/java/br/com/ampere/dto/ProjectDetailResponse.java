@@ -3,10 +3,10 @@ package br.com.ampere.dto;
 import br.com.ampere.domain.BrazilianState;
 import br.com.ampere.domain.BuildingCategory;
 import br.com.ampere.domain.BuildingType;
-import br.com.ampere.domain.Calculation;
 import br.com.ampere.domain.ConnectionType;
 import br.com.ampere.domain.DeadlineStatus;
 import br.com.ampere.domain.EntranceStandard;
+import br.com.ampere.domain.FixedStandards;
 import br.com.ampere.domain.Project;
 import br.com.ampere.domain.ProjectStatus;
 import br.com.ampere.domain.ReviewTimeline;
@@ -147,13 +147,13 @@ public record ProjectDetailResponse(
 
   /** The pair the submitted run froze; before the first submission, the live applicable set. */
   private static Stream<StandardResponse> standardsOf(ProjectSummary summary) {
-    Calculation fixed = summary.fixedCalculation();
+    FixedStandards fixed = summary.fixedStandards();
     List<StandardResponse> frozen =
         fixed == null
             ? List.of()
             : Stream.of(
-                    standard(fixed.getMainStandard(), fixed.getMainStandardRevision()),
-                    standard(fixed.getSecondaryStandard(), fixed.getSecondaryStandardRevision()))
+                    standard(fixed.mainStandard(), fixed.mainStandardRevision()),
+                    standard(fixed.secondaryStandard(), fixed.secondaryStandardRevision()))
                 .filter(Objects::nonNull)
                 .toList();
 

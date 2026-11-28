@@ -1,5 +1,6 @@
 import { useFindingRegistrar } from "@features/projects";
 import type { ConsumerUnitGroup } from "@services/consumer-units";
+import type { Finding } from "@services/project-review";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
@@ -25,11 +26,22 @@ const state = vi.hoisted(() => ({
 	openError: null as unknown,
 	activeRoute: "/projetos/$id",
 	openReview: vi.fn(),
+	findings: [] as Finding[],
 	createFinding: vi.fn(
 		(
-			_: unknown,
-			options?: { onSuccess?: (response: { data: { id: string } }) => void },
-		) => options?.onSuccess?.({ data: { id: "1" } }),
+			{ payload }: { payload: Pick<Finding, "stage" | "description"> },
+			options?: { onSuccess?: (response: { data: Finding }) => void },
+		) => {
+			const created = makeFinding({
+				id: String(state.findings.length + 1),
+				status: "DRAFT",
+				stage: payload.stage,
+				documentType: null,
+				description: payload.description,
+			});
+			state.findings = [...state.findings, created];
+			options?.onSuccess?.({ data: created });
+		},
 	),
 }));
 
@@ -111,10 +123,14 @@ vi.mock("@services/project-review", async (importOriginal) => ({
 			error: state.openError,
 			mutate: state.openReview,
 		}),
-	useGetFindingList: () =>
-		loadedQuery({ data: [makeFinding({ status: "DRAFT", version: 1 })] }),
+	useGetFindingList: () => loadedQuery({ data: state.findings }),
 	useCreateFinding: () => idleMutation({ mutate: state.createFinding }),
-	useUpdateFinding: () => idleMutation(),
+	useUpdateFinding: () =>
+		idleMutation({
+			mutate: vi.fn((_: unknown, options?: { onSuccess?: () => void }) =>
+				options?.onSuccess?.(),
+			),
+		}),
 	useDeleteFinding: () => idleMutation(),
 	useResolveFinding: () => idleMutation(),
 	useDecideProjectReview: () => idleMutation(),
@@ -140,6 +156,7 @@ vi.mock("@services/calculation", async (importOriginal) => ({
 					},
 				],
 				totals: { finalKva: 76 },
+				warningsCount: 0,
 			},
 		}),
 }));
@@ -190,6 +207,7 @@ describe("ProjectReviewWorkspace", () => {
 		state.reviewerId = "1";
 		state.openReview.mockClear();
 		state.createFinding.mockClear();
+		state.findings = [makeFinding({ status: "DRAFT", version: 1 })];
 		state.reviewerName = null;
 		state.openError = null;
 		state.activeRoute = "/projetos/$id";
@@ -249,6 +267,7 @@ describe("ProjectReviewWorkspace", () => {
 		expect(screen.getByText("Nesta Seção 00")).toBeVisible();
 		const others = screen.getByRole("button", { name: /Outras Seções 01/ });
 		expect(others).toHaveAttribute("aria-expanded", "false");
+		expect(others).toHaveAttribute("aria-controls", "outras-secoes-lista");
 		expect(
 			screen.queryByText(/A ART não traz a assinatura/),
 		).not.toBeInTheDocument();
@@ -256,6 +275,30 @@ describe("ProjectReviewWorkspace", () => {
 		fireEvent.click(others);
 
 		expect(screen.getByText(/A ART não traz a assinatura/)).toBeVisible();
+	});
+
+	it("words the empty list for a screen without a section", () => {
+		signInAs("reviewer");
+		state.findings = [];
+		renderWorkspace();
+
+		expect(screen.getByText("Nenhum apontamento registrado.")).toBeVisible();
+		expect(
+			screen.queryByText("Nenhum apontamento nesta seção."),
+		).not.toBeInTheDocument();
+	});
+
+	it("turns the other sections chevron whenever that list is open", () => {
+		signInAs("reviewer");
+		const { rerender } = renderWorkspace();
+		fireEvent.click(screen.getByRole("button", { name: "Editar" }));
+		state.activeRoute = "/projetos/$id/dados";
+		rerender(workspace());
+
+		const others = screen.getByRole("button", { name: /Outras Seções 01/ });
+
+		expect(others).toHaveAttribute("aria-expanded", "true");
+		expect(others.querySelector("svg")).toHaveClass("rotate-180");
 	});
 
 	it("keeps the list before the composer below the history", () => {
@@ -286,6 +329,30 @@ describe("ProjectReviewWorkspace", () => {
 				screen.getByRole("button", { name: "Novo Apontamento" }),
 			).toHaveFocus(),
 		);
+	});
+
+	it("moves the severity with the arrow keys", async () => {
+		signInAs("reviewer");
+		renderWorkspace();
+		openComposer();
+
+		const blocking = screen.getByRole("radio", { name: "Bloqueante" });
+		fireEvent.click(blocking);
+		blocking.focus();
+		fireEvent.keyDown(blocking, { key: "ArrowRight" });
+
+		await waitFor(() =>
+			expect(screen.getByRole("radio", { name: "Ajuste" })).toHaveAttribute(
+				"aria-checked",
+				"true",
+			),
+		);
+		// Roving tab stop: only the checked option takes the Tab.
+		expect(screen.getByRole("radio", { name: "Ajuste" })).toHaveAttribute(
+			"tabindex",
+			"0",
+		);
+		expect(blocking).toHaveAttribute("tabindex", "-1");
 	});
 
 	it("updates an empty form when the project section changes", async () => {
@@ -351,29 +418,97 @@ describe("ProjectReviewWorkspace", () => {
 
 	it("collapses after registering and moves the focus to the new row", async () => {
 		signInAs("reviewer");
-		state.activeRoute = "/projetos/$id/dados";
-		const { rerender } = renderWorkspace();
+		renderWorkspace();
 		openComposer();
 		fireEvent.click(screen.getByRole("radio", { name: "Ajuste" }));
+		fireEvent.click(section());
+		await pickOption("Dados da Edificação");
 		fireEvent.change(description(), {
 			target: { value: "Ajustar os dados da edificação." },
 		});
-		state.activeRoute = "/projetos/$id";
-		rerender(workspace());
 
 		fireEvent.click(
 			screen.getByRole("button", { name: "Registrar Apontamento" }),
 		);
 
 		await waitFor(() =>
-			expect(document.getElementById("apontamento-1")).toHaveFocus(),
+			expect(document.getElementById("apontamento-2")).toHaveFocus(),
 		);
-		expect(screen.getByRole("status")).toHaveTextContent(
-			"Apontamento registrado.",
+		expect(document.getElementById("apontamento-2")).toHaveTextContent(
+			"Ajustar os dados da edificação.",
 		);
 		expect(
 			screen.getByRole("button", { name: "Novo Apontamento" }),
 		).toBeVisible();
+	});
+
+	it("announces each registration with a new message", async () => {
+		signInAs("reviewer");
+		renderWorkspace();
+		const register = async (text: string) => {
+			openComposer();
+			fireEvent.click(screen.getByRole("radio", { name: "Ajuste" }));
+			fireEvent.click(section());
+			await pickOption("Dados da Edificação");
+			fireEvent.change(description(), { target: { value: text } });
+			fireEvent.click(
+				screen.getByRole("button", { name: "Registrar Apontamento" }),
+			);
+			await screen.findByRole("button", { name: "Novo Apontamento" });
+		};
+
+		await register("Primeiro ajuste.");
+		const first = screen.getByText("Apontamento registrado.");
+		await register("Segundo ajuste.");
+
+		expect(screen.getByText("Apontamento registrado.")).not.toBe(first);
+	});
+
+	it("opens the other sections to reach a finding registered for one", async () => {
+		signInAs("reviewer");
+		state.activeRoute = "/projetos/$id/dados";
+		renderWorkspace();
+		fireEvent.click(screen.getByRole("button", { name: "Apontar Grupo" }));
+		fireEvent.click(screen.getByRole("radio", { name: "Ajuste" }));
+		fireEvent.change(description(), {
+			target: { value: "Rever a recarga veicular." },
+		});
+
+		fireEvent.click(
+			screen.getByRole("button", { name: "Registrar Apontamento" }),
+		);
+
+		await waitFor(() =>
+			expect(document.getElementById("apontamento-2")).toHaveFocus(),
+		);
+		expect(
+			screen.getByRole("button", { name: /Outras Seções 02/ }),
+		).toHaveAttribute("aria-expanded", "true");
+	});
+
+	it("does not pull the focus back to a new finding on a refetch", async () => {
+		signInAs("reviewer");
+		state.activeRoute = "/projetos/$id/dados";
+		const { rerender } = renderWorkspace();
+		fireEvent.click(screen.getByRole("button", { name: "Apontar Grupo" }));
+		fireEvent.click(screen.getByRole("radio", { name: "Ajuste" }));
+		fireEvent.change(description(), {
+			target: { value: "Rever a recarga veicular." },
+		});
+		fireEvent.click(
+			screen.getByRole("button", { name: "Registrar Apontamento" }),
+		);
+		await waitFor(() =>
+			expect(document.getElementById("apontamento-2")).toHaveFocus(),
+		);
+
+		const trigger = screen.getByRole("button", { name: "Novo Apontamento" });
+		trigger.focus();
+		// A refetch brings a new list with the same finding in it.
+		state.findings = [...state.findings];
+		rerender(workspace());
+
+		expect(trigger).toHaveFocus();
 	});
 
 	it("starts the next finding on the open tab after saving", async () => {
@@ -465,6 +600,36 @@ describe("ProjectReviewWorkspace", () => {
 		);
 	});
 
+	it("gives the focus back to the row after saving an edit", async () => {
+		signInAs("reviewer");
+		renderWorkspace();
+		fireEvent.click(screen.getByRole("button", { name: "Editar" }));
+		fireEvent.click(screen.getByRole("radio", { name: "Ajuste" }));
+
+		fireEvent.click(screen.getByRole("button", { name: "Salvar Apontamento" }));
+
+		await waitFor(() =>
+			expect(screen.getByRole("button", { name: "Editar" })).toHaveFocus(),
+		);
+	});
+
+	it("keeps an edited row of another section reachable after saving", async () => {
+		signInAs("reviewer");
+		const { rerender } = renderWorkspace();
+		fireEvent.click(screen.getByRole("button", { name: "Editar" }));
+		state.activeRoute = "/projetos/$id/dados";
+		rerender(workspace());
+
+		fireEvent.click(screen.getByRole("button", { name: "Salvar Apontamento" }));
+
+		await waitFor(() =>
+			expect(screen.getByRole("button", { name: "Editar" })).toHaveFocus(),
+		);
+		expect(
+			screen.getByRole("button", { name: /Outras Seções 01/ }),
+		).toHaveAttribute("aria-expanded", "true");
+	});
+
 	it("starts the open tab's finding after canceling an edit", async () => {
 		signInAs("reviewer");
 		const { rerender } = renderWorkspace();
@@ -498,12 +663,84 @@ describe("ProjectReviewWorkspace", () => {
 		state.activeRoute = "/projetos/$id/unidades";
 		renderWorkspace();
 		fireEvent.click(screen.getByRole("button", { name: "Apontar Grupo" }));
+		const unlink = await screen.findByRole("button", {
+			name: "Remover vínculo",
+		});
+		unlink.focus();
+		expect(unlink).toHaveFocus();
 
-		fireEvent.click(
-			await screen.findByRole("button", { name: "Remover vínculo" }),
-		);
+		fireEvent.click(unlink);
 
 		expect(link()).toHaveTextContent("Vinculado a: Unidades Consumidoras");
+		await waitFor(() => expect(description()).toHaveFocus());
+	});
+
+	it("moves the focus to the section when the link changes", async () => {
+		signInAs("reviewer");
+		state.activeRoute = "/projetos/$id/unidades";
+		renderWorkspace();
+		openComposer();
+
+		fireEvent.click(screen.getByRole("button", { name: "Alterar" }));
+
+		await waitFor(() => expect(section()).toHaveFocus());
+	});
+
+	it("keeps an edit when a shortcut fires", () => {
+		signInAs("reviewer");
+		renderWorkspace();
+		fireEvent.click(screen.getByRole("button", { name: "Editar" }));
+		fireEvent.change(description(), { target: { value: "Texto em edição." } });
+
+		fireEvent.click(screen.getByRole("button", { name: "Virar Apontamento" }));
+
+		expect(
+			screen.getByRole("heading", { name: "Editar Apontamento" }),
+		).toBeVisible();
+		expect(description()).toHaveValue("Texto em edição.");
+	});
+
+	it("keeps a typed new finding when a shortcut fires", () => {
+		signInAs("reviewer");
+		renderWorkspace();
+		openComposer();
+		fireEvent.change(description(), { target: { value: "Texto digitado." } });
+
+		fireEvent.click(screen.getByRole("button", { name: "Virar Apontamento" }));
+
+		expect(description()).toHaveValue("Texto digitado.");
+	});
+
+	it("lets a shortcut fill a composer opened with nothing typed", () => {
+		signInAs("reviewer");
+		renderWorkspace();
+		openComposer();
+
+		fireEvent.click(screen.getByRole("button", { name: "Virar Apontamento" }));
+
+		expect(description()).toHaveValue(
+			"Recarga acima de 20 kW exige estudo da rede.",
+		);
+	});
+
+	it("keeps an edit when another row asks to be edited", () => {
+		signInAs("reviewer");
+		state.findings = [
+			makeFinding({ id: "1", status: "DRAFT" }),
+			makeFinding({
+				id: "2",
+				status: "DRAFT",
+				description: "Indique o norte na planta.",
+			}),
+		];
+		renderWorkspace();
+		const [first] = screen.getAllByRole("button", { name: "Editar" });
+		fireEvent.click(first);
+		fireEvent.change(description(), { target: { value: "Texto em edição." } });
+
+		fireEvent.click(screen.getByRole("button", { name: "Editar" }));
+
+		expect(description()).toHaveValue("Texto em edição.");
 	});
 
 	it("keeps an edited finding unchanged when the project section changes", () => {
@@ -566,6 +803,45 @@ describe("ProjectReviewWorkspace", () => {
 		expect(
 			screen.getByRole("link", { name: /^Documentos.*1 apontamento/ }),
 		).toBeVisible();
+	});
+
+	it("shows a skeleton in the strip while the findings load", () => {
+		signInAs("reviewer");
+		state.findings = undefined as unknown as Finding[];
+		renderWorkspace();
+
+		const value = screen.getByText("Apontamentos", { selector: "dt" })
+			.nextElementSibling as HTMLElement;
+
+		expect(value.querySelector('[data-slot="skeleton"]')).toBeInTheDocument();
+		expect(value).not.toHaveTextContent("...");
+	});
+
+	it("counts the blocking and pending findings in the strip", () => {
+		signInAs("reviewer");
+		state.findings = [
+			makeFinding({ id: "1", status: "DRAFT" }),
+			makeFinding({ id: "2", status: "DRAFT", severity: "ADJUSTMENT" }),
+		];
+		renderWorkspace();
+
+		const cell = screen.getByText("Apontamentos", { selector: "dt" });
+
+		expect(cell.nextElementSibling).toHaveTextContent("01 bloqueante");
+		expect(cell.nextElementSibling?.nextElementSibling).toHaveTextContent(
+			"02 pendentes",
+		);
+	});
+
+	it.each([
+		["/projetos/$id", true],
+		["/projetos/$id/documentos", false],
+	])("shows the automatic triage only on the overview (%s)", (route, shown) => {
+		signInAs("reviewer");
+		state.activeRoute = route;
+		renderWorkspace();
+
+		expect(screen.queryByText("Triagem automática") !== null).toBe(shown);
 	});
 
 	it("starts a finding from an item of a section", () => {

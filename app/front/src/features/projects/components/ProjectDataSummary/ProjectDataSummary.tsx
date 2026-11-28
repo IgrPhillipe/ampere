@@ -58,7 +58,8 @@ export const ProjectDataSummary = ({ project }: ProjectDataSummaryProps) => {
 						<span className="font-mono font-medium">{standards.label}</span>
 					</span>
 					<span className="font-mono text-2xs text-faint-foreground">
-						derivada do tipo, da tensão e do padrão de entrada
+						derivada do tipo, da tensão e do padrão de entrada,{" "}
+						{standards.status}
 					</span>
 				</p>
 				<dl className="mt-5 grid gap-x-9.5 gap-y-5 md:grid-cols-2">

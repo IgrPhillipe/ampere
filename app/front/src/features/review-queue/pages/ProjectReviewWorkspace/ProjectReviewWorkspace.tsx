@@ -1,3 +1,4 @@
+import { Skeleton } from "@components/ui/skeleton";
 import {
 	buildFindingReferenceOptions,
 	type ProjectSectionKey,
@@ -27,6 +28,7 @@ import { useGetSubmission } from "@services/submission";
 import { useNavigate } from "@tanstack/react-router";
 import { Lock } from "lucide-react";
 import { useEffect, useState } from "react";
+import { toast } from "sonner";
 
 import {
 	DecisionDialog,
@@ -129,6 +131,27 @@ export const ProjectReviewWorkspace = ({
 		}
 	};
 
+	const [draftHasText, setDraftHasText] = useState(false);
+	// Nothing typed is thrown away: an edit, or a new finding with text, has to be saved or canceled first.
+	const holdsWork =
+		editor.mode === "edit" || (editor.mode === "create" && draftHasText);
+	const keepWork = () => {
+		toast.info(
+			"Salve ou cancele o apontamento em andamento antes de abrir outro.",
+		);
+	};
+
+	const startLinked = (values: Partial<FindingFormValues>) => {
+		if (holdsWork) return keepWork();
+		findingEditor.start(values);
+	};
+
+	const editFinding = (finding: Finding) => {
+		const isOpen = editor.mode === "edit" && editor.findingId === finding.id;
+		if (holdsWork && !isOpen) return keepWork();
+		findingEditor.edit(finding);
+	};
+
 	const removeFinding = (finding: Finding) =>
 		deleteMutation.mutate(
 			{ projectId, findingId: finding.id },
@@ -174,9 +197,11 @@ export const ProjectReviewWorkspace = ({
 			metrics={[
 				{
 					label: "Apontamentos",
-					value: findings
-						? `${padCount(availability.blockingCount)} ${availability.blockingCount === 1 ? "bloqueante" : "bloqueantes"}`
-						: "...",
+					value: findings ? (
+						`${padCount(availability.blockingCount)} ${availability.blockingCount === 1 ? "bloqueante" : "bloqueantes"}`
+					) : (
+						<Skeleton className="h-5 w-24" />
+					),
 					caption: findings
 						? `${padCount(availability.pendingCount)} ${availability.pendingCount === 1 ? "pendente" : "pendentes"}`
 						: undefined,
@@ -230,7 +255,8 @@ export const ProjectReviewWorkspace = ({
 					pendingId={pendingId}
 					onSubmit={saveFinding}
 					onCancelEdit={findingEditor.reset}
-					onEdit={findingEditor.edit}
+					onEdit={editFinding}
+					onDraftChange={setDraftHasText}
 					onDelete={removeFinding}
 					onResolve={resolveFinding}
 				/>
@@ -247,15 +273,14 @@ export const ProjectReviewWorkspace = ({
 			registrar={
 				actions.createFindings
 					? {
-							onCheck: (check) =>
-								findingEditor.start(checkToFindingValues(check)),
+							onCheck: (check) => startLinked(checkToFindingValues(check)),
 							onGroup: (group) =>
-								findingEditor.start({
+								startLinked({
 									stage: "CONSUMER_UNITS",
 									reference: group.id,
 								}),
 							onDocument: (document) =>
-								findingEditor.start({
+								startLinked({
 									stage: "DOCUMENTS",
 									reference: document.type,
 								}),

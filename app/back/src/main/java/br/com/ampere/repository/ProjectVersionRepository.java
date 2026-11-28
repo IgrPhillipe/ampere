@@ -1,5 +1,6 @@
 package br.com.ampere.repository;
 
+import br.com.ampere.domain.FixedStandards;
 import br.com.ampere.domain.ProjectStatus;
 import br.com.ampere.domain.ProjectVersion;
 import java.util.Collection;
@@ -46,6 +47,20 @@ public interface ProjectVersionRepository extends JpaRepository<ProjectVersion, 
       WHERE version.project.id = :projectId AND version.number = :number
       """)
   Optional<ProjectVersion> findByProjectIdAndNumber(
+      @Param("projectId") Long projectId, @Param("number") int number);
+
+  /** Reads only the date and the standard pairs, without loading the calculation. */
+  @Query(
+      """
+      SELECT new br.com.ampere.domain.FixedStandards(
+        version.submittedAt,
+        calculation.mainStandard, calculation.mainStandardRevision,
+        calculation.secondaryStandard, calculation.secondaryStandardRevision)
+      FROM ProjectVersion version
+      JOIN version.calculation calculation
+      WHERE version.project.id = :projectId AND version.number = :number
+      """)
+  Optional<FixedStandards> findStandardsByProjectIdAndNumber(
       @Param("projectId") Long projectId, @Param("number") int number);
 
   @Query(

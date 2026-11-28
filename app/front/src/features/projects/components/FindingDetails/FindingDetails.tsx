@@ -204,7 +204,6 @@ interface FindingRowProps {
 	showVersion?: boolean;
 	/** An adjustment the approval left unresolved. */
 	reservation?: boolean;
-	isSelected?: boolean;
 	onOpen: (finding: Finding) => void;
 	/** Text links under the finding, outside the button that opens it. */
 	actions?: ReactNode;
@@ -212,14 +211,13 @@ interface FindingRowProps {
 	id?: string;
 }
 
-/** One line per finding in a list; the details and the actions open in a dialog. */
+/** One line per finding in a list; the button opens the whole finding, the actions stay on the row. */
 export const FindingRow = ({
 	finding,
 	reference,
 	index,
 	showVersion = true,
 	reservation = false,
-	isSelected = false,
 	onOpen,
 	actions,
 	id,
@@ -241,10 +239,7 @@ export const FindingRow = ({
 			<button
 				type="button"
 				onClick={() => onOpen(finding)}
-				className={cn(
-					"group/finding -mx-2 -my-1 flex flex-col gap-2 px-2 py-1 text-left transition-colors hover:bg-surface-hover focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
-					isSelected && "bg-surface-hover",
-				)}
+				className="group/finding -mx-2 -my-1 flex flex-col gap-2 px-2 py-1 text-left transition-colors hover:bg-surface-hover focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
 			>
 				<span className="flex w-full items-center justify-between gap-3">
 					<span className="flex flex-wrap items-center gap-x-3 gap-y-1">

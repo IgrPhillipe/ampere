@@ -1,3 +1,5 @@
+import { Radio } from "@base-ui/react/radio";
+import { RadioGroup } from "@base-ui/react/radio-group";
 import {
 	ControlledInput,
 	ControlledSelect,
@@ -44,6 +46,8 @@ interface FindingFormProps {
 	autoFocus?: boolean;
 	onSubmit: (values: FindingFormValues) => void;
 	onCancel: () => void;
+	/** Tells whether the description holds text a replacement would throw away. */
+	onDraftChange?: (hasText: boolean) => void;
 }
 
 export const FindingForm = ({
@@ -56,6 +60,7 @@ export const FindingForm = ({
 	autoFocus = false,
 	onSubmit,
 	onCancel,
+	onDraftChange,
 }: FindingFormProps) => {
 	const form = useZodForm(findingFormSchema, {
 		...EMPTY_VALUES,
@@ -73,10 +78,25 @@ export const FindingForm = ({
 	// Opened without a section, the form starts on the selects.
 	const [changingLink, setChangingLink] = useState(!stage);
 	const showsLink = Boolean(stage) && !changingLink;
+	const focusesStage = useRef(false);
+
+	// "Alterar" unmounts with the chip; the focus moves on to the section it opened.
+	useEffect(() => {
+		if (!changingLink || !focusesStage.current) return;
+
+		focusesStage.current = false;
+		form.setFocus("stage");
+	}, [changingLink, form]);
 
 	useEffect(() => {
 		if (autoFocus) form.setFocus("description");
 	}, [autoFocus, form]);
+
+	const hasText = description.trim() !== "";
+	useEffect(() => {
+		onDraftChange?.(hasText);
+		return () => onDraftChange?.(false);
+	}, [hasText, onDraftChange]);
 
 	useEffect(() => {
 		if (previousStage.current === stage) return;
@@ -135,37 +155,28 @@ export const FindingForm = ({
 								*
 							</span>
 						</span>
-						<div
-							role="radiogroup"
+						<RadioGroup
 							aria-labelledby="gravidade-titulo"
 							aria-required="true"
 							aria-invalid={Boolean(fieldState.error)}
+							value={field.value ?? null}
+							onValueChange={(value) => field.onChange(value)}
+							inputRef={field.ref}
 							className="grid grid-cols-2"
 						>
-							{SEVERITIES.map(([value, label], position) => {
-								const checked = field.value === value;
-
-								return (
-									<button
-										key={value}
-										type="button"
-										role="radio"
-										aria-checked={checked}
-										ref={position === 0 ? field.ref : undefined}
-										onClick={() => field.onChange(value)}
-										className={cn(
-											"h-9 border border-border text-sm font-medium transition-colors focus-visible:z-10 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
-											position > 0 && "-ml-px",
-											checked
-												? "border-foreground bg-foreground text-background"
-												: "text-muted-foreground hover:text-foreground",
-										)}
-									>
-										{label}
-									</button>
-								);
-							})}
-						</div>
+							{SEVERITIES.map(([value, label], position) => (
+								<Radio.Root
+									key={value}
+									value={value}
+									className={cn(
+										"flex h-9 cursor-pointer items-center justify-center border border-border text-sm font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:z-10 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none data-checked:border-foreground data-checked:bg-foreground data-checked:text-background",
+										position > 0 && "-ml-px",
+									)}
+								>
+									{label}
+								</Radio.Root>
+							))}
+						</RadioGroup>
 						{fieldState.error ? (
 							<p role="alert" className="text-sm text-destructive">
 								{fieldState.error.message}
@@ -183,7 +194,10 @@ export const FindingForm = ({
 							<button
 								type="button"
 								aria-label="Remover vínculo"
-								onClick={() => form.setValue("reference", "")}
+								onClick={() => {
+									form.setValue("reference", "");
+									form.setFocus("description");
+								}}
 								className="shrink-0 text-muted-foreground hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
 							>
 								<X aria-hidden="true" className="size-3.5" />
@@ -195,7 +209,10 @@ export const FindingForm = ({
 						variant="link"
 						size="sm"
 						className="h-auto px-0"
-						onClick={() => setChangingLink(true)}
+						onClick={() => {
+							focusesStage.current = true;
+							setChangingLink(true);
+						}}
 					>
 						Alterar
 					</Button>
