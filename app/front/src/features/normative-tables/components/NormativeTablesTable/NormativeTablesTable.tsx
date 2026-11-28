@@ -6,7 +6,7 @@ import { type ListSort, useAuthStore } from "@features/shared";
 import { cn } from "@lib/utils";
 import type {
 	NormativeTable,
-	NormativeTableListing,
+	NormativeTableListItem,
 	NormativeTableSort,
 } from "@services/normative-tables";
 import { useCallback, useMemo } from "react";
@@ -37,7 +37,7 @@ const sortableColumns = [
 ] as const satisfies readonly NormativeTableSort[];
 
 interface NormativeTablesTableProps {
-	tables: NormativeTableListing[];
+	tables: NormativeTableListItem[];
 	isLoading?: boolean;
 	/** Receives the revision the line leads to, the pending draft when there is one. */
 	onOpen: (table: NormativeTable) => void;
@@ -64,7 +64,7 @@ export const NormativeTablesTable = ({
 		[onOpen, email, canReview],
 	);
 	const openLine = useCallback(
-		(table: NormativeTableListing) => onOpen(getNormativeTableTarget(table)),
+		(table: NormativeTableListItem) => onOpen(getNormativeTableTarget(table)),
 		[onOpen],
 	);
 
@@ -102,7 +102,7 @@ export const NormativeTablesTable = ({
 			/>
 
 			<DataTable<
-				NormativeTableListing,
+				NormativeTableListItem,
 				NormativeTableColumnId,
 				NormativeTableSort
 			>

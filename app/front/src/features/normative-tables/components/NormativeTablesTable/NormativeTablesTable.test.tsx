@@ -1,6 +1,6 @@
 import type {
 	NormativeTable,
-	NormativeTableListing,
+	NormativeTableListItem,
 } from "@services/normative-tables";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
@@ -39,7 +39,7 @@ const pendingDraft = revision({
 	verifiedAt: null,
 });
 
-const line: NormativeTableListing = {
+const line: NormativeTableListItem = {
 	...revision({}),
 	revisionCount: 3,
 	pendingRevision: pendingDraft,
@@ -108,7 +108,7 @@ describe("NormativeTablesTable", () => {
 	it("reads a superseded line as it was, without the pending review", () => {
 		signInAs("reviewer");
 		const onOpen = vi.fn();
-		const superseded: NormativeTableListing = {
+		const superseded: NormativeTableListItem = {
 			...revision({
 				status: "SUPERSEDED",
 				supersededAt: "2026-11-15T12:00:00Z",

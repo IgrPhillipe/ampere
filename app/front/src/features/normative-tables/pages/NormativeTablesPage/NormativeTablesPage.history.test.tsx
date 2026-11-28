@@ -1,6 +1,6 @@
 import type {
 	NormativeTable,
-	NormativeTableListing,
+	NormativeTableListItem,
 } from "@services/normative-tables";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, render, screen, within } from "@testing-library/react";
@@ -40,7 +40,7 @@ const replaced = revision({
 	supersededAt: "2026-07-10T12:00:00Z",
 	rows: [{ upperBound: 40, value: 0.9 }],
 });
-const line: NormativeTableListing = {
+const line: NormativeTableListItem = {
 	...current,
 	revisionCount: 2,
 	pendingRevision: null,

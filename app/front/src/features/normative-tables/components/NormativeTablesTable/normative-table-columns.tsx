@@ -3,7 +3,7 @@ import { createDataTableColumnHelper } from "@components/DataTable";
 import { RowAction } from "@components/RowAction";
 import type {
 	NormativeTable,
-	NormativeTableListing,
+	NormativeTableListItem,
 } from "@services/normative-tables";
 
 import { NormativeTableStatusBadge } from "../NormativeTableStatusBadge";
@@ -16,7 +16,7 @@ import { PendingRevisionBadge } from "./PendingRevisionBadge";
 import { PersonCell } from "./PersonCell";
 import { TableIdentity } from "./TableIdentity";
 
-const columnHelper = createDataTableColumnHelper<NormativeTableListing>();
+const columnHelper = createDataTableColumnHelper<NormativeTableListItem>();
 
 export type NormativeTableColumnId =
 	| "attention"

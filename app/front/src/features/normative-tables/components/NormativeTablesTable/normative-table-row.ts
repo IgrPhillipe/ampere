@@ -1,11 +1,11 @@
 import type { AttentionMessage } from "@components/AttentionIndicator";
 import type {
 	NormativeTable,
-	NormativeTableListing,
+	NormativeTableListItem,
 } from "@services/normative-tables";
 
 type ListedTable = NormativeTable &
-	Pick<NormativeTableListing, "pendingRevision">;
+	Pick<NormativeTableListItem, "pendingRevision">;
 
 /** The revision a line opens: the draft waiting behind a published one, or the line itself. */
 export const getNormativeTableTarget = (table: ListedTable): NormativeTable =>
