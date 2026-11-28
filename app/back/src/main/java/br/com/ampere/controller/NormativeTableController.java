@@ -107,16 +107,7 @@ public class NormativeTableController {
       @AuthenticationPrincipal Jwt jwt) {
     NormativeTableQuery query = new NormativeTableQuery(search, statuses, sort, direction);
 
-    List<NormativeTableEntry> entries = service.list(query, userOf(jwt));
-    PersonNames names =
-        namesOf(
-            entries.stream()
-                .flatMap(entry -> Stream.of(entry.table(), entry.pendingRevision()))
-                .filter(Objects::nonNull)
-                .toList());
-
-    return ApiResponse.of(
-        entries.stream().map(entry -> NormativeTableResponse.listing(entry, names)).toList());
+    return ApiResponse.of(listingsOf(service.list(query, userOf(jwt))));
   }
 
   @GetMapping("/{id}")
@@ -267,6 +258,17 @@ public class NormativeTableController {
   })
   public void delete(@PathVariable Long id, @AuthenticationPrincipal Jwt jwt) {
     service.delete(id, emailOf(jwt), userOf(jwt));
+  }
+
+  private List<NormativeTableResponse> listingsOf(List<NormativeTableEntry> entries) {
+    PersonNames names =
+        namesOf(
+            entries.stream()
+                .flatMap(entry -> Stream.of(entry.table(), entry.pendingRevision()))
+                .filter(Objects::nonNull)
+                .toList());
+
+    return entries.stream().map(entry -> NormativeTableResponse.listing(entry, names)).toList();
   }
 
   private List<NormativeTableResponse> summaries(List<NormativeTable> tables) {
