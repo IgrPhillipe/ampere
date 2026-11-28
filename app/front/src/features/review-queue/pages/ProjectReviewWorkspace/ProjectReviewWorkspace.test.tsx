@@ -613,6 +613,23 @@ describe("ProjectReviewWorkspace", () => {
 		);
 	});
 
+	it("keeps an edited row of another section reachable after saving", async () => {
+		signInAs("reviewer");
+		const { rerender } = renderWorkspace();
+		fireEvent.click(screen.getByRole("button", { name: "Editar" }));
+		state.activeRoute = "/projetos/$id/dados";
+		rerender(workspace());
+
+		fireEvent.click(screen.getByRole("button", { name: "Salvar Apontamento" }));
+
+		await waitFor(() =>
+			expect(screen.getByRole("button", { name: "Editar" })).toHaveFocus(),
+		);
+		expect(
+			screen.getByRole("button", { name: /Outras Seções 01/ }),
+		).toHaveAttribute("aria-expanded", "true");
+	});
+
 	it("starts the open tab's finding after canceling an edit", async () => {
 		signInAs("reviewer");
 		const { rerender } = renderWorkspace();

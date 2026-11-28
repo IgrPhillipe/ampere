@@ -126,7 +126,13 @@ export const FindingsPanel = ({
 		row.focus();
 	}, [createdId, findings]);
 
+	// A row edited from another section stays reachable once the form closes.
+	const keepEditedRowOpen = () => {
+		if (editingElsewhere) setShowsElsewhere(true);
+	};
+
 	const submit = (values: FindingFormValues) => {
+		keepEditedRowOpen();
 		// A saved edit goes back to its row; a new one to the trigger until its row arrives.
 		returnFocus.current =
 			editor.mode === "edit"
@@ -136,6 +142,7 @@ export const FindingsPanel = ({
 	};
 
 	const cancel = () => {
+		keepEditedRowOpen();
 		returnFocus.current =
 			editor.mode === "edit"
 				? `${rowId({ id: editor.findingId })}-editar`
