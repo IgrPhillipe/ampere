@@ -206,7 +206,17 @@ const cellsOf = (
 };
 
 /** Everything the strip leaves out, in the order it is asked about. */
-const detailsOf = (project: ProjectDetail, reviewing: boolean) => {
+const detailsOf = (
+	project: ProjectDetail,
+	reviewing: boolean,
+	strip: StripCell[],
+) => {
+	const inStrip = (text: string) =>
+		strip.some(
+			({ label, caption }) =>
+				label === text ||
+				(typeof caption === "string" && caption.startsWith(text)),
+		);
 	const reviewClock =
 		project.status === "UNDER_REVIEW" || project.status === "REJECTED";
 	const rows: { label: string; value: string }[] = [
@@ -229,9 +239,10 @@ const detailsOf = (project: ProjectDetail, reviewing: boolean) => {
 		},
 	];
 
-	if (project.submittedAt) {
+	const sentLabel = reviewing ? "Recebido em" : "Enviado em";
+	if (project.submittedAt && !inStrip(sentLabel)) {
 		rows.push({
-			label: reviewing ? "Recebido em" : "Enviado em",
+			label: sentLabel,
 			value: formatDate(project.submittedAt),
 		});
 	}
@@ -261,7 +272,7 @@ const detailsOf = (project: ProjectDetail, reviewing: boolean) => {
 			),
 		});
 	}
-	if (project.reviewerName) {
+	if (project.reviewerName && !inStrip("Analista")) {
 		rows.push({ label: "Analista", value: project.reviewerName });
 	}
 	rows.push({
@@ -275,9 +286,11 @@ const detailsOf = (project: ProjectDetail, reviewing: boolean) => {
 const ProjectDetails = ({
 	project,
 	reviewing,
+	strip,
 }: {
 	project: ProjectDetail;
 	reviewing: boolean;
+	strip: StripCell[];
 }) => (
 	<Popover>
 		<PopoverTrigger
@@ -298,7 +311,7 @@ const ProjectDetails = ({
 			className="w-80 rounded-none p-5"
 		>
 			<dl className="flex flex-col">
-				{detailsOf(project, reviewing).map(({ label, value }) => (
+				{detailsOf(project, reviewing, strip).map(({ label, value }) => (
 					<div
 						key={label}
 						className="flex items-baseline justify-between gap-4 border-b border-border-soft py-2 first:pt-0"
@@ -376,7 +389,11 @@ export const ProjectDetailHeader = ({
 				)}
 
 				{project ? (
-					<ProjectDetails project={project} reviewing={reviewing} />
+					<ProjectDetails
+						project={project}
+						reviewing={reviewing}
+						strip={cells}
+					/>
 				) : null}
 			</div>
 

@@ -195,7 +195,9 @@ describe("ProjectDetailHeader", () => {
 		);
 		expect(detail("Unidades")).toHaveTextContent("01 unidade");
 		expect(detail("Demanda")).toHaveTextContent("Sem cálculo");
-		expect(detail("Enviado em")).toHaveTextContent("02/10/2026");
+		// The strip already dates the submission and names the analyst.
+		expect(screen.getAllByText(/Enviado em/)).toHaveLength(1);
+		expect(screen.getAllByText("Analista")).toHaveLength(1);
 		expect(detail("Dias corridos")).toHaveTextContent("12 dias");
 		expect(screen.queryByText("Dias suspensos")).not.toBeInTheDocument();
 		expect(
@@ -229,6 +231,23 @@ describe("ProjectDetailHeader", () => {
 		expect(
 			screen.getByRole("dialog", { name: "Detalhes do projeto" }),
 		).toBeInTheDocument();
+	});
+
+	it("dates the submission in the details when the strip does not", () => {
+		render(
+			<ProjectDetailHeader
+				project={makeProjectDetail({
+					status: "APPROVED",
+					reviewedAt: "2026-11-10T12:00:00Z",
+					reviewerName: "Alice Analista",
+				})}
+			/>,
+		);
+
+		const detail = openDetails();
+
+		expect(detail("Enviado em")).toHaveTextContent("02/10/2026");
+		expect(detail("Analista")).toHaveTextContent("Alice Analista");
 	});
 
 	it("does not claim fixed revisions for a draft", () => {
