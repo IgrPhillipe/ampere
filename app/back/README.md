@@ -135,6 +135,8 @@ Cada projeto pertence a quem o criou. O projetista vê só os próprios projetos
 | `suspendedDays` | Dias em que o prazo ficou suspenso, a espera atual inclusive; `null` antes do primeiro envio |
 | `reviewSuspended` | `true` quando reprovado aguardando correção: o prazo não corre |
 | `approvalValidUntil` | Último dia de validade da aprovação (36 meses); continua preenchido em `EXPIRED`, `null` se nunca aprovado |
+| `standards` | Normas aplicáveis vigentes antes do primeiro envio; depois dele, o par de normas e revisões gravado no cálculo da versão 1 |
+| `standardsFixedAt` | Data da versão 1, em que as revisões foram fixadas; `Project.submittedAt` enquanto a versão 1 não está gravada; `null` antes do primeiro envio |
 
 A listagem `GET /api/projects` traz `reviewDeadline`, `reviewSuspended` e `approvalValidUntil` com as mesmas regras, e `GET /api/projects/status-counts` conta `expired` à parte de `approved`.
 
