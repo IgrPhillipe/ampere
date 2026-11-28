@@ -44,8 +44,7 @@ final class NormativeTableRevisions {
               NormativeTableStatus.SUPERSEDED,
               NormativeTableSeed.REGISTERED_BY,
               row -> "STORES".equals(row.getRowKey()) ? withValue(row, "0.90") : row),
-          // Behind the published one, so the listing shows a pending review next to a superseded
-          // one.
+          // Gives the Tabela 22 a superseded, a published and a pending revision.
           new Plan(
               NormativeTableCode.T22_GENERAL_LIGHTING_OUTLETS,
               NormativeTableStatus.DRAFT,
