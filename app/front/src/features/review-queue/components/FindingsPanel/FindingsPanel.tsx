@@ -24,9 +24,13 @@ import {
 	FindingCard,
 	type FindingCardActions,
 } from "./FindingCard";
+import {
+	COMPOSER_TRIGGER_ID,
+	findingEditButtonId,
+	findingRowId,
+} from "./finding-focus-ids";
 import { FindingForm } from "./FindingForm";
 
-const rowId = (finding: Pick<Finding, "id">) => `apontamento-${finding.id}`;
 const composerId = "novo-apontamento";
 
 interface FindingsPanelProps extends FindingCardActions {
@@ -123,7 +127,7 @@ export const FindingsPanel = ({
 	useEffect(() => {
 		if (!createdId || focusedCreated.current === createdId) return;
 
-		const row = document.getElementById(rowId({ id: createdId }));
+		const row = document.getElementById(findingRowId(createdId));
 		if (!row) return;
 
 		focusedCreated.current = createdId;
@@ -135,22 +139,22 @@ export const FindingsPanel = ({
 		if (editingElsewhere) setShowsElsewhere(true);
 	};
 
-	const submit = (values: FindingFormValues) => {
+	// An edit goes back to its row's Editar; a new finding to the trigger until its row arrives.
+	const closeComposer = () => {
 		keepEditedRowOpen();
-		// A saved edit goes back to its row; a new one to the trigger until its row arrives.
 		returnFocus.current =
 			editor.mode === "edit"
-				? `${rowId({ id: editor.findingId })}-editar`
-				: "novo-apontamento-botao";
+				? findingEditButtonId(editor.findingId)
+				: COMPOSER_TRIGGER_ID;
+	};
+
+	const submit = (values: FindingFormValues) => {
+		closeComposer();
 		onSubmit(values);
 	};
 
 	const cancel = () => {
-		keepEditedRowOpen();
-		returnFocus.current =
-			editor.mode === "edit"
-				? `${rowId({ id: editor.findingId })}-editar`
-				: "novo-apontamento-botao";
+		closeComposer();
 		onCancelEdit();
 	};
 
@@ -197,7 +201,7 @@ export const FindingsPanel = ({
 				) : (
 					<FindingRow
 						key={finding.id}
-						id={rowId(finding)}
+						id={findingRowId(finding.id)}
 						finding={finding}
 						index={position + 1}
 						reference={describeFindingReference(finding, referenceOptions)}
@@ -283,7 +287,7 @@ export const FindingsPanel = ({
 			) : (
 				<Button
 					ref={trigger}
-					id="novo-apontamento-botao"
+					id={COMPOSER_TRIGGER_ID}
 					type="button"
 					variant="link"
 					className="h-auto self-start px-0"

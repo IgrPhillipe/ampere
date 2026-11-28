@@ -12,6 +12,7 @@ import type {
 } from "@services/project-review";
 
 import { isDraftFinding } from "../ReviewDecision/review-decision";
+import { findingEditButtonId } from "./finding-focus-ids";
 
 const designerAnswers = {
 	DRAFT: null,
@@ -47,7 +48,7 @@ export const FindingActions = ({
 		return (
 			<>
 				<Button
-					id={`apontamento-${finding.id}-editar`}
+					id={findingEditButtonId(finding.id)}
 					type="button"
 					variant="link"
 					size="sm"
