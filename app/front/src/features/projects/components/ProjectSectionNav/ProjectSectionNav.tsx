@@ -20,10 +20,11 @@ interface ProjectSectionNavProps {
 	className?: string;
 }
 
-const AttentionDot = () => (
+/** The mark of what waits on someone, beside a tab, a value or a line. */
+export const AttentionDot = ({ className }: { className?: string }) => (
 	<span
 		aria-hidden="true"
-		className="size-1.5 shrink-0 rounded-full bg-attention"
+		className={cn("size-1.5 shrink-0 rounded-full bg-attention", className)}
 	/>
 );
 

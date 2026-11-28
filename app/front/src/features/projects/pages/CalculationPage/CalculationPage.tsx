@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 
 import {
+	AttentionDot,
 	AutomaticVerification,
 	CalculationSteps,
 	DimensioningList,
@@ -86,10 +87,7 @@ export const CalculationPage = ({ projectId }: CalculationPageProps) => {
 					role="status"
 					className="mx-6 mt-5 flex flex-wrap items-center gap-x-3 gap-y-1.5 md:mx-10"
 				>
-					<span
-						aria-hidden="true"
-						className="size-1.5 shrink-0 rounded-full bg-attention"
-					/>
+					<AttentionDot />
 					<p className="text-sm text-foreground">
 						{result?.changedTables?.length
 							? `Tabelas atualizadas: ${result.changedTables.join(", ")}. `

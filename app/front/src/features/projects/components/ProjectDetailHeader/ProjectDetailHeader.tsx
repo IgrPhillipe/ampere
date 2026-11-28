@@ -24,6 +24,7 @@ import {
 	projectVersion,
 	wasApproved,
 } from "../../constants";
+import { AttentionDot } from "../ProjectSectionNav";
 
 export interface HeaderMetric {
 	label: string;
@@ -66,12 +67,7 @@ const StripCellView = ({
 				attention && "font-medium",
 			)}
 		>
-			{attention ? (
-				<span
-					aria-hidden="true"
-					className="size-1.5 shrink-0 rounded-full bg-attention"
-				/>
-			) : null}
+			{attention ? <AttentionDot /> : null}
 			{/* A loading skeleton is a block, so only text goes in the truncating span. */}
 			{isValidElement(value) ? (
 				value

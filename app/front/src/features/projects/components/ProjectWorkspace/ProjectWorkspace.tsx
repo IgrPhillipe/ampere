@@ -25,6 +25,7 @@ import { ProjectDeleteDialog } from "../ProjectDeleteDialog";
 import { ProjectDetailFooter } from "../ProjectDetailFooter";
 import { type HeaderMetric, ProjectDetailHeader } from "../ProjectDetailHeader";
 import {
+	AttentionDot,
 	ProjectSectionNav,
 	type ProjectSectionState,
 } from "../ProjectSectionNav";
@@ -174,10 +175,7 @@ export const ProjectWorkspace = ({
 			id={submitHintId}
 			className="flex items-center gap-2 text-sm text-foreground"
 		>
-			<span
-				aria-hidden="true"
-				className="size-1.5 shrink-0 rounded-full bg-attention"
-			/>
+			<AttentionDot />
 			Conclua as seções marcadas para enviar.
 		</p>
 	);
@@ -385,7 +383,7 @@ export const ProjectWorkspace = ({
 									"border-t border-border",
 									// Pinned under the app header, scrolling on its own while the section scrolls in <main>.
 									placement === "side" &&
-										"lg:sticky lg:top-0 lg:max-h-[calc(100svh-var(--ds-size-header))] lg:self-start lg:overflow-y-auto lg:border-t-0",
+										"lg:sticky lg:top-0 lg:max-h-[calc(100svh-var(--spacing-header))] lg:self-start lg:overflow-y-auto lg:border-t-0",
 								)}
 							>
 								{asideContent}

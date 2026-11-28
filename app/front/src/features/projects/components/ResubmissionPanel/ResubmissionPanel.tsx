@@ -6,6 +6,7 @@ import { cn } from "@lib/utils";
 import { ArrowRight } from "lucide-react";
 
 import { type ResubmissionValues, resubmissionSchema } from "../../schemas";
+import { AttentionDot } from "../ProjectSectionNav";
 
 interface ResubmissionPanelProps {
 	nextVersion: number;
@@ -67,10 +68,7 @@ export const ResubmissionPanel = ({
 
 			{alert ? (
 				<p role="status" className="flex gap-2.5 text-sm text-foreground">
-					<span
-						aria-hidden="true"
-						className="mt-1.5 size-1.5 shrink-0 rounded-full bg-attention"
-					/>
+					<AttentionDot className="mt-1.5" />
 					{alert}
 				</p>
 			) : null}

@@ -1,5 +1,5 @@
 import { Button } from "@components/ui/button";
-import { ProjectDetailFooter } from "@features/projects";
+import { AttentionDot, ProjectDetailFooter } from "@features/projects";
 import type { ReviewDecision } from "@services/project-review";
 
 import type { DecisionAvailability } from "./review-decision";
@@ -38,10 +38,7 @@ export const DecisionFooter = ({
 					<p className="text-sm text-muted-foreground">{closedMessage}</p>
 				) : reason ? (
 					<p className="flex items-center gap-2 text-sm text-foreground">
-						<span
-							aria-hidden="true"
-							className="size-1.5 shrink-0 rounded-full bg-attention"
-						/>
+						<AttentionDot />
 						{reason}
 					</p>
 				) : null

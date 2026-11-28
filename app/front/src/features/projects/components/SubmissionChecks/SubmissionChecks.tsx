@@ -8,15 +8,17 @@ import { Link } from "@tanstack/react-router";
 import { ArrowRight, Check } from "lucide-react";
 import type { ReactNode } from "react";
 
+import { AttentionDot } from "../ProjectSectionNav";
+
 const Line = ({ done, children }: { done: boolean; children: ReactNode }) => (
 	<li className="flex items-center gap-3 border-b border-border-soft py-2.5 text-sm text-foreground">
 		{done ? (
 			<Check aria-hidden="true" className="size-4 shrink-0" />
 		) : (
-			<span
-				aria-hidden="true"
-				className="mx-[5px] size-1.5 shrink-0 rounded-full bg-attention"
-			/>
+			// Centered in the check's box, so the text of every line starts at the same place.
+			<span className="flex size-4 shrink-0 items-center justify-center">
+				<AttentionDot />
+			</span>
 		)}
 		{children}
 	</li>
