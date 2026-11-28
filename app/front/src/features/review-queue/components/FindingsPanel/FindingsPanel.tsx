@@ -124,7 +124,7 @@ export const FindingsPanel = ({
 
 		focusedCreated.current = createdId;
 		row.focus();
-	}, [createdId, findings, elsewhereOpen]);
+	}, [createdId, findings]);
 
 	const submit = (values: FindingFormValues) => {
 		// A saved edit goes back to its row; a new one to the trigger until its row arrives.
