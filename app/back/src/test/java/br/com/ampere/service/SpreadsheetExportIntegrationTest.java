@@ -196,7 +196,7 @@ class SpreadsheetExportIntegrationTest {
               "Verificação",
               "Observação");
       assertThat(text(authenticity, 2, 1)).isEqualTo("2026-2002");
-      assertThat(text(authenticity, 3, 1)).isEqualTo("cálculo ainda não enviado");
+      assertThat(text(authenticity, 3, 1)).isEqualTo("Cálculo ainda não enviado");
       assertThat(text(authenticity, 4, 1)).matches(BR_DATE_TIME);
       assertThat(text(authenticity, 5, 1)).isEqualTo("Usuário Teste");
       assertThat(text(authenticity, 6, 1)).isEqualTo(code);
@@ -206,7 +206,7 @@ class SpreadsheetExportIntegrationTest {
           .isEqualTo(text(authenticity, 7, 1));
       for (Sheet sheet : workbook) {
         assertThat(sheet.getFooter().getRight()).isEqualTo("Código de verificação " + code);
-        assertThat(sheet.getFooter().getLeft()).contains("protocolo 2026-2002");
+        assertThat(sheet.getFooter().getLeft()).isEqualTo("AMPERE, protocolo 2026-2002");
       }
     }
   }

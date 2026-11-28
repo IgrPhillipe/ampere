@@ -208,15 +208,19 @@ final class CalculationWorkbook {
   /** Printed on every page, so a paper copy carries the code too. */
   private void addFooters(Project project, Issue issue) {
     for (Sheet sheet : workbook) {
+      String identification = "AMPERE, protocolo " + project.getProtocol();
       sheet
           .getFooter()
-          .setLeft("AMPERE, protocolo " + project.getProtocol() + ", versão " + version(issue));
+          .setLeft(
+              issue.version() == null
+                  ? identification
+                  : identification + ", versão " + issue.version());
       sheet.getFooter().setRight("Código de verificação " + issue.code());
     }
   }
 
   private static String version(Issue issue) {
-    return issue.version() == null ? "cálculo ainda não enviado" : String.valueOf(issue.version());
+    return issue.version() == null ? "Cálculo ainda não enviado" : String.valueOf(issue.version());
   }
 
   private Sheet sheet(String name, String... headers) {
