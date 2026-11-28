@@ -34,15 +34,26 @@ export interface HeaderMetric {
 interface StripCell extends HeaderMetric {
 	/** Deadline reached: medium ink and the attention dot of the tabs. */
 	attention?: boolean;
+	/** A name that gives way when the line runs short, cut with an ellipsis. */
+	shrinks?: boolean;
 }
 
 /** The divider and gap of the tabs, on every cell but the first of each visual row. */
 const cellClassName =
 	"relative flex min-w-0 flex-none flex-col gap-1 before:absolute before:top-1/2 before:left-0 before:hidden before:h-5 before:w-px before:-translate-y-1/2 before:bg-border even:pl-5 even:before:block lg:pr-5 lg:pl-5 lg:before:block lg:first:pl-0 lg:first:before:hidden";
 
-const StripCellView = ({ label, value, caption, attention }: StripCell) => (
-	<div className={cellClassName}>
-		<dt className="font-mono text-2xs tracking-[0.11em] whitespace-nowrap text-faint-foreground uppercase">
+const textOf = (node: ReactNode) =>
+	typeof node === "string" ? node : undefined;
+
+const StripCellView = ({
+	label,
+	value,
+	caption,
+	attention,
+	shrinks = false,
+}: StripCell) => (
+	<div className={cn(cellClassName, shrinks && "lg:min-w-24 lg:shrink")}>
+		<dt className="truncate font-mono text-2xs tracking-[0.11em] whitespace-nowrap text-faint-foreground uppercase">
 			{label}
 		</dt>
 		<dd
@@ -57,10 +68,15 @@ const StripCellView = ({ label, value, caption, attention }: StripCell) => (
 					className="size-1.5 shrink-0 rounded-full bg-attention"
 				/>
 			) : null}
-			{value ?? "Não informado"}
+			<span title={shrinks ? textOf(value) : undefined} className="truncate">
+				{value ?? "Não informado"}
+			</span>
 		</dd>
 		{caption ? (
-			<dd className="font-mono text-2xs whitespace-nowrap text-faint-foreground">
+			<dd
+				title={shrinks ? textOf(caption) : undefined}
+				className="truncate font-mono text-2xs whitespace-nowrap text-faint-foreground"
+			>
 				{caption}
 			</dd>
 		) : null}
@@ -128,6 +144,7 @@ const cellsOf = (
 	const reviewer: StripCell = {
 		label: "Analista",
 		value: project.reviewerName ?? "Aguardando atribuição",
+		shrinks: true,
 	};
 
 	if (project.status === "UNDER_REVIEW") {

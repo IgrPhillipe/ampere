@@ -92,6 +92,10 @@ describe("ProjectDetailHeader", () => {
 		);
 
 		expect(cell("Analista")).toHaveTextContent("Alice Analista");
+		// A long name is cut instead of pushing the strip past the screen.
+		expect(
+			within(cell("Analista") as HTMLElement).getByTitle("Alice Analista"),
+		).toHaveClass("truncate");
 	});
 
 	it("shows a draft only its protocol and standards", () => {
