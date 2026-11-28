@@ -1,8 +1,7 @@
-import { AttentionIndicator } from "@components/AttentionIndicator";
 import { EmptyState } from "@components/EmptyState";
 import { SectionHeading } from "@components/SectionHeading";
 import { Button } from "@components/ui/button";
-import { padCount, useZodForm } from "@features/shared";
+import { useZodForm } from "@features/shared";
 import { useRunCalculation } from "@services/calculation";
 import {
 	type ConsumerUnitGroup,
@@ -20,6 +19,7 @@ import { useCallback, useState } from "react";
 import { useWatch } from "react-hook-form";
 
 import {
+	AttentionDot,
 	ConsumerUnitGroupsTable,
 	GroupSheet,
 	type OpenedGroup,
@@ -30,7 +30,11 @@ import {
 	useWorkspaceReviewing,
 	ValidationPanel,
 } from "../../components";
-import { GROUP_USAGE_TYPES, stageFindingsOf } from "../../constants";
+import {
+	GROUP_USAGE_TYPES,
+	getUnitsPendingAttention,
+	stageFindingsOf,
+} from "../../constants";
 import { useProjectDetailActions, useProjectPermissions } from "../../hooks";
 import { type NewGroupFormValues, newGroupSchema } from "../../schemas";
 
@@ -107,6 +111,7 @@ export const ConsumerUnitsPage = ({ projectId }: ConsumerUnitsPageProps) => {
 	const groups = groupsQuery.data?.data ?? [];
 	const validation = validationQuery.data?.data;
 	const canCalculate = validation?.canCalculate ?? false;
+	const pendingAttention = getUnitsPendingAttention(validation);
 	const { canEdit } = useProjectPermissions(project);
 	// Whoever reviews only reads, the manager on a rejected project included.
 	const isEditable = canEdit && !reviewing;
@@ -209,22 +214,20 @@ export const ConsumerUnitsPage = ({ projectId }: ConsumerUnitsPageProps) => {
 					<StepLayout
 						stacks="before"
 						context={
-							validation && validation.pendingCount > 0 ? (
-								<p className="flex items-center gap-2 text-sm text-foreground">
-									<AttentionIndicator
-										message={{
-											severity: "critical",
-											title: "Pendência nas unidades",
-											details: [
-												"O projeto foi enviado com grupos que ainda bloqueiam o cálculo.",
-											],
-										}}
-									/>
-									{padCount(validation.pendingCount)}{" "}
-									{validation.pendingCount === 1
-										? "pendência impede o cálculo"
-										: "pendências impedem o cálculo"}
-								</p>
+							pendingAttention ? (
+								<div className="flex items-start gap-2 text-sm">
+									<AttentionDot className="mt-1.5" />
+									<p className="flex flex-col">
+										<span className="text-foreground">
+											{pendingAttention.title}
+										</span>
+										{(pendingAttention.details ?? []).map((detail) => (
+											<span key={detail} className="text-muted-foreground">
+												{detail}
+											</span>
+										))}
+									</p>
+								</div>
 							) : undefined
 						}
 						panel={

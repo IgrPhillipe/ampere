@@ -820,7 +820,7 @@ describe("ConsumerUnitsPage", () => {
 				screen.queryByText("Validação em Tempo Real"),
 			).not.toBeInTheDocument();
 			expect(
-				screen.queryByText(/impede[m]? o cálculo/),
+				screen.queryByText(/pendências? nas unidades/),
 			).not.toBeInTheDocument();
 			expect(
 				screen.getByRole("heading", { name: "Grupos de Unidades" }),
@@ -832,7 +832,12 @@ describe("ConsumerUnitsPage", () => {
 			state.validation = { ...state.validation, pendingCount: 2 };
 			renderPage("4", true);
 
-			expect(screen.getByText(/02 pendências impedem o cálculo/)).toBeVisible();
+			expect(screen.getByText("02 pendências nas unidades")).toBeVisible();
+			expect(
+				screen.getByText(
+					"O projeto foi enviado com grupos que ainda bloqueiam o cálculo",
+				),
+			).toBeVisible();
 			state.validation = { ...state.validation, pendingCount: 0 };
 		});
 	});
