@@ -275,7 +275,11 @@ const ProjectDetails = ({
 			Ver Detalhes
 			<ChevronDown aria-hidden="true" />
 		</PopoverTrigger>
-		<PopoverContent align="end" className="w-80 rounded-none p-5">
+		<PopoverContent
+			align="end"
+			aria-label="Detalhes do projeto"
+			className="w-80 rounded-none p-5"
+		>
 			<dl className="flex flex-col">
 				{detailsOf(project, reviewing).map(({ label, value }) => (
 					<div

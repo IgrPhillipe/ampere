@@ -217,6 +217,16 @@ describe("ProjectDetailHeader", () => {
 		expect(detail("Dias suspensos")).toHaveTextContent("4 dias");
 	});
 
+	it("names the details dialog", () => {
+		render(<ProjectDetailHeader project={makeProjectDetail()} />);
+
+		openDetails();
+
+		expect(
+			screen.getByRole("dialog", { name: "Detalhes do projeto" }),
+		).toBeInTheDocument();
+	});
+
 	it("does not claim fixed revisions for a draft", () => {
 		render(
 			<ProjectDetailHeader
