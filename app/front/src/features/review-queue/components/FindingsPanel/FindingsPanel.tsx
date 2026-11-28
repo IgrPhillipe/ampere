@@ -105,15 +105,17 @@ export const FindingsPanel = ({
 		(document.getElementById(target) ?? trigger.current)?.focus();
 	}, [editor]);
 
-	// A finding registered for another section opens that list, once, to be reached.
+	// A finding registered for another section opens that list once, where it first shows up.
 	const [revealedId, setRevealedId] = useState<string>();
 	if (
 		createdId &&
 		revealedId !== createdId &&
-		elsewhere.some((finding) => finding.id === createdId)
+		findings?.some((finding) => finding.id === createdId)
 	) {
 		setRevealedId(createdId);
-		setShowsElsewhere(true);
+		if (elsewhere.some((finding) => finding.id === createdId)) {
+			setShowsElsewhere(true);
+		}
 	}
 
 	const focusedCreated = useRef<string | undefined>(undefined);

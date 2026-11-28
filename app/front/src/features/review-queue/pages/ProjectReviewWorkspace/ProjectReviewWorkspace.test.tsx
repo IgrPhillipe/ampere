@@ -486,6 +486,30 @@ describe("ProjectReviewWorkspace", () => {
 		).toHaveAttribute("aria-expanded", "true");
 	});
 
+	it("leaves the other sections collapsed for a finding registered on its own section", async () => {
+		signInAs("reviewer");
+		state.activeRoute = "/projetos/$id/dados";
+		const { rerender } = renderWorkspace();
+		openComposer();
+		fireEvent.click(screen.getByRole("radio", { name: "Ajuste" }));
+		fireEvent.change(description(), {
+			target: { value: "Ajustar os dados da edificação." },
+		});
+		fireEvent.click(
+			screen.getByRole("button", { name: "Registrar Apontamento" }),
+		);
+		await waitFor(() =>
+			expect(document.getElementById("apontamento-2")).toHaveFocus(),
+		);
+
+		state.activeRoute = "/projetos/$id/calculo";
+		rerender(workspace());
+
+		expect(
+			screen.getByRole("button", { name: /Outras Seções 02/ }),
+		).toHaveAttribute("aria-expanded", "false");
+	});
+
 	it("does not pull the focus back to a new finding on a refetch", async () => {
 		signInAs("reviewer");
 		state.activeRoute = "/projetos/$id/dados";
