@@ -178,6 +178,24 @@ describe("ProjectOverviewPage", () => {
 		expect(screen.queryByText("O que Acontece Agora")).not.toBeInTheDocument();
 	});
 
+	it("lists the submission checks only for the analyst", () => {
+		signInAs("reviewer");
+		state.project = makeProjectDetail();
+		const { unmount } = renderPage(true);
+
+		expect(
+			screen.getByRole("heading", { name: "Conferências do Envio" }),
+		).toBeVisible();
+		unmount();
+
+		signInAs("user");
+		renderPage(false);
+
+		expect(
+			screen.queryByRole("heading", { name: "Conferências do Envio" }),
+		).not.toBeInTheDocument();
+	});
+
 	it("offers a retry when the findings fail to load", () => {
 		signInAs("user");
 		state.project = makeProjectDetail({ status: "REJECTED" });
