@@ -23,13 +23,20 @@ public record MemorialVerificationResponse(
                 "Assinatura do PDF enviado: VALID (íntegra, do AMPERE), INVALID (alterada),"
                     + " UNTRUSTED (de outro certificado) ou ABSENT (memorial anterior à"
                     + " assinatura). Nula na verificação por código e na planilha")
-        SignatureStatus signature) {
+        SignatureStatus signature,
+    @Schema(description = "Código de verificação do documento registrado; nulo quando não confere")
+        String verificationCode,
+    @Schema(
+            description =
+                "Projeto do documento; nulo quando não confere ou quando o analista não está"
+                    + " atribuído a ele")
+        MemorialVerificationService.ProjectInfo project) {
 
   public static MemorialVerificationResponse of(MemorialVerificationService.Result result) {
     MemorialVerificationService.Verified verified = result.verified();
     if (verified == null) {
       return new MemorialVerificationResponse(
-          false, null, null, null, null, null, null, result.signature());
+          false, null, null, null, null, null, null, result.signature(), null, null);
     }
     ProjectVersion version = verified.version();
 
@@ -41,6 +48,8 @@ public record MemorialVerificationResponse(
         version == null ? null : version.getSubmittedAt(),
         verified.approvedAt(),
         verified.issuedAt(),
-        result.signature());
+        result.signature(),
+        verified.code(),
+        result.project());
   }
 }

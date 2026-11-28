@@ -2,6 +2,7 @@ package br.com.ampere.controller;
 
 import br.com.ampere.dto.ApiResponse;
 import br.com.ampere.dto.MemorialVerificationResponse;
+import br.com.ampere.service.AuthenticatedUser;
 import br.com.ampere.service.MemorialVerificationService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -9,6 +10,8 @@ import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import java.io.IOException;
 import org.springframework.http.MediaType;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -37,14 +40,16 @@ public class MemorialVerificationController {
       summary =
           "Confere o código do rodapé do memorial ou da aba Autenticidade da planilha e devolve"
               + " o tipo do documento, protocolo, versão, data de emissão e, no memorial da"
-              + " aprovação com ressalvas, a data da aprovação")
+              + " aprovação com ressalvas, a data da aprovação. O projeto só vem para quem pode"
+              + " abri-lo")
   @ApiResponses({
     @io.swagger.v3.oas.annotations.responses.ApiResponse(
         responseCode = "200",
         description = "Resultado da verificação; verified é falso se o código não existe")
   })
-  public ApiResponse<MemorialVerificationResponse> byCode(@PathVariable String code) {
-    return ApiResponse.of(MemorialVerificationResponse.of(service.byCode(code)));
+  public ApiResponse<MemorialVerificationResponse> byCode(
+      @PathVariable String code, @AuthenticationPrincipal Jwt jwt) {
+    return ApiResponse.of(MemorialVerificationResponse.of(service.byCode(code, userOf(jwt))));
   }
 
   @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
@@ -68,8 +73,14 @@ public class MemorialVerificationController {
   })
   public ApiResponse<MemorialVerificationResponse> byFile(
       @Parameter(description = "PDF do memorial ou XLSX da planilha de cálculo") @RequestPart
-          MultipartFile file)
+          MultipartFile file,
+      @AuthenticationPrincipal Jwt jwt)
       throws IOException {
-    return ApiResponse.of(MemorialVerificationResponse.of(service.byFile(file.getBytes())));
+    return ApiResponse.of(
+        MemorialVerificationResponse.of(service.byFile(file.getBytes(), userOf(jwt))));
+  }
+
+  private static AuthenticatedUser userOf(Jwt jwt) {
+    return AuthenticatedUser.of(jwt.getSubject(), jwt.getClaimAsString("role"));
   }
 }

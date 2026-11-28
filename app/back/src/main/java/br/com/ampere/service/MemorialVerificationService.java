@@ -5,6 +5,7 @@ import br.com.ampere.domain.IssuedDocument;
 import br.com.ampere.domain.IssuedDocumentType;
 import br.com.ampere.domain.Project;
 import br.com.ampere.domain.ProjectDocument;
+import br.com.ampere.domain.ProjectStatus;
 import br.com.ampere.domain.ProjectVersion;
 import br.com.ampere.error.BusinessException;
 import br.com.ampere.repository.ApprovalMemorialRepository;
@@ -20,7 +21,7 @@ import java.util.Optional;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/** Answers which issued document a file or code is, never the project data. */
+/** Answers which issued document a file or code is; the project only to whoever can open it. */
 @Service
 public class MemorialVerificationService {
 
@@ -63,16 +64,24 @@ public class MemorialVerificationService {
       Project project,
       ProjectVersion version,
       OffsetDateTime issuedAt,
-      OffsetDateTime approvedAt) {}
+      OffsetDateTime approvedAt,
+      String code) {}
 
-  /** verified is null when nothing matches; signature is null except for an uploaded PDF. */
-  public record Result(Verified verified, SignatureStatus signature) {}
+  /** The project of a match, read in the transaction; only for whoever can open it. */
+  public record ProjectInfo(
+      Long id, String name, String owner, String municipality, ProjectStatus status) {}
+
+  /**
+   * verified is null when nothing matches; signature is null except for an uploaded PDF; project is
+   * null when nothing matches or the user cannot open it.
+   */
+  public record Result(Verified verified, SignatureStatus signature, ProjectInfo project) {}
 
   /** A registered file, and whether it was signed when issued. */
   private record Match(Verified verified, boolean signed) {}
 
   @Transactional(readOnly = true)
-  public Result byCode(String code) {
+  public Result byCode(String code, AuthenticatedUser user) {
     Verified verified =
         MemorialFingerprint.normalize(code)
             .flatMap(
@@ -92,18 +101,18 @@ public class MemorialVerificationService {
                                     .map(MemorialVerificationService::approved)))
             .orElse(null);
 
-    return new Result(verified, null);
+    return result(verified, null, user);
   }
 
   @Transactional(readOnly = true)
-  public Result byFile(byte[] content) {
+  public Result byFile(byte[] content, AuthenticatedUser user) {
     boolean pdf = ProjectDocument.isPdf(content);
     if (!pdf && !startsWith(content, ZIP_SIGNATURE)) {
       throw new BusinessException("Envie o memorial em PDF ou a planilha em XLSX.");
     }
     Optional<Match> match = registeredFile(MemorialFingerprint.sha256(content));
     if (!pdf) {
-      return new Result(match.map(Match::verified).orElse(null), null);
+      return result(match.map(Match::verified).orElse(null), null, user);
     }
 
     SignatureStatus signature = signature(signatureVerifier.inspect(content));
@@ -118,7 +127,23 @@ public class MemorialVerificationService {
             .map(Match::verified)
             .orElse(null);
 
-    return new Result(verified, signature);
+    return result(verified, signature, user);
+  }
+
+  private static Result result(
+      Verified verified, SignatureStatus signature, AuthenticatedUser user) {
+    Project project = verified == null ? null : verified.project();
+    ProjectInfo info =
+        project == null || !ProjectService.isVisibleTo(project, user)
+            ? null
+            : new ProjectInfo(
+                project.getId(),
+                project.getName(),
+                project.getOwner().getName(),
+                project.getMunicipality(),
+                project.getStatus());
+
+    return new Result(verified, signature, info);
   }
 
   private Optional<Match> registeredFile(String sha256) {
@@ -160,7 +185,8 @@ public class MemorialVerificationService {
         document.getProject(),
         document.getVersion(),
         document.getIssuedAt(),
-        approval ? document.getIssuedAt() : null);
+        approval ? document.getIssuedAt() : null,
+        document.getVerificationCode());
   }
 
   private static Verified submitted(ProjectVersion version) {
@@ -169,7 +195,8 @@ public class MemorialVerificationService {
         version.getProject(),
         version,
         version.getSubmittedAt(),
-        null);
+        null,
+        version.getVerificationCode());
   }
 
   private static Verified approved(ApprovalMemorial approval) {
@@ -180,7 +207,8 @@ public class MemorialVerificationService {
         version.getProject(),
         version,
         approval.getIssuedAt(),
-        approval.getIssuedAt());
+        approval.getIssuedAt(),
+        approval.getVerificationCode());
   }
 
   private static boolean startsWith(byte[] content, byte[] prefix) {

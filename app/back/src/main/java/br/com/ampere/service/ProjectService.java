@@ -294,7 +294,7 @@ public class ProjectService {
     return findById(id, user);
   }
 
-  private static boolean isVisibleTo(Project project, AuthenticatedUser user) {
+  static boolean isVisibleTo(Project project, AuthenticatedUser user) {
     return switch (user.projectVisibility()) {
       case OWN -> project.isOwnedBy(user.id());
       case ASSIGNED -> project.wasSubmitted() && project.isAssignedTo(user.id());
