@@ -3,6 +3,7 @@ package br.com.ampere.service;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.nullValue;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -11,6 +12,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import br.com.ampere.config.NormativeTableSeed;
+import br.com.ampere.config.ProjectVersionGuard;
 import br.com.ampere.domain.ConnectionType;
 import br.com.ampere.domain.EntranceStandard;
 import br.com.ampere.domain.EvStationType;
@@ -62,10 +64,12 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import tools.jackson.databind.ObjectMapper;
 
@@ -102,6 +106,8 @@ class SpreadsheetExportIntegrationTest {
   @Autowired private CalculationRepository calculationRepository;
 
   @Autowired private IssuedDocumentRepository issuedDocumentRepository;
+
+  @Autowired private JdbcTemplate jdbcTemplate;
 
   private List<Standard> standards;
 
@@ -331,6 +337,34 @@ class SpreadsheetExportIntegrationTest {
     as(DESIGNER, get(xlsxOf(project)))
         .andExpect(status().isConflict())
         .andExpect(jsonPath("$.detail").value(containsString("exportar a planilha")));
+  }
+
+  /** Outside the test transaction: the trigger runs only on a DELETE that reaches the database. */
+  @Test
+  @Transactional(propagation = Propagation.NOT_SUPPORTED)
+  void deletesADraftWhoseSpreadsheetWasRegisteredPastTheVersionGuard() throws Exception {
+    ProjectVersionGuard guard = new ProjectVersionGuard(jdbcTemplate);
+    try {
+      Project draft = calculated("2026-2002");
+      xlsx(draft);
+      assertThat(issuedDocumentRepository.count()).isEqualTo(1);
+      guard.install();
+
+      as(DESIGNER, delete("/projects/" + draft.getId())).andExpect(status().isNoContent());
+
+      assertThat(jdbcTemplate.queryForObject("SELECT count(*) FROM project", Long.class)).isZero();
+      assertThat(jdbcTemplate.queryForObject("SELECT count(*) FROM issued_document", Long.class))
+          .isZero();
+    } finally {
+      guard.uninstall();
+      // The seed of this test was committed; the next one would insert it again.
+      calculationRepository.deleteAll();
+      groupRepository.deleteAll();
+      projectRepository.deleteAll();
+      normativeTableRepository.deleteAll();
+      standardRepository.deleteAll();
+      userRepository.deleteAll();
+    }
   }
 
   @Test
