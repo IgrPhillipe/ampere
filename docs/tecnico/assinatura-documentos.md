@@ -19,6 +19,7 @@ Os PDFs enviados pelo projetista (ART, diagrama, planta) e os CSVs de lista e fi
 
 - O registro é imutável: o `ProjectVersionGuard` recusa `UPDATE` e `DELETE` na tabela, como nas de versão. As linhas saem com o projeto (`ON DELETE CASCADE`), o que só acontece com rascunho excluído ou no reset do seed.
 - Os memoriais emitidos antes do registro continuam verificáveis: sem linha em `issued_document`, a verificação procura o hash e o código em `project_version` e `approval_memorial`. O schema segue com `ddl-auto=update`, sem migração.
+- O índice de `project_id` se chama `idx_issued_document_project`. O `ddl-auto=update` cria um índice que falta pelo nome e nunca apaga nem renomeia: num banco criado antes do nome, os índices de nome gerado (`project_id` e `signer_certificate_sha256`) continuam lá, sem efeito no resultado, e podem ser apagados à mão.
 
 ## Memorial em PDF
 

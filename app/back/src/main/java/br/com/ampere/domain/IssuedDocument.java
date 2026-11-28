@@ -28,7 +28,7 @@ import org.hibernate.annotations.OnDeleteAction;
       @UniqueConstraint(columnNames = {"sha256"}),
       @UniqueConstraint(columnNames = {"verificationCode"})
     },
-    indexes = {@Index(columnList = "project_id"), @Index(columnList = "signerCertificateSha256")})
+    indexes = @Index(name = "idx_issued_document_project", columnList = "project_id"))
 public class IssuedDocument {
 
   @Id
