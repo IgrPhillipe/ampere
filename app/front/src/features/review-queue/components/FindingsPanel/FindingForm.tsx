@@ -1,11 +1,11 @@
-import { Radio } from "@base-ui/react/radio";
-import { RadioGroup } from "@base-ui/react/radio-group";
 import {
 	ControlledInput,
 	ControlledSelect,
 	ControlledTextarea,
+	FormField,
 } from "@components/form";
 import { Button } from "@components/ui/button";
+import { RadioGroup, RadioGroupItem } from "@components/ui/radio-group";
 import {
 	type FindingReferenceOptions,
 	findingReferenceLabels,
@@ -13,7 +13,6 @@ import {
 	findingStageLabels,
 } from "@features/projects";
 import { useZodForm } from "@features/shared";
-import { cn } from "@lib/utils";
 import type { FindingSeverity, FindingStage } from "@services/project-review";
 import { X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
@@ -148,44 +147,25 @@ export const FindingForm = ({
 				control={form.control}
 				name="severity"
 				render={({ field, fieldState }) => (
-					<div className="flex flex-col gap-2">
-						<span
-							id="gravidade-titulo"
-							className="font-mono text-2xs tracking-[0.11em] text-faint-foreground uppercase"
-						>
-							Gravidade
-							<span aria-hidden="true" className="ml-0.5">
-								*
-							</span>
-						</span>
+					<FormField
+						label="Gravidade"
+						required
+						error={fieldState.error?.message}
+					>
 						<RadioGroup
-							aria-labelledby="gravidade-titulo"
+							variant="secondary"
 							aria-required="true"
-							aria-invalid={Boolean(fieldState.error)}
 							value={field.value ?? null}
 							onValueChange={(value) => field.onChange(value)}
 							inputRef={field.ref}
-							className="grid grid-cols-2"
 						>
-							{SEVERITIES.map(([value, label], position) => (
-								<Radio.Root
-									key={value}
-									value={value}
-									className={cn(
-										"flex h-9 cursor-pointer items-center justify-center border border-border text-sm font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:z-10 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none data-checked:border-foreground data-checked:bg-foreground data-checked:text-background",
-										position > 0 && "-ml-px",
-									)}
-								>
+							{SEVERITIES.map(([value, label]) => (
+								<RadioGroupItem key={value} value={value}>
 									{label}
-								</Radio.Root>
+								</RadioGroupItem>
 							))}
 						</RadioGroup>
-						{fieldState.error ? (
-							<p role="alert" className="text-sm text-destructive">
-								{fieldState.error.message}
-							</p>
-						) : null}
-					</div>
+					</FormField>
 				)}
 			/>
 

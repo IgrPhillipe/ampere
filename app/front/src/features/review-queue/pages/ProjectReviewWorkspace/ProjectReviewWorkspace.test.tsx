@@ -376,6 +376,26 @@ describe("ProjectReviewWorkspace", () => {
 		);
 	});
 
+	it("marks the severity as required and ties its error to the options", async () => {
+		signInAs("reviewer");
+		renderWorkspace();
+		openComposer();
+
+		expect(
+			screen.getByRole("radiogroup", { name: /^Gravidade.*\(obrigatório\)$/ }),
+		).toBeVisible();
+
+		fireEvent.click(
+			screen.getByRole("button", { name: "Registrar Apontamento" }),
+		);
+
+		const error = await screen.findByText("A gravidade é obrigatória.");
+		expect(screen.getByRole("radio", { name: "Bloqueante" })).toHaveAttribute(
+			"aria-describedby",
+			expect.stringContaining(error.id),
+		);
+	});
+
 	it("moves the severity with the arrow keys", async () => {
 		signInAs("reviewer");
 		renderWorkspace();
