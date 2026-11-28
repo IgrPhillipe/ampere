@@ -19,7 +19,7 @@ import {
 } from "../../schemas";
 
 interface VerifyAuthenticityPageProps {
-	/** From `?codigo=`: the version list links here with the code filled in. */
+	/** From `?codigo=`: the QR code of the documents and the version list link here with it. */
 	initialCode?: string;
 }
 
@@ -105,7 +105,7 @@ export const VerifyAuthenticityPage = ({
 							<ControlledInput
 								control={form.control}
 								name="code"
-								label="Código de Verificação"
+								label="Código de verificação"
 								placeholder="7F3A-91C2-04BD-2E77"
 								autoComplete="off"
 								spellCheck={false}

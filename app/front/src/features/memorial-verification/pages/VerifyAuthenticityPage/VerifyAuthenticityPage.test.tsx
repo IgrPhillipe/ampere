@@ -91,7 +91,7 @@ const answerWith = (result: MemorialVerification) => {
 };
 
 const typeCode = (code: string) =>
-	fireEvent.change(screen.getByLabelText(/Código de Verificação/), {
+	fireEvent.change(screen.getByLabelText(/Código de verificação/), {
 		target: { value: code },
 	});
 
@@ -273,12 +273,12 @@ describe("VerifyAuthenticityPage", () => {
 
 		expect(await screen.findByText("Documento Autêntico")).toBeInTheDocument();
 		expect(
-			screen.queryByLabelText(/Código de Verificação/),
+			screen.queryByLabelText(/Código de verificação/),
 		).not.toBeInTheDocument();
 
 		fireEvent.click(screen.getByRole("button", { name: "Nova Verificação" }));
 
-		expect(screen.getByLabelText(/Código de Verificação/)).toHaveValue("");
+		expect(screen.getByLabelText(/Código de verificação/)).toHaveValue("");
 		expect(screen.queryByText("Documento Autêntico")).not.toBeInTheDocument();
 	});
 
