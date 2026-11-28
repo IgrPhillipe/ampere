@@ -68,6 +68,32 @@ describe("ProjectDetailHeader", () => {
 		expect(caption("Apontamentos")).toHaveTextContent("02 pendentes");
 	});
 
+	it("keeps every cut value readable in its title", () => {
+		render(
+			<ProjectDetailHeader
+				reviewing
+				project={makeProjectDetail({
+					standards,
+					submittedAt: "2026-10-22T12:00:00Z",
+				})}
+			/>,
+		);
+
+		expect(
+			within(cell("Normas aplicadas") as HTMLElement).getByTitle(
+				"DIS-NOR-053 REV 06",
+			),
+		).toBeInTheDocument();
+		expect(caption("Normas aplicadas")).toHaveAttribute(
+			"title",
+			"e DIS-NOR-030 REV 07",
+		);
+		expect(caption("Protocolo")).toHaveAttribute(
+			"title",
+			"Recebido em 22/10/2026",
+		);
+	});
+
 	it("shows a loading metric as a block outside the text", () => {
 		render(
 			<ProjectDetailHeader

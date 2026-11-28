@@ -76,14 +76,14 @@ const StripCellView = ({
 			{isValidElement(value) ? (
 				value
 			) : (
-				<span title={shrinks ? textOf(value) : undefined} className="truncate">
+				<span title={textOf(value)} className="truncate">
 					{value ?? "Não informado"}
 				</span>
 			)}
 		</dd>
 		{caption ? (
 			<dd
-				title={shrinks ? textOf(caption) : undefined}
+				title={textOf(caption)}
 				className="truncate font-mono text-2xs whitespace-nowrap text-faint-foreground"
 			>
 				{caption}
