@@ -46,6 +46,8 @@ A planilha não tem assinatura criptográfica: a garantia é o hash registrado. 
 | XLSX | O SHA-256 está no registro |
 | PDF | O SHA-256 está no registro **e** a assinatura está íntegra, cobre o arquivo inteiro e foi feita com um certificado do AMPERE. Memorial antigo, sem assinatura, passa só pelo hash |
 
+A resposta traz o código do documento registrado e, para quem pode abrir o projeto (o administrador ou o analista atribuído), o projeto: id, nome, projetista, município e situação. O resultado toma o lugar do formulário: o PDF original na área principal, lido de `/versions/{number}/memorial` ou `/approval-memorial`, com o PDF enviado ao lado quando há um; na lateral, o resultado, o registro e o projeto com o link para ele. "Nova Verificação" volta ao formulário. A planilha original não é guardada, só o hash, então não há original para exibir.
+
 A assinatura é lida dos bytes crus: o `/ByteRange` precisa começar em 0, terminar no fim do arquivo e deixar de fora exatamente a string `/Contents`. Nenhum parser de PDF roda e nenhum stream é descomprimido, então um arquivo hostil (uma bomba de compressão, por exemplo) custa no máximo o próprio tamanho. Uma assinatura guardada dentro de um stream comprimido aparece como ausente.
 
 O campo `signature` da resposta, só no PDF enviado:

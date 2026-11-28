@@ -361,7 +361,7 @@ Cada envio grava uma versão imutável (`ProjectVersion`): número (o ciclo de a
 | `GET /api/projects/{id}/versions/{number}/approval-memorial` | Dono, analista, admin | PDF do memorial da aprovação com ressalvas da versão. Versão sem ele responde 404 |
 | `GET /api/projects/{id}/versions/{number}/documents/{type}/file` | Dono, analista, admin | PDF do documento como foi enviado na versão |
 | `GET /api/projects/{id}/versions/compare?from=&to=` | Dono, analista, admin | Grupos `included`, `removed` e `changed`, dados da edificação em `building` e a demanda de cada versão. `from` maior que `to` responde 400 |
-| `GET /api/memorial-verifications/{code}` | Analista, admin | Confere o código do rodapé do memorial ou da aba Autenticidade da planilha |
+| `GET /api/memorial-verifications/{code}` | Analista, admin | Confere o código do rodapé do memorial ou da aba Autenticidade da planilha. `project` (id, nome, projetista, município e situação) vem só para quem pode abrir o projeto |
 | `POST /api/memorial-verifications` | Analista, admin | Recebe o PDF ou o XLSX (`multipart`, campo `file`) e confere se é idêntico ao emitido; no PDF, valida também a assinatura |
 
 - Aprovação com ressalvas emite um segundo memorial da versão (`ApprovalMemorial`), com a seção "Ressalvas" (data da aprovação, analista e ajustes), SHA-256 e código próprios. É a única renderização depois do envio: o PDF é refeito na aprovação com o código de renderização vigente, a partir do cálculo da versão e dos grupos do projeto, congelados desde o envio, e fica gravado como o do envio. O memorial do envio continua em `/versions/{number}/memorial`; `/memorial` do projeto aprovado devolve o da aprovação, e a verificação confirma os dois.
