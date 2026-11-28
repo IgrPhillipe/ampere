@@ -39,7 +39,7 @@ const sortableColumns = [
 interface NormativeTablesTableProps {
 	tables: NormativeTableListItem[];
 	isLoading?: boolean;
-	/** Receives the revision the line leads to, the pending draft when there is one. */
+	/** Receives the revision the line shows; its action and attention bar send the pending draft. */
 	onOpen: (table: NormativeTable) => void;
 	sort?: ListSort<NormativeTableSort>;
 	onSortChange?: (column: NormativeTableSort) => void;
@@ -59,13 +59,13 @@ export const NormativeTablesTable = ({
 }: NormativeTablesTableProps) => {
 	const email = useAuthStore((state) => state.user?.email);
 	const canReview = useCanManageNormativeTables();
-	const columns = useMemo(
-		() => createNormativeTableColumns(onOpen, email, canReview),
-		[onOpen, email, canReview],
-	);
-	const openLine = useCallback(
+	const openTarget = useCallback(
 		(table: NormativeTableListItem) => onOpen(getNormativeTableTarget(table)),
 		[onOpen],
+	);
+	const columns = useMemo(
+		() => createNormativeTableColumns(openTarget, email, canReview),
+		[openTarget, email, canReview],
 	);
 
 	if (isLoading) return <SkeletonTable columns={8} />;
@@ -97,7 +97,7 @@ export const NormativeTablesTable = ({
 		<>
 			<NormativeTableCards
 				tables={tables}
-				onOpen={openLine}
+				onOpen={onOpen}
 				className={cn("md:hidden", className)}
 			/>
 
@@ -109,7 +109,7 @@ export const NormativeTablesTable = ({
 				columns={columns}
 				data={tables}
 				columnClassNames={normativeTableColumnClassNames}
-				onRowClick={openLine}
+				onRowClick={onOpen}
 				sortableColumns={sortableColumns}
 				sort={sort}
 				onSortChange={onSortChange}

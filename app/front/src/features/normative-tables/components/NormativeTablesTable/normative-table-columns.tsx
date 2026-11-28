@@ -1,16 +1,12 @@
 import { AttentionIndicator } from "@components/AttentionIndicator";
 import { createDataTableColumnHelper } from "@components/DataTable";
 import { RowAction } from "@components/RowAction";
-import type {
-	NormativeTable,
-	NormativeTableListItem,
-} from "@services/normative-tables";
+import type { NormativeTableListItem } from "@services/normative-tables";
 
 import { NormativeTableStatusBadge } from "../NormativeTableStatusBadge";
 import {
 	getNormativeTableAction,
 	getNormativeTableAttention,
-	getNormativeTableTarget,
 } from "./normative-table-row";
 import { PendingRevisionBadge } from "./PendingRevisionBadge";
 import { PersonCell } from "./PersonCell";
@@ -30,7 +26,8 @@ export type NormativeTableColumnId =
 	| "action";
 
 export const createNormativeTableColumns = (
-	onOpen: (table: NormativeTable) => void,
+	/** Opens the revision the action names: the pending draft, or the line itself. */
+	onOpenTarget: (table: NormativeTableListItem) => void,
 	email: string | undefined,
 	canReview: boolean,
 ) =>
@@ -45,7 +42,15 @@ export const createNormativeTableColumns = (
 					canReview,
 				);
 
-				return message ? <AttentionIndicator message={message} /> : null;
+				return message ? (
+					<AttentionIndicator
+						message={message}
+						onClick={(event) => {
+							event.stopPropagation();
+							onOpenTarget(row.original);
+						}}
+					/>
+				) : null;
 			},
 		}),
 		columnHelper.accessor("identification", {
@@ -122,7 +127,7 @@ export const createNormativeTableColumns = (
 						onClick={(event) => {
 							// The row opens the sheet too; one open per click is enough.
 							event.stopPropagation();
-							onOpen(getNormativeTableTarget(row.original));
+							onOpenTarget(row.original);
 						}}
 					/>
 				);

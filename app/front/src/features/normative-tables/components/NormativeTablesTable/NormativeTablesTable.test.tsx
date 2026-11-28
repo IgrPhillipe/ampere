@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 import {
@@ -67,6 +67,34 @@ describe("NormativeTablesTable", () => {
 		expect(screen.getByText(/Aguardando sua revisão/)).toBeInTheDocument();
 
 		fireEvent.click(screen.getByRole("button", { name: "Revisar" }));
+
+		expect(onOpen).toHaveBeenCalledExactlyOnceWith(pendingDraft);
+	});
+
+	it("opens the revision the line shows from the row and the card", () => {
+		signInAs("reviewer");
+		const onOpen = vi.fn();
+		render(<NormativeTablesTable tables={[line]} onOpen={onOpen} />);
+
+		const [, row] = within(screen.getByRole("table")).getAllByRole("row");
+		fireEvent.click(within(row).getByText("Bruno Conferente"));
+		fireEvent.click(
+			within(screen.getByRole("list")).getByRole("button", {
+				name: /Quadro 37/,
+			}),
+		);
+
+		expect(onOpen).toHaveBeenCalledTimes(2);
+		expect(onOpen).toHaveBeenNthCalledWith(1, line);
+		expect(onOpen).toHaveBeenNthCalledWith(2, line);
+	});
+
+	it("leads the attention bar to the draft waiting for review", () => {
+		signInAs("reviewer");
+		const onOpen = vi.fn();
+		render(<NormativeTablesTable tables={[line]} onOpen={onOpen} />);
+
+		fireEvent.click(screen.getByText(/Aguardando sua revisão/));
 
 		expect(onOpen).toHaveBeenCalledExactlyOnceWith(pendingDraft);
 	});
