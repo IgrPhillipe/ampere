@@ -27,6 +27,8 @@ interface SubmissionChecksProps {
 	checklist?: SubmissionChecklist;
 	validation?: GroupValidation;
 	calculation?: Calculation | null;
+	/** While any of the three queries is still on its way. */
+	isLoading?: boolean;
 }
 
 /** What the automatic checks already settled about the submission, for the analyst's first look. */
@@ -35,13 +37,17 @@ export const SubmissionChecks = ({
 	checklist,
 	validation,
 	calculation,
+	isLoading = false,
 }: SubmissionChecksProps) => {
 	const missing = checklist?.items.filter((item) => !item.completed).length;
 	const pending = validation?.pendingCount;
 	const warnings = calculation?.warningsCount;
 
-	const isLoading =
-		missing === undefined && pending === undefined && warnings === undefined;
+	const unavailable =
+		!isLoading &&
+		missing === undefined &&
+		pending === undefined &&
+		warnings === undefined;
 
 	return (
 		<section aria-labelledby="conferencias-envio-titulo">
@@ -53,6 +59,11 @@ export const SubmissionChecks = ({
 					<Skeleton className="h-5 w-48" />
 					<Skeleton className="h-5 w-56" />
 				</div>
+			) : null}
+			{unavailable ? (
+				<p className="mt-2 py-2.5 text-sm text-muted-foreground">
+					Não foi possível carregar as conferências do envio.
+				</p>
 			) : null}
 			<ul className="mt-2 flex flex-col">
 				{missing === undefined ? null : (

@@ -57,8 +57,17 @@ describe("SubmissionChecks", () => {
 		).toBeVisible();
 	});
 
-	it("holds its place while the checks load", () => {
+	it("tells when the checks could not load instead of loading forever", () => {
 		render(<SubmissionChecks projectId="4" />);
+
+		expect(
+			screen.getByText("Não foi possível carregar as conferências do envio."),
+		).toBeVisible();
+		expect(document.querySelector("[aria-busy=true]")).not.toBeInTheDocument();
+	});
+
+	it("holds its place while the checks load", () => {
+		render(<SubmissionChecks projectId="4" isLoading />);
 
 		expect(
 			screen.getByRole("heading", { name: "Conferências do Envio" }),
