@@ -1,5 +1,6 @@
 import { SectionHeading } from "@components/SectionHeading";
 import { formatPostalCode, formatStandards } from "@features/shared";
+import { cn } from "@lib/utils";
 import type { ProjectDetail } from "@services/projects";
 
 import {
@@ -9,12 +10,23 @@ import {
 	voltageLabels,
 } from "../../constants";
 
-const Field = ({ label, value }: { label: string; value?: string | null }) => (
+interface FieldProps {
+	label: string;
+	value?: string | null;
+	/** Codes and counts read in mono, as in the form. */
+	mono?: boolean;
+}
+
+const Field = ({ label, value, mono = false }: FieldProps) => (
 	<div className="flex flex-col gap-1.5 border-b border-border-soft pb-3">
 		<dt className="font-mono text-2xs tracking-[0.11em] text-faint-foreground uppercase">
 			{label}
 		</dt>
-		<dd className="text-base text-foreground">{value || "Não informado"}</dd>
+		<dd
+			className={cn("text-base text-foreground", mono && value && "font-mono")}
+		>
+			{value || "Não informado"}
+		</dd>
 	</div>
 );
 
@@ -37,6 +49,7 @@ export const ProjectDataSummary = ({ project }: ProjectDataSummaryProps) => {
 					<Field label="Nome do projeto" value={project.name} />
 					<Field
 						label="CEP"
+						mono
 						value={
 							project.postalCode ? formatPostalCode(project.postalCode) : null
 						}
@@ -44,7 +57,7 @@ export const ProjectDataSummary = ({ project }: ProjectDataSummaryProps) => {
 					<Field label="UF" value={project.state} />
 					<Field label="Município" value={project.municipality} />
 					<Field label="Endereço" value={project.address} />
-					<Field label="Nº de pavimentos" value={String(project.floors)} />
+					<Field label="Nº de pavimentos" value={String(project.floors)} mono />
 				</dl>
 			</section>
 

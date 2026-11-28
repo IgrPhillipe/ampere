@@ -262,5 +262,10 @@ describe("ProjectDataPage", () => {
 			screen.getByText(/derivada do tipo, da tensão e do padrão de entrada/),
 		).toHaveTextContent("fixada em 22/10/2026");
 		expect(screen.queryByText("Norma derivada")).not.toBeInTheDocument();
+		// Codes and counts keep the form's mono.
+		expect(screen.getByText("CEP").nextElementSibling).toHaveClass("font-mono");
+		expect(screen.getByText("Nº de pavimentos").nextElementSibling).toHaveClass(
+			"font-mono",
+		);
 	});
 });
