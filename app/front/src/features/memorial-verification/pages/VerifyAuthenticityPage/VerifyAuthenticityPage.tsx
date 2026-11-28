@@ -7,9 +7,9 @@ import {
 	type VerifyMemorialInput,
 } from "@services/project-versions";
 import { FileUp } from "lucide-react";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 
-import { VerificationResult } from "../../components";
+import { VerificationResultDialog } from "../../components";
 import { ACCEPTED_FILES } from "../../constants";
 import {
 	normalizeVerificationCode,
@@ -32,17 +32,20 @@ export const VerifyAuthenticityPage = ({
 	const form = useZodForm(verificationCodeSchema, { code: initialCode });
 	const fileInput = useRef<HTMLInputElement>(null);
 	const verify = useVerifyMemorial();
+	const [resultOpen, setResultOpen] = useState(false);
+
+	const check = (input: VerifyMemorialInput) =>
+		verify.mutate(input, { onSuccess: () => setResultOpen(true) });
 
 	const verifyCode = ({ code }: VerificationCodeValues) =>
-		verify.mutate({ by: "code", code: normalizeVerificationCode(code) });
+		check({ by: "code", code: normalizeVerificationCode(code) });
 
-	// A code that fails validation hides the answer about the previous one.
-	const submitCode = form.handleSubmit(verifyCode, () => verify.reset());
+	const submitCode = form.handleSubmit(verifyCode);
 
 	const verifyFile = (file: File | undefined) => {
 		if (!file) return;
 
-		verify.mutate({ by: "file", file });
+		check({ by: "file", file });
 		// The same file can be picked again after it changes on disk.
 		if (fileInput.current) fileInput.current.value = "";
 	};
@@ -99,14 +102,12 @@ export const VerifyAuthenticityPage = ({
 				</FormActions>
 			</form>
 
-			{verify.data && verify.variables ? (
-				<div className="flex flex-col gap-2">
-					<p className="font-mono text-2xs tracking-[0.11em] text-faint-foreground uppercase">
-						{checkedLabel(verify.variables)}
-					</p>
-					<VerificationResult result={verify.data.data} />
-				</div>
-			) : null}
+			<VerificationResultDialog
+				result={verify.data?.data}
+				checked={verify.variables ? checkedLabel(verify.variables) : ""}
+				open={resultOpen}
+				onOpenChange={setResultOpen}
+			/>
 		</AuthLayout>
 	);
 };

@@ -235,18 +235,20 @@ describe("VerifyAuthenticityPage", () => {
 		).toBeInTheDocument();
 	});
 
-	it("hides the answer about a code once the next one fails validation", async () => {
+	it("shows the answer in a dialog that closes", async () => {
 		answerWith(VERIFIED);
 		render(<VerifyAuthenticityPage initialCode="7F3A-91C2-04BD-2E77" />);
-		expect(await screen.findByText("Documento Autêntico")).toBeInTheDocument();
 
-		typeCode("ZZZZ-1234");
-		fireEvent.click(screen.getByRole("button", { name: "Verificar Código" }));
+		const dialog = await screen.findByRole("dialog", {
+			name: "Documento Autêntico",
+		});
+		expect(dialog).toBeInTheDocument();
 
-		expect(
-			await screen.findByText(/O código tem 16 caracteres/),
-		).toBeInTheDocument();
-		expect(screen.queryByText("Documento Autêntico")).not.toBeInTheDocument();
+		fireEvent.click(screen.getByRole("button", { name: "Fechar" }));
+
+		await waitFor(() =>
+			expect(screen.queryByRole("dialog")).not.toBeInTheDocument(),
+		);
 		expect(byCode).toHaveBeenCalledOnce();
 	});
 });

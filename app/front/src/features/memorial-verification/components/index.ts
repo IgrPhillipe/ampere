@@ -1,1 +1,1 @@
-export * from "./VerificationResult";
+export * from "./VerificationResultDialog";
