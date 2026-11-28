@@ -653,10 +653,11 @@ O memorial oficial é o do envio: o download de um projeto enviado devolve sempr
 
 O memorial da versão não é regerado: alterações feitas depois da reprovação entram apenas na versão seguinte. A lista de versões e o comparativo entre duas versões saíram da aba "Histórico" ([US08](#us08-linha-do-tempo-e-histórico-do-protocolo)) em 20/11. As versões continuam gravadas, e cada memorial segue verificável pelo código.
 
-**Autenticidade do memorial:**
+**Autenticidade do memorial e da planilha:**
 - O PDF leva nos metadados o título, o projetista, o protocolo, a versão e as normas aplicadas.
-- No envio, o sistema grava o SHA-256 do PDF e imprime no rodapé um código de verificação derivado dele.
-- A página interna "Verificar Autenticidade", restrita a analistas e administradores, recebe o código ou o arquivo e informa se o PDF corresponde a uma versão registrada, com o protocolo, a versão e a data do envio. Qualquer alteração no arquivo muda o hash, e a verificação falha.
+- No envio, o sistema imprime no rodapé um código de verificação e um QR code com o link da verificação, assina o PDF com o certificado do AMPERE (PAdES) e grava o SHA-256 do arquivo assinado. A aprovação com ressalvas emite um segundo memorial, assinado da mesma forma.
+- A planilha de cálculo em XLSX leva a aba "Autenticidade", com protocolo, versão, data, autor, código e link. Cada download gera uma cópia com código próprio e grava o SHA-256 dela. A planilha não tem assinatura criptográfica.
+- A página interna "Verificar Autenticidade", restrita a analistas e administradores, recebe o código ou o arquivo (PDF ou XLSX) e informa se ele corresponde a um documento registrado, com o tipo, o protocolo, a versão e as datas. No PDF, a assinatura também precisa estar íntegra e ser de um certificado confiável. Qualquer alteração no arquivo muda o hash, e a verificação falha. O projetista que abre o QR code volta ao painel com o aviso de que a verificação é feita pela Neoenergia.
 
 ### Confirmação (Critérios de Aceite - BDD)
 
