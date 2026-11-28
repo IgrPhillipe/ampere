@@ -15,6 +15,7 @@ import {
 	useGetNormativeTableCodes,
 } from "@services/normative-tables";
 import { CircleAlert } from "lucide-react";
+import { useEffect, useRef } from "react";
 
 import { NormativeTableHistory } from "../NormativeTableHistory";
 import { NormativeTableStatusBadge } from "../NormativeTableStatusBadge";
@@ -47,6 +48,21 @@ export const NormativeTableSheet = ({
 	const hasError =
 		codesQuery.isError || (tableId !== null && tableQuery.isError);
 	const codes = codesQuery.data?.data ?? [];
+	const tableTab = useRef<HTMLButtonElement>(null);
+	// The tabs remount with the revision opened from the history, which drops the focus.
+	const focusOnLoad = useRef<string | null>(null);
+
+	useEffect(() => {
+		if (table?.id === undefined || focusOnLoad.current !== table.id) return;
+
+		focusOnLoad.current = null;
+		tableTab.current?.focus();
+	}, [table?.id]);
+
+	const openRevision = (id: string) => {
+		focusOnLoad.current = id;
+		onOpenRevision(id);
+	};
 
 	// `key` resets the form when another table opens or a draft is saved.
 	const form = (
@@ -121,7 +137,7 @@ export const NormativeTableSheet = ({
 						className="min-h-0 flex-1 gap-0"
 					>
 						<TabsList className="w-full justify-start px-6">
-							<TabsTrigger value="table" className="flex-none">
+							<TabsTrigger ref={tableTab} value="table" className="flex-none">
 								Tabela
 							</TabsTrigger>
 							<TabsTrigger value="history" className="flex-none">
@@ -140,7 +156,7 @@ export const NormativeTableSheet = ({
 							<NormativeTableHistory
 								table={table}
 								definition={codes.find(({ code }) => code === table.code)}
-								onOpenRevision={onOpenRevision}
+								onOpenRevision={openRevision}
 							/>
 						</TabsContent>
 					</Tabs>

@@ -125,4 +125,13 @@ describe("NormativeTablesPage history", () => {
 		expect(sheet.getByText("Substituída")).toBeVisible();
 		expect(sheet.getByRole("group")).toBeDisabled();
 	});
+
+	it("moves the focus to the revision it opened", () => {
+		openHistory();
+		fireEvent.click(screen.getByRole("button", { name: "Abrir Revisão 01" }));
+
+		expect(
+			within(screen.getByRole("dialog")).getByRole("tab", { name: "Tabela" }),
+		).toHaveFocus();
+	});
 });
