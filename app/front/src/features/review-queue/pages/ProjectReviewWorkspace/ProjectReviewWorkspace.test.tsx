@@ -732,6 +732,18 @@ describe("ProjectReviewWorkspace", () => {
 		).toBeVisible();
 	});
 
+	it("shows a skeleton in the strip while the findings load", () => {
+		signInAs("reviewer");
+		state.findings = undefined as unknown as Finding[];
+		renderWorkspace();
+
+		const value = screen.getByText("Apontamentos", { selector: "dt" })
+			.nextElementSibling as HTMLElement;
+
+		expect(value.querySelector('[data-slot="skeleton"]')).toBeInTheDocument();
+		expect(value).not.toHaveTextContent("...");
+	});
+
 	it("counts the blocking and pending findings in the strip", () => {
 		signInAs("reviewer");
 		state.findings = [
