@@ -131,10 +131,8 @@ export const ProjectReviewWorkspace = ({
 		}
 	};
 
-	const [draftHasText, setDraftHasText] = useState(false);
 	// Nothing typed is thrown away: an edit, or a new finding with text, has to be saved or canceled first.
-	const holdsWork =
-		editor.mode === "edit" || (editor.mode === "create" && draftHasText);
+	const holdsWork = editor.mode === "edit" || findingEditor.hasText;
 	const keepWork = () => {
 		toast.info(
 			"Salve ou cancele o apontamento em andamento antes de abrir outro.",
@@ -256,7 +254,7 @@ export const ProjectReviewWorkspace = ({
 					onSubmit={saveFinding}
 					onCancelEdit={findingEditor.reset}
 					onEdit={editFinding}
-					onDraftChange={setDraftHasText}
+					onDraftChange={findingEditor.change}
 					onDelete={removeFinding}
 					onResolve={resolveFinding}
 				/>

@@ -13,5 +13,5 @@ export type FindingEditor =
 			mode: "edit";
 			key: number;
 			findingId: string;
-			values: FindingFormValues;
+			values: Partial<FindingFormValues>;
 	  };

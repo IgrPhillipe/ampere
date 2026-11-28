@@ -5,7 +5,14 @@ import { toFindingFormValues } from "../../components/FindingsPanel/finding-form
 import type { FindingFormValues } from "../../schemas";
 import type { FindingEditor } from "../../types";
 
-/** Which finding the composer holds; idle keeps it collapsed, and a new `key` remounts it with fresh values. */
+/** Text a replacement would throw away. */
+const hasText = (values: Partial<FindingFormValues>) =>
+	(values.description ?? "").trim() !== "";
+
+/**
+ * Which finding the composer holds and what was typed in it; idle keeps it collapsed, and a new
+ * `key` remounts it with fresh values. The typed values outlive a remount of the form.
+ */
 export const useFindingEditor = () => {
 	const [editor, setEditor] = useState<FindingEditor>({ mode: "idle", key: 0 });
 	const [autoFocus, setAutoFocus] = useState(false);
@@ -37,10 +44,26 @@ export const useFindingEditor = () => {
 		setAutoFocus(true);
 	};
 
+	/** Called by the form on every change. */
+	const change = (values: Partial<FindingFormValues>) =>
+		setEditor((current) =>
+			current.mode === "idle" ? current : { ...current, values },
+		);
+
 	const reset = () => {
 		setEditor((current) => ({ mode: "idle", key: current.key + 1 }));
 		setAutoFocus(false);
 	};
 
-	return { editor, autoFocus, start, startLinked, edit, reset };
+	return {
+		editor,
+		autoFocus,
+		/** Something typed in the open composer that a replacement would lose. */
+		hasText: editor.mode !== "idle" && hasText(editor.values),
+		start,
+		startLinked,
+		edit,
+		change,
+		reset,
+	};
 };

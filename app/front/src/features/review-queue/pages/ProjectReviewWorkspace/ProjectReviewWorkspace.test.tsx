@@ -761,6 +761,18 @@ describe("ProjectReviewWorkspace", () => {
 		expect(description()).toHaveValue("Texto em edição.");
 	});
 
+	it("keeps an edit's typed text when its row moves to the other sections", () => {
+		signInAs("reviewer");
+		const { rerender } = renderWorkspace();
+		fireEvent.click(screen.getByRole("button", { name: "Editar" }));
+		fireEvent.change(description(), { target: { value: "Texto em edição." } });
+
+		state.activeRoute = "/projetos/$id/dados";
+		rerender(workspace());
+
+		expect(description()).toHaveValue("Texto em edição.");
+	});
+
 	it("keeps an edited finding unchanged when the project section changes", () => {
 		signInAs("reviewer");
 		const { rerender } = renderWorkspace();

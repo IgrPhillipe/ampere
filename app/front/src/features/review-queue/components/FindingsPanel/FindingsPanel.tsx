@@ -46,7 +46,7 @@ interface FindingsPanelProps extends FindingCardActions {
 	onStart: () => void;
 	onSubmit: (values: FindingFormValues) => void;
 	onCancelEdit: () => void;
-	onDraftChange?: (hasText: boolean) => void;
+	onDraftChange?: (values: Partial<FindingFormValues>) => void;
 	/** Warnings of the automatic checks; shown as the screen's conclusion when given. */
 	triageAlerts?: number;
 	/** `below` spreads the list and the composer side by side under the section. */
@@ -180,7 +180,7 @@ export const FindingsPanel = ({
 					autoFocus={autoFocusForm}
 					onSubmit={submit}
 					onCancel={cancel}
-					onDraftChange={onDraftChange}
+					onChange={onDraftChange}
 				/>
 			</section>
 		);
