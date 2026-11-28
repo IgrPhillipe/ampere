@@ -1,3 +1,4 @@
+import { Skeleton } from "@components/ui/skeleton";
 import {
 	buildFindingReferenceOptions,
 	type ProjectSectionKey,
@@ -184,9 +185,11 @@ export const ProjectReviewWorkspace = ({
 			metrics={[
 				{
 					label: "Apontamentos",
-					value: findings
-						? `${padCount(availability.blockingCount)} ${availability.blockingCount === 1 ? "bloqueante" : "bloqueantes"}`
-						: "...",
+					value: findings ? (
+						`${padCount(availability.blockingCount)} ${availability.blockingCount === 1 ? "bloqueante" : "bloqueantes"}`
+					) : (
+						<Skeleton className="h-5 w-24" />
+					),
 					caption: findings
 						? `${padCount(availability.pendingCount)} ${availability.pendingCount === 1 ? "pendente" : "pendentes"}`
 						: undefined,
