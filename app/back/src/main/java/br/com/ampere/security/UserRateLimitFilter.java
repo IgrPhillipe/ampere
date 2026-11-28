@@ -10,38 +10,43 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.LongSupplier;
 import org.springframework.http.HttpHeaders;
-import org.springframework.http.HttpMethod;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.web.util.matcher.RequestMatcher;
 import org.springframework.web.filter.OncePerRequestFilter;
 
-/** Runs before the multipart parsing, so a refused request costs no memory. */
-final class VerificationRateLimitFilter extends OncePerRequestFilter {
+/** Counts per signed-in user, after the token and before the multipart parsing of the body. */
+final class UserRateLimitFilter extends OncePerRequestFilter {
 
   private static final long WINDOW_MILLIS = Duration.ofMinutes(1).toMillis();
 
   private record Window(long startedAt, int requests) {}
 
   private final Map<String, Window> windows = new ConcurrentHashMap<>();
-  private final String path;
+  private final RequestMatcher limited;
   private final int requestsPerMinute;
+  private final String message;
   private final ProblemDetailAuthenticationHandler handler;
   private final LongSupplier clock;
 
-  VerificationRateLimitFilter(
-      String path,
+  // Not a bean: Spring Boot would also register it as a servlet filter, outside the chain.
+  UserRateLimitFilter(
+      RequestMatcher limited,
       int requestsPerMinute,
+      String message,
       ProblemDetailAuthenticationHandler handler,
       LongSupplier clock) {
-    this.path = path;
+    this.limited = limited;
     this.requestsPerMinute = requestsPerMinute;
+    this.message = message;
     this.handler = handler;
     this.clock = clock;
   }
 
+  /** Without a user, the authorization answers 401 next, so there is nothing to count. */
   @Override
   protected boolean shouldNotFilter(HttpServletRequest request) {
-    String requested = request.getRequestURI().substring(request.getContextPath().length());
-
-    return !HttpMethod.POST.matches(request.getMethod()) || !path.equals(requested);
+    return !limited.matches(request) || userOf() == null;
   }
 
   @Override
@@ -52,7 +57,7 @@ final class VerificationRateLimitFilter extends OncePerRequestFilter {
     windows.values().removeIf(window -> now - window.startedAt() >= WINDOW_MILLIS);
     Window window =
         windows.merge(
-            clientOf(request),
+            userOf(),
             new Window(now, 1),
             (current, first) -> new Window(current.startedAt(), current.requests() + 1));
     if (window.requests() <= requestsPerMinute) {
@@ -62,16 +67,14 @@ final class VerificationRateLimitFilter extends OncePerRequestFilter {
 
     long wait = (window.startedAt() + WINDOW_MILLIS - now) / 1000 + 1;
     response.setHeader(HttpHeaders.RETRY_AFTER, String.valueOf(wait));
-    handler.refuseTooManyRequests(request, response);
+    handler.refuseTooManyRequests(request, response, message);
   }
 
-  // The proxy appends the address it saw, so the last entry is the one a client cannot forge.
-  private static String clientOf(HttpServletRequest request) {
-    String forwarded = request.getHeader("X-Forwarded-For");
-    if (forwarded == null || forwarded.isBlank()) {
-      return request.getRemoteAddr();
-    }
+  private static String userOf() {
+    Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
 
-    return forwarded.substring(forwarded.lastIndexOf(',') + 1).trim();
+    return authentication == null || !authentication.isAuthenticated()
+        ? null
+        : authentication.getName();
   }
 }

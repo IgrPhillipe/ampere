@@ -28,6 +28,7 @@ import org.springframework.security.oauth2.server.resource.web.BearerTokenResolv
 import org.springframework.security.oauth2.server.resource.web.DefaultBearerTokenResolver;
 import org.springframework.security.oauth2.server.resource.web.authentication.BearerTokenAuthenticationFilter;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
@@ -112,9 +113,14 @@ public class SecurityConfig {
                     .bearerTokenResolver(ignoringPublicAuthPaths()))
         .addFilterAfter(
             new PendingPasswordChangeFilter(handler), BearerTokenAuthenticationFilter.class)
-        .addFilterBefore(
-            new VerificationRateLimitFilter(
-                VERIFICATION_PATH, VERIFICATIONS_PER_MINUTE, handler, System::currentTimeMillis),
+        .addFilterAfter(
+            new UserRateLimitFilter(
+                PathPatternRequestMatcher.withDefaults()
+                    .matcher(HttpMethod.POST, VERIFICATION_PATH),
+                VERIFICATIONS_PER_MINUTE,
+                ProblemDetailAuthenticationHandler.TOO_MANY_VERIFICATIONS_MESSAGE,
+                handler,
+                System::currentTimeMillis),
             BearerTokenAuthenticationFilter.class)
         .exceptionHandling(
             exceptions -> exceptions.authenticationEntryPoint(handler).accessDeniedHandler(handler))

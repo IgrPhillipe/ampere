@@ -22,7 +22,7 @@ public class ProblemDetailAuthenticationHandler
   static final String FORBIDDEN_MESSAGE = "Você não tem permissão para acessar este recurso.";
   static final String PASSWORD_CHANGE_REQUIRED_MESSAGE =
       "Troque a senha temporária para continuar.";
-  static final String TOO_MANY_REQUESTS_MESSAGE =
+  static final String TOO_MANY_VERIFICATIONS_MESSAGE =
       "Muitas verificações em pouco tempo. Aguarde um minuto e tente novamente.";
 
   /** Lets the client tell this refusal from a missing permission and open the change. */
@@ -51,9 +51,9 @@ public class ProblemDetailAuthenticationHandler
     write(request, response, HttpStatus.FORBIDDEN, FORBIDDEN_MESSAGE);
   }
 
-  void refuseTooManyRequests(HttpServletRequest request, HttpServletResponse response)
-      throws IOException {
-    write(request, response, HttpStatus.TOO_MANY_REQUESTS, TOO_MANY_REQUESTS_MESSAGE);
+  void refuseTooManyRequests(
+      HttpServletRequest request, HttpServletResponse response, String message) throws IOException {
+    write(request, response, HttpStatus.TOO_MANY_REQUESTS, message);
   }
 
   void requirePasswordChange(HttpServletRequest request, HttpServletResponse response)

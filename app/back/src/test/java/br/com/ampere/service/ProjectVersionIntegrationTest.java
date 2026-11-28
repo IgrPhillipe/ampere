@@ -798,6 +798,23 @@ class ProjectVersionIntegrationTest {
   }
 
   @Test
+  void theFileVerificationIsLimitedPerUserNotPerAddress() throws Exception {
+    for (int sent = 0; sent < 20; sent++) {
+      verifyFile(PDF).andExpect(status().isOk());
+    }
+
+    verifyFile(PDF)
+        .andExpect(status().isTooManyRequests())
+        .andExpect(jsonPath("$.detail").value(containsString("Muitas verificações")));
+    mockMvc
+        .perform(
+            multipart("/memorial-verifications")
+                .file(new MockMultipartFile("file", "memorial.pdf", "application/pdf", PDF))
+                .header("Authorization", "Bearer " + token(ADMIN_EMAIL)))
+        .andExpect(status().isOk());
+  }
+
+  @Test
   void aCompressionBombIsAnsweredWithoutInflatingIt() throws Exception {
     verifyFile(FlateBomb.pdf(256))
         .andExpect(status().isOk())

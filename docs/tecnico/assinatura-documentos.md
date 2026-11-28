@@ -38,7 +38,7 @@ A planilha não tem assinatura criptográfica: a garantia é o hash registrado. 
 
 ## Verificação
 
-`GET /api/memorial-verifications/{code}` e `POST /api/memorial-verifications` (multipart, campo `file`) exigem o papel `reviewer` ou `admin`: sem token respondem 401, e o projetista recebe 403. O `POST` mantém o limite de 20 envios por minuto por endereço.
+`GET /api/memorial-verifications/{code}` e `POST /api/memorial-verifications` (multipart, campo `file`) exigem o papel `reviewer` ou `admin`: sem token respondem 401, e o projetista recebe 403. O `POST` aceita 20 envios por minuto por usuário autenticado; acima disso responde `429` com `Retry-After`.
 
 | Entrada | Confere |
 | :--- | :--- |
