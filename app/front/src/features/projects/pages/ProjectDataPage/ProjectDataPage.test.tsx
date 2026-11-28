@@ -219,6 +219,7 @@ describe("ProjectDataPage", () => {
 		signInAs("reviewer");
 		state.project = makeProjectDetail({
 			name: "Empresarial Pina Office",
+			standardsFixedAt: "2026-10-22T12:00:00Z",
 			standards: [
 				{ name: "DIS-NOR-053", revision: "REV 06" },
 				{ name: "DIS-NOR-030", revision: "REV 07" },
@@ -233,6 +234,9 @@ describe("ProjectDataPage", () => {
 		expect(screen.getByText(/Norma aplicada/)).toHaveTextContent(
 			"Norma aplicada DIS-NOR-053 REV 06 e DIS-NOR-030 REV 07",
 		);
+		expect(
+			screen.getByText(/derivada do tipo, da tensão e do padrão de entrada/),
+		).toHaveTextContent("fixada em 22/10/2026");
 		expect(screen.queryByText("Norma derivada")).not.toBeInTheDocument();
 	});
 });
