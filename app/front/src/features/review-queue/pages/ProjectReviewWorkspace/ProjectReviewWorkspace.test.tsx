@@ -703,6 +703,22 @@ describe("ProjectReviewWorkspace", () => {
 		).toBeVisible();
 	});
 
+	it("counts the blocking and pending findings in the strip", () => {
+		signInAs("reviewer");
+		state.findings = [
+			makeFinding({ id: "1", status: "DRAFT" }),
+			makeFinding({ id: "2", status: "DRAFT", severity: "ADJUSTMENT" }),
+		];
+		renderWorkspace();
+
+		const cell = screen.getByText("Apontamentos", { selector: "dt" });
+
+		expect(cell.nextElementSibling).toHaveTextContent("01 bloqueante");
+		expect(cell.nextElementSibling?.nextElementSibling).toHaveTextContent(
+			"02 pendentes",
+		);
+	});
+
 	it("starts a finding from an item of a section", () => {
 		signInAs("reviewer");
 		renderWorkspace();
