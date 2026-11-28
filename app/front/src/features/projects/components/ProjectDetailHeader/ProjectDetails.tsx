@@ -9,6 +9,7 @@ import type { ProjectDetail } from "@services/projects";
 import { ChevronDown } from "lucide-react";
 
 import { detailsOf, type StripCell } from "./project-strip";
+import { StripTextView } from "./StripTextView";
 
 /** What the strip leaves out, one click away. */
 export const ProjectDetails = ({
@@ -48,7 +49,7 @@ export const ProjectDetails = ({
 							{label}
 						</dt>
 						<dd className="text-right font-mono text-sm text-foreground">
-							{value}
+							<StripTextView text={value} />
 						</dd>
 					</div>
 				))}
@@ -56,7 +57,10 @@ export const ProjectDetails = ({
 			{project.standardsFixedAt ? (
 				<p className="mt-3 text-sm text-muted-foreground">
 					Revisões fixadas no primeiro envio, em{" "}
-					{formatDate(project.standardsFixedAt)}.
+					<time dateTime={project.standardsFixedAt} className="font-mono">
+						{formatDate(project.standardsFixedAt)}
+					</time>
+					.
 				</p>
 			) : null}
 		</PopoverContent>

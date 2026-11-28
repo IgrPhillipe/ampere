@@ -208,7 +208,7 @@ describe("ProjectWorkspace", () => {
 		expect(screen.getByRole("status")).toHaveTextContent(
 			/^Os dados ficam bloqueados até o parecer do analista\.$/,
 		);
-		expect(screen.getAllByText(/Enviado em 02\/10\/2026/)).toHaveLength(1);
+		expect(document.body.textContent?.match(/Enviado em/g)).toHaveLength(1);
 	});
 
 	it("lets the owner send a complete draft from any section", () => {

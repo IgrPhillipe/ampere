@@ -18,7 +18,24 @@ export interface HeaderMetric {
 	isLoading?: boolean;
 }
 
-export interface StripCell extends HeaderMetric {
+/** A date the view prints as "<prefix> dd/mm/aaaa" inside a `<time>`. */
+export interface StripDate {
+	prefix?: string;
+	/** ISO date or instant, as the API sends it. */
+	date: string;
+}
+
+export type StripText = string | StripDate;
+
+/** The text a screen reader and a cut value's `title` get. */
+export const plainText = (text?: StripText) =>
+	text === undefined || typeof text === "string"
+		? text
+		: [text.prefix, formatDate(text.date)].filter(Boolean).join(" ");
+
+export interface StripCell extends Omit<HeaderMetric, "value" | "caption"> {
+	value?: StripText;
+	caption?: StripText;
 	/** Deadline reached: medium ink and the attention dot of the tabs. */
 	attention?: boolean;
 	/** A name that gives way when the line runs short, cut with an ellipsis. */
@@ -29,8 +46,8 @@ export interface StripCell extends HeaderMetric {
 
 export type StripFact = "sent" | "reviewer" | "demand" | "lastActivity";
 
-const dated = (label: string, value?: string | null) =>
-	value ? `${label} ${formatDate(value)}` : undefined;
+const dated = (prefix: string, date?: string | null): StripDate | undefined =>
+	date ? { prefix, date } : undefined;
 
 export const demandOf = (project: Pick<ProjectDetail, "demandKva">) =>
 	project.demandKva === null ? "Sem cálculo" : formatKva(project.demandKva, 1);
@@ -49,7 +66,7 @@ const deadlineCell = (project: ProjectDetail): StripCell => ({
 					withRemaining: true,
 				})
 			: project.reviewDeadline
-				? formatDate(project.reviewDeadline)
+				? { date: project.reviewDeadline }
 				: "Prazo indisponível",
 	caption: dated("Até", project.reviewDeadline),
 	attention:
@@ -70,7 +87,7 @@ export const cellsOf = (
 	{ reviewing, correcting, showReviewer, metrics }: CellOptions,
 ): StripCell[] => {
 	const version = correcting ? projectVersion(project) : project.reviewCycle;
-	const protocol = (caption?: string, covers?: StripFact[]): StripCell => ({
+	const protocol = (caption?: StripDate, covers?: StripFact[]): StripCell => ({
 		label: "Protocolo",
 		value: `${project.protocol}${version > 0 ? ` v${padCount(version)}` : ""}`,
 		caption,
@@ -125,7 +142,7 @@ export const cellsOf = (
 				label:
 					project.status === "EXPIRED" ? "Validade encerrada" : "Válido até",
 				value: project.approvalValidUntil
-					? formatDate(project.approvalValidUntil)
+					? { date: project.approvalValidUntil }
 					: undefined,
 			},
 			standards,
@@ -156,7 +173,7 @@ export const detailsOf = (
 	const covered = new Set(strip.flatMap(({ covers = [] }) => covers));
 	const reviewClock =
 		project.status === "UNDER_REVIEW" || project.status === "REJECTED";
-	const rows: { label: string; value: string; fact?: StripFact }[] = [
+	const rows: { label: string; value: StripText; fact?: StripFact }[] = [
 		{
 			label: "Responsável técnico",
 			value: project.technicalResponsible
@@ -177,7 +194,7 @@ export const detailsOf = (
 	if (project.submittedAt) {
 		rows.push({
 			label: reviewing ? "Recebido em" : "Enviado em",
-			value: formatDate(project.submittedAt),
+			value: { date: project.submittedAt },
 			fact: "sent",
 		});
 	}
@@ -216,7 +233,7 @@ export const detailsOf = (
 	}
 	rows.push({
 		label: "Última movimentação",
-		value: formatDate(project.lastActivityAt),
+		value: { date: project.lastActivityAt },
 		fact: "lastActivity",
 	});
 

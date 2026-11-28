@@ -7,7 +7,13 @@ import type { ReactNode } from "react";
 import { projectStatusLabels } from "../../constants";
 import { AttentionDot } from "../ProjectSectionNav";
 import { ProjectDetails } from "./ProjectDetails";
-import { cellsOf, type HeaderMetric, type StripCell } from "./project-strip";
+import {
+	cellsOf,
+	type HeaderMetric,
+	plainText,
+	type StripCell,
+} from "./project-strip";
+import { StripTextView } from "./StripTextView";
 
 export type { HeaderMetric } from "./project-strip";
 
@@ -37,17 +43,17 @@ const StripCellView = ({
 			{isLoading ? (
 				<Skeleton className="h-5 w-24" />
 			) : (
-				<span title={value} className="truncate">
-					{value ?? "Não informado"}
+				<span title={plainText(value)} className="truncate">
+					{value ? <StripTextView text={value} /> : "Não informado"}
 				</span>
 			)}
 		</dd>
 		{caption ? (
 			<dd
-				title={caption}
+				title={plainText(caption)}
 				className="truncate font-mono text-2xs whitespace-nowrap text-faint-foreground"
 			>
-				{caption}
+				<StripTextView text={caption} />
 			</dd>
 		) : null}
 	</div>

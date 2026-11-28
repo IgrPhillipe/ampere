@@ -108,6 +108,38 @@ describe("ProjectDetailHeader", () => {
 		expect(value).not.toHaveTextContent("Não informado");
 	});
 
+	it("marks every date of the strip and the details as a time", () => {
+		render(
+			<ProjectDetailHeader
+				project={makeProjectDetail({
+					status: "APPROVED",
+					reviewedAt: "2026-11-10T12:00:00Z",
+					approvalValidUntil: "2029-11-10",
+					standardsFixedAt: "2026-10-02T12:00:00Z",
+				})}
+			/>,
+		);
+
+		expect(caption("Protocolo")?.querySelector("time")).toHaveAttribute(
+			"dateTime",
+			"2026-11-10T12:00:00Z",
+		);
+		expect(cell("Válido até")?.querySelector("time")).toHaveAttribute(
+			"dateTime",
+			"2029-11-10",
+		);
+
+		const detail = openDetails();
+
+		expect(detail("Enviado em")?.querySelector("time")).toHaveAttribute(
+			"dateTime",
+			"2026-10-02T12:00:00Z",
+		);
+		expect(
+			screen.getByText(/Revisões fixadas/).querySelector("time"),
+		).toHaveTextContent("02/10/2026");
+	});
+
 	it("marks an overdue deadline in medium ink", () => {
 		render(
 			<ProjectDetailHeader
@@ -241,8 +273,8 @@ describe("ProjectDetailHeader", () => {
 		expect(detail("Dias corridos")).toHaveTextContent("12 dias");
 		expect(screen.queryByText("Dias suspensos")).not.toBeInTheDocument();
 		expect(
-			screen.getByText(/Revisões fixadas no primeiro envio, em 02\/10\/2026/),
-		).toBeInTheDocument();
+			screen.getByText(/Revisões fixadas no primeiro envio/),
+		).toHaveTextContent("Revisões fixadas no primeiro envio, em 02/10/2026.");
 	});
 
 	it("shows the frozen deadline and the suspended days of a rejected project", () => {
