@@ -337,6 +337,7 @@ class SpreadsheetExportIntegrationTest {
     as(DESIGNER, get(xlsxOf(project)))
         .andExpect(status().isConflict())
         .andExpect(jsonPath("$.detail").value(containsString("exportar a planilha")));
+    assertThat(issuedDocumentRepository.count()).isZero();
   }
 
   /** Outside the test transaction: the trigger runs only on a DELETE that reaches the database. */
