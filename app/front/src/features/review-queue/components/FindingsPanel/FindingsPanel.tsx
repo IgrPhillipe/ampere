@@ -103,23 +103,28 @@ export const FindingsPanel = ({
 		(document.getElementById(target) ?? trigger.current)?.focus();
 	}, [editor]);
 
+	// A finding registered for another section opens that list, once, to be reached.
+	const [revealedId, setRevealedId] = useState<string>();
+	if (
+		createdId &&
+		revealedId !== createdId &&
+		elsewhere.some((finding) => finding.id === createdId)
+	) {
+		setRevealedId(createdId);
+		setShowsElsewhere(true);
+	}
+
 	const focusedCreated = useRef<string | undefined>(undefined);
 
 	useEffect(() => {
 		if (!createdId || focusedCreated.current === createdId) return;
-		if (!findings?.some((finding) => finding.id === createdId)) return;
-
-		// A finding registered for another section opens that list to be reached.
-		if (elsewhere.some((finding) => finding.id === createdId)) {
-			setShowsElsewhere(true);
-		}
 
 		const row = document.getElementById(rowId({ id: createdId }));
 		if (!row) return;
 
 		focusedCreated.current = createdId;
 		row.focus();
-	});
+	}, [createdId, findings, elsewhereOpen]);
 
 	const submit = (values: FindingFormValues) => {
 		// A saved edit goes back to its row; a new one to the trigger until its row arrives.
