@@ -4,6 +4,7 @@ export * from "./CalculationExportButton";
 export * from "./CalculationSteps";
 export * from "./ChangeSummaryNotice";
 export * from "./ConsumerUnitGroupsTable";
+export * from "./DimensioningList";
 export * from "./FindingBadge";
 export * from "./FindingDetails";
 export * from "./FixFindingPrompt";

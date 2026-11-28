@@ -1,8 +1,11 @@
 import { SectionHeading } from "@components/SectionHeading";
 import type { Calculation } from "@services/calculation";
 
-import { TraceabilityRow, TraceabilityRowSkeleton } from "./TraceabilityRow";
-import { traceabilityRowsOf } from "./traceability-rows";
+import {
+	TraceabilityRow,
+	TraceabilityRowSkeleton,
+	traceabilityRowsOf,
+} from "../TraceabilityPanel";
 
 interface DimensioningListProps {
 	calculation?: Calculation;
