@@ -1,5 +1,6 @@
 import { useFindingRegistrar } from "@features/projects";
 import type { ConsumerUnitGroup } from "@services/consumer-units";
+import type { Finding } from "@services/project-review";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
@@ -25,11 +26,22 @@ const state = vi.hoisted(() => ({
 	openError: null as unknown,
 	activeRoute: "/projetos/$id",
 	openReview: vi.fn(),
+	findings: [] as Finding[],
 	createFinding: vi.fn(
 		(
-			_: unknown,
-			options?: { onSuccess?: (response: { data: { id: string } }) => void },
-		) => options?.onSuccess?.({ data: { id: "1" } }),
+			{ payload }: { payload: Pick<Finding, "stage" | "description"> },
+			options?: { onSuccess?: (response: { data: Finding }) => void },
+		) => {
+			const created = makeFinding({
+				id: String(state.findings.length + 1),
+				status: "DRAFT",
+				stage: payload.stage,
+				documentType: null,
+				description: payload.description,
+			});
+			state.findings = [...state.findings, created];
+			options?.onSuccess?.({ data: created });
+		},
 	),
 }));
 
@@ -111,8 +123,7 @@ vi.mock("@services/project-review", async (importOriginal) => ({
 			error: state.openError,
 			mutate: state.openReview,
 		}),
-	useGetFindingList: () =>
-		loadedQuery({ data: [makeFinding({ status: "DRAFT", version: 1 })] }),
+	useGetFindingList: () => loadedQuery({ data: state.findings }),
 	useCreateFinding: () => idleMutation({ mutate: state.createFinding }),
 	useUpdateFinding: () =>
 		idleMutation({
@@ -195,6 +206,7 @@ describe("ProjectReviewWorkspace", () => {
 		state.reviewerId = "1";
 		state.openReview.mockClear();
 		state.createFinding.mockClear();
+		state.findings = [makeFinding({ status: "DRAFT", version: 1 })];
 		state.reviewerName = null;
 		state.openError = null;
 		state.activeRoute = "/projetos/$id";
@@ -380,29 +392,50 @@ describe("ProjectReviewWorkspace", () => {
 
 	it("collapses after registering and moves the focus to the new row", async () => {
 		signInAs("reviewer");
-		state.activeRoute = "/projetos/$id/dados";
-		const { rerender } = renderWorkspace();
+		renderWorkspace();
 		openComposer();
 		fireEvent.click(screen.getByRole("radio", { name: "Ajuste" }));
+		fireEvent.click(section());
+		await pickOption("Dados da Edificação");
 		fireEvent.change(description(), {
 			target: { value: "Ajustar os dados da edificação." },
 		});
-		state.activeRoute = "/projetos/$id";
-		rerender(workspace());
 
 		fireEvent.click(
 			screen.getByRole("button", { name: "Registrar Apontamento" }),
 		);
 
 		await waitFor(() =>
-			expect(document.getElementById("apontamento-1")).toHaveFocus(),
+			expect(document.getElementById("apontamento-2")).toHaveFocus(),
 		);
-		expect(screen.getByRole("status")).toHaveTextContent(
-			"Apontamento registrado.",
+		expect(document.getElementById("apontamento-2")).toHaveTextContent(
+			"Ajustar os dados da edificação.",
 		);
 		expect(
 			screen.getByRole("button", { name: "Novo Apontamento" }),
 		).toBeVisible();
+	});
+
+	it("opens the other sections to reach a finding registered for one", async () => {
+		signInAs("reviewer");
+		state.activeRoute = "/projetos/$id/dados";
+		renderWorkspace();
+		fireEvent.click(screen.getByRole("button", { name: "Apontar Grupo" }));
+		fireEvent.click(screen.getByRole("radio", { name: "Ajuste" }));
+		fireEvent.change(description(), {
+			target: { value: "Rever a recarga veicular." },
+		});
+
+		fireEvent.click(
+			screen.getByRole("button", { name: "Registrar Apontamento" }),
+		);
+
+		await waitFor(() =>
+			expect(document.getElementById("apontamento-2")).toHaveFocus(),
+		);
+		expect(
+			screen.getByRole("button", { name: /Outras Seções 02/ }),
+		).toHaveAttribute("aria-expanded", "true");
 	});
 
 	it("starts the next finding on the open tab after saving", async () => {

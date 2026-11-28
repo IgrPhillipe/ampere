@@ -106,19 +106,26 @@ export const FindingsPanel = ({
 
 	useEffect(() => {
 		if (!createdId || focusedCreated.current === createdId) return;
+		if (!findings?.some((finding) => finding.id === createdId)) return;
+
+		// A finding registered for another section opens that list to be reached.
+		if (elsewhere.some((finding) => finding.id === createdId)) {
+			setShowsElsewhere(true);
+		}
 
 		const row = document.getElementById(rowId({ id: createdId }));
 		if (!row) return;
 
 		focusedCreated.current = createdId;
 		row.focus();
-	}, [createdId, findings]);
+	});
 
 	const submit = (values: FindingFormValues) => {
-		// A saved edit closes the form; focus goes back to the row it came from.
-		if (editor.mode === "edit") {
-			returnFocus.current = `${rowId({ id: editor.findingId })}-editar`;
-		}
+		// A saved edit goes back to its row; a new one to the trigger until its row arrives.
+		returnFocus.current =
+			editor.mode === "edit"
+				? `${rowId({ id: editor.findingId })}-editar`
+				: "novo-apontamento-botao";
 		onSubmit(values);
 	};
 
