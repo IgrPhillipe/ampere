@@ -4,9 +4,12 @@ import type {
 } from "@services/normative-tables";
 import { describe, expect, it } from "vitest";
 
+import { makeNormativeTable } from "@/test/fixtures/normative-table";
+
 import {
 	formatCount,
 	formatRowEntry,
+	formatValidity,
 	rowValues,
 } from "./normative-table-revision";
 
@@ -70,5 +73,45 @@ describe("formatCount", () => {
 		expect(formatCount(1, "revisão", "revisões")).toBe("01 revisão");
 		expect(formatCount(0, "revisão", "revisões")).toBe("00 revisões");
 		expect(formatCount(12, "revisão", "revisões")).toBe("12 revisões");
+	});
+});
+
+describe("formatValidity", () => {
+	it("leaves a revision not yet approved without a validity", () => {
+		expect(
+			formatValidity(makeNormativeTable({ status: "DRAFT", verifiedAt: null })),
+		).toBeNull();
+	});
+
+	it("runs a superseded revision up to the approval that replaced it", () => {
+		expect(
+			formatValidity(
+				makeNormativeTable({
+					status: "SUPERSEDED",
+					verifiedAt: "2026-07-10T12:00:00Z",
+					supersededAt: "2026-11-15T12:00:00Z",
+				}),
+			),
+		).toBe("10/07/2026 a 15/11/2026");
+	});
+
+	it("keeps the revision in effect open from its approval", () => {
+		expect(
+			formatValidity(
+				makeNormativeTable({ verifiedAt: "2026-07-10T12:00:00Z" }),
+			),
+		).toBe("Desde 10/07/2026");
+	});
+
+	it("never shows a superseded revision missing its end date as in effect", () => {
+		expect(
+			formatValidity(
+				makeNormativeTable({
+					status: "SUPERSEDED",
+					verifiedAt: "2026-07-10T12:00:00Z",
+					supersededAt: null,
+				}),
+			),
+		).toBe("10/07/2026, fim não registrado");
 	});
 });

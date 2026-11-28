@@ -403,6 +403,6 @@ describe("NormativeTableHistory navigation", () => {
 		const validity = within(validityField(replacedRow));
 
 		expect(validity.queryByText(/Desde/)).not.toBeInTheDocument();
-		expect(validity.getByText("fim não registrado")).toBeVisible();
+		expect(validity.getByText("10/07/2026, fim não registrado")).toBeVisible();
 	});
 });

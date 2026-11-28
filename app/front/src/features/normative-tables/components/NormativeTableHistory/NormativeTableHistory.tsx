@@ -12,7 +12,7 @@ import {
 import { CircleAlert } from "lucide-react";
 import { useState } from "react";
 
-import { formatCount, formatRevision } from "../../constants";
+import { formatCount, formatRevision, formatValidity } from "../../constants";
 import { NormativeTableStatusBadge } from "../NormativeTableStatusBadge";
 import {
 	type ComparedRevisions,
@@ -24,21 +24,6 @@ interface NormativeTableHistoryProps {
 	definition?: NormativeTableCode;
 	onOpenRevision?: (id: string) => void;
 }
-
-/** From the approval to the approval of the revision that replaced it. */
-const validityOf = ({ status, verifiedAt, supersededAt }: NormativeTable) => {
-	if (!verifiedAt) return { value: null, detail: null };
-	if (supersededAt)
-		return {
-			value: `${formatDate(verifiedAt)} a ${formatDate(supersededAt)}`,
-			detail: null,
-		};
-
-	// A superseded revision without its end date would read as still in effect.
-	return status === "PUBLISHED"
-		? { value: `Desde ${formatDate(verifiedAt)}`, detail: null }
-		: { value: formatDate(verifiedAt), detail: "fim não registrado" };
-};
 
 /** The open revision against the one before it, or the one after when it is the first. */
 const defaultComparison = (
@@ -161,7 +146,6 @@ export const NormativeTableHistory = ({
 					{revisions.map((revision, index) => {
 						const isOpen = revision.id === table.id;
 						const label = formatRevision(revisions.length - index);
-						const validity = validityOf(revision);
 
 						return (
 							<li
@@ -198,8 +182,7 @@ export const NormativeTableHistory = ({
 								<dl className="grid grid-cols-2 gap-x-6 gap-y-3 sm:grid-cols-4">
 									<Field
 										label="Vigência"
-										value={validity.value}
-										detail={validity.detail}
+										value={formatValidity(revision)}
 										mono
 										empty="Após a aprovação"
 									/>
