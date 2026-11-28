@@ -27,6 +27,7 @@ import { useGetSubmission } from "@services/submission";
 import { useNavigate } from "@tanstack/react-router";
 import { Lock } from "lucide-react";
 import { useEffect, useState } from "react";
+import { toast } from "sonner";
 
 import {
 	DecisionDialog,
@@ -127,6 +128,15 @@ export const ProjectReviewWorkspace = ({
 				},
 			);
 		}
+	};
+
+	// A shortcut never throws away an edit in progress.
+	const startLinked = (values: Partial<FindingFormValues>) => {
+		if (editor.mode === "edit") {
+			toast.info("Salve ou cancele a edição antes de abrir outro apontamento.");
+			return;
+		}
+		findingEditor.start(values);
 	};
 
 	const removeFinding = (finding: Finding) =>
@@ -247,15 +257,14 @@ export const ProjectReviewWorkspace = ({
 			registrar={
 				actions.createFindings
 					? {
-							onCheck: (check) =>
-								findingEditor.start(checkToFindingValues(check)),
+							onCheck: (check) => startLinked(checkToFindingValues(check)),
 							onGroup: (group) =>
-								findingEditor.start({
+								startLinked({
 									stage: "CONSUMER_UNITS",
 									reference: group.id,
 								}),
 							onDocument: (document) =>
-								findingEditor.start({
+								startLinked({
 									stage: "DOCUMENTS",
 									reference: document.type,
 								}),

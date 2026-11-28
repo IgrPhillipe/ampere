@@ -615,6 +615,20 @@ describe("ProjectReviewWorkspace", () => {
 		await waitFor(() => expect(section()).toHaveFocus());
 	});
 
+	it("keeps an edit when a shortcut fires", () => {
+		signInAs("reviewer");
+		renderWorkspace();
+		fireEvent.click(screen.getByRole("button", { name: "Editar" }));
+		fireEvent.change(description(), { target: { value: "Texto em edição." } });
+
+		fireEvent.click(screen.getByRole("button", { name: "Virar Apontamento" }));
+
+		expect(
+			screen.getByRole("heading", { name: "Editar Apontamento" }),
+		).toBeVisible();
+		expect(description()).toHaveValue("Texto em edição.");
+	});
+
 	it("keeps an edited finding unchanged when the project section changes", () => {
 		signInAs("reviewer");
 		const { rerender } = renderWorkspace();
