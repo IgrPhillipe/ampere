@@ -37,16 +37,11 @@ class NormativeTableServiceTest {
   private static final List<NormativeTable> TABLES =
       List.of(
           table(1L, NormativeTableCode.T19_THREE_PHASE_MOTORS, 1, 6),
-          table(2L, NormativeTableCode.Q35_APARTMENT_DEMAND, 2, 3),
+          table(2L, NormativeTableCode.Q35_APARTMENT_DEMAND, 2, 3, "Quadro 35 de 2025"),
           table(3L, NormativeTableCode.Q35_APARTMENT_DEMAND, 4, 5),
           table(4L, NormativeTableCode.T6_RESIDENTIAL_LIGHTING_OUTLETS, 5, null),
           table(5L, NormativeTableCode.Q37_SAFETY_FACTOR, 3, 4),
           table(6L, NormativeTableCode.Q37_SAFETY_FACTOR, 7, null));
-
-  static {
-    TABLES.get(1).supersede();
-    ReflectionTestUtils.setField(TABLES.get(1), "identification", "Quadro 35 de 2025");
-  }
 
   private final NormativeTableService service = service();
 
@@ -94,11 +89,9 @@ class NormativeTableServiceTest {
   void aSupersededLineNeverLeadsToTheDraft() {
     List<NormativeTable> revisions =
         List.of(
-            table(1L, NormativeTableCode.Q35_APARTMENT_DEMAND, 1, 2),
+            table(1L, NormativeTableCode.Q35_APARTMENT_DEMAND, 1, 2, "Quadro 35 de 2024"),
             table(2L, NormativeTableCode.Q35_APARTMENT_DEMAND, 3, 4),
             table(3L, NormativeTableCode.Q35_APARTMENT_DEMAND, 5, null));
-    revisions.get(0).supersede();
-    ReflectionTestUtils.setField(revisions.get(0), "identification", "Quadro 35 de 2024");
     NormativeTableService grouped = serviceOf(revisions);
     AuthenticatedUser admin = new AuthenticatedUser(1L, UserRole.ADMIN);
 
@@ -237,11 +230,29 @@ class NormativeTableServiceTest {
 
   private static NormativeTable table(
       Long id, NormativeTableCode code, int registeredOn, Integer verifiedOn) {
+    return table(id, code, code.identification(), registeredOn, verifiedOn);
+  }
+
+  /** A superseded revision, under the identification printed back then. */
+  private static NormativeTable table(
+      Long id, NormativeTableCode code, int registeredOn, int verifiedOn, String identification) {
+    NormativeTable table = table(id, code, identification, registeredOn, verifiedOn);
+    table.supersede();
+
+    return table;
+  }
+
+  private static NormativeTable table(
+      Long id,
+      NormativeTableCode code,
+      String identification,
+      int registeredOn,
+      Integer verifiedOn) {
     NormativeTable table =
         new NormativeTable(
             new Standard(code.standard().code(), "REV 06"),
             code,
-            code.identification(),
+            identification,
             code.item(),
             code.page(),
             List.of(
