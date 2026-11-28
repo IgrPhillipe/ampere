@@ -124,6 +124,7 @@ describe("NormativeTableHistory", () => {
 		expect(within(rows[1]).getByText("Revisão 01")).toBeVisible();
 		expect(within(rows[0]).getByText("Aguardando Revisão")).toBeVisible();
 		expect(within(rows[0]).getByText("Pendente")).toBeVisible();
+		expect(within(rows[0]).getByText("Após a aprovação")).toBeVisible();
 		expect(within(rows[1]).getByText("Vigente")).toBeVisible();
 		expect(within(rows[1]).getByText(/Bruno Conferente/)).toBeVisible();
 		expect(list.getAllByText(/Ana Gestora/)).toHaveLength(2);
@@ -383,6 +384,9 @@ describe("NormativeTableHistory navigation", () => {
 		expect(onOpenRevision).toHaveBeenCalledWith("1");
 	});
 
+	const validityField = (row: HTMLElement) =>
+		within(row).getByText("Vigência").parentElement as HTMLElement;
+
 	it("shows when each revision was in effect", () => {
 		render(<NormativeTableHistory table={current} definition={quadro37} />);
 
@@ -390,13 +394,16 @@ describe("NormativeTableHistory navigation", () => {
 			screen.getByRole("region", { name: "Revisões" }),
 		).getAllByRole("listitem");
 
-		expect(within(currentRow).getByText("desde 15/11/2026")).toBeVisible();
-		expect(
-			within(replacedRow).getByText("10/07/2026 a 15/11/2026"),
-		).toBeVisible();
+		const currentValidity = within(validityField(currentRow));
+		const replacedValidity = within(validityField(replacedRow));
+
+		expect(currentValidity.getByText("15/11/2026")).toBeVisible();
+		expect(currentValidity.getByText("em vigor")).toBeVisible();
+		expect(replacedValidity.getByText("10/07/2026")).toBeVisible();
+		expect(replacedValidity.getByText("até 15/11/2026")).toBeVisible();
 	});
 
-	it("gives no open end to a superseded revision missing its end date", () => {
+	it("never shows a superseded revision missing its end date as in effect", () => {
 		const undated = { ...replaced, supersededAt: null };
 		hooks.revisions.mockReturnValue(revisionsReturn([current, undated]));
 
@@ -406,7 +413,9 @@ describe("NormativeTableHistory navigation", () => {
 			screen.getByRole("region", { name: "Revisões" }),
 		).getAllByRole("listitem");
 
-		expect(within(replacedRow).queryByText(/desde/)).not.toBeInTheDocument();
-		expect(within(replacedRow).queryByText("Vigência")).not.toBeInTheDocument();
+		const validity = within(validityField(replacedRow));
+
+		expect(validity.queryByText("em vigor")).not.toBeInTheDocument();
+		expect(validity.getByText("fim não registrado")).toBeVisible();
 	});
 });
