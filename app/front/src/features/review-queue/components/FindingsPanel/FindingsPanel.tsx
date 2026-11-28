@@ -1,5 +1,6 @@
 import { ConclusionField } from "@components/ConclusionField";
 import { SectionHeading } from "@components/SectionHeading";
+import { Button } from "@components/ui/button";
 import { Skeleton } from "@components/ui/skeleton";
 import {
 	describeFindingReference,
@@ -12,19 +13,26 @@ import { padCount } from "@features/shared";
 import { cn } from "@lib/utils";
 import type { Finding, FindingStage } from "@services/project-review";
 import type { ProjectDetail } from "@services/projects";
-import { useState } from "react";
+import { ChevronDown, Plus } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 
 import type { FindingFormValues } from "../../schemas";
 import type { FindingEditor } from "../../types";
 import { isDraftFinding } from "../ReviewDecision/review-decision";
-import { FindingCard, type FindingCardActions } from "./FindingCard";
+import {
+	FindingActions,
+	FindingCard,
+	type FindingCardActions,
+} from "./FindingCard";
 import { FindingForm } from "./FindingForm";
+
+const rowId = (finding: Pick<Finding, "id">) => `apontamento-${finding.id}`;
+const composerId = "novo-apontamento";
 
 interface FindingsPanelProps extends FindingCardActions {
 	findings?: Finding[];
 	isLoading?: boolean;
 	editable: boolean;
-	underReview: boolean;
 	/** On an approved project, the unresolved findings are reservations. */
 	project?: Pick<ProjectDetail, "status">;
 	editor: FindingEditor;
@@ -33,11 +41,14 @@ interface FindingsPanelProps extends FindingCardActions {
 	referenceOptions: FindingReferenceOptions;
 	isSaving: boolean;
 	pendingId?: string;
+	/** The finding just registered: focus goes to its row and the list announces it. */
+	createdId?: string;
+	onStart: () => void;
 	onSubmit: (values: FindingFormValues) => void;
 	onCancelEdit: () => void;
 	/** Warnings of the automatic checks; shown as the screen's conclusion when given. */
 	triageAlerts?: number;
-	/** `below` spreads the list and the form side by side under the section. */
+	/** `below` spreads the list and the composer side by side under the section. */
 	placement?: "side" | "below";
 	className?: string;
 }
@@ -46,7 +57,6 @@ export const FindingsPanel = ({
 	findings,
 	isLoading = false,
 	editable,
-	underReview,
 	project,
 	editor,
 	currentStage,
@@ -54,6 +64,8 @@ export const FindingsPanel = ({
 	referenceOptions,
 	isSaving,
 	pendingId,
+	createdId,
+	onStart,
 	onSubmit,
 	onCancelEdit,
 	triageAlerts,
@@ -61,43 +73,116 @@ export const FindingsPanel = ({
 	className,
 	...actions
 }: FindingsPanelProps) => {
-	const current = findings?.filter(isDraftFinding) ?? [];
-	const previous =
-		findings?.filter((finding) => !isDraftFinding(finding)) ?? [];
+	const inSection = currentStage
+		? (findings?.filter((finding) => finding.stage === currentStage) ?? [])
+		: (findings ?? []);
+	const elsewhere = currentStage
+		? (findings?.filter((finding) => finding.stage !== currentStage) ?? [])
+		: [];
 	const editingId = editor.mode === "edit" ? editor.findingId : undefined;
+	// A finding edited from another section keeps its list open.
+	const editingElsewhere = elsewhere.some(
+		(finding) => finding.id === editingId,
+	);
 	const reservationOf = (finding: Finding) =>
 		project ? isReservation(finding, project) : false;
 
+	const [showsElsewhere, setShowsElsewhere] = useState(false);
 	const [openedId, setOpenedId] = useState<string | null>(null);
 	const opened = findings?.find((finding) => finding.id === openedId);
-	const close = () => setOpenedId(null);
-	// The dialog closes first: editing happens in the side form.
-	const dialogActions: FindingCardActions = {
-		onEdit: (finding) => {
-			close();
-			actions.onEdit(finding);
-		},
-		onDelete: (finding) => {
-			close();
-			actions.onDelete(finding);
-		},
-		onResolve: actions.onResolve,
+	const trigger = useRef<HTMLButtonElement>(null);
+	// Where focus returns once the composer closes: its trigger, or the edited row's Editar.
+	const returnFocus = useRef<string | null>(null);
+
+	useEffect(() => {
+		if (editor.mode !== "idle" || !returnFocus.current) return;
+
+		const target = returnFocus.current;
+		returnFocus.current = null;
+		(document.getElementById(target) ?? trigger.current)?.focus();
+	}, [editor]);
+
+	const focusedCreated = useRef<string | undefined>(undefined);
+
+	useEffect(() => {
+		if (!createdId || focusedCreated.current === createdId) return;
+
+		const row = document.getElementById(rowId({ id: createdId }));
+		if (!row) return;
+
+		focusedCreated.current = createdId;
+		row.focus();
+	}, [createdId, findings]);
+
+	const cancel = () => {
+		returnFocus.current =
+			editor.mode === "edit"
+				? `${rowId({ id: editor.findingId })}-editar`
+				: "novo-apontamento-botao";
+		onCancelEdit();
 	};
+
+	const form =
+		editor.mode === "idle" ? null : (
+			// A new key replays the highlight each time another section fills the form.
+			<section
+				key={autoFocusForm ? editor.key : "idle"}
+				aria-labelledby="formulario-apontamento-titulo"
+				className={cn(
+					"-mx-3 px-3 py-3",
+					autoFocusForm && "motion-safe:animate-highlight",
+				)}
+			>
+				<h3
+					id="formulario-apontamento-titulo"
+					className="mb-4 text-base font-medium text-foreground"
+				>
+					{editor.mode === "edit" ? "Editar Apontamento" : "Novo Apontamento"}
+				</h3>
+				<FindingForm
+					key={editor.key}
+					values={editor.values}
+					isEditing={editor.mode === "edit"}
+					followsTab={editor.mode === "create" && !editor.linked}
+					currentStage={currentStage}
+					referenceOptions={referenceOptions}
+					isPending={isSaving}
+					autoFocus={autoFocusForm}
+					onSubmit={onSubmit}
+					onCancel={cancel}
+				/>
+			</section>
+		);
 
 	const renderList = (items: Finding[]) => (
 		<ul className="flex flex-col">
-			{items.map((finding, position) => (
-				<FindingRow
-					key={finding.id}
-					finding={finding}
-					index={position + 1}
-					reference={describeFindingReference(finding, referenceOptions)}
-					showVersion={!isDraftFinding(finding)}
-					reservation={reservationOf(finding)}
-					isSelected={finding.id === editingId}
-					onOpen={() => setOpenedId(finding.id)}
-				/>
-			))}
+			{items.map((finding, position) =>
+				finding.id === editingId ? (
+					<li key={finding.id} className="border-b border-border">
+						{form}
+					</li>
+				) : (
+					<FindingRow
+						key={finding.id}
+						id={rowId(finding)}
+						finding={finding}
+						index={position + 1}
+						reference={describeFindingReference(finding, referenceOptions)}
+						showVersion={!isDraftFinding(finding)}
+						reservation={reservationOf(finding)}
+						onOpen={() => setOpenedId(finding.id)}
+						actions={
+							editable ? (
+								<FindingActions
+									finding={finding}
+									pendingId={pendingId}
+									{...actions}
+								/>
+							) : undefined
+						}
+					/>
+				),
+			)}
 		</ul>
 	);
 
@@ -112,70 +197,67 @@ export const FindingsPanel = ({
 			</div>
 		) : (
 			<>
-				<section
-					aria-labelledby="apontamentos-atuais-titulo"
-					className="flex flex-col pt-4"
-				>
-					<h3 id="apontamentos-atuais-titulo" className={subheading}>
-						Desta Análise
-					</h3>
-					{current.length === 0 ? (
+				<section aria-label="Nesta Seção" className="flex flex-col pt-4">
+					{inSection.length === 0 ? (
 						<p className="border-b border-border py-4 text-sm text-muted-foreground">
-							Nenhum apontamento registrado nesta análise.
+							Nenhum apontamento nesta seção.
 						</p>
 					) : (
-						renderList(current)
+						renderList(inSection)
 					)}
 				</section>
 
-				{previous.length > 0 ? (
+				{elsewhere.length > 0 ? (
 					<section
-						aria-labelledby="apontamentos-anteriores-titulo"
-						className="flex flex-col pt-6"
+						aria-labelledby="outras-secoes-titulo"
+						className="flex flex-col pt-4"
 					>
-						<h3 id="apontamentos-anteriores-titulo" className={subheading}>
-							{underReview ? "Da Análise Anterior" : "Enviados ao Projetista"}
+						<h3 id="outras-secoes-titulo">
+							<button
+								type="button"
+								aria-expanded={showsElsewhere || editingElsewhere}
+								onClick={() => setShowsElsewhere((shows) => !shows)}
+								className={cn(
+									subheading,
+									"flex w-full items-center justify-between gap-3 py-1.5 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
+								)}
+							>
+								Outras Seções {padCount(elsewhere.length)}
+								<ChevronDown
+									aria-hidden="true"
+									className={cn(
+										"size-3.5 transition-transform",
+										showsElsewhere && "rotate-180",
+									)}
+								/>
+							</button>
 						</h3>
-						{underReview ? (
-							<p className="mt-1.5 text-sm text-muted-foreground">
-								Confira a resposta do projetista e aceite a correção ou reabra o
-								apontamento.
-							</p>
-						) : null}
-						{renderList(previous)}
+						{showsElsewhere || editingElsewhere ? renderList(elsewhere) : null}
 					</section>
 				) : null}
 			</>
 		);
 
-	const form = editable ? (
-		// A new key replays the highlight each time another section fills the form.
-		<section
-			key={autoFocusForm ? editor.key : "idle"}
-			aria-labelledby="formulario-apontamento-titulo"
-			className={cn(
-				"-mx-3 px-3 py-3",
-				autoFocusForm && "motion-safe:animate-highlight",
-			)}
-		>
-			<h3
-				id="formulario-apontamento-titulo"
-				className="mb-4 text-base font-medium text-foreground"
-			>
-				{editor.mode === "edit" ? "Editar Apontamento" : "Novo Apontamento"}
-			</h3>
-			<FindingForm
-				key={editor.key}
-				editor={editor}
-				currentStage={currentStage}
-				referenceOptions={referenceOptions}
-				isPending={isSaving}
-				autoFocus={autoFocusForm}
-				onSubmit={onSubmit}
-				onCancel={onCancelEdit}
-			/>
-		</section>
-	) : null;
+	const composer =
+		editable && editor.mode !== "edit" ? (
+			editor.mode === "create" ? (
+				form
+			) : (
+				<Button
+					ref={trigger}
+					id="novo-apontamento-botao"
+					type="button"
+					variant="link"
+					className="h-auto self-start px-0"
+					aria-expanded={false}
+					aria-controls={composerId}
+					onClick={onStart}
+				>
+					<Plus aria-hidden="true" />
+					Novo Apontamento
+				</Button>
+			)
+		) : null;
 
 	return (
 		<aside
@@ -204,34 +286,48 @@ export const FindingsPanel = ({
 			<div className="flex flex-col">
 				<SectionHeading
 					id="apontamentos-titulo"
-					meta={findings ? padCount(findings.length) : undefined}
+					meta={
+						findings
+							? currentStage
+								? `Nesta Seção ${padCount(inSection.length)}`
+								: padCount(findings.length)
+							: undefined
+					}
 				>
 					Apontamentos
 				</SectionHeading>
-				{/* Beside the section the form opens the column; below it, the form sits beside the list. */}
-				{placement === "side" && form ? (
-					<div className="mt-4">{form}</div>
+				{/* Kept mounted so the announcement is heard when the text arrives. */}
+				{editable ? (
+					<p role="status" className="sr-only">
+						{createdId ? "Apontamento registrado." : null}
+					</p>
 				) : null}
 				{list}
+				{placement === "side" && composer ? (
+					<div id={composerId} className="flex flex-col pt-4">
+						{composer}
+					</div>
+				) : null}
 			</div>
 
-			{placement === "below" ? form : null}
+			{placement === "below" && composer ? (
+				<div id={composerId} className="flex flex-col">
+					{composer}
+				</div>
+			) : null}
 
 			<FindingDialog
 				finding={opened}
 				referenceOf={(finding) =>
 					describeFindingReference(finding, referenceOptions)
 				}
-				onClose={close}
+				onClose={() => setOpenedId(null)}
 			>
 				{(finding) => (
 					<FindingCard
 						finding={finding}
 						reservation={reservationOf(finding)}
 						referenceOptions={referenceOptions}
-						editable={editable}
-						pendingId={pendingId}
-						{...dialogActions}
 					/>
 				)}
 			</FindingDialog>

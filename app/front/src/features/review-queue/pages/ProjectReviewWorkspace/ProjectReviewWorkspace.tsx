@@ -91,6 +91,7 @@ export const ProjectReviewWorkspace = ({
 	const findingEditor = useFindingEditor();
 	const { editor } = findingEditor;
 	const [decision, setDecision] = useState<ReviewDecision | null>(null);
+	const [createdId, setCreatedId] = useState<string>();
 
 	const referenceOptions = buildFindingReferenceOptions({
 		groups: groupsQuery.data?.data ?? [],
@@ -118,7 +119,12 @@ export const ProjectReviewWorkspace = ({
 		} else {
 			createMutation.mutate(
 				{ projectId, payload },
-				{ onSuccess: findingEditor.reset },
+				{
+					onSuccess: (response) => {
+						findingEditor.reset();
+						setCreatedId(response?.data.id);
+					},
+				},
 			);
 		}
 	};
@@ -213,11 +219,12 @@ export const ProjectReviewWorkspace = ({
 					findings={findings}
 					isLoading={findingsQuery.isPending}
 					editable={actions.createFindings}
-					underReview={isUnderReview}
 					project={project}
 					editor={editor}
 					currentStage={sectionStage(section)}
 					autoFocusForm={findingEditor.autoFocus}
+					createdId={createdId}
+					onStart={() => findingEditor.start()}
 					referenceOptions={referenceOptions}
 					isSaving={createMutation.isPending || updateMutation.isPending}
 					pendingId={pendingId}

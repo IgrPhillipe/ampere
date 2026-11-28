@@ -25,8 +25,11 @@ const state = vi.hoisted(() => ({
 	openError: null as unknown,
 	activeRoute: "/projetos/$id",
 	openReview: vi.fn(),
-	createFinding: vi.fn((_: unknown, options?: { onSuccess?: () => void }) =>
-		options?.onSuccess?.(),
+	createFinding: vi.fn(
+		(
+			_: unknown,
+			options?: { onSuccess?: (response: { data: { id: string } }) => void },
+		) => options?.onSuccess?.({ data: { id: "1" } }),
 	),
 }));
 
@@ -167,6 +170,12 @@ const workspace = () => (
 
 const renderWorkspace = () => render(workspace());
 
+const openComposer = () =>
+	fireEvent.click(screen.getByRole("button", { name: "Novo Apontamento" }));
+const link = () => screen.getByText(/^Vinculado a:/);
+const section = () => screen.getByRole("combobox", { name: /^Seção/ });
+const description = () => screen.getByRole("textbox", { name: /^Descrição/ });
+
 const pickOption = async (name: string) => {
 	const option = await screen.findByRole("option", { name });
 	fireEvent.pointerDown(option);
@@ -191,14 +200,13 @@ describe("ProjectReviewWorkspace", () => {
 		["/projetos/$id/unidades", "Unidades Consumidoras"],
 		["/projetos/$id/calculo", "Cálculo de Demanda"],
 		["/projetos/$id/documentos", "Documentos"],
-	])("starts a blank finding in the section for %s", (route, stage) => {
+	])("links a blank finding to the section for %s", (route, stage) => {
 		signInAs("reviewer");
 		state.activeRoute = route;
 		renderWorkspace();
+		openComposer();
 
-		expect(screen.getByRole("combobox", { name: /^Seção/ })).toHaveTextContent(
-			stage,
-		);
+		expect(link()).toHaveTextContent(`Vinculado a: ${stage}`);
 	});
 
 	it.each([
@@ -209,38 +217,101 @@ describe("ProjectReviewWorkspace", () => {
 		signInAs("reviewer");
 		state.activeRoute = route;
 		renderWorkspace();
+		openComposer();
 
-		expect(screen.getByRole("combobox", { name: /^Seção/ })).toHaveTextContent(
-			"Selecione uma opção",
+		expect(section()).toHaveTextContent("Selecione uma opção");
+	});
+
+	it("keeps the composer collapsed after the list", () => {
+		signInAs("reviewer");
+		renderWorkspace();
+
+		const trigger = screen.getByRole("button", { name: "Novo Apontamento" });
+		const row = screen.getByRole("button", {
+			name: /A ART não traz a assinatura do responsável técnico/,
+		});
+
+		expect(trigger).toHaveAttribute("aria-expanded", "false");
+		expect(
+			row.compareDocumentPosition(trigger) & Node.DOCUMENT_POSITION_FOLLOWING,
+		).toBeTruthy();
+		expect(
+			screen.queryByRole("textbox", { name: /^Descrição/ }),
+		).not.toBeInTheDocument();
+	});
+
+	it("lists this section's findings and collapses the others", () => {
+		signInAs("reviewer");
+		state.activeRoute = "/projetos/$id/dados";
+		renderWorkspace();
+
+		expect(screen.getByText("Nenhum apontamento nesta seção.")).toBeVisible();
+		expect(screen.getByText("Nesta Seção 00")).toBeVisible();
+		const others = screen.getByRole("button", { name: /Outras Seções 01/ });
+		expect(others).toHaveAttribute("aria-expanded", "false");
+		expect(
+			screen.queryByText(/A ART não traz a assinatura/),
+		).not.toBeInTheDocument();
+
+		fireEvent.click(others);
+
+		expect(screen.getByText(/A ART não traz a assinatura/)).toBeVisible();
+	});
+
+	it("keeps the list before the composer below the history", () => {
+		signInAs("reviewer");
+		state.activeRoute = "/projetos/$id/historico";
+		renderWorkspace();
+		openComposer();
+
+		const row = screen.getByRole("button", {
+			name: /A ART não traz a assinatura do responsável técnico/,
+		});
+		const form = screen.getByRole("heading", { name: "Novo Apontamento" });
+
+		expect(
+			row.compareDocumentPosition(form) & Node.DOCUMENT_POSITION_FOLLOWING,
+		).toBeTruthy();
+	});
+
+	it("collapses the composer on Escape and gives the focus back", async () => {
+		signInAs("reviewer");
+		renderWorkspace();
+		openComposer();
+
+		fireEvent.keyDown(description(), { key: "Escape" });
+
+		await waitFor(() =>
+			expect(
+				screen.getByRole("button", { name: "Novo Apontamento" }),
+			).toHaveFocus(),
 		);
 	});
 
 	it("updates an empty form when the project section changes", async () => {
 		signInAs("reviewer");
 		const { rerender } = renderWorkspace();
+		openComposer();
 
-		fireEvent.click(screen.getByRole("combobox", { name: /^Seção/ }));
+		fireEvent.click(section());
 		await pickOption("Documentos");
 		state.activeRoute = "/projetos/$id/unidades";
 		rerender(workspace());
 
-		expect(screen.getByRole("combobox", { name: /^Seção/ })).toHaveTextContent(
-			"Unidades Consumidoras",
-		);
+		expect(section()).toHaveTextContent("Unidades Consumidoras");
 	});
 
 	it("empties the section when the next tab has none", async () => {
 		signInAs("reviewer");
 		state.activeRoute = "/projetos/$id/dados";
 		const { rerender } = renderWorkspace();
+		openComposer();
 
 		state.activeRoute = "/projetos/$id/memorial";
 		rerender(workspace());
 
 		await waitFor(() =>
-			expect(
-				screen.getByRole("combobox", { name: /^Seção/ }),
-			).toHaveTextContent("Selecione uma opção"),
+			expect(section()).toHaveTextContent("Selecione uma opção"),
 		);
 	});
 
@@ -248,6 +319,7 @@ describe("ProjectReviewWorkspace", () => {
 		signInAs("reviewer");
 		state.activeRoute = "/projetos/$id/dados";
 		const { rerender } = renderWorkspace();
+		openComposer();
 
 		state.activeRoute = "/projetos/$id/historico";
 		rerender(workspace());
@@ -262,6 +334,8 @@ describe("ProjectReviewWorkspace", () => {
 		signInAs("reviewer");
 		state.activeRoute = "/projetos/$id/unidades";
 		const { rerender } = renderWorkspace();
+		openComposer();
+		fireEvent.click(screen.getByRole("button", { name: "Alterar" }));
 		fireEvent.click(await screen.findByRole("combobox", { name: /^Grupo/ }));
 		await pickOption("Recarga veicular");
 
@@ -275,16 +349,16 @@ describe("ProjectReviewWorkspace", () => {
 		).not.toHaveTextContent("Recarga veicular");
 	});
 
-	it("starts the next finding on the open tab after saving", async () => {
+	it("collapses after registering and moves the focus to the new row", async () => {
 		signInAs("reviewer");
 		state.activeRoute = "/projetos/$id/dados";
 		const { rerender } = renderWorkspace();
-		fireEvent.click(screen.getByRole("combobox", { name: /^Gravidade/ }));
-		await pickOption("Ajuste");
-		fireEvent.change(screen.getByRole("textbox", { name: /^Descrição/ }), {
+		openComposer();
+		fireEvent.click(screen.getByRole("radio", { name: "Ajuste" }));
+		fireEvent.change(description(), {
 			target: { value: "Ajustar os dados da edificação." },
 		});
-		state.activeRoute = "/projetos/$id/calculo";
+		state.activeRoute = "/projetos/$id";
 		rerender(workspace());
 
 		fireEvent.click(
@@ -292,49 +366,66 @@ describe("ProjectReviewWorkspace", () => {
 		);
 
 		await waitFor(() =>
-			expect(screen.getByRole("textbox", { name: /^Descrição/ })).toHaveValue(
-				"",
-			),
+			expect(document.getElementById("apontamento-1")).toHaveFocus(),
 		);
-		expect(screen.getByRole("combobox", { name: /^Seção/ })).toHaveTextContent(
-			"Cálculo de Demanda",
+		expect(screen.getByRole("status")).toHaveTextContent(
+			"Apontamento registrado.",
 		);
+		expect(
+			screen.getByRole("button", { name: "Novo Apontamento" }),
+		).toBeVisible();
+	});
+
+	it("starts the next finding on the open tab after saving", async () => {
+		signInAs("reviewer");
+		state.activeRoute = "/projetos/$id/dados";
+		const { rerender } = renderWorkspace();
+		openComposer();
+		fireEvent.click(screen.getByRole("radio", { name: "Ajuste" }));
+		fireEvent.change(description(), {
+			target: { value: "Ajustar os dados da edificação." },
+		});
+		state.activeRoute = "/projetos/$id/calculo";
+		rerender(workspace());
+		fireEvent.click(
+			screen.getByRole("button", { name: "Registrar Apontamento" }),
+		);
+		await screen.findByRole("button", { name: "Novo Apontamento" });
+
+		openComposer();
+
+		expect(description()).toHaveValue("");
+		expect(link()).toHaveTextContent("Vinculado a: Cálculo de Demanda");
 	});
 
 	it("keeps the form section and description when the analyst has started typing", () => {
 		signInAs("reviewer");
 		state.activeRoute = "/projetos/$id/dados";
 		const { rerender } = renderWorkspace();
-		fireEvent.change(screen.getByRole("textbox", { name: /^Descrição/ }), {
+		openComposer();
+		fireEvent.change(description(), {
 			target: { value: "Ajustar os dados da edificação." },
 		});
 
 		state.activeRoute = "/projetos/$id/calculo";
 		rerender(workspace());
 
-		expect(screen.getByRole("combobox", { name: /^Seção/ })).toHaveTextContent(
-			"Dados da Edificação",
-		);
-		expect(screen.getByRole("textbox", { name: /^Descrição/ })).toHaveValue(
-			"Ajustar os dados da edificação.",
-		);
+		expect(link()).toHaveTextContent("Vinculado a: Dados da Edificação");
+		expect(description()).toHaveValue("Ajustar os dados da edificação.");
 	});
 
 	it("treats a blank description as an empty form", async () => {
 		signInAs("reviewer");
 		state.activeRoute = "/projetos/$id/dados";
 		const { rerender } = renderWorkspace();
-		fireEvent.change(screen.getByRole("textbox", { name: /^Descrição/ }), {
-			target: { value: "   " },
-		});
+		openComposer();
+		fireEvent.change(description(), { target: { value: "   " } });
 
 		state.activeRoute = "/projetos/$id/calculo";
 		rerender(workspace());
 
 		await waitFor(() =>
-			expect(
-				screen.getByRole("combobox", { name: /^Seção/ }),
-			).toHaveTextContent("Cálculo de Demanda"),
+			expect(link()).toHaveTextContent("Vinculado a: Cálculo de Demanda"),
 		);
 	});
 
@@ -342,40 +433,51 @@ describe("ProjectReviewWorkspace", () => {
 		signInAs("reviewer");
 		state.activeRoute = "/projetos/$id/dados";
 		const { rerender } = renderWorkspace();
-		const description = screen.getByRole("textbox", { name: /^Descrição/ });
-		fireEvent.change(description, { target: { value: "Rascunho" } });
+		openComposer();
+		fireEvent.change(description(), { target: { value: "Rascunho" } });
 		state.activeRoute = "/projetos/$id/calculo";
 		rerender(workspace());
 
-		fireEvent.change(description, { target: { value: "" } });
+		fireEvent.change(description(), { target: { value: "" } });
 
 		await waitFor(() =>
-			expect(
-				screen.getByRole("combobox", { name: /^Seção/ }),
-			).toHaveTextContent("Cálculo de Demanda"),
+			expect(link()).toHaveTextContent("Vinculado a: Cálculo de Demanda"),
+		);
+	});
+
+	it("edits a draft in its own row and gives the focus back on cancel", async () => {
+		signInAs("reviewer");
+		renderWorkspace();
+
+		fireEvent.click(screen.getByRole("button", { name: "Editar" }));
+
+		expect(
+			screen.getByRole("heading", { name: "Editar Apontamento" }),
+		).toBeVisible();
+		expect(description()).toHaveValue(
+			"A ART não traz a assinatura do responsável técnico.",
+		);
+
+		fireEvent.click(screen.getByRole("button", { name: "Cancelar" }));
+
+		await waitFor(() =>
+			expect(screen.getByRole("button", { name: "Editar" })).toHaveFocus(),
 		);
 	});
 
 	it("starts the open tab's finding after canceling an edit", async () => {
 		signInAs("reviewer");
 		const { rerender } = renderWorkspace();
-		fireEvent.click(
-			screen.getByRole("button", {
-				name: /A ART não traz a assinatura do responsável técnico/,
-			}),
-		);
 		fireEvent.click(screen.getByRole("button", { name: "Editar" }));
 		state.activeRoute = "/projetos/$id/unidades";
 		rerender(workspace());
 
 		fireEvent.click(screen.getByRole("button", { name: "Cancelar" }));
+		await screen.findByRole("button", { name: "Novo Apontamento" });
+		openComposer();
 
-		await waitFor(() =>
-			expect(
-				screen.getByRole("combobox", { name: /^Seção/ }),
-			).toHaveTextContent("Unidades Consumidoras"),
-		);
-		expect(screen.getByRole("textbox", { name: /^Descrição/ })).toHaveValue("");
+		expect(link()).toHaveTextContent("Vinculado a: Unidades Consumidoras");
+		expect(description()).toHaveValue("");
 	});
 
 	it("keeps a shortcut's section and reference when the tab changes", async () => {
@@ -388,31 +490,32 @@ describe("ProjectReviewWorkspace", () => {
 		state.activeRoute = "/projetos/$id/calculo";
 		rerender(workspace());
 
-		expect(screen.getByRole("combobox", { name: /^Seção/ })).toHaveTextContent(
-			"Unidades Consumidoras",
+		expect(link()).toHaveTextContent("Vinculado a: Grupo Recarga veicular");
+	});
+
+	it("unlinks a shortcut's reference from the chip", async () => {
+		signInAs("reviewer");
+		state.activeRoute = "/projetos/$id/unidades";
+		renderWorkspace();
+		fireEvent.click(screen.getByRole("button", { name: "Apontar Grupo" }));
+
+		fireEvent.click(
+			await screen.findByRole("button", { name: "Remover vínculo" }),
 		);
-		expect(screen.getByRole("combobox", { name: /^Grupo/ })).toHaveTextContent(
-			"Recarga veicular",
-		);
+
+		expect(link()).toHaveTextContent("Vinculado a: Unidades Consumidoras");
 	});
 
 	it("keeps an edited finding unchanged when the project section changes", () => {
 		signInAs("reviewer");
 		const { rerender } = renderWorkspace();
 
-		fireEvent.click(
-			screen.getByRole("button", {
-				name: /A ART não traz a assinatura do responsável técnico/,
-			}),
-		);
 		fireEvent.click(screen.getByRole("button", { name: "Editar" }));
 		state.activeRoute = "/projetos/$id/unidades";
 		rerender(workspace());
 
-		expect(screen.getByRole("combobox", { name: /^Seção/ })).toHaveTextContent(
-			"Documentos",
-		);
-		expect(screen.getByRole("textbox", { name: /^Descrição/ })).toHaveValue(
+		expect(link()).toHaveTextContent("Vinculado a: Documento ART");
+		expect(description()).toHaveValue(
 			"A ART não traz a assinatura do responsável técnico.",
 		);
 	});
@@ -420,21 +523,20 @@ describe("ProjectReviewWorkspace", () => {
 	it("clears the reference when the analyst changes the section manually", async () => {
 		signInAs("reviewer");
 		renderWorkspace();
+		openComposer();
 
-		fireEvent.click(screen.getByRole("combobox", { name: /^Seção/ }));
+		fireEvent.click(section());
 		await pickOption("Unidades Consumidoras");
-		expect(screen.getByRole("combobox", { name: /^Seção/ })).toHaveTextContent(
-			"Unidades Consumidoras",
-		);
+		expect(section()).toHaveTextContent("Unidades Consumidoras");
 		fireEvent.click(await screen.findByRole("combobox", { name: /^Grupo/ }));
 		await pickOption("Recarga veicular");
 		expect(
 			await screen.findByRole("combobox", { name: /^Grupo/ }),
 		).toHaveTextContent("Recarga veicular");
 
-		fireEvent.click(screen.getByRole("combobox", { name: /^Seção/ }));
+		fireEvent.click(section());
 		await pickOption("Dados da Edificação");
-		fireEvent.click(screen.getByRole("combobox", { name: /^Seção/ }));
+		fireEvent.click(section());
 		await pickOption("Unidades Consumidoras");
 
 		expect(
@@ -450,7 +552,10 @@ describe("ProjectReviewWorkspace", () => {
 			"2026-1004",
 		);
 		expect(screen.getByRole("link", { name: "Projetos" })).toBeVisible();
-		expect(screen.getByText("Novo Apontamento")).toBeVisible();
+		expect(
+			screen.getByRole("button", { name: "Novo Apontamento" }),
+		).toBeVisible();
+		expect(screen.getByRole("button", { name: "Excluir" })).toBeVisible();
 		// The draft finding leaves rejection as the only decision.
 		expect(
 			screen.getByRole("button", { name: "Reprovar com Apontamentos" }),
@@ -461,31 +566,6 @@ describe("ProjectReviewWorkspace", () => {
 		expect(
 			screen.getByRole("link", { name: /^Documentos.*1 apontamento/ }),
 		).toBeVisible();
-	});
-
-	it("opens the findings column with the form, above the lists", async () => {
-		signInAs("reviewer");
-		renderWorkspace();
-
-		const form = screen.getByRole("heading", { name: "Novo Apontamento" });
-		const list = await screen.findByRole("heading", { name: "Desta Análise" });
-
-		expect(
-			form.compareDocumentPosition(list) & Node.DOCUMENT_POSITION_FOLLOWING,
-		).toBeTruthy();
-	});
-
-	it("keeps the list before the form below the history", async () => {
-		signInAs("reviewer");
-		state.activeRoute = "/projetos/$id/historico";
-		renderWorkspace();
-
-		const form = screen.getByRole("heading", { name: "Novo Apontamento" });
-		const list = await screen.findByRole("heading", { name: "Desta Análise" });
-
-		expect(
-			list.compareDocumentPosition(form) & Node.DOCUMENT_POSITION_FOLLOWING,
-		).toBeTruthy();
 	});
 
 	it("starts a finding from an item of a section", () => {
@@ -504,8 +584,7 @@ describe("ProjectReviewWorkspace", () => {
 		renderWorkspace();
 
 		fireEvent.click(screen.getByRole("button", { name: "Apontar Ligação" }));
-		fireEvent.click(screen.getByRole("combobox", { name: /^Gravidade/ }));
-		await pickOption("Bloqueante");
+		fireEvent.click(screen.getByRole("radio", { name: "Bloqueante" }));
 		fireEvent.click(
 			screen.getByRole("button", { name: "Registrar Apontamento" }),
 		);
@@ -527,7 +606,9 @@ describe("ProjectReviewWorkspace", () => {
 		state.holdsReview = false;
 		renderWorkspace();
 
-		expect(screen.queryByText("Novo Apontamento")).not.toBeInTheDocument();
+		expect(
+			screen.queryByRole("button", { name: "Novo Apontamento" }),
+		).not.toBeInTheDocument();
 		expect(
 			screen.queryByRole("button", { name: "Virar Apontamento" }),
 		).not.toBeInTheDocument();
