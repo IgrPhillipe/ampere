@@ -131,13 +131,25 @@ export const ProjectReviewWorkspace = ({
 		}
 	};
 
-	// A shortcut never throws away an edit in progress.
+	const [draftHasText, setDraftHasText] = useState(false);
+	// Nothing typed is thrown away: an edit, or a new finding with text, has to be saved or canceled first.
+	const holdsWork =
+		editor.mode === "edit" || (editor.mode === "create" && draftHasText);
+	const keepWork = () => {
+		toast.info(
+			"Salve ou cancele o apontamento em andamento antes de abrir outro.",
+		);
+	};
+
 	const startLinked = (values: Partial<FindingFormValues>) => {
-		if (editor.mode === "edit") {
-			toast.info("Salve ou cancele a edição antes de abrir outro apontamento.");
-			return;
-		}
+		if (holdsWork) return keepWork();
 		findingEditor.start(values);
+	};
+
+	const editFinding = (finding: Finding) => {
+		const isOpen = editor.mode === "edit" && editor.findingId === finding.id;
+		if (holdsWork && !isOpen) return keepWork();
+		findingEditor.edit(finding);
 	};
 
 	const removeFinding = (finding: Finding) =>
@@ -243,7 +255,8 @@ export const ProjectReviewWorkspace = ({
 					pendingId={pendingId}
 					onSubmit={saveFinding}
 					onCancelEdit={findingEditor.reset}
-					onEdit={findingEditor.edit}
+					onEdit={editFinding}
+					onDraftChange={setDraftHasText}
 					onDelete={removeFinding}
 					onResolve={resolveFinding}
 				/>

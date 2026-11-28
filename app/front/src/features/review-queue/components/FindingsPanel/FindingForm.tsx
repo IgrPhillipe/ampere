@@ -46,6 +46,8 @@ interface FindingFormProps {
 	autoFocus?: boolean;
 	onSubmit: (values: FindingFormValues) => void;
 	onCancel: () => void;
+	/** Tells whether the description holds text a replacement would throw away. */
+	onDraftChange?: (hasText: boolean) => void;
 }
 
 export const FindingForm = ({
@@ -58,6 +60,7 @@ export const FindingForm = ({
 	autoFocus = false,
 	onSubmit,
 	onCancel,
+	onDraftChange,
 }: FindingFormProps) => {
 	const form = useZodForm(findingFormSchema, {
 		...EMPTY_VALUES,
@@ -88,6 +91,12 @@ export const FindingForm = ({
 	useEffect(() => {
 		if (autoFocus) form.setFocus("description");
 	}, [autoFocus, form]);
+
+	const hasText = description.trim() !== "";
+	useEffect(() => {
+		onDraftChange?.(hasText);
+		return () => onDraftChange?.(false);
+	}, [hasText, onDraftChange]);
 
 	useEffect(() => {
 		if (previousStage.current === stage) return;

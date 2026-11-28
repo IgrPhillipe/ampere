@@ -700,6 +700,49 @@ describe("ProjectReviewWorkspace", () => {
 		expect(description()).toHaveValue("Texto em edição.");
 	});
 
+	it("keeps a typed new finding when a shortcut fires", () => {
+		signInAs("reviewer");
+		renderWorkspace();
+		openComposer();
+		fireEvent.change(description(), { target: { value: "Texto digitado." } });
+
+		fireEvent.click(screen.getByRole("button", { name: "Virar Apontamento" }));
+
+		expect(description()).toHaveValue("Texto digitado.");
+	});
+
+	it("lets a shortcut fill a composer opened with nothing typed", () => {
+		signInAs("reviewer");
+		renderWorkspace();
+		openComposer();
+
+		fireEvent.click(screen.getByRole("button", { name: "Virar Apontamento" }));
+
+		expect(description()).toHaveValue(
+			"Recarga acima de 20 kW exige estudo da rede.",
+		);
+	});
+
+	it("keeps an edit when another row asks to be edited", () => {
+		signInAs("reviewer");
+		state.findings = [
+			makeFinding({ id: "1", status: "DRAFT" }),
+			makeFinding({
+				id: "2",
+				status: "DRAFT",
+				description: "Indique o norte na planta.",
+			}),
+		];
+		renderWorkspace();
+		const [first] = screen.getAllByRole("button", { name: "Editar" });
+		fireEvent.click(first);
+		fireEvent.change(description(), { target: { value: "Texto em edição." } });
+
+		fireEvent.click(screen.getByRole("button", { name: "Editar" }));
+
+		expect(description()).toHaveValue("Texto em edição.");
+	});
+
 	it("keeps an edited finding unchanged when the project section changes", () => {
 		signInAs("reviewer");
 		const { rerender } = renderWorkspace();
