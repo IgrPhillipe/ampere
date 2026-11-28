@@ -1,64 +1,158 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import { makeProjectDetail } from "@/test/fixtures/project-detail";
 
 import { ProjectDetailHeader } from "./ProjectDetailHeader";
 
-const cell = (label: string) => screen.getByText(label).nextElementSibling;
-const technicalResponsibleCell = () => cell("Responsável técnico");
+const strip = () =>
+	screen.getAllByRole("definition")[0].closest("dl") as HTMLElement;
+const cell = (label: string) =>
+	within(strip()).getByText(label).nextElementSibling;
+const caption = (label: string) => cell(label)?.nextElementSibling;
+const stripLabels = () =>
+	within(strip())
+		.getAllByRole("term")
+		.map((term) => term.textContent);
+
+const openDetails = () => {
+	fireEvent.click(screen.getByRole("button", { name: "Ver Detalhes" }));
+
+	return (label: string) => screen.getByText(label).nextElementSibling;
+};
+
+const standards = [
+	{ name: "DIS-NOR-053", revision: "REV 06" },
+	{ name: "DIS-NOR-030", revision: "REV 07" },
+];
 
 describe("ProjectDetailHeader", () => {
-	it("mostra o nome e o CREA do responsável técnico", () => {
+	it("shows the analyst the protocol, deadline, standards and findings", () => {
 		render(
 			<ProjectDetailHeader
+				reviewing
+				showReviewer={false}
+				metrics={[
+					{
+						label: "Apontamentos",
+						value: "01 bloqueante",
+						caption: "02 pendentes",
+					},
+				]}
 				project={makeProjectDetail({
-					technicalResponsible: { name: "Ana Lima", crea: "1684D/PE" },
+					protocol: "2026-2005",
+					submittedAt: "2026-10-22T12:00:00Z",
+					reviewDeadline: "2026-11-21",
+					deadlineStatus: "OVERDUE",
+					daysRemaining: -7,
+					standards,
 				})}
 			/>,
 		);
 
-		expect(technicalResponsibleCell()).toHaveTextContent(
-			"Ana Lima, CREA 1684D/PE",
+		expect(stripLabels()).toEqual([
+			"Protocolo",
+			"Prazo de retorno",
+			"Normas aplicadas",
+			"Apontamentos",
+		]);
+		expect(cell("Protocolo")).toHaveTextContent("2026-2005 v01");
+		expect(caption("Protocolo")).toHaveTextContent("Recebido em 22/10/2026");
+		expect(cell("Prazo de retorno")).toHaveTextContent("Atrasado 7 dias");
+		expect(caption("Prazo de retorno")).toHaveTextContent("Até 21/11/2026");
+		expect(cell("Normas aplicadas")).toHaveTextContent("DIS-NOR-053 REV 06");
+		expect(caption("Normas aplicadas")).toHaveTextContent(
+			"e DIS-NOR-030 REV 07",
 		);
+		expect(cell("Apontamentos")).toHaveTextContent("01 bloqueante");
+		expect(caption("Apontamentos")).toHaveTextContent("02 pendentes");
 	});
 
-	it("não troca o responsável técnico pelo dono sem CREA", () => {
+	it("marks an overdue deadline in medium ink", () => {
 		render(
 			<ProjectDetailHeader
+				reviewing
 				project={makeProjectDetail({
-					technicalResponsible: null,
-					ownerName: "Carlos Projetista",
+					deadlineStatus: "DUE_TODAY",
+					daysRemaining: 0,
 				})}
 			/>,
 		);
 
-		expect(technicalResponsibleCell()).toHaveTextContent("Não informado");
+		expect(cell("Prazo de retorno")).toHaveTextContent("Vence hoje");
+		expect(cell("Prazo de retorno")).toHaveClass("font-medium");
 	});
 
-	it("lê as unidades e a demanda do resumo do projeto", () => {
+	it("names the analyst to whoever is not responsible for the review", () => {
 		render(
 			<ProjectDetailHeader
-				project={makeProjectDetail({ consumerUnitsCount: 8, demandKva: 61.2 })}
+				reviewing
+				project={makeProjectDetail({ reviewerName: "Alice Analista" })}
 			/>,
 		);
 
-		expect(cell("Unidades")).toHaveTextContent("08 unidades");
-		expect(cell("Demanda")).toHaveTextContent(/^61,2 kVA$/);
+		expect(cell("Analista")).toHaveTextContent("Alice Analista");
 	});
 
-	it("indica o projeto ainda sem cálculo", () => {
+	it("shows a draft only its protocol and standards", () => {
 		render(
 			<ProjectDetailHeader
-				project={makeProjectDetail({ consumerUnitsCount: 1, demandKva: null })}
+				project={makeProjectDetail({
+					status: "DRAFT",
+					reviewCycle: 0,
+					lastActivityAt: "2026-10-20T15:00:00Z",
+				})}
 			/>,
 		);
 
-		expect(cell("Unidades")).toHaveTextContent("01 unidade");
-		expect(cell("Demanda")).toHaveTextContent("Sem cálculo");
+		expect(stripLabels()).toEqual(["Protocolo", "Normas aplicadas"]);
+		expect(cell("Protocolo")).toHaveTextContent(/^2026-1004$/);
+		expect(caption("Protocolo")).toHaveTextContent(
+			"Última movimentação 20/10/2026",
+		);
 	});
 
-	it("mostra a data da aprovação de um projeto expirado", () => {
+	it("shows the designer the deadline and the analyst of a sent project", () => {
+		render(
+			<ProjectDetailHeader
+				project={makeProjectDetail({ reviewerName: null })}
+			/>,
+		);
+
+		expect(stripLabels()).toEqual([
+			"Protocolo",
+			"Prazo de retorno",
+			"Normas aplicadas",
+			"Analista",
+		]);
+		expect(caption("Protocolo")).toHaveTextContent("Enviado em 02/10/2026");
+		expect(cell("Prazo de retorno")).toHaveTextContent("30 dias restantes");
+		expect(cell("Analista")).toHaveTextContent("Aguardando atribuição");
+	});
+
+	it("shows the next version and the open findings of a rejected project", () => {
+		render(
+			<ProjectDetailHeader
+				correcting
+				project={makeProjectDetail({
+					status: "REJECTED",
+					reviewedAt: "2026-10-30T12:00:00Z",
+					openFindingsCount: 3,
+				})}
+			/>,
+		);
+
+		expect(stripLabels()).toEqual([
+			"Protocolo",
+			"Apontamentos em aberto",
+			"Normas aplicadas",
+		]);
+		expect(cell("Protocolo")).toHaveTextContent("2026-1004 v02");
+		expect(caption("Protocolo")).toHaveTextContent("Devolvido em 30/10/2026");
+		expect(cell("Apontamentos em aberto")).toHaveTextContent("03");
+	});
+
+	it("shows the approval, validity and approved demand of an expired project", () => {
 		render(
 			<ProjectDetailHeader
 				project={makeProjectDetail({
@@ -72,149 +166,66 @@ describe("ProjectDetailHeader", () => {
 			/>,
 		);
 
-		expect(cell("Aprovado em")).toHaveTextContent("09/11/2023");
+		expect(caption("Protocolo")).toHaveTextContent("Aprovado em 09/11/2023");
 		expect(cell("Validade encerrada")).toHaveTextContent("10/11/2026");
+		expect(cell("Demanda aprovada")).toHaveTextContent("61,2 kVA");
+		expect(screen.queryByText("Prazo de retorno")).not.toBeInTheDocument();
 	});
 
-	it("mostra a data da última movimentação", () => {
+	it("keeps the rest of the project in the details", () => {
 		render(
 			<ProjectDetailHeader
 				project={makeProjectDetail({
-					lastActivityAt: "2026-10-20T15:00:00Z",
+					technicalResponsible: { name: "Ana Lima", crea: "1684D/PE" },
+					consumerUnitsCount: 1,
+					demandKva: null,
+					standardsFixedAt: "2026-10-02T12:00:00Z",
 				})}
 			/>,
 		);
 
-		expect(cell("Última movimentação")).toHaveTextContent("20/10/2026");
-	});
+		const detail = openDetails();
 
-	it("mostra o prazo de retorno e o analista responsável", () => {
-		render(
-			<ProjectDetailHeader
-				project={makeProjectDetail({
-					reviewDeadline: "2026-11-01",
-					reviewerName: "Alice Analista",
-				})}
-			/>,
+		expect(detail("Responsável técnico")).toHaveTextContent(
+			"Ana Lima, CREA 1684D/PE",
 		);
-
-		expect(cell("Retorno até")).toHaveTextContent("01/11/2026");
-		expect(cell("Retorno até")).toHaveTextContent("30 dias restantes");
-		expect(cell("Analista")).toHaveTextContent("Alice Analista");
-		expect(cell("Dias corridos")).toHaveTextContent("12 dias");
-		expect(cell("Dias suspensos")).toHaveTextContent("0 dias");
+		expect(detail("Unidades")).toHaveTextContent("01 unidade");
+		expect(detail("Demanda")).toHaveTextContent("Sem cálculo");
+		expect(detail("Enviado em")).toHaveTextContent("02/10/2026");
+		expect(detail("Dias corridos")).toHaveTextContent("12 dias");
+		expect(screen.queryByText("Dias suspensos")).not.toBeInTheDocument();
+		expect(
+			screen.getByText(/Revisões fixadas no primeiro envio, em 02\/10\/2026/),
+		).toBeInTheDocument();
 	});
 
-	it("shows the frozen remaining time when a rejected project is suspended", () => {
+	it("shows the frozen deadline and the suspended days of a rejected project", () => {
 		render(
 			<ProjectDetailHeader
 				project={makeProjectDetail({
 					status: "REJECTED",
-					reviewDeadline: null,
-					deadlineStatus: null,
 					reviewSuspended: true,
-					daysRemaining: 18,
-					elapsedDays: 12,
+					daysRemaining: 1,
 					suspendedDays: 4,
 				})}
 			/>,
 		);
 
-		expect(cell("Prazo suspenso")).toHaveTextContent("18 dias restantes");
-		expect(cell("Dias corridos")).toHaveTextContent("12 dias");
-		expect(cell("Dias suspensos")).toHaveTextContent("4 dias");
+		const detail = openDetails();
+
+		expect(detail("Prazo suspenso")).toHaveTextContent("1 dia restante");
+		expect(detail("Dias suspensos")).toHaveTextContent("4 dias");
 	});
 
-	it("reads a frozen deadline of one day in the singular", () => {
+	it("does not claim fixed revisions for a draft", () => {
 		render(
 			<ProjectDetailHeader
-				project={makeProjectDetail({
-					status: "REJECTED",
-					reviewDeadline: null,
-					deadlineStatus: null,
-					reviewSuspended: true,
-					daysRemaining: 1,
-				})}
+				project={makeProjectDetail({ status: "DRAFT", standardsFixedAt: null })}
 			/>,
 		);
 
-		expect(cell("Prazo suspenso")).toHaveTextContent("1 dia restante");
-	});
+		openDetails();
 
-	it("shows the validity date for an approved project", () => {
-		render(
-			<ProjectDetailHeader
-				project={makeProjectDetail({
-					status: "APPROVED",
-					reviewDeadline: null,
-					deadlineStatus: null,
-					daysRemaining: null,
-					approvalValidUntil: "2029-11-10",
-				})}
-			/>,
-		);
-
-		expect(cell("Válido até")).toHaveTextContent("10/11/2029");
-		expect(screen.queryByText("Dias corridos")).not.toBeInTheDocument();
-		expect(screen.queryByText("Dias suspensos")).not.toBeInTheDocument();
-	});
-
-	it("avisa quando o prazo de retorno venceu", () => {
-		render(
-			<ProjectDetailHeader
-				project={makeProjectDetail({
-					reviewDeadline: "2026-11-03",
-					deadlineStatus: "OVERDUE",
-					daysRemaining: -10,
-				})}
-			/>,
-		);
-
-		expect(cell("Retorno até")).toHaveTextContent("03/11/2026Atrasado 10 dias");
-		expect(cell("Retorno até")).toHaveAttribute(
-			"title",
-			"03/11/2026, Atrasado 10 dias",
-		);
-	});
-
-	it("avisa quando o prazo de retorno vence hoje", () => {
-		render(
-			<ProjectDetailHeader
-				project={makeProjectDetail({
-					reviewDeadline: "2026-11-13",
-					deadlineStatus: "DUE_TODAY",
-					daysRemaining: 0,
-				})}
-			/>,
-		);
-
-		expect(cell("Retorno até")).toHaveTextContent("Vence hoje");
-	});
-
-	it("não mostra prazo nem analista fora da análise", () => {
-		render(
-			<ProjectDetailHeader
-				project={makeProjectDetail({
-					status: "APPROVED",
-					reviewedAt: "2026-11-10T12:00:00Z",
-					reviewDeadline: null,
-					deadlineStatus: null,
-					daysRemaining: null,
-				})}
-			/>,
-		);
-
-		expect(screen.queryByText("Retorno até")).not.toBeInTheDocument();
-		expect(screen.queryByText("Analista")).not.toBeInTheDocument();
-	});
-
-	it("informa quando o projeto ainda aguarda atribuição", () => {
-		render(
-			<ProjectDetailHeader
-				project={makeProjectDetail({ reviewerName: null })}
-			/>,
-		);
-
-		expect(cell("Analista")).toHaveTextContent("Aguardando atribuição");
+		expect(screen.queryByText(/Revisões fixadas/)).not.toBeInTheDocument();
 	});
 });

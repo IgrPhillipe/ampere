@@ -167,12 +167,13 @@ export const ProjectReviewWorkspace = ({
 			breadcrumbRoot={{ label: "Projetos", to: "/projetos" }}
 			metrics={[
 				{
-					label: "Pendências",
-					value: findings ? padCount(availability.pendingCount) : undefined,
-				},
-				{
-					label: "Bloqueantes",
-					value: findings ? padCount(availability.blockingCount) : undefined,
+					label: "Apontamentos",
+					value: findings
+						? `${padCount(availability.blockingCount)} ${availability.blockingCount === 1 ? "bloqueante" : "bloqueantes"}`
+						: "...",
+					caption: findings
+						? `${padCount(availability.pendingCount)} ${availability.pendingCount === 1 ? "pendente" : "pendentes"}`
+						: undefined,
 				},
 			]}
 			attention={{

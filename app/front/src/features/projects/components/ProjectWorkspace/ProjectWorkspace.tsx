@@ -3,12 +3,7 @@ import { EmptyState } from "@components/EmptyState";
 import { PageLayout } from "@components/layout";
 import { Button } from "@components/ui/button";
 import { Skeleton } from "@components/ui/skeleton";
-import {
-	formatDate,
-	padCount,
-	type UserRole,
-	useAuthStore,
-} from "@features/shared";
+import { formatDate, type UserRole, useAuthStore } from "@features/shared";
 import { getHttpStatus } from "@lib/api-error";
 import { cn } from "@lib/utils";
 import { useDeleteProject } from "@services/projects";
@@ -99,6 +94,7 @@ export const ProjectWorkspace = ({
 }: ProjectWorkspaceProps) => {
 	const navigate = useNavigate();
 	const role = useAuthStore((state) => state.user?.role);
+	const userId = useAuthStore((state) => state.user?.id);
 	const workspace = useProjectWorkspace(projectId);
 	const { project, projectQuery, permissions, checklist } = workspace;
 	const current = useCurrentSection();
@@ -129,16 +125,6 @@ export const ProjectWorkspace = ({
 					]),
 				)
 			: workspace.sections;
-
-	const designerMetrics: HeaderMetric[] =
-		project && project.reviewCycle > 0
-			? [
-					{
-						label: "Apontamentos em aberto",
-						value: padCount(project.openFindingsCount),
-					},
-				]
-			: [];
 
 	const notSent =
 		project?.status === "DRAFT" || project?.status === "AWAITING_SUBMISSION";
@@ -323,7 +309,8 @@ export const ProjectWorkspace = ({
 						reanalysis={reanalysis}
 						reviewing={reviewing}
 						correcting={detailActions.resubmit}
-						metrics={reviewing ? metrics : (metrics ?? designerMetrics)}
+						metrics={metrics}
+						showReviewer={!userId || project?.reviewerId !== userId}
 						actions={
 							assignAction ? (
 								<>
