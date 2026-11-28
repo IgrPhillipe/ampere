@@ -293,7 +293,9 @@ describe("ProjectReviewWorkspace", () => {
 	it("turns the other sections chevron whenever that list is open", () => {
 		signInAs("reviewer");
 		const { rerender } = renderWorkspace();
-		fireEvent.click(screen.getByRole("button", { name: "Editar" }));
+		fireEvent.click(
+			screen.getByRole("button", { name: "Editar apontamento 01" }),
+		);
 		state.activeRoute = "/projetos/$id/dados";
 		rerender(workspace());
 
@@ -628,7 +630,9 @@ describe("ProjectReviewWorkspace", () => {
 		signInAs("reviewer");
 		renderWorkspace();
 
-		fireEvent.click(screen.getByRole("button", { name: "Editar" }));
+		fireEvent.click(
+			screen.getByRole("button", { name: "Editar apontamento 01" }),
+		);
 
 		expect(
 			screen.getByRole("heading", { name: "Editar Apontamento" }),
@@ -640,34 +644,44 @@ describe("ProjectReviewWorkspace", () => {
 		fireEvent.click(screen.getByRole("button", { name: "Cancelar" }));
 
 		await waitFor(() =>
-			expect(screen.getByRole("button", { name: "Editar" })).toHaveFocus(),
+			expect(
+				screen.getByRole("button", { name: "Editar apontamento 01" }),
+			).toHaveFocus(),
 		);
 	});
 
 	it("gives the focus back to the row after saving an edit", async () => {
 		signInAs("reviewer");
 		renderWorkspace();
-		fireEvent.click(screen.getByRole("button", { name: "Editar" }));
+		fireEvent.click(
+			screen.getByRole("button", { name: "Editar apontamento 01" }),
+		);
 		fireEvent.click(screen.getByRole("radio", { name: "Ajuste" }));
 
 		fireEvent.click(screen.getByRole("button", { name: "Salvar Apontamento" }));
 
 		await waitFor(() =>
-			expect(screen.getByRole("button", { name: "Editar" })).toHaveFocus(),
+			expect(
+				screen.getByRole("button", { name: "Editar apontamento 01" }),
+			).toHaveFocus(),
 		);
 	});
 
 	it("keeps an edited row of another section reachable after saving", async () => {
 		signInAs("reviewer");
 		const { rerender } = renderWorkspace();
-		fireEvent.click(screen.getByRole("button", { name: "Editar" }));
+		fireEvent.click(
+			screen.getByRole("button", { name: "Editar apontamento 01" }),
+		);
 		state.activeRoute = "/projetos/$id/dados";
 		rerender(workspace());
 
 		fireEvent.click(screen.getByRole("button", { name: "Salvar Apontamento" }));
 
 		await waitFor(() =>
-			expect(screen.getByRole("button", { name: "Editar" })).toHaveFocus(),
+			expect(
+				screen.getByRole("button", { name: "Editar apontamento 01" }),
+			).toHaveFocus(),
 		);
 		expect(
 			screen.getByRole("button", { name: /Outras Seções 01/ }),
@@ -677,7 +691,9 @@ describe("ProjectReviewWorkspace", () => {
 	it("starts the open tab's finding after canceling an edit", async () => {
 		signInAs("reviewer");
 		const { rerender } = renderWorkspace();
-		fireEvent.click(screen.getByRole("button", { name: "Editar" }));
+		fireEvent.click(
+			screen.getByRole("button", { name: "Editar apontamento 01" }),
+		);
 		state.activeRoute = "/projetos/$id/unidades";
 		rerender(workspace());
 
@@ -733,7 +749,9 @@ describe("ProjectReviewWorkspace", () => {
 	it("keeps an edit when a shortcut fires", () => {
 		signInAs("reviewer");
 		renderWorkspace();
-		fireEvent.click(screen.getByRole("button", { name: "Editar" }));
+		fireEvent.click(
+			screen.getByRole("button", { name: "Editar apontamento 01" }),
+		);
 		fireEvent.change(description(), { target: { value: "Texto em edição." } });
 
 		fireEvent.click(screen.getByRole("button", { name: "Virar Apontamento" }));
@@ -803,11 +821,14 @@ describe("ProjectReviewWorkspace", () => {
 			}),
 		];
 		renderWorkspace();
-		const [first] = screen.getAllByRole("button", { name: "Editar" });
-		fireEvent.click(first);
+		fireEvent.click(
+			screen.getByRole("button", { name: "Editar apontamento 01" }),
+		);
 		fireEvent.change(description(), { target: { value: "Texto em edição." } });
 
-		fireEvent.click(screen.getByRole("button", { name: "Editar" }));
+		fireEvent.click(
+			screen.getByRole("button", { name: "Editar apontamento 02" }),
+		);
 
 		expect(description()).toHaveValue("Texto em edição.");
 	});
@@ -815,7 +836,9 @@ describe("ProjectReviewWorkspace", () => {
 	it("keeps an edit's typed text when its row moves to the other sections", () => {
 		signInAs("reviewer");
 		const { rerender } = renderWorkspace();
-		fireEvent.click(screen.getByRole("button", { name: "Editar" }));
+		fireEvent.click(
+			screen.getByRole("button", { name: "Editar apontamento 01" }),
+		);
 		fireEvent.change(description(), { target: { value: "Texto em edição." } });
 
 		state.activeRoute = "/projetos/$id/dados";
@@ -828,7 +851,9 @@ describe("ProjectReviewWorkspace", () => {
 		signInAs("reviewer");
 		const { rerender } = renderWorkspace();
 
-		fireEvent.click(screen.getByRole("button", { name: "Editar" }));
+		fireEvent.click(
+			screen.getByRole("button", { name: "Editar apontamento 01" }),
+		);
 		state.activeRoute = "/projetos/$id/unidades";
 		rerender(workspace());
 
@@ -873,7 +898,9 @@ describe("ProjectReviewWorkspace", () => {
 		expect(
 			screen.getByRole("button", { name: "Novo Apontamento" }),
 		).toBeVisible();
-		expect(screen.getByRole("button", { name: "Excluir" })).toBeVisible();
+		expect(
+			screen.getByRole("button", { name: "Excluir apontamento 01" }),
+		).toBeVisible();
 		// The draft finding leaves rejection as the only decision.
 		expect(
 			screen.getByRole("button", { name: "Reprovar com Apontamentos" }),

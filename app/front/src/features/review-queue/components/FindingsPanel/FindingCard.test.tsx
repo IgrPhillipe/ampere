@@ -44,6 +44,7 @@ const renderActions = (overrides: Partial<Finding>) =>
 	render(
 		<FindingActions
 			finding={{ ...finding, ...overrides }}
+			index={3}
 			onEdit={vi.fn()}
 			onDelete={vi.fn()}
 			onResolve={vi.fn()}
@@ -77,16 +78,22 @@ describe("FindingActions", () => {
 	it("edits or deletes a draft", () => {
 		renderActions({ status: "DRAFT" });
 
-		expect(screen.getByRole("button", { name: "Editar" })).toBeInTheDocument();
-		expect(screen.getByRole("button", { name: "Excluir" })).toBeInTheDocument();
+		expect(
+			screen.getByRole("button", { name: "Editar apontamento 03" }),
+		).toHaveTextContent("Editar");
+		expect(
+			screen.getByRole("button", { name: "Excluir apontamento 03" }),
+		).toHaveTextContent("Excluir");
 	});
 
 	it("accepts a finding the designer never answered", () => {
 		renderActions({});
 
-		expect(screen.getByRole("button", { name: "Aceitar" })).toBeInTheDocument();
 		expect(
-			screen.queryByRole("button", { name: "Reabrir" }),
+			screen.getByRole("button", { name: "Aceitar apontamento 03" }),
+		).toHaveTextContent("Aceitar");
+		expect(
+			screen.queryByRole("button", { name: /^Reabrir/ }),
 		).not.toBeInTheDocument();
 	});
 
@@ -98,8 +105,12 @@ describe("FindingActions", () => {
 		});
 
 		expect(
-			screen.getByRole("button", { name: "Aceitar Correção" }),
-		).toBeInTheDocument();
-		expect(screen.getByRole("button", { name: "Reabrir" })).toBeInTheDocument();
+			screen.getByRole("button", {
+				name: "Aceitar Correção do apontamento 03",
+			}),
+		).toHaveTextContent("Aceitar Correção");
+		expect(
+			screen.getByRole("button", { name: "Reabrir apontamento 03" }),
+		).toHaveTextContent("Reabrir");
 	});
 });

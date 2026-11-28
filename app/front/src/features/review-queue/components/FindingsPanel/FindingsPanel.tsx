@@ -152,6 +152,7 @@ export const FindingsPanel = ({
 							editable ? (
 								<FindingActions
 									finding={finding}
+									index={position + 1}
 									pendingId={pendingId}
 									{...actions}
 								/>
