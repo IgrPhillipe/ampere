@@ -1,10 +1,11 @@
-import { http } from "@lib/http";
+import { filenameOf, http } from "@lib/http";
 
 import { ProjectVersionEndpoints as e } from "./endpoints";
 import {
 	memorialVerificationResponseSchema,
 	projectVersionListResponseSchema,
 } from "./schemas";
+import type { VersionMemorial } from "./types";
 
 export const getProjectVersionList = async (projectId: string) => {
 	const response = await http.get(e.list(projectId)).json<unknown>();
@@ -17,14 +18,17 @@ export const getVersionMemorial = async (
 	projectId: string,
 	version: number,
 	approval: boolean,
-) => {
+): Promise<VersionMemorial> => {
 	const response = await http.get(
 		approval
 			? e.approvalMemorial(projectId, version)
 			: e.memorial(projectId, version),
 	);
 
-	return new Blob([await response.blob()], { type: "application/pdf" });
+	return {
+		filename: filenameOf(response, "memorial.pdf"),
+		blob: new Blob([await response.blob()], { type: "application/pdf" }),
+	};
 };
 
 export const verifyMemorialByCode = async (code: string) => {

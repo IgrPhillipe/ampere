@@ -251,7 +251,7 @@ export const VerificationResult = ({
 							<PdfFrame
 								label="Original registrado"
 								title="Memorial original registrado no AMPERE"
-								blob={original.data}
+								blob={original.data?.blob}
 								isLoading={original.isLoading}
 								onRetry={
 									original.isError ? () => void original.refetch() : undefined

@@ -74,6 +74,11 @@ const PROJECT = {
 	status: "UNDER_REVIEW" as const,
 };
 
+const MEMORIAL = {
+	filename: "memorial-2026-0481-v1.pdf",
+	blob: new Blob(["%PDF"], { type: "application/pdf" }),
+};
+
 const NOT_VERIFIED: MemorialVerification = {
 	verified: false,
 	documentType: null,
@@ -284,7 +289,7 @@ describe("VerifyAuthenticityPage", () => {
 
 	it("shows the project and the original memorial to whoever can open it", async () => {
 		answerWith({ ...VERIFIED, project: PROJECT });
-		original.mockResolvedValue(new Blob(["%PDF"], { type: "application/pdf" }));
+		original.mockResolvedValue(MEMORIAL);
 		render(<VerifyAuthenticityPage initialCode="7F3A-91C2-04BD-2E77" />);
 
 		expect(await screen.findByText("Edifício Mirante")).toBeInTheDocument();
@@ -305,7 +310,7 @@ describe("VerifyAuthenticityPage", () => {
 		answerWith({ ...VERIFIED, project: PROJECT });
 		original
 			.mockRejectedValueOnce(new Error("offline"))
-			.mockResolvedValue(new Blob(["%PDF"], { type: "application/pdf" }));
+			.mockResolvedValue(MEMORIAL);
 		render(<VerifyAuthenticityPage initialCode="7F3A-91C2-04BD-2E77" />);
 
 		fireEvent.click(
@@ -320,7 +325,7 @@ describe("VerifyAuthenticityPage", () => {
 
 	it("puts the uploaded memorial beside the original", async () => {
 		answerWith({ ...VERIFIED, signature: "VALID", project: PROJECT });
-		original.mockResolvedValue(new Blob(["%PDF"], { type: "application/pdf" }));
+		original.mockResolvedValue(MEMORIAL);
 		render(<VerifyAuthenticityPage />);
 
 		fireEvent.change(screen.getByLabelText("Arquivo do documento"), {
