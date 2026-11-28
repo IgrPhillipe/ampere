@@ -6,12 +6,8 @@ import java.nio.charset.StandardCharsets;
 import java.util.Set;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.core.env.Environment;
-import org.springframework.stereotype.Component;
 
-/** The public page that checks a document, printed in its QR code and verification sheet. */
-@Component
+/** The internal page that checks a document, printed in its QR code and verification sheet. */
 public class VerificationLinks {
 
   private static final Logger log = LoggerFactory.getLogger(VerificationLinks.class);
@@ -23,13 +19,13 @@ public class VerificationLinks {
 
   private final String frontUrl;
 
-  public VerificationLinks(
-      @Value("${ampere.front-url:}") String frontUrl, Environment environment) {
-    this.frontUrl = resolve(frontUrl, environment.matchesProfiles("prod"));
+  /** The origin as {@link #resolve} returns it. */
+  public VerificationLinks(String frontUrl) {
+    this.frontUrl = frontUrl;
   }
 
   /** A signed memorial keeps its link forever, so prod refuses a missing or local one. */
-  static String resolve(String configured, boolean isProduction) {
+  public static String resolve(String configured, boolean isProduction) {
     if (configured == null || configured.isBlank()) {
       if (isProduction) {
         throw new IllegalStateException(
