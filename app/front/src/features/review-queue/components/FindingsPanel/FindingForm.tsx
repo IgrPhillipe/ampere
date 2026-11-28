@@ -75,6 +75,15 @@ export const FindingForm = ({
 	// Opened without a section, the form starts on the selects.
 	const [changingLink, setChangingLink] = useState(!stage);
 	const showsLink = Boolean(stage) && !changingLink;
+	const focusesStage = useRef(false);
+
+	// "Alterar" unmounts with the chip; the focus moves on to the section it opened.
+	useEffect(() => {
+		if (!changingLink || !focusesStage.current) return;
+
+		focusesStage.current = false;
+		form.setFocus("stage");
+	}, [changingLink, form]);
 
 	useEffect(() => {
 		if (autoFocus) form.setFocus("description");
@@ -176,7 +185,10 @@ export const FindingForm = ({
 							<button
 								type="button"
 								aria-label="Remover vínculo"
-								onClick={() => form.setValue("reference", "")}
+								onClick={() => {
+									form.setValue("reference", "");
+									form.setFocus("description");
+								}}
 								className="shrink-0 text-muted-foreground hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
 							>
 								<X aria-hidden="true" className="size-3.5" />
@@ -188,7 +200,10 @@ export const FindingForm = ({
 						variant="link"
 						size="sm"
 						className="h-auto px-0"
-						onClick={() => setChangingLink(true)}
+						onClick={() => {
+							focusesStage.current = true;
+							setChangingLink(true);
+						}}
 					>
 						Alterar
 					</Button>

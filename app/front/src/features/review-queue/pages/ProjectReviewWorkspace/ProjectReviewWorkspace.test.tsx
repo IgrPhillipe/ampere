@@ -601,6 +601,18 @@ describe("ProjectReviewWorkspace", () => {
 		);
 
 		expect(link()).toHaveTextContent("Vinculado a: Unidades Consumidoras");
+		expect(description()).toHaveFocus();
+	});
+
+	it("moves the focus to the section when the link changes", async () => {
+		signInAs("reviewer");
+		state.activeRoute = "/projetos/$id/unidades";
+		renderWorkspace();
+		openComposer();
+
+		fireEvent.click(screen.getByRole("button", { name: "Alterar" }));
+
+		await waitFor(() => expect(section()).toHaveFocus());
 	});
 
 	it("keeps an edited finding unchanged when the project section changes", () => {
