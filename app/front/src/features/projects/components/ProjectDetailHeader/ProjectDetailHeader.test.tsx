@@ -270,6 +270,31 @@ describe("ProjectDetailHeader", () => {
 		expect(detail("Analista")).toHaveTextContent("Alice Analista");
 	});
 
+	it("leaves out of the details what a draft and an approval already show", () => {
+		const { unmount } = render(
+			<ProjectDetailHeader
+				project={makeProjectDetail({ status: "DRAFT", reviewCycle: 0 })}
+			/>,
+		);
+		openDetails();
+
+		expect(screen.getAllByText(/Última movimentação/)).toHaveLength(1);
+		unmount();
+
+		render(
+			<ProjectDetailHeader
+				project={makeProjectDetail({
+					status: "APPROVED",
+					reviewedAt: "2026-11-10T12:00:00Z",
+				})}
+			/>,
+		);
+		openDetails();
+
+		expect(screen.getByText("Demanda aprovada")).toBeInTheDocument();
+		expect(screen.queryByText("Demanda")).not.toBeInTheDocument();
+	});
+
 	it("does not claim fixed revisions for a draft", () => {
 		render(
 			<ProjectDetailHeader

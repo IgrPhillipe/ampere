@@ -36,7 +36,11 @@ interface StripCell extends HeaderMetric {
 	attention?: boolean;
 	/** A name that gives way when the line runs short, cut with an ellipsis. */
 	shrinks?: boolean;
+	/** Facts this cell already shows, so the details leave them out. */
+	covers?: StripFact[];
 }
+
+type StripFact = "sent" | "reviewer" | "demand" | "lastActivity";
 
 /** The divider and gap of the tabs, on every cell but the first of each visual row. */
 const cellClassName =
@@ -130,10 +134,11 @@ const cellsOf = (
 	{ reviewing, correcting, showReviewer, metrics }: CellOptions,
 ): StripCell[] => {
 	const version = correcting ? projectVersion(project) : project.reviewCycle;
-	const protocol = (caption?: string): StripCell => ({
+	const protocol = (caption?: string, covers?: StripFact[]): StripCell => ({
 		label: "Protocolo",
 		value: `${project.protocol}${version > 0 ? ` v${padCount(version)}` : ""}`,
 		caption,
+		covers,
 	});
 	const norms = formatStandards(project.standards, project.standardsFixedAt);
 	const standards: StripCell = {
@@ -145,19 +150,20 @@ const cellsOf = (
 		label: "Analista",
 		value: project.reviewerName ?? "Aguardando atribuição",
 		shrinks: true,
+		covers: ["reviewer"],
 	};
 
 	if (project.status === "UNDER_REVIEW") {
 		return reviewing
 			? [
-					protocol(dated("Recebido em", project.submittedAt)),
+					protocol(dated("Recebido em", project.submittedAt), ["sent"]),
 					deadlineCell(project),
 					standards,
 					...metrics,
 					...(showReviewer ? [reviewer] : []),
 				]
 			: [
-					protocol(dated("Enviado em", project.submittedAt)),
+					protocol(dated("Enviado em", project.submittedAt), ["sent"]),
 					deadlineCell(project),
 					standards,
 					reviewer,
@@ -193,13 +199,16 @@ const cellsOf = (
 					project.demandKva === null
 						? "Sem cálculo"
 						: formatKva(project.demandKva, 1),
+				covers: ["demand"],
 			},
 			...metrics,
 		];
 	}
 
 	return [
-		protocol(dated("Última movimentação", project.lastActivityAt)),
+		protocol(dated("Última movimentação", project.lastActivityAt), [
+			"lastActivity",
+		]),
 		standards,
 		...metrics,
 	];
@@ -211,15 +220,10 @@ const detailsOf = (
 	reviewing: boolean,
 	strip: StripCell[],
 ) => {
-	const inStrip = (text: string) =>
-		strip.some(
-			({ label, caption }) =>
-				label === text ||
-				(typeof caption === "string" && caption.startsWith(text)),
-		);
+	const covered = new Set(strip.flatMap(({ covers = [] }) => covers));
 	const reviewClock =
 		project.status === "UNDER_REVIEW" || project.status === "REJECTED";
-	const rows: { label: string; value: string }[] = [
+	const rows: { label: string; value: string; fact?: StripFact }[] = [
 		{
 			label: "Responsável técnico",
 			value: project.technicalResponsible
@@ -236,14 +240,15 @@ const detailsOf = (
 				project.demandKva === null
 					? "Sem cálculo"
 					: formatKva(project.demandKva, 1),
+			fact: "demand",
 		},
 	];
 
-	const sentLabel = reviewing ? "Recebido em" : "Enviado em";
-	if (project.submittedAt && !inStrip(sentLabel)) {
+	if (project.submittedAt) {
 		rows.push({
-			label: sentLabel,
+			label: reviewing ? "Recebido em" : "Enviado em",
 			value: formatDate(project.submittedAt),
+			fact: "sent",
 		});
 	}
 	if (reviewClock && project.elapsedDays != null) {
@@ -272,15 +277,20 @@ const detailsOf = (
 			),
 		});
 	}
-	if (project.reviewerName && !inStrip("Analista")) {
-		rows.push({ label: "Analista", value: project.reviewerName });
+	if (project.reviewerName) {
+		rows.push({
+			label: "Analista",
+			value: project.reviewerName,
+			fact: "reviewer",
+		});
 	}
 	rows.push({
 		label: "Última movimentação",
 		value: formatDate(project.lastActivityAt),
+		fact: "lastActivity",
 	});
 
-	return rows;
+	return rows.filter(({ fact }) => !fact || !covered.has(fact));
 };
 
 const ProjectDetails = ({
