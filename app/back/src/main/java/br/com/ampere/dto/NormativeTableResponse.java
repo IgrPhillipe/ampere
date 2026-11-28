@@ -3,7 +3,7 @@ package br.com.ampere.dto;
 import br.com.ampere.domain.NormativeTable;
 import br.com.ampere.domain.NormativeTableCode;
 import br.com.ampere.domain.NormativeTableStatus;
-import br.com.ampere.service.NormativeTableListing;
+import br.com.ampere.service.NormativeTableEntry;
 import br.com.ampere.service.PersonNames;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -39,12 +39,12 @@ public record NormativeTableResponse(
     return of(table, names, null, null, null);
   }
 
-  public static NormativeTableResponse listing(NormativeTableListing listing, PersonNames names) {
+  public static NormativeTableResponse listing(NormativeTableEntry entry, PersonNames names) {
     return of(
-        listing.table(),
+        entry.table(),
         names,
-        listing.revisionCount(),
-        listing.pendingRevision() == null ? null : summary(listing.pendingRevision(), names),
+        entry.revisionCount(),
+        entry.pendingRevision() == null ? null : summary(entry.pendingRevision(), names),
         null);
   }
 

@@ -48,7 +48,7 @@ public class NormativeTableService {
 
   /** One line per code, shown by its first revision that passes the filter and the search. */
   @Transactional(readOnly = true)
-  public List<NormativeTableListing> list(NormativeTableQuery query, AuthenticatedUser user) {
+  public List<NormativeTableEntry> list(NormativeTableQuery query, AuthenticatedUser user) {
     user.requireReviewer();
     String search = SearchTerms.fold(query.search());
     Map<NormativeTableCode, List<NormativeTable>> revisionsByCode =
@@ -60,16 +60,16 @@ public class NormativeTableService {
                     Collectors.toList()));
 
     return revisionsByCode.values().stream()
-        .map(revisions -> listingOf(revisions, query, search))
+        .map(revisions -> entryOf(revisions, query, search))
         .flatMap(Optional::stream)
         .sorted(
             Comparator.comparing(
-                    NormativeTableListing::table, comparatorOf(query.sort(), query.direction()))
-                .thenComparing(listing -> listing.table().getId(), Comparator.reverseOrder()))
+                    NormativeTableEntry::table, comparatorOf(query.sort(), query.direction()))
+                .thenComparing(entry -> entry.table().getId(), Comparator.reverseOrder()))
         .toList();
   }
 
-  private static Optional<NormativeTableListing> listingOf(
+  private static Optional<NormativeTableEntry> entryOf(
       List<NormativeTable> revisions, NormativeTableQuery query, String search) {
     NormativeTable draft =
         revisions.stream().filter(NormativeTable::isDraft).findFirst().orElse(null);
@@ -81,7 +81,7 @@ public class NormativeTableService {
         .min(REPRESENTATIVE_FIRST)
         .map(
             table ->
-                new NormativeTableListing(
+                new NormativeTableEntry(
                     table, table.isPublished() ? draft : null, revisions.size()));
   }
 

@@ -13,8 +13,8 @@ import br.com.ampere.dto.NormativeTableRequest;
 import br.com.ampere.dto.NormativeTableResponse;
 import br.com.ampere.dto.NormativeTableRowRequest;
 import br.com.ampere.service.AuthenticatedUser;
+import br.com.ampere.service.NormativeTableEntry;
 import br.com.ampere.service.NormativeTableHistoryService;
-import br.com.ampere.service.NormativeTableListing;
 import br.com.ampere.service.NormativeTableParameters;
 import br.com.ampere.service.NormativeTableQuery;
 import br.com.ampere.service.NormativeTableService;
@@ -107,16 +107,16 @@ public class NormativeTableController {
       @AuthenticationPrincipal Jwt jwt) {
     NormativeTableQuery query = new NormativeTableQuery(search, statuses, sort, direction);
 
-    List<NormativeTableListing> listings = service.list(query, userOf(jwt));
+    List<NormativeTableEntry> entries = service.list(query, userOf(jwt));
     PersonNames names =
         namesOf(
-            listings.stream()
-                .flatMap(listing -> Stream.of(listing.table(), listing.pendingRevision()))
+            entries.stream()
+                .flatMap(entry -> Stream.of(entry.table(), entry.pendingRevision()))
                 .filter(Objects::nonNull)
                 .toList());
 
     return ApiResponse.of(
-        listings.stream().map(listing -> NormativeTableResponse.listing(listing, names)).toList());
+        entries.stream().map(entry -> NormativeTableResponse.listing(entry, names)).toList());
   }
 
   @GetMapping("/{id}")

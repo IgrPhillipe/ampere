@@ -69,7 +69,7 @@ class NormativeTableServiceIntegrationTest {
 
     List<NormativeTable> tables =
         service.list(NormativeTableQuery.all(), ADMIN).stream()
-            .map(NormativeTableListing::table)
+            .map(NormativeTableEntry::table)
             .toList();
     NormativeTable detail = service.findById(tables.get(0).getId(), ADMIN);
 
@@ -94,7 +94,7 @@ class NormativeTableServiceIntegrationTest {
                     "dis-nor-030", Set.of(NormativeTableStatus.PUBLISHED), null, null),
                 ADMIN)
             .stream()
-            .map(NormativeTableListing::table)
+            .map(NormativeTableEntry::table)
             .toList();
 
     assertThat(tables)

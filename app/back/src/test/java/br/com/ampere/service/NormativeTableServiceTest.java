@@ -57,12 +57,12 @@ class NormativeTableServiceTest {
 
   @Test
   void pointsThePublishedLineToTheDraftWaitingForReview() {
-    List<NormativeTableListing> listings = list(NormativeTableQuery.all());
+    List<NormativeTableEntry> entries = list(NormativeTableQuery.all());
 
-    assertThat(listings)
+    assertThat(entries)
         .extracting(
-            NormativeTableListing::revisionCount,
-            listing -> listing.pendingRevision() == null ? null : listing.pendingRevision().getId())
+            NormativeTableEntry::revisionCount,
+            entry -> entry.pendingRevision() == null ? null : entry.pendingRevision().getId())
         .containsExactly(tuple(2, null), tuple(2, 6L), tuple(1, null), tuple(1, null));
   }
 
@@ -87,7 +87,7 @@ class NormativeTableServiceTest {
   @Test
   void theDraftLineHasNoPendingRevisionOfItsOwn() {
     assertThat(list(status(NormativeTableStatus.DRAFT)))
-        .allSatisfy(listing -> assertThat(listing.pendingRevision()).isNull());
+        .allSatisfy(entry -> assertThat(entry.pendingRevision()).isNull());
   }
 
   @Test
@@ -104,21 +104,21 @@ class NormativeTableServiceTest {
 
     assertThat(grouped.list(NormativeTableQuery.all(), admin))
         .singleElement()
-        .satisfies(listing -> assertThat(listing.pendingRevision().getId()).isEqualTo(3L));
+        .satisfies(entry -> assertThat(entry.pendingRevision().getId()).isEqualTo(3L));
     assertThat(grouped.list(status(NormativeTableStatus.SUPERSEDED), admin))
         .singleElement()
         .satisfies(
-            listing -> {
-              assertThat(listing.table().getId()).isEqualTo(1L);
-              assertThat(listing.pendingRevision()).isNull();
-              assertThat(listing.revisionCount()).isEqualTo(3);
+            entry -> {
+              assertThat(entry.table().getId()).isEqualTo(1L);
+              assertThat(entry.pendingRevision()).isNull();
+              assertThat(entry.revisionCount()).isEqualTo(3);
             });
     assertThat(grouped.list(search("de 2024"), admin))
         .singleElement()
         .satisfies(
-            listing -> {
-              assertThat(listing.table().getId()).isEqualTo(1L);
-              assertThat(listing.pendingRevision()).isNull();
+            entry -> {
+              assertThat(entry.table().getId()).isEqualTo(1L);
+              assertThat(entry.pendingRevision()).isNull();
             });
   }
 
@@ -204,12 +204,12 @@ class NormativeTableServiceTest {
         .isEqualTo(HttpStatus.CONFLICT);
   }
 
-  private List<NormativeTableListing> list(NormativeTableQuery query) {
+  private List<NormativeTableEntry> list(NormativeTableQuery query) {
     return service.list(query, new AuthenticatedUser(1L, UserRole.ADMIN));
   }
 
   private List<Long> ids(NormativeTableQuery query) {
-    return list(query).stream().map(listing -> listing.table().getId()).toList();
+    return list(query).stream().map(entry -> entry.table().getId()).toList();
   }
 
   private static NormativeTableQuery status(NormativeTableStatus status) {
