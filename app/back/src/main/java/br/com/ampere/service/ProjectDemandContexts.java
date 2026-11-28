@@ -4,6 +4,7 @@ import br.com.ampere.domain.BuildingType;
 import br.com.ampere.domain.Calculation;
 import br.com.ampere.domain.DemandContext;
 import br.com.ampere.domain.FixedRevisions;
+import br.com.ampere.domain.FixedStandards;
 import br.com.ampere.domain.NormativeTable;
 import br.com.ampere.domain.NormativeTableCode;
 import br.com.ampere.domain.NormativeTableSet;
@@ -74,12 +75,12 @@ public class ProjectDemandContexts {
         .orElseGet(() -> new FixedRevisions(project.getSubmittedAt(), Map.of()));
   }
 
-  /** The run the revisions were fixed with; empty before the first version is saved. */
+  /** The standards the first version froze; empty before that version is saved. */
   @Transactional(readOnly = true)
-  public Optional<Calculation> fixedCalculation(Project project) {
+  public Optional<FixedStandards> fixedStandards(Project project) {
     return project.getSubmittedAt() == null
         ? Optional.empty()
-        : firstVersion(project).map(ProjectVersion::getCalculation);
+        : versionRepository.findStandardsByProjectIdAndNumber(project.getId(), FIRST_VERSION);
   }
 
   private Optional<ProjectVersion> firstVersion(Project project) {
