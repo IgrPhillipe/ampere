@@ -5,6 +5,7 @@ import {
 	downloadFile,
 	formatDate,
 	formatDecimal,
+	formatStandards,
 	padCount,
 } from "@features/shared";
 import { cn } from "@lib/utils";
@@ -138,9 +139,7 @@ export const MemorialPreview = ({
 				</p>
 				{project ? (
 					<p className="mt-1.5 text-sm text-muted-foreground">
-						{project.standards
-							.map(({ name, revision }) => `${name} ${revision}`)
-							.join(" e ")}
+						{formatStandards(project.standards, project.standardsFixedAt).label}
 						, {project.name}
 					</p>
 				) : (

@@ -178,7 +178,10 @@ export const projectDetailSchema = z.object({
 	voltage: supplyVoltageSchema,
 	connectionType: connectionTypeSchema,
 	entranceStandard: entranceStandardSchema,
+	/** After the first submission, the frozen revisions of the submitted calculation. */
 	standards: z.array(standardSchema),
+	/** When the first submission fixed the revisions; null on a draft. */
+	standardsFixedAt: z.iso.datetime({ offset: true }).nullish(),
 	applicableStandards: z.string(),
 	demandRules: z.array(demandRuleSchema),
 });
