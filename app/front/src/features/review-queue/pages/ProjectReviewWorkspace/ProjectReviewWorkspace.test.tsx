@@ -288,6 +288,19 @@ describe("ProjectReviewWorkspace", () => {
 		).not.toBeInTheDocument();
 	});
 
+	it("turns the other sections chevron whenever that list is open", () => {
+		signInAs("reviewer");
+		const { rerender } = renderWorkspace();
+		fireEvent.click(screen.getByRole("button", { name: "Editar" }));
+		state.activeRoute = "/projetos/$id/dados";
+		rerender(workspace());
+
+		const others = screen.getByRole("button", { name: /Outras Seções 01/ });
+
+		expect(others).toHaveAttribute("aria-expanded", "true");
+		expect(others.querySelector("svg")).toHaveClass("rotate-180");
+	});
+
 	it("keeps the list before the composer below the history", () => {
 		signInAs("reviewer");
 		state.activeRoute = "/projetos/$id/historico";
