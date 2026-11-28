@@ -1,6 +1,5 @@
 import { EmptyState } from "@components/EmptyState";
 import { Button } from "@components/ui/button";
-import { cn } from "@lib/utils";
 import {
 	useGetLatestCalculation,
 	useRunCalculation,
@@ -20,13 +19,14 @@ import {
 import {
 	AutomaticVerification,
 	CalculationSteps,
+	DimensioningList,
 	LoadComposition,
 	StageFindingsNotice,
 	StepFooter,
 	StepLayout,
 	TraceabilityPanel,
 	useFindingRegistrar,
-	useStepPanelLayout,
+	useWorkspaceReviewing,
 } from "../../components";
 import { stageFindingsOf } from "../../constants";
 import { useProjectPermissions } from "../../hooks";
@@ -42,7 +42,7 @@ export const CalculationPage = ({ projectId }: CalculationPageProps) => {
 	const latestQuery = useGetLatestCalculation(projectId);
 	const run = useRunCalculation();
 	const registrar = useFindingRegistrar();
-	const panelLayout = useStepPanelLayout();
+	const reviewing = useWorkspaceReviewing();
 	const project = projectQuery.data?.data;
 	const findingsQuery = useGetFindingList(projectId, {
 		enabled: project?.status === "REJECTED",
@@ -178,29 +178,33 @@ export const CalculationPage = ({ projectId }: CalculationPageProps) => {
 					wide
 					panel={
 						<>
-							<TraceabilityPanel
-								calculation={result}
-								isLoading={isLoading}
-								layout={panelLayout}
-							/>
+							<TraceabilityPanel calculation={result} isLoading={isLoading} />
 							<AutomaticVerification
 								checks={result?.checks}
 								isLoading={isLoading}
 								onCreateFinding={registrar.onCheck}
-								className={cn(
-									"mx-6 mb-8",
-									panelLayout === "strip" ? "md:mx-10" : "md:mx-9.5",
-								)}
+								className="mx-6 mb-8 md:mx-9.5"
 							/>
 						</>
 					}
 				>
 					<div className="flex min-w-0 flex-col gap-9.5 px-6 py-8 md:px-10">
+						{/* The analyst starts at the checks; the designer has them in the panel. */}
+						{reviewing ? (
+							<AutomaticVerification
+								checks={result?.checks}
+								isLoading={isLoading}
+								onCreateFinding={registrar.onCheck}
+							/>
+						) : null}
 						<CalculationSteps
 							steps={result?.steps}
 							findings={stageFindings}
 							isLoading={isLoading}
 						/>
+						{reviewing ? (
+							<DimensioningList calculation={result} isLoading={isLoading} />
+						) : null}
 						<LoadComposition
 							composition={result?.composition}
 							calculatedKva={result?.totals.calculatedKva}

@@ -10,6 +10,7 @@ import {
 	signInAs,
 } from "@/test/fixtures/project-detail";
 
+import { ProjectWorkspaceContext } from "../../components";
 import { ProjectDataPage } from "./ProjectDataPage";
 
 const state = vi.hoisted(() => ({
@@ -74,10 +75,12 @@ vi.mock("@services/users/requests", () => ({
 	}),
 }));
 
-const renderPage = (projectId?: string) =>
+const renderPage = (projectId?: string, reviewing = false) =>
 	render(
 		<QueryClientProvider client={new QueryClient()}>
-			<ProjectDataPage projectId={projectId} />
+			<ProjectWorkspaceContext value={{ reviewing, registrar: {} }}>
+				<ProjectDataPage projectId={projectId} />
+			</ProjectWorkspaceContext>
 		</QueryClientProvider>,
 	);
 
@@ -210,5 +213,26 @@ describe("ProjectDataPage", () => {
 			},
 			expect.anything(),
 		);
+	});
+
+	it("shows the analyst the data as text, with the applied standards", () => {
+		signInAs("reviewer");
+		state.project = makeProjectDetail({
+			name: "Empresarial Pina Office",
+			standards: [
+				{ name: "DIS-NOR-053", revision: "REV 06" },
+				{ name: "DIS-NOR-030", revision: "REV 07" },
+			],
+		});
+		renderPage("4", true);
+
+		expect(screen.queryByRole("textbox")).not.toBeInTheDocument();
+		expect(
+			screen.getByText("Nome do projeto").nextElementSibling,
+		).toHaveTextContent("Empresarial Pina Office");
+		expect(screen.getByText(/Norma aplicada/)).toHaveTextContent(
+			"Norma aplicada DIS-NOR-053 REV 06 e DIS-NOR-030 REV 07",
+		);
+		expect(screen.queryByText("Norma derivada")).not.toBeInTheDocument();
 	});
 });

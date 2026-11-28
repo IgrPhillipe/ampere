@@ -1,28 +1,36 @@
 import { cn } from "@lib/utils";
 import type { ReactNode } from "react";
 
-import { useStepPanelLayout } from "./step-layout";
+import { useWorkspaceReviewing } from "../ProjectWorkspace";
 
 interface StepLayoutProps {
+	/** The designer's panel beside the data; the analyst does not see it. */
 	panel: ReactNode;
 	/** Where the panel goes when the designer's view stacks, above or below the data. */
 	stacks: "before" | "after";
 	/** Room for the traceability values beside the data. */
 	wide?: boolean;
+	/** One line above the data for the analyst, in place of the panel. */
+	context?: ReactNode;
 	children: ReactNode;
 }
 
-/** The step's data with its panel; in review the panel comes first, as a strip, so the findings keep the only side column. */
+/** The step's data with the designer's panel; in review the findings keep the only side column. */
 export const StepLayout = ({
 	panel,
 	stacks,
 	wide = false,
+	context,
 	children,
 }: StepLayoutProps) => {
-	if (useStepPanelLayout() === "strip") {
+	if (useWorkspaceReviewing()) {
 		return (
 			<div className="flex flex-1 flex-col">
-				<div className="flex flex-col border-b border-border">{panel}</div>
+				{context ? (
+					<div className="border-b border-border px-6 py-3 md:px-10">
+						{context}
+					</div>
+				) : null}
 				{children}
 			</div>
 		);

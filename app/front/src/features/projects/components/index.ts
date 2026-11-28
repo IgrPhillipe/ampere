@@ -13,6 +13,7 @@ export * from "./MemorialPreview";
 export * from "./NextStepsPanel";
 export * from "./ProjectAddressFields";
 export * from "./ProjectBreadcrumb";
+export * from "./ProjectDataSummary";
 export * from "./ProjectDeleteDialog";
 export * from "./ProjectDetailFooter";
 export * from "./ProjectDetailHeader";

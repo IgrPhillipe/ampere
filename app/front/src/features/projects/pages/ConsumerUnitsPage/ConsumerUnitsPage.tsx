@@ -1,7 +1,8 @@
+import { AttentionIndicator } from "@components/AttentionIndicator";
 import { EmptyState } from "@components/EmptyState";
 import { SectionHeading } from "@components/SectionHeading";
 import { Button } from "@components/ui/button";
-import { useZodForm } from "@features/shared";
+import { padCount, useZodForm } from "@features/shared";
 import { useRunCalculation } from "@services/calculation";
 import {
 	type ConsumerUnitGroup,
@@ -26,7 +27,6 @@ import {
 	StepFooter,
 	StepLayout,
 	useFindingRegistrar,
-	useStepPanelLayout,
 	ValidationPanel,
 } from "../../components";
 import { GROUP_USAGE_TYPES, stageFindingsOf } from "../../constants";
@@ -73,7 +73,6 @@ export const ConsumerUnitsPage = ({ projectId }: ConsumerUnitsPageProps) => {
 	const createGroup = useCreateConsumerUnitGroup(projectId);
 	const run = useRunCalculation();
 	const registrar = useFindingRegistrar();
-	const panelLayout = useStepPanelLayout();
 
 	const [isAdding, setIsAdding] = useState(false);
 	const [opened, setOpened] = useState<OpenedGroup | null>(null);
@@ -202,13 +201,31 @@ export const ConsumerUnitsPage = ({ projectId }: ConsumerUnitsPageProps) => {
 				) : (
 					<StepLayout
 						stacks="before"
+						context={
+							validation && validation.pendingCount > 0 ? (
+								<p className="flex items-center gap-2 text-sm text-foreground">
+									<AttentionIndicator
+										message={{
+											severity: "critical",
+											title: "Pendência nas unidades",
+											details: [
+												"O projeto foi enviado com grupos que ainda bloqueiam o cálculo.",
+											],
+										}}
+									/>
+									{padCount(validation.pendingCount)}{" "}
+									{validation.pendingCount === 1
+										? "pendência impede o cálculo"
+										: "pendências impedem o cálculo"}
+								</p>
+							) : undefined
+						}
 						panel={
 							<ValidationPanel
 								groups={groups}
 								validation={validation}
 								isLoading={validationQuery.isPending || groupsQuery.isPending}
 								counterId={pendingCounterId}
-								layout={panelLayout}
 								onOpenIssue={(group, issue) =>
 									setOpened({ group, focusField: issue.field })
 								}

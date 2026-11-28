@@ -1,10 +1,14 @@
-import { ConclusionField, STRIP_COLUMNS } from "@components/ConclusionField";
+import { ConclusionField } from "@components/ConclusionField";
 import { ControlledInput, ControlledSelect } from "@components/form";
 import { Eyebrow, PageLayout } from "@components/layout";
 import { SectionHeading } from "@components/SectionHeading";
 import { Button } from "@components/ui/button";
-import { formatPostalCode, useAuthStore, useZodForm } from "@features/shared";
-import { cn } from "@lib/utils";
+import {
+	formatPostalCode,
+	formatStandards,
+	useAuthStore,
+	useZodForm,
+} from "@features/shared";
 import { calculationKeys } from "@services/calculation";
 import { isConcessionState } from "@services/locations";
 import { useGetFindingList } from "@services/project-review";
@@ -24,12 +28,13 @@ import {
 	FindingBadge,
 	ProjectAddressFields,
 	ProjectBreadcrumb,
+	ProjectDataSummary,
 	ProjectOwnerField,
 	ProjectReviewerField,
 	StageFindingsNotice,
 	StepFooter,
 	StepLayout,
-	useStepPanelLayout,
+	useWorkspaceReviewing,
 } from "../../components";
 import {
 	buildingTypeLabels,
@@ -116,7 +121,7 @@ export const ProjectDataPage = ({ projectId }: ProjectDataPageProps) => {
 		"PROJECT_DATA",
 	);
 	const { canEdit } = useProjectPermissions(project);
-	const panelLayout = useStepPanelLayout();
+	const reviewing = useWorkspaceReviewing();
 	const isAdmin = useAuthStore((state) => state.user?.role === "admin");
 	const isEditable = projectId === undefined || canEdit;
 	const choosesOwner = isAdmin && projectId === undefined;
@@ -193,6 +198,10 @@ export const ProjectDataPage = ({ projectId }: ProjectDataPageProps) => {
 	};
 
 	const [mainStandard, ...otherStandards] = project?.standards ?? [];
+	const standards = formatStandards(
+		project?.standards ?? [],
+		project?.standardsFixedAt,
+	);
 
 	const content = (
 		<>
@@ -212,21 +221,8 @@ export const ProjectDataPage = ({ projectId }: ProjectDataPageProps) => {
 				<StepLayout
 					stacks="before"
 					panel={
-						<aside
-							className={cn(
-								"flex flex-col gap-9.5 px-6 py-8",
-								panelLayout === "strip" ? "md:px-10" : "md:px-9.5",
-							)}
-						>
-							<div
-								className={cn(
-									"flex flex-col gap-5",
-									panelLayout === "strip" && [
-										STRIP_COLUMNS,
-										"@strip:grid-cols-[minmax(0,20rem)_minmax(0,1fr)] @strip:items-center",
-									],
-								)}
-							>
+						<aside className="flex flex-col gap-9.5 px-6 py-8 md:px-9.5">
+							<div className="flex flex-col gap-5">
 								{/* The exact revision only exists after the POST (`ApplicableStandards`). */}
 								<ConclusionField
 									label="Norma derivada"
@@ -237,19 +233,13 @@ export const ProjectDataPage = ({ projectId }: ProjectDataPageProps) => {
 									}
 									caption={
 										mainStandard
-											? `${mainStandard.revision} vigente`
+											? `${mainStandard.revision} ${standards.status}`
 											: "Revisão vigente"
 									}
 								>
 									{mainStandard && otherStandards.length === 0 ? null : (
 										<p className="-mt-2 font-mono text-xs opacity-85">
-											{mainStandard
-												? otherStandards
-														.map(
-															({ name, revision }) => `e ${name} ${revision}`,
-														)
-														.join(" ")
-												: "e DIS-NOR-030"}
+											{mainStandard ? standards.others : "e DIS-NOR-030"}
 										</p>
 									)}
 								</ConclusionField>
@@ -309,104 +299,108 @@ export const ProjectDataPage = ({ projectId }: ProjectDataPageProps) => {
 						</aside>
 					}
 				>
-					<fieldset
-						disabled={!isEditable || projectQuery.isLoading}
-						className="min-w-0 space-y-9.5 px-6 py-8 md:px-10"
-					>
-						<section>
-							<SectionHeading
-								actions={<FindingBadge findings={stageFindings} />}
-							>
-								Identificação
-							</SectionHeading>
+					{reviewing && project ? (
+						<ProjectDataSummary project={project} />
+					) : (
+						<fieldset
+							disabled={!isEditable || projectQuery.isLoading}
+							className="min-w-0 space-y-9.5 px-6 py-8 md:px-10"
+						>
+							<section>
+								<SectionHeading
+									actions={<FindingBadge findings={stageFindings} />}
+								>
+									Identificação
+								</SectionHeading>
 
-							<div className="mt-5 grid gap-x-9.5 gap-y-5 md:grid-cols-2">
-								{isAdmin ? (
-									<ProjectOwnerField
+								<div className="mt-5 grid gap-x-9.5 gap-y-5 md:grid-cols-2">
+									{isAdmin ? (
+										<ProjectOwnerField
+											control={form.control}
+											disabled={!choosesOwner}
+											ownerName={project?.ownerName}
+										/>
+									) : null}
+
+									{choosesOwner ? (
+										<ProjectReviewerField control={form.control} />
+									) : null}
+
+									<ControlledInput
 										control={form.control}
-										disabled={!choosesOwner}
-										ownerName={project?.ownerName}
+										name="name"
+										label="Nome do projeto"
+										placeholder="Digite o nome do projeto"
+										required
+										variant="underline"
 									/>
-								) : null}
 
-								{choosesOwner ? (
-									<ProjectReviewerField control={form.control} />
-								) : null}
+									<ProjectAddressFields form={form} />
 
-								<ControlledInput
-									control={form.control}
-									name="name"
-									label="Nome do projeto"
-									placeholder="Digite o nome do projeto"
-									required
-									variant="underline"
-								/>
+									<ControlledInput
+										control={form.control}
+										name="floors"
+										label="Nº de pavimentos"
+										type="number"
+										min={1}
+										max={200}
+										step={1}
+										inputMode="numeric"
+										placeholder="Ex.: 8"
+										required
+										variant="underline"
+										className="font-mono"
+									/>
+								</div>
+							</section>
 
-								<ProjectAddressFields form={form} />
+							<section>
+								<SectionHeading>Parâmetros Técnicos</SectionHeading>
 
-								<ControlledInput
-									control={form.control}
-									name="floors"
-									label="Nº de pavimentos"
-									type="number"
-									min={1}
-									max={200}
-									step={1}
-									inputMode="numeric"
-									placeholder="Ex.: 8"
-									required
-									variant="underline"
-									className="font-mono"
-								/>
-							</div>
-						</section>
+								<div className="mt-5 grid gap-x-9.5 gap-y-5 md:grid-cols-2">
+									<ControlledSelect
+										control={form.control}
+										name="buildingType"
+										label="Tipo de edificação"
+										placeholder="Selecione o tipo de edificação"
+										items={buildingTypeLabels}
+										required
+										variant="underline"
+									/>
 
-						<section>
-							<SectionHeading>Parâmetros Técnicos</SectionHeading>
+									<ControlledSelect
+										control={form.control}
+										name="voltage"
+										label="Tensão de fornecimento"
+										placeholder="Selecione a tensão"
+										items={voltageLabels}
+										required
+										variant="underline"
+									/>
 
-							<div className="mt-5 grid gap-x-9.5 gap-y-5 md:grid-cols-2">
-								<ControlledSelect
-									control={form.control}
-									name="buildingType"
-									label="Tipo de edificação"
-									placeholder="Selecione o tipo de edificação"
-									items={buildingTypeLabels}
-									required
-									variant="underline"
-								/>
+									<ControlledSelect
+										control={form.control}
+										name="connectionType"
+										label="Tipo de ligação"
+										placeholder="Selecione o tipo de ligação"
+										items={connectionTypeLabels}
+										required
+										variant="underline"
+									/>
 
-								<ControlledSelect
-									control={form.control}
-									name="voltage"
-									label="Tensão de fornecimento"
-									placeholder="Selecione a tensão"
-									items={voltageLabels}
-									required
-									variant="underline"
-								/>
-
-								<ControlledSelect
-									control={form.control}
-									name="connectionType"
-									label="Tipo de ligação"
-									placeholder="Selecione o tipo de ligação"
-									items={connectionTypeLabels}
-									required
-									variant="underline"
-								/>
-
-								<ControlledSelect
-									control={form.control}
-									name="entranceStandard"
-									label="Padrão de entrada"
-									placeholder="Selecione o padrão de entrada"
-									items={entranceStandardLabels}
-									required
-									variant="underline"
-								/>
-							</div>
-						</section>
-					</fieldset>
+									<ControlledSelect
+										control={form.control}
+										name="entranceStandard"
+										label="Padrão de entrada"
+										placeholder="Selecione o padrão de entrada"
+										items={entranceStandardLabels}
+										required
+										variant="underline"
+									/>
+								</div>
+							</section>
+						</fieldset>
+					)}
 				</StepLayout>
 
 				{isEditable ? (

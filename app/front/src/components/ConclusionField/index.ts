@@ -1,1 +1,1 @@
-export { ConclusionField, STRIP_COLUMNS } from "./ConclusionField";
+export { ConclusionField } from "./ConclusionField";
