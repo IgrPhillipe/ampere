@@ -340,7 +340,7 @@ describe("NormativeTableHistory", () => {
 
 		expect(
 			screen.getByText(
-				/Esta é a única revisão desta tabela/,
+				/Para comparar, é necessário ter ao menos duas revisões/,
 			),
 		).toBeVisible();
 		expect(screen.getByText("01 revisão")).toBeVisible();
