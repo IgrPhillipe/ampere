@@ -108,14 +108,17 @@ export const CalculationPage = ({ projectId }: CalculationPageProps) => {
 				</div>
 			) : null}
 
-			<StageFindingsNotice
-				projectId={projectId}
-				findings={stageFindings}
-				references={Object.fromEntries(
-					(result?.steps ?? []).map((step) => [step.code, step.title]),
-				)}
-				className="my-6"
-			/>
+			{/* The analyst follows the findings in their own column. */}
+			{reviewing ? null : (
+				<StageFindingsNotice
+					projectId={projectId}
+					findings={stageFindings}
+					references={Object.fromEntries(
+						(result?.steps ?? []).map((step) => [step.code, step.title]),
+					)}
+					className="my-6"
+				/>
+			)}
 
 			{isBlocked ? (
 				<div className="flex-1 px-6 py-8 md:px-8">

@@ -205,7 +205,8 @@ export const ProjectDataPage = ({ projectId }: ProjectDataPageProps) => {
 
 	const content = (
 		<>
-			{projectId === undefined ? null : (
+			{/* The analyst follows the findings in their own column. */}
+			{projectId === undefined || reviewing ? null : (
 				<StageFindingsNotice
 					projectId={projectId}
 					findings={stageFindings}

@@ -141,6 +141,23 @@ const makeLoadGroup = (
 });
 
 describe("ConsumerUnitsPage", () => {
+	it("leaves the designer's findings notice out of the analyst's view", () => {
+		signInAs("reviewer");
+		state.project = makeProjectDetail({ id: "4", status: "REJECTED" });
+		state.findings = [
+			makeFinding({
+				stage: "CONSUMER_UNITS",
+				status: "OPEN",
+				documentType: null,
+			}),
+		];
+		renderPage("4", true);
+
+		expect(
+			screen.queryByRole("heading", { name: /Apontamentos? Nesta Seção/ }),
+		).not.toBeInTheDocument();
+	});
+
 	beforeEach(() => {
 		signInAs("user");
 		state.project = makeProjectDetail({ id: "4", status: "DRAFT" });

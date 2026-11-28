@@ -105,15 +105,18 @@ export const DocumentsPage = ({ projectId }: DocumentsPageProps) => {
 
 	return (
 		<div className="flex flex-1 flex-col">
-			<StageFindingsNotice
-				projectId={projectId}
-				findings={documentFindings}
-				documents={checklist?.documents}
-				references={Object.fromEntries(
-					(checklist?.items ?? []).map((item) => [item.key, item.label]),
-				)}
-				className="my-6"
-			/>
+			{/* The analyst follows the findings in their own column. */}
+			{reviewing ? null : (
+				<StageFindingsNotice
+					projectId={projectId}
+					findings={documentFindings}
+					documents={checklist?.documents}
+					references={Object.fromEntries(
+						(checklist?.items ?? []).map((item) => [item.key, item.label]),
+					)}
+					className="my-6"
+				/>
+			)}
 
 			{editable ? (
 				<SubmissionChecklistPanel

@@ -27,6 +27,7 @@ import {
 	StepFooter,
 	StepLayout,
 	useFindingRegistrar,
+	useWorkspaceReviewing,
 	ValidationPanel,
 } from "../../components";
 import { GROUP_USAGE_TYPES, stageFindingsOf } from "../../constants";
@@ -73,6 +74,7 @@ export const ConsumerUnitsPage = ({ projectId }: ConsumerUnitsPageProps) => {
 	const createGroup = useCreateConsumerUnitGroup(projectId);
 	const run = useRunCalculation();
 	const registrar = useFindingRegistrar();
+	const reviewing = useWorkspaceReviewing();
 
 	const [isAdding, setIsAdding] = useState(false);
 	const [opened, setOpened] = useState<OpenedGroup | null>(null);
@@ -163,14 +165,17 @@ export const ConsumerUnitsPage = ({ projectId }: ConsumerUnitsPageProps) => {
 
 	return (
 		<>
-			<StageFindingsNotice
-				projectId={projectId}
-				findings={stageFindings}
-				references={Object.fromEntries(
-					groups.map((group) => [group.id, group.name]),
-				)}
-				className="my-6"
-			/>
+			{/* The analyst follows the findings in their own column. */}
+			{reviewing ? null : (
+				<StageFindingsNotice
+					projectId={projectId}
+					findings={stageFindings}
+					references={Object.fromEntries(
+						groups.map((group) => [group.id, group.name]),
+					)}
+					className="my-6"
+				/>
+			)}
 
 			<form
 				noValidate
