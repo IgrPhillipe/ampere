@@ -171,7 +171,7 @@ const ProjectCard = ({
 			variant="link"
 			className="h-auto w-fit px-0"
 			nativeButton={false}
-			render={<Link to="/projetos/$id" params={{ id: String(project.id) }} />}
+			render={<Link to="/projetos/$id" params={{ id: project.id }} />}
 		>
 			Abrir Projeto
 			<ArrowRight aria-hidden="true" />
@@ -214,7 +214,7 @@ export const VerificationResult = ({
 	const original = useGetVersionMemorial(
 		showsOriginal && result.project && result.version
 			? {
-					projectId: String(result.project.id),
+					projectId: result.project.id,
 					version: result.version,
 					approval: result.documentType === "APPROVAL_MEMORIAL",
 				}

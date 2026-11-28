@@ -864,12 +864,12 @@ class ProjectVersionIntegrationTest {
         .andExpect(jsonPath("$.data.project").value(nullValue()));
     mockMvc
         .perform(get(path).header("Authorization", "Bearer " + token(ADMIN_EMAIL)))
-        .andExpect(jsonPath("$.data.project.id").value(project.getId()))
+        .andExpect(jsonPath("$.data.project.id").value(String.valueOf(project.getId())))
         .andExpect(jsonPath("$.data.project.owner").value("Usuário Teste"))
         .andExpect(jsonPath("$.data.project.status").value("UNDER_REVIEW"));
     mockMvc
         .perform(get(path).header("Authorization", "Bearer " + assignedAnalyst(project)))
-        .andExpect(jsonPath("$.data.project.id").value(project.getId()));
+        .andExpect(jsonPath("$.data.project.id").value(String.valueOf(project.getId())));
   }
 
   @Test

@@ -67,7 +67,7 @@ const VERIFIED: MemorialVerification = {
 };
 
 const PROJECT = {
-	id: 42,
+	id: "42",
 	name: "Edifício Mirante",
 	owner: "Carla Projetista",
 	municipality: "Recife",
