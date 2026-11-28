@@ -17,7 +17,7 @@ import { type ReactNode, useState } from "react";
 
 import { useFindingFocus } from "../../hooks/useFindingFocus";
 import type { FindingFormValues } from "../../schemas";
-import type { FindingEditor } from "../../types";
+import type { FindingEditor, FindingOutcome } from "../../types";
 import { isDraftFinding } from "../ReviewDecision/review-decision";
 import {
 	FindingActions,
@@ -26,6 +26,13 @@ import {
 } from "./FindingCard";
 import { FindingForm } from "./FindingForm";
 import { COMPOSER_TRIGGER_ID, findingRowId } from "./finding-focus-ids";
+
+const OUTCOME_MESSAGES = {
+	created: "Apontamento registrado.",
+	accepted: "Correção aceita.",
+	reopened: "Apontamento reaberto.",
+	deleted: "Apontamento excluído.",
+} as const satisfies Record<FindingOutcome["kind"], string>;
 
 interface FindingsPanelProps extends FindingCardActions {
 	findings?: Finding[];
@@ -39,8 +46,8 @@ interface FindingsPanelProps extends FindingCardActions {
 	referenceOptions: FindingReferenceOptions;
 	isSaving: boolean;
 	pendingId?: string;
-	/** The finding just registered: focus goes to its row and the list announces it. */
-	createdId?: string;
+	/** What just happened to a finding: the focus follows it and the list announces it. */
+	outcome?: FindingOutcome;
 	onStart: () => void;
 	onSubmit: (values: FindingFormValues) => void;
 	onCancelEdit: () => void;
@@ -63,7 +70,7 @@ export const FindingsPanel = ({
 	referenceOptions,
 	isSaving,
 	pendingId,
-	createdId,
+	outcome,
 	onStart,
 	onSubmit,
 	onCancelEdit,
@@ -83,8 +90,13 @@ export const FindingsPanel = ({
 	const reservationOf = (finding: Finding) =>
 		project ? isReservation(finding, project) : false;
 
-	const { elsewhereOpen, toggleElsewhere, trigger, closeComposer } =
-		useFindingFocus({ editor, findings, elsewhere, createdId });
+	const {
+		elsewhereOpen,
+		toggleElsewhere,
+		trigger,
+		closeComposer,
+		beforeDelete,
+	} = useFindingFocus({ editor, findings, elsewhere, outcome });
 	const [openedId, setOpenedId] = useState<string | null>(null);
 	const opened = findings?.find((finding) => finding.id === openedId);
 
@@ -131,7 +143,8 @@ export const FindingsPanel = ({
 			</section>
 		);
 
-	const renderList = (items: Finding[]) => (
+	/** `titleId` takes the focus when the list's last row is deleted. */
+	const renderList = (items: Finding[], titleId: string) => (
 		<ul className="flex flex-col">
 			{items.map((finding, position) =>
 				finding.id === editingId ? (
@@ -155,6 +168,14 @@ export const FindingsPanel = ({
 									index={position + 1}
 									pendingId={pendingId}
 									{...actions}
+									onDelete={(deleted) => {
+										const next = items[position + 1];
+										beforeDelete(
+											deleted,
+											next ? findingRowId(next.id) : titleId,
+										);
+										actions.onDelete(deleted);
+									}}
 								/>
 							) : undefined
 						}
@@ -196,7 +217,10 @@ export const FindingsPanel = ({
 								: "Nenhum apontamento registrado."}
 						</p>
 					) : (
-						renderList(inSection)
+						renderList(
+							inSection,
+							currentStage ? "nesta-secao-titulo" : "apontamentos-titulo",
+						)
 					)}
 				</section>
 
@@ -207,6 +231,7 @@ export const FindingsPanel = ({
 					>
 						<h3 id="outras-secoes-titulo">
 							<button
+								id="outras-secoes-botao"
 								type="button"
 								aria-expanded={elsewhereOpen}
 								aria-controls="outras-secoes-lista"
@@ -227,7 +252,9 @@ export const FindingsPanel = ({
 							</button>
 						</h3>
 						<div id="outras-secoes-lista">
-							{elsewhereOpen ? renderList(elsewhere) : null}
+							{elsewhereOpen
+								? renderList(elsewhere, "outras-secoes-botao")
+								: null}
 						</div>
 					</section>
 				) : null}
@@ -270,6 +297,7 @@ export const FindingsPanel = ({
 			<div className="flex flex-col">
 				<SectionHeading
 					id="apontamentos-titulo"
+					tabIndex={-1}
 					meta={findings ? padCount(findings.length) : undefined}
 				>
 					Apontamentos
@@ -277,9 +305,9 @@ export const FindingsPanel = ({
 				{/* Kept mounted so the announcement is heard when the text arrives. */}
 				{editable ? (
 					<p role="status" className="sr-only">
-						{/* A new node per finding, so every registration is announced again. */}
-						{createdId ? (
-							<span key={createdId}>Apontamento registrado.</span>
+						{/* A new node per outcome, so a repeated one is announced again. */}
+						{outcome ? (
+							<span key={outcome.key}>{OUTCOME_MESSAGES[outcome.kind]}</span>
 						) : null}
 					</p>
 				) : null}

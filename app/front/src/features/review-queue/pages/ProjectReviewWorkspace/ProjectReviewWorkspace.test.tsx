@@ -45,6 +45,10 @@ const state = vi.hoisted(() => ({
 	),
 }));
 
+const succeed = vi.fn((_: unknown, options?: { onSuccess?: () => void }) =>
+	options?.onSuccess?.(),
+);
+
 const unitConnection =
 	"Há apartamento trifásico, mas o tipo de ligação da edificação é monofásico: confira a ligação da edificação ou a das unidades.";
 
@@ -131,8 +135,8 @@ vi.mock("@services/project-review", async (importOriginal) => ({
 				options?.onSuccess?.(),
 			),
 		}),
-	useDeleteFinding: () => idleMutation(),
-	useResolveFinding: () => idleMutation(),
+	useDeleteFinding: () => idleMutation({ mutate: succeed }),
+	useResolveFinding: () => idleMutation({ mutate: succeed }),
 	useDecideProjectReview: () => idleMutation(),
 	useGetDocumentFile: () => ({ isPending: true }),
 }));
@@ -910,6 +914,80 @@ describe("ProjectReviewWorkspace", () => {
 		expect(
 			await screen.findByRole("combobox", { name: /^Grupo/ }),
 		).not.toHaveTextContent("Recarga veicular");
+	});
+
+	it("keeps the focus on the row and announces an accepted correction", async () => {
+		signInAs("reviewer");
+		state.findings = [
+			makeFinding({ status: "FIXED", respondedAt: "2026-10-06T12:00:00Z" }),
+		];
+		renderWorkspace();
+
+		fireEvent.click(
+			screen.getByRole("button", {
+				name: "Aceitar Correção do apontamento 01",
+			}),
+		);
+
+		await waitFor(() =>
+			expect(document.getElementById("apontamento-1")).toHaveFocus(),
+		);
+		expect(screen.getByText("Correção aceita.")).toBeInTheDocument();
+	});
+
+	it("keeps the focus on the row and announces a reopened finding", async () => {
+		signInAs("reviewer");
+		state.findings = [
+			makeFinding({ status: "CONTESTED", respondedAt: "2026-10-06T12:00:00Z" }),
+		];
+		renderWorkspace();
+
+		fireEvent.click(
+			screen.getByRole("button", { name: "Reabrir apontamento 01" }),
+		);
+
+		await waitFor(() =>
+			expect(document.getElementById("apontamento-1")).toHaveFocus(),
+		);
+		expect(screen.getByText("Apontamento reaberto.")).toBeInTheDocument();
+	});
+
+	it("moves the focus to the next row after a deletion and announces it", async () => {
+		signInAs("reviewer");
+		state.findings = [
+			makeFinding({ id: "1", status: "DRAFT" }),
+			makeFinding({
+				id: "2",
+				status: "DRAFT",
+				description: "Indique o norte.",
+			}),
+		];
+		renderWorkspace();
+
+		fireEvent.click(
+			screen.getByRole("button", { name: "Excluir apontamento 01" }),
+		);
+
+		await waitFor(() =>
+			expect(document.getElementById("apontamento-2")).toHaveFocus(),
+		);
+		expect(screen.getByText("Apontamento excluído.")).toBeInTheDocument();
+	});
+
+	it("moves the focus to the list title after deleting its last row", async () => {
+		signInAs("reviewer");
+		state.activeRoute = "/projetos/$id/documentos";
+		renderWorkspace();
+
+		fireEvent.click(
+			screen.getByRole("button", { name: "Excluir apontamento 01" }),
+		);
+
+		await waitFor(() =>
+			expect(
+				screen.getByRole("heading", { level: 3, name: /^Nesta Seção/ }),
+			).toHaveFocus(),
+		);
 	});
 
 	it("lets the analyst holding the review record findings and decide", () => {

@@ -42,6 +42,7 @@ import {
 import { checkToFindingValues } from "../../constants";
 import { useFindingEditor } from "../../hooks";
 import type { FindingFormValues } from "../../schemas";
+import type { FindingOutcome } from "../../types";
 
 /** Sections without a conclusion of their own, where the triage takes the green field. */
 const TRIAGE_SECTIONS: ProjectSectionKey[] = ["overview"];
@@ -94,7 +95,13 @@ export const ProjectReviewWorkspace = ({
 	const findingEditor = useFindingEditor();
 	const { editor } = findingEditor;
 	const [decision, setDecision] = useState<ReviewDecision | null>(null);
-	const [createdId, setCreatedId] = useState<string>();
+	const [outcome, setOutcome] = useState<FindingOutcome>();
+	const report = (kind: FindingOutcome["kind"], findingId: string) =>
+		setOutcome((current) => ({
+			kind,
+			findingId,
+			key: (current?.key ?? 0) + 1,
+		}));
 
 	const referenceOptions = buildFindingReferenceOptions({
 		groups: groupsQuery.data?.data ?? [],
@@ -125,7 +132,7 @@ export const ProjectReviewWorkspace = ({
 				{
 					onSuccess: (response) => {
 						findingEditor.reset();
-						setCreatedId(response?.data.id);
+						if (response) report("created", response.data.id);
 					},
 				},
 			);
@@ -159,12 +166,19 @@ export const ProjectReviewWorkspace = ({
 					if (editor.mode === "edit" && editor.findingId === finding.id) {
 						findingEditor.reset();
 					}
+					report("deleted", finding.id);
 				},
 			},
 		);
 
 	const resolveFinding = (finding: Finding, resolution: FindingResolution) =>
-		resolveMutation.mutate({ projectId, findingId: finding.id, resolution });
+		resolveMutation.mutate(
+			{ projectId, findingId: finding.id, resolution },
+			{
+				onSuccess: () =>
+					report(resolution === "ACCEPT" ? "accepted" : "reopened", finding.id),
+			},
+		);
 
 	const confirmDecision = (chosen: ReviewDecision, opinion: string) =>
 		decideMutation.mutate(
@@ -257,7 +271,7 @@ export const ProjectReviewWorkspace = ({
 					editor={editor}
 					currentStage={sectionStage(section)}
 					autoFocusForm={findingEditor.autoFocus}
-					createdId={createdId}
+					outcome={outcome}
 					onStart={findingEditor.start}
 					referenceOptions={referenceOptions}
 					isSaving={createMutation.isPending || updateMutation.isPending}

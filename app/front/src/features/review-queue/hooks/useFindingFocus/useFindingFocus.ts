@@ -6,15 +6,15 @@ import {
 	findingEditButtonId,
 	findingRowId,
 } from "../../components/FindingsPanel/finding-focus-ids";
-import type { FindingEditor } from "../../types";
+import type { FindingEditor, FindingOutcome } from "../../types";
 
 interface FindingFocusOptions {
 	editor: FindingEditor;
 	findings?: Finding[];
 	/** The findings collapsed under "Outras Seções". */
 	elsewhere: Finding[];
-	/** The finding just registered, focused once its row arrives. */
-	createdId?: string;
+	/** What just happened to a finding: its row, or what follows a deleted one, takes the focus. */
+	outcome?: FindingOutcome;
 }
 
 /** Where the focus goes as the column changes, and when "Outras Seções" opens to keep a row reachable. */
@@ -22,8 +22,9 @@ export const useFindingFocus = ({
 	editor,
 	findings,
 	elsewhere,
-	createdId,
+	outcome,
 }: FindingFocusOptions) => {
+	const createdId = outcome?.kind === "created" ? outcome.findingId : undefined;
 	const editingId = editor.mode === "edit" ? editor.findingId : undefined;
 	const editingElsewhere = elsewhere.some(
 		(finding) => finding.id === editingId,
@@ -63,17 +64,28 @@ export const useFindingFocus = ({
 		}
 	}
 
-	const focusedCreated = useRef<string | undefined>(undefined);
+	// What takes the focus once a finding is deleted: the next row, or the list's title.
+	const afterDeletion = useRef(new Map<string, string>());
+	const focusedOutcome = useRef<number | undefined>(undefined);
 
 	useEffect(() => {
-		if (!createdId || focusedCreated.current === createdId) return;
+		if (!outcome || focusedOutcome.current === outcome.key) return;
 
-		const row = document.getElementById(findingRowId(createdId));
-		if (!row) return;
+		const target =
+			outcome.kind === "deleted"
+				? afterDeletion.current.get(outcome.findingId)
+				: findingRowId(outcome.findingId);
+		// A new finding's row only arrives with the refetch.
+		const element = target ? document.getElementById(target) : null;
+		if (!element) return;
 
-		focusedCreated.current = createdId;
-		row.focus();
-	}, [createdId, findings]);
+		focusedOutcome.current = outcome.key;
+		element.focus();
+	}, [outcome, findings]);
+
+	/** Call before a deletion, with what should take the focus once the row is gone. */
+	const beforeDelete = (finding: Finding, nextFocusId: string) =>
+		afterDeletion.current.set(finding.id, nextFocusId);
 
 	/** Call before the composer closes: an edit goes back to its row's Editar, a new finding to the trigger. */
 	const closeComposer = () => {
@@ -88,5 +100,6 @@ export const useFindingFocus = ({
 		toggleElsewhere: () => setShowsElsewhere((shows) => !shows),
 		trigger,
 		closeComposer,
+		beforeDelete,
 	};
 };
