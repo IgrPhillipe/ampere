@@ -2,7 +2,7 @@ import { Skeleton } from "@components/ui/skeleton";
 import { formatPostalCode } from "@features/shared";
 import { cn } from "@lib/utils";
 import type { ProjectDetail } from "@services/projects";
-import { isValidElement, type ReactNode } from "react";
+import type { ReactNode } from "react";
 
 import { projectStatusLabels } from "../../constants";
 import { AttentionDot } from "../ProjectSectionNav";
@@ -15,13 +15,11 @@ export type { HeaderMetric } from "./project-strip";
 const cellClassName =
 	"relative flex min-w-0 flex-none flex-col gap-1 before:absolute before:top-1/2 before:left-0 before:hidden before:h-5 before:w-px before:-translate-y-1/2 before:bg-border even:pl-5 even:before:block lg:pr-5 lg:pl-5 lg:before:block lg:first:pl-0 lg:first:before:hidden";
 
-const textOf = (node: ReactNode) =>
-	typeof node === "string" ? node : undefined;
-
 const StripCellView = ({
 	label,
 	value,
 	caption,
+	isLoading = false,
 	attention,
 	shrinks = false,
 }: StripCell) => (
@@ -36,18 +34,17 @@ const StripCellView = ({
 			)}
 		>
 			{attention ? <AttentionDot /> : null}
-			{/* A loading skeleton is a block, so only text goes in the truncating span. */}
-			{isValidElement(value) ? (
-				value
+			{isLoading ? (
+				<Skeleton className="h-5 w-24" />
 			) : (
-				<span title={textOf(value)} className="truncate">
+				<span title={value} className="truncate">
 					{value ?? "Não informado"}
 				</span>
 			)}
 		</dd>
 		{caption ? (
 			<dd
-				title={textOf(caption)}
+				title={caption}
 				className="truncate font-mono text-2xs whitespace-nowrap text-faint-foreground"
 			>
 				{caption}

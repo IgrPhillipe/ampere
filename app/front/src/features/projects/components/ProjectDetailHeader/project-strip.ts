@@ -7,14 +7,15 @@ import {
 } from "@features/shared";
 import type { ProjectDetail } from "@services/projects";
 import type { DeadlineStatus } from "@services/review-queue";
-import type { ReactNode } from "react";
 
 import { projectVersion, wasApproved } from "../../constants";
 
 export interface HeaderMetric {
 	label: string;
-	value?: ReactNode;
-	caption?: ReactNode;
+	value?: string;
+	caption?: string;
+	/** The figure is on its way: the cell draws its own skeleton. */
+	isLoading?: boolean;
 }
 
 export interface StripCell extends HeaderMetric {

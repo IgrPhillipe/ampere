@@ -94,22 +94,18 @@ describe("ProjectDetailHeader", () => {
 		);
 	});
 
-	it("shows a loading metric as a block outside the text", () => {
+	it("draws the skeleton of a metric still on its way", () => {
 		render(
 			<ProjectDetailHeader
 				reviewing
-				metrics={[
-					{
-						label: "Apontamentos",
-						value: <span data-testid="carregando" className="block" />,
-					},
-				]}
+				metrics={[{ label: "Apontamentos", isLoading: true }]}
 				project={makeProjectDetail()}
 			/>,
 		);
 
-		const loading = screen.getByTestId("carregando");
-		expect(loading.parentElement).toBe(cell("Apontamentos"));
+		const value = cell("Apontamentos") as HTMLElement;
+		expect(value.querySelector('[data-slot="skeleton"]')).toBeInTheDocument();
+		expect(value).not.toHaveTextContent("Não informado");
 	});
 
 	it("marks an overdue deadline in medium ink", () => {

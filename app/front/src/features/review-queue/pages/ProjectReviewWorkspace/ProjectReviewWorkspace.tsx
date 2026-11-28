@@ -1,5 +1,4 @@
 import { ConclusionField } from "@components/ConclusionField";
-import { Skeleton } from "@components/ui/skeleton";
 import {
 	buildFindingReferenceOptions,
 	type ProjectSectionKey,
@@ -210,12 +209,11 @@ export const ProjectReviewWorkspace = ({
 			metrics={[
 				{
 					label: "Apontamentos",
-					// Without the list the figure is unknown, and the column offers the retry.
-					value: findingsQuery.isError ? undefined : findings ? (
-						`${padCount(availability.blockingCount)} ${availability.blockingCount === 1 ? "bloqueante" : "bloqueantes"}`
-					) : (
-						<Skeleton className="h-5 w-24" />
-					),
+					value: findings
+						? `${padCount(availability.blockingCount)} ${availability.blockingCount === 1 ? "bloqueante" : "bloqueantes"}`
+						: undefined,
+					// A failed list leaves the figure unknown, and the column offers the retry.
+					isLoading: !findings && !findingsQuery.isError,
 					caption: findings
 						? `${padCount(availability.pendingCount)} ${availability.pendingCount === 1 ? "pendente" : "pendentes"}`
 						: undefined,
