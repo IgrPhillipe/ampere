@@ -10,6 +10,9 @@ export interface FormattedStandards {
 	label: string;
 	/** The main standard alone, for a value cut to fit. */
 	main?: string;
+	/** The main standard's name and revision apart, for a screen that sets them in two sizes. */
+	mainName?: string;
+	mainRevision?: string;
 	/** The others after the main one, as "e DIS-NOR-030 REV 07". */
 	others?: string;
 	/** "vigente" on a draft; "fixada em dd/mm/aaaa" once the first submission fixed it. */
@@ -28,6 +31,8 @@ export const formatStandards = (
 	return {
 		label: [main, ...others].filter(Boolean).join(" e "),
 		main,
+		mainName: standards[0]?.name,
+		mainRevision: standards[0]?.revision,
 		others: others.length > 0 ? `e ${others.join(" e ")}` : undefined,
 		status: fixedAt ? `fixada em ${formatDate(fixedAt)}` : "vigente",
 	};

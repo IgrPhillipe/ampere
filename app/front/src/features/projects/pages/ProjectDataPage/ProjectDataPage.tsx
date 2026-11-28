@@ -198,7 +198,6 @@ export const ProjectDataPage = ({ projectId }: ProjectDataPageProps) => {
 		);
 	};
 
-	const [mainStandard, ...otherStandards] = project?.standards ?? [];
 	const standards = formatStandards(
 		project?.standards ?? [],
 		project?.standardsFixedAt,
@@ -230,18 +229,18 @@ export const ProjectDataPage = ({ projectId }: ProjectDataPageProps) => {
 									label="Norma derivada"
 									value={
 										<span className="text-3xl tracking-[-0.03em]">
-											{mainStandard?.name ?? "DIS-NOR-053"}
+											{standards.mainName ?? "DIS-NOR-053"}
 										</span>
 									}
 									caption={
-										mainStandard
-											? `${mainStandard.revision} ${standards.status}`
+										standards.mainRevision
+											? `${standards.mainRevision} ${standards.status}`
 											: "Revisão vigente"
 									}
 								>
-									{mainStandard && otherStandards.length === 0 ? null : (
+									{standards.main && !standards.others ? null : (
 										<p className="-mt-2 font-mono text-xs opacity-85">
-											{mainStandard ? standards.others : "e DIS-NOR-030"}
+											{standards.main ? standards.others : "e DIS-NOR-030"}
 										</p>
 									)}
 								</ConclusionField>

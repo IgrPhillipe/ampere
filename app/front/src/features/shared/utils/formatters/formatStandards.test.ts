@@ -12,6 +12,8 @@ describe("formatStandards", () => {
 		expect(formatStandards(standards)).toMatchObject({
 			label: "DIS-NOR-053 REV 06 e DIS-NOR-030 REV 07",
 			main: "DIS-NOR-053 REV 06",
+			mainName: "DIS-NOR-053",
+			mainRevision: "REV 06",
 			others: "e DIS-NOR-030 REV 07",
 		});
 	});
