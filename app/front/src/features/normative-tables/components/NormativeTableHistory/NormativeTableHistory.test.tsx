@@ -124,6 +124,7 @@ describe("NormativeTableHistory", () => {
 		expect(within(rows[1]).getByText("Revisão 01")).toBeVisible();
 		expect(within(rows[0]).getByText("Aguardando Revisão")).toBeVisible();
 		expect(within(rows[0]).getByText("Pendente")).toBeVisible();
+		expect(within(rows[0]).getByText("Após a aprovação")).toBeVisible();
 		expect(within(rows[1]).getByText("Vigente")).toBeVisible();
 		expect(within(rows[1]).getByText(/Bruno Conferente/)).toBeVisible();
 		expect(list.getAllByText(/Ana Gestora/)).toHaveLength(2);
@@ -338,9 +339,84 @@ describe("NormativeTableHistory", () => {
 		render(<NormativeTableHistory table={older} definition={quadro37} />);
 
 		expect(
-			screen.getByText(/Esta é a única revisão desta tabela/),
+			screen.getByText(
+				/Para comparar, é necessário ter ao menos duas revisões/,
+			),
 		).toBeVisible();
 		expect(screen.getByText("01 revisão")).toBeVisible();
 		expect(hooks.compare).not.toHaveBeenCalled();
+	});
+});
+
+describe("NormativeTableHistory navigation", () => {
+	const replaced = revision("1", "2026-07-01T12:00:00Z", {
+		status: "SUPERSEDED",
+		verifiedAt: "2026-07-10T12:00:00Z",
+		supersededAt: "2026-11-15T12:00:00Z",
+	});
+	const current = revision("2", "2026-11-12T12:00:00Z", {
+		status: "PUBLISHED",
+		verifiedAt: "2026-11-15T12:00:00Z",
+	});
+
+	beforeEach(() => {
+		hooks.revisions.mockReturnValue(revisionsReturn([current, replaced]));
+		hooks.compare.mockReturnValue({
+			isError: false,
+			data: { data: comparison },
+		});
+	});
+
+	it("opens a superseded revision from the list", () => {
+		const onOpenRevision = vi.fn();
+		render(
+			<NormativeTableHistory
+				table={current}
+				definition={quadro37}
+				onOpenRevision={onOpenRevision}
+			/>,
+		);
+
+		expect(
+			screen.queryByRole("button", { name: "Abrir Revisão 02" }),
+		).not.toBeInTheDocument();
+
+		fireEvent.click(screen.getByRole("button", { name: "Abrir Revisão 01" }));
+
+		expect(onOpenRevision).toHaveBeenCalledWith("1");
+	});
+
+	const validityField = (row: HTMLElement) =>
+		within(row).getByText("Vigência").parentElement as HTMLElement;
+
+	it("shows when each revision was in effect", () => {
+		render(<NormativeTableHistory table={current} definition={quadro37} />);
+
+		const [currentRow, replacedRow] = within(
+			screen.getByRole("region", { name: "Revisões" }),
+		).getAllByRole("listitem");
+
+		const currentValidity = within(validityField(currentRow));
+		const replacedValidity = within(validityField(replacedRow));
+
+		expect(currentValidity.getByText("Desde 15/11/2026")).toBeVisible();
+		expect(replacedValidity.getByText("10/07/2026")).toBeVisible();
+		expect(replacedValidity.getByText("até 15/11/2026")).toBeVisible();
+	});
+
+	it("never shows a superseded revision missing its end date as in effect", () => {
+		const undated = { ...replaced, supersededAt: null };
+		hooks.revisions.mockReturnValue(revisionsReturn([current, undated]));
+
+		render(<NormativeTableHistory table={current} definition={quadro37} />);
+
+		const [, replacedRow] = within(
+			screen.getByRole("region", { name: "Revisões" }),
+		).getAllByRole("listitem");
+
+		const validity = within(validityField(replacedRow));
+
+		expect(validity.queryByText(/Desde/)).not.toBeInTheDocument();
+		expect(validity.getByText("fim não registrado")).toBeVisible();
 	});
 });

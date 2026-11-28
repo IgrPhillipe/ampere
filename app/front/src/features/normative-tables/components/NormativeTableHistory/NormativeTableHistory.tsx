@@ -22,7 +22,23 @@ import {
 interface NormativeTableHistoryProps {
 	table: NormativeTable;
 	definition?: NormativeTableCode;
+	onOpenRevision?: (id: string) => void;
 }
+
+/** From the approval to the approval of the revision that replaced it. */
+const validityOf = ({ status, verifiedAt, supersededAt }: NormativeTable) => {
+	if (!verifiedAt) return { value: null, detail: null };
+	if (supersededAt)
+		return {
+			value: formatDate(verifiedAt),
+			detail: `até ${formatDate(supersededAt)}`,
+		};
+
+	// A superseded revision without its end date would read as still in effect.
+	return status === "PUBLISHED"
+		? { value: `Desde ${formatDate(verifiedAt)}`, detail: null }
+		: { value: formatDate(verifiedAt), detail: "fim não registrado" };
+};
 
 /** The open revision against the one before it, or the one after when it is the first. */
 const defaultComparison = (
@@ -39,28 +55,52 @@ const defaultComparison = (
 		: { from: openId, to: revisions[index - 1].id };
 };
 
-const PersonLine = ({
+const Field = ({
 	label,
-	person,
+	value,
+	detail,
 	at,
+	mono = false,
+	empty = "Pendente",
 }: {
 	label: string;
-	person?: string | null;
+	value?: string | null;
+	detail?: string | null;
 	at?: string | null;
+	mono?: boolean;
+	empty?: string;
 }) => (
-	<div className="flex min-w-0 gap-1.5">
-		<dt className="text-muted-foreground">{label}</dt>
-		<dd className="min-w-0 truncate text-foreground">
-			{person && at ? (
-				<>
-					{person}{" "}
-					<time dateTime={at} className="font-mono text-muted-foreground">
-						em {formatDate(at)}
-					</time>
-				</>
+	<div className="flex min-w-0 flex-col gap-1">
+		<dt className="font-mono text-2xs tracking-[0.11em] text-faint-foreground uppercase">
+			{label}
+		</dt>
+		<dd className="flex min-w-0 flex-col gap-0.5">
+			{value ? (
+				<span
+					className={cn(
+						"truncate text-sm text-foreground",
+						mono && "font-mono",
+					)}
+				>
+					{value}
+				</span>
 			) : (
-				<span className="text-muted-foreground">Pendente</span>
+				<span className="text-sm text-muted-foreground">{empty}</span>
 			)}
+			{detail ? (
+				at ? (
+					<time
+						dateTime={at}
+						className="font-mono text-xs text-muted-foreground"
+					>
+						{detail}
+					</time>
+				) : (
+					<span className="font-mono text-xs text-muted-foreground">
+						{detail}
+					</span>
+				)
+			) : null}
 		</dd>
 	</div>
 );
@@ -68,6 +108,7 @@ const PersonLine = ({
 export const NormativeTableHistory = ({
 	table,
 	definition,
+	onOpenRevision,
 }: NormativeTableHistoryProps) => {
 	const revisionsQuery = useGetNormativeTableRevisions(table.id);
 	const revisions = revisionsQuery.data?.data ?? [];
@@ -119,50 +160,70 @@ export const NormativeTableHistory = ({
 				<ol className="flex flex-col">
 					{revisions.map((revision, index) => {
 						const isOpen = revision.id === table.id;
+						const label = formatRevision(revisions.length - index);
+						const validity = validityOf(revision);
 
 						return (
 							<li
 								key={revision.id}
 								aria-current={isOpen ? "true" : undefined}
 								className={cn(
-									"flex flex-col gap-2 border-b border-border py-4",
-									isOpen && "bg-surface-hover px-3",
+									"flex flex-col gap-3 border-b border-border px-3 py-4",
+									isOpen && "bg-surface-hover",
 								)}
 							>
 								<div className="flex flex-wrap items-center gap-3">
 									<span className="text-sm font-medium text-foreground">
-										{formatRevision(revisions.length - index)}
+										{label}
 									</span>
 									<NormativeTableStatusBadge status={revision.status} />
 									{isOpen ? (
-										<span className="font-mono text-2xs tracking-[0.11em] text-faint-foreground uppercase">
+										<span className="ml-auto font-mono text-2xs tracking-[0.11em] text-faint-foreground uppercase">
 											Aberta
 										</span>
+									) : onOpenRevision ? (
+										<Button
+											type="button"
+											variant="outline"
+											size="sm"
+											className="ml-auto"
+											aria-label={`Abrir ${label}`}
+											onClick={() => onOpenRevision(revision.id)}
+										>
+											Abrir
+										</Button>
 									) : null}
 								</div>
 
-								<dl className="flex flex-col gap-1 text-xs sm:flex-row sm:flex-wrap sm:gap-x-6">
-									<div className="flex gap-1.5">
-										<dt className="text-muted-foreground">Norma</dt>
-										<dd className="font-mono text-foreground">
-											{revision.standard.name} {revision.standard.revision}
-										</dd>
-									</div>
-									<div className="flex gap-1.5">
-										<dt className="text-muted-foreground">Linhas</dt>
-										<dd className="font-mono text-foreground">
-											{revision.rowCount}
-										</dd>
-									</div>
-									<PersonLine
+								<dl className="grid grid-cols-2 gap-x-6 gap-y-3 sm:grid-cols-4">
+									<Field
+										label="Vigência"
+										value={validity.value}
+										detail={validity.detail}
+										mono
+										empty="Após a aprovação"
+									/>
+									<Field
 										label="Cadastro"
-										person={revision.registeredByName}
+										value={revision.registeredByName}
+										detail={formatDate(revision.registeredAt)}
 										at={revision.registeredAt}
 									/>
-									<PersonLine
+									<Field
 										label="Aprovação"
-										person={revision.verifiedByName}
+										value={revision.verifiedAt ? revision.verifiedByName : null}
+										detail={
+											revision.verifiedAt
+												? formatDate(revision.verifiedAt)
+												: null
+										}
 										at={revision.verifiedAt}
+									/>
+									<Field
+										label="Norma"
+										value={`${revision.standard.name} ${revision.standard.revision}`}
+										detail={formatCount(revision.rowCount, "linha", "linhas")}
+										mono
 									/>
 								</dl>
 							</li>
@@ -181,8 +242,7 @@ export const NormativeTableHistory = ({
 				/>
 			) : (
 				<p className="text-sm text-muted-foreground">
-					Esta é a única revisão desta tabela. O comparativo aparece quando
-					outra revisão for cadastrada.
+					Para comparar, é necessário ter ao menos duas revisões desta tabela.
 				</p>
 			)}
 		</div>
