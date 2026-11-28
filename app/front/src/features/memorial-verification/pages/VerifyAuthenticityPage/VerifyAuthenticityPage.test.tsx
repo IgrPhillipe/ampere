@@ -3,6 +3,7 @@ import {
 	memorialVerificationSchema,
 } from "@services/project-versions";
 import {
+	getVersionMemorial,
 	verifyMemorialByCode,
 	verifyMemorialByFile,
 } from "@services/project-versions/requests";
@@ -14,17 +15,19 @@ import {
 	waitFor,
 } from "@testing-library/react";
 import type { ReactElement, ReactNode } from "react";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { VerifyAuthenticityPage } from "./VerifyAuthenticityPage";
 
 vi.mock("@services/project-versions/requests", () => ({
+	getVersionMemorial: vi.fn(),
 	verifyMemorialByCode: vi.fn(),
 	verifyMemorialByFile: vi.fn(),
 }));
 
 const byCode = vi.mocked(verifyMemorialByCode);
 const byFile = vi.mocked(verifyMemorialByFile);
+const original = vi.mocked(getVersionMemorial);
 
 const render = (ui: ReactElement) =>
 	renderTree(
@@ -36,11 +39,15 @@ vi.mock("@tanstack/react-router", async (importOriginal) => ({
 	Link: ({
 		children,
 		className,
+		to,
+		params,
 	}: {
-		children: ReactNode;
+		children?: ReactNode;
 		className?: string;
+		to?: string;
+		params?: { id: string };
 	}) => (
-		<a href="/" className={className}>
+		<a href={to?.replace("$id", params?.id ?? "") ?? "/"} className={className}>
 			{children}
 		</a>
 	),
@@ -55,6 +62,16 @@ const VERIFIED: MemorialVerification = {
 	approvedAt: null,
 	issuedAt: "2026-08-22T17:30:00Z",
 	signature: null,
+	verificationCode: "7F3A-91C2-04BD-2E77",
+	project: null,
+};
+
+const PROJECT = {
+	id: 42,
+	name: "Edifício Mirante",
+	owner: "Carla Projetista",
+	municipality: "Recife",
+	status: "UNDER_REVIEW" as const,
 };
 
 const NOT_VERIFIED: MemorialVerification = {
@@ -82,6 +99,14 @@ describe("VerifyAuthenticityPage", () => {
 	beforeEach(() => {
 		byCode.mockReset();
 		byFile.mockReset();
+		original.mockReset();
+		URL.createObjectURL = vi.fn(() => "blob:pdf");
+		URL.revokeObjectURL = vi.fn();
+	});
+
+	afterEach(() => {
+		Reflect.deleteProperty(URL, "createObjectURL");
+		Reflect.deleteProperty(URL, "revokeObjectURL");
 	});
 
 	it("refuses a code that cannot be one", async () => {
@@ -203,18 +228,18 @@ describe("VerifyAuthenticityPage", () => {
 		render(<VerifyAuthenticityPage initialCode="7F3A-91C2-04BD-2E77" />);
 
 		expect(await screen.findByText("Documento Autêntico")).toBeInTheDocument();
-		expect(screen.queryByText("Documento")).not.toBeInTheDocument();
+		expect(screen.queryByText("Memorial do envio")).not.toBeInTheDocument();
 	});
 
 	it("checks the code of a link at once", async () => {
 		answerWith(VERIFIED);
 		render(<VerifyAuthenticityPage initialCode="7F3A-91C2-04BD-2E77" />);
 
-		await waitFor(() => expect(byCode).toHaveBeenCalledOnce());
-		expect(screen.getByLabelText(/Código de Verificação/)).toHaveValue(
-			"7F3A-91C2-04BD-2E77",
+		await waitFor(() =>
+			expect(byCode).toHaveBeenCalledExactlyOnceWith("7F3A-91C2-04BD-2E77"),
 		);
 		expect(await screen.findByText("Documento Autêntico")).toBeInTheDocument();
+		expect(screen.getByText("Código 7F3A-91C2-04BD-2E77")).toBeInTheDocument();
 	});
 
 	it("shows the approval date of a memorial approved with reservations", async () => {
@@ -235,20 +260,83 @@ describe("VerifyAuthenticityPage", () => {
 		).toBeInTheDocument();
 	});
 
-	it("shows the answer in a dialog that closes", async () => {
+	it("swaps the form for the answer and back for a new check", async () => {
 		answerWith(VERIFIED);
 		render(<VerifyAuthenticityPage initialCode="7F3A-91C2-04BD-2E77" />);
 
-		const dialog = await screen.findByRole("dialog", {
-			name: "Documento Autêntico",
-		});
-		expect(dialog).toBeInTheDocument();
+		expect(await screen.findByText("Documento Autêntico")).toBeInTheDocument();
+		expect(
+			screen.queryByLabelText(/Código de Verificação/),
+		).not.toBeInTheDocument();
 
-		fireEvent.click(screen.getByRole("button", { name: "Fechar" }));
+		fireEvent.click(screen.getByRole("button", { name: "Nova Verificação" }));
 
-		await waitFor(() =>
-			expect(screen.queryByRole("dialog")).not.toBeInTheDocument(),
+		expect(screen.getByLabelText(/Código de Verificação/)).toHaveValue("");
+		expect(screen.queryByText("Documento Autêntico")).not.toBeInTheDocument();
+	});
+
+	it("shows the project and the original memorial to whoever can open it", async () => {
+		answerWith({ ...VERIFIED, project: PROJECT });
+		original.mockResolvedValue(new Blob(["%PDF"], { type: "application/pdf" }));
+		render(<VerifyAuthenticityPage initialCode="7F3A-91C2-04BD-2E77" />);
+
+		expect(await screen.findByText("Edifício Mirante")).toBeInTheDocument();
+		expect(
+			screen.getByText("Projetista Carla Projetista, Recife"),
+		).toBeInTheDocument();
+		expect(screen.getByRole("link", { name: /Abrir Projeto/ })).toHaveAttribute(
+			"href",
+			"/projetos/42",
 		);
-		expect(byCode).toHaveBeenCalledOnce();
+		expect(
+			await screen.findByTitle("Memorial original registrado no AMPERE"),
+		).toBeInTheDocument();
+		expect(original).toHaveBeenCalledWith("42", 1, false);
+	});
+
+	it("puts the uploaded memorial beside the original", async () => {
+		answerWith({ ...VERIFIED, signature: "VALID", project: PROJECT });
+		original.mockResolvedValue(new Blob(["%PDF"], { type: "application/pdf" }));
+		render(<VerifyAuthenticityPage />);
+
+		fireEvent.change(screen.getByLabelText("Arquivo do documento"), {
+			target: {
+				files: [
+					new File(["%PDF-1.7"], "memorial.pdf", { type: "application/pdf" }),
+				],
+			},
+		});
+
+		expect(
+			await screen.findByTitle("Arquivo enviado: memorial.pdf"),
+		).toBeInTheDocument();
+		expect(
+			await screen.findByTitle("Memorial original registrado no AMPERE"),
+		).toBeInTheDocument();
+	});
+
+	it("keeps the project of another analyst out of reach", async () => {
+		answerWith(VERIFIED);
+		render(<VerifyAuthenticityPage initialCode="7F3A-91C2-04BD-2E77" />);
+
+		expect(
+			await screen.findByText(/Os dados dele ficam com o analista responsável/),
+		).toBeInTheDocument();
+		expect(screen.queryByRole("link")).not.toBeInTheDocument();
+		expect(original).not.toHaveBeenCalled();
+	});
+
+	it("tells that the original spreadsheet is not kept", async () => {
+		answerWith({
+			...VERIFIED,
+			documentType: "CALCULATION_SPREADSHEET",
+			project: PROJECT,
+		});
+		render(<VerifyAuthenticityPage initialCode="7F3A-91C2-04BD-2E77" />);
+
+		expect(
+			await screen.findByText(/A planilha original não fica guardada/),
+		).toBeInTheDocument();
+		expect(original).not.toHaveBeenCalled();
 	});
 });

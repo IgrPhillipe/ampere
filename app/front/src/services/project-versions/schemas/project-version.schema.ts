@@ -1,4 +1,5 @@
 import { apiResponseSchema } from "@features/shared";
+import { projectStatusSchema } from "@services/projects";
 import { documentTypeSchema } from "@services/submission";
 import { z } from "zod";
 
@@ -66,6 +67,17 @@ export const memorialVerificationSchema = z.object({
 	approvedAt: z.iso.datetime({ offset: true }).nullable(),
 	issuedAt: z.iso.datetime({ offset: true }).nullish(),
 	signature: signatureStatusSchema.nullish(),
+	verificationCode: z.string().nullish(),
+	/** Only for whoever can open the project: the admin, or the analyst assigned to it. */
+	project: z
+		.object({
+			id: z.number().int().positive(),
+			name: z.string(),
+			owner: z.string(),
+			municipality: z.string().nullable(),
+			status: projectStatusSchema,
+		})
+		.nullish(),
 });
 
 export type MemorialVerification = z.infer<typeof memorialVerificationSchema>;
