@@ -71,6 +71,7 @@ public class MemorialVerificationService {
 
   @Transactional(readOnly = true)
   public Result byCode(String code, AuthenticatedUser user) {
+    user.requireReviewer();
     Verified verified =
         MemorialFingerprint.normalize(code)
             .flatMap(
@@ -95,6 +96,7 @@ public class MemorialVerificationService {
 
   @Transactional(readOnly = true)
   public Result byFile(byte[] content, AuthenticatedUser user) {
+    user.requireReviewer();
     boolean pdf = ProjectDocument.isPdf(content);
     if (!pdf && !startsWith(content, ZIP_SIGNATURE)) {
       throw new BusinessException("Envie o memorial em PDF ou a planilha em XLSX.");
