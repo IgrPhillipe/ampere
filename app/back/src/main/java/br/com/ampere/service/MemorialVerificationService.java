@@ -7,6 +7,7 @@ import br.com.ampere.domain.Project;
 import br.com.ampere.domain.ProjectDocument;
 import br.com.ampere.domain.ProjectStatus;
 import br.com.ampere.domain.ProjectVersion;
+import br.com.ampere.domain.SignatureStatus;
 import br.com.ampere.error.BusinessException;
 import br.com.ampere.repository.ApprovalMemorialRepository;
 import br.com.ampere.repository.IssuedDocumentRepository;
@@ -44,18 +45,6 @@ public class MemorialVerificationService {
     this.approvalMemorialRepository = approvalMemorialRepository;
     this.signatureVerifier = signatureVerifier;
     this.signer = signer;
-  }
-
-  /** The signature of an uploaded PDF; null when checking a code or a spreadsheet. */
-  public enum SignatureStatus {
-    /** Intact and made with the AMPERE certificate. */
-    VALID,
-    /** Changed after the signature, or not covering the whole file. */
-    INVALID,
-    /** Intact, but made with a certificate that is not the AMPERE one. */
-    UNTRUSTED,
-    /** No signature, as in the memorials issued before it. */
-    ABSENT
   }
 
   /** version is null for an unsubmitted calculation; approvedAt only for an approval memorial. */

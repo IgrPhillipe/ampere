@@ -2,8 +2,8 @@ package br.com.ampere.dto;
 
 import br.com.ampere.domain.IssuedDocumentType;
 import br.com.ampere.domain.ProjectVersion;
+import br.com.ampere.domain.SignatureStatus;
 import br.com.ampere.service.MemorialVerificationService;
-import br.com.ampere.service.MemorialVerificationService.SignatureStatus;
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.time.OffsetDateTime;
 
