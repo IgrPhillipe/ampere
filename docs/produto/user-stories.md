@@ -656,7 +656,7 @@ O memorial da versão não é regerado: alterações feitas depois da reprovaç�
 **Autenticidade do memorial:**
 - O PDF leva nos metadados o título, o projetista, o protocolo, a versão e as normas aplicadas.
 - No envio, o sistema grava o SHA-256 do PDF e imprime no rodapé um código de verificação derivado dele.
-- A página pública "Verificar Autenticidade" recebe o código ou o arquivo e informa se o PDF corresponde a uma versão registrada, com o protocolo, a versão e a data do envio. Qualquer alteração no arquivo muda o hash, e a verificação falha.
+- A página interna "Verificar Autenticidade", restrita a analistas e administradores, recebe o código ou o arquivo e informa se o PDF corresponde a uma versão registrada, com o protocolo, a versão e a data do envio. Qualquer alteração no arquivo muda o hash, e a verificação falha.
 
 ### Confirmação (Critérios de Aceite - BDD)
 

@@ -49,7 +49,8 @@ API em `http://localhost:8080/api`, documentação em `http://localhost:8080/api
 - `GET /api/projects/{id}/calculation.xlsx` baixa o último cálculo gravado, com as abas
   Identificação, Grupos, Etapas, Resultado, Verificações, Tabelas Aplicadas e Autenticidade. Projeto
   sem cálculo responde 404; dados alterados depois do cálculo respondem 409, como no memorial. Cada
-  download é registrado com código próprio e pode ser conferido em `/verificar-autenticidade`.
+  download é registrado com código próprio, que analistas e administradores conferem em
+  `/verificar-autenticidade`.
 - `GET /api/projects/export.csv` exporta todos os projetos visíveis ao usuário.
 - `GET /api/review-queue/export.csv` exporta os projetos da fila visíveis ao usuário (apenas
   `reviewer` e `admin`).
@@ -360,8 +361,8 @@ Cada envio grava uma versão imutável (`ProjectVersion`): número (o ciclo de a
 | `GET /api/projects/{id}/versions/{number}/approval-memorial` | Dono, analista, admin | PDF do memorial da aprovação com ressalvas da versão. Versão sem ele responde 404 |
 | `GET /api/projects/{id}/versions/{number}/documents/{type}/file` | Dono, analista, admin | PDF do documento como foi enviado na versão |
 | `GET /api/projects/{id}/versions/compare?from=&to=` | Dono, analista, admin | Grupos `included`, `removed` e `changed`, dados da edificação em `building` e a demanda de cada versão. `from` maior que `to` responde 400 |
-| `GET /api/memorial-verifications/{code}` | Público | Confere o código do rodapé do memorial ou da aba Autenticidade da planilha |
-| `POST /api/memorial-verifications` | Público | Recebe o PDF ou o XLSX (`multipart`, campo `file`) e confere se é idêntico ao emitido; no PDF, valida também a assinatura |
+| `GET /api/memorial-verifications/{code}` | Analista, admin | Confere o código do rodapé do memorial ou da aba Autenticidade da planilha |
+| `POST /api/memorial-verifications` | Analista, admin | Recebe o PDF ou o XLSX (`multipart`, campo `file`) e confere se é idêntico ao emitido; no PDF, valida também a assinatura |
 
 - Aprovação com ressalvas emite um segundo memorial da versão (`ApprovalMemorial`), com a seção "Ressalvas" (data da aprovação, analista e ajustes), SHA-256 e código próprios. É a única renderização depois do envio: o PDF é refeito na aprovação com o código de renderização vigente, a partir do cálculo da versão e dos grupos do projeto, congelados desde o envio, e fica gravado como o do envio. O memorial do envio continua em `/versions/{number}/memorial`; `/memorial` do projeto aprovado devolve o da aprovação, e a verificação confirma os dois.
 - O `ProjectVersionGuard` instala, na inicialização, gatilhos que recusam `UPDATE` e `DELETE` nas tabelas de versão, na `approval_memorial` e na `issued_document`, inclusive por SQL direto. Só o reset dos cenários e a exclusão de rascunho (que leva as planilhas registradas dele) passam, com `ampere.version_cleanup` ligado na própria transação. Quem tem acesso de dono ao banco ainda pode remover os gatilhos.

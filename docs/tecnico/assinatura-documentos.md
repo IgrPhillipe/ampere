@@ -1,6 +1,6 @@
 # Assinatura e Verificação dos Documentos Oficiais
 
-O AMPERE emite dois documentos oficiais: o memorial de cálculo em PDF (no envio e na aprovação com ressalvas) e a planilha de cálculo em XLSX. Cada arquivo emitido entra no registro `issued_document`, e a página pública `/verificar-autenticidade` confere o arquivo ou o código impresso nele.
+O AMPERE emite dois documentos oficiais: o memorial de cálculo em PDF (no envio e na aprovação com ressalvas) e a planilha de cálculo em XLSX. Cada arquivo emitido entra no registro `issued_document`, e a página interna `/verificar-autenticidade`, restrita a analistas e administradores, confere o arquivo ou o código impresso nele.
 
 Os PDFs enviados pelo projetista (ART, diagrama, planta) e os CSVs de lista e fila não são documentos oficiais e ficam fora.
 
@@ -27,8 +27,8 @@ Os PDFs enviados pelo projetista (ART, diagrama, planta) e os CSVs de lista e fi
 3. Assina o resultado e grava o SHA-256 do PDF assinado, em `ProjectVersion` (ou `ApprovalMemorial`) e no registro.
 
 - **Assinatura.** PAdES baseline B (`/SubFilter /ETSI.CAdES.detached`), invisível, com o atributo `signing-certificate-v2` e a data em `/M`. O CMS é gerado pelo BouncyCastle sobre o `PdfStamper` do OpenPDF (`PdfSigner`).
-- **Certificado.** O certificado do AMPERE é autoassinado, sem cadeia de uma AC da ICP-Brasil. O Adobe Reader mostra o documento como assinado por "AMPERE" e íntegro, mas com a identidade "desconhecida" até alguém confiar no certificado. A garantia de origem vem da verificação no portal, não do leitor de PDF.
-- **Rodapé.** Protocolo, versão, data, código de verificação e um QR code com `<FRONT_URL>/verificar-autenticidade?codigo=<código>`. O QR também é um link clicável no PDF.
+- **Certificado.** O certificado do AMPERE é autoassinado, sem cadeia de uma AC da ICP-Brasil. O Adobe Reader mostra o documento como assinado por "AMPERE" e íntegro, mas com a identidade "desconhecida" até alguém confiar no certificado. A garantia de origem vem da verificação no portal, feita pela Neoenergia, não do leitor de PDF.
+- **Rodapé.** Protocolo, versão, data, código de verificação e um QR code com `<FRONT_URL>/verificar-autenticidade?codigo=<código>`. O QR também é um link clicável no PDF. Quem abre sem sessão passa pelo login e volta à página com o código preenchido.
 
 ## Planilha XLSX
 
@@ -38,7 +38,7 @@ A planilha não tem assinatura criptográfica: a garantia é o hash registrado. 
 
 ## Verificação
 
-`GET /api/memorial-verifications/{code}` e `POST /api/memorial-verifications` (multipart, campo `file`) são públicos, com limite de 20 envios por minuto por endereço no `POST`.
+`GET /api/memorial-verifications/{code}` e `POST /api/memorial-verifications` (multipart, campo `file`) exigem o papel `reviewer` ou `admin`: sem token respondem 401, e o projetista recebe 403. O `POST` mantém o limite de 20 envios por minuto por endereço.
 
 | Entrada | Confere |
 | :--- | :--- |
