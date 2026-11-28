@@ -129,7 +129,7 @@ export const NormativeTableHistory = ({
 									) : null}
 								</div>
 
-								<dl className="grid grid-cols-2 gap-x-6 gap-y-3 sm:grid-cols-4">
+								<dl className="grid grid-cols-2 gap-x-5 gap-y-3 sm:grid-cols-4">
 									<MetadataField label="Vigência" empty="Após a aprovação">
 										{revision.verifiedAt ? (
 											<time

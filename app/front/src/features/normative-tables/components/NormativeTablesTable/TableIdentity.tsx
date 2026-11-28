@@ -9,7 +9,7 @@ export const TableIdentity = ({ table }: { table: NormativeTableListItem }) => (
 		</span>
 		<span className="text-sm text-muted-foreground">{table.title}</span>
 		{table.revisionCount > 1 ? (
-			<span className="font-mono text-xs text-faint-foreground">
+			<span className="font-mono text-2xs tracking-[0.11em] text-faint-foreground uppercase">
 				{formatCount(table.revisionCount, "revisão", "revisões")}
 			</span>
 		) : null}
