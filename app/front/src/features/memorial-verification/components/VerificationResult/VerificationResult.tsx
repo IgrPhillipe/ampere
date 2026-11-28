@@ -161,7 +161,7 @@ const ProjectCard = ({
 }: {
 	project: NonNullable<MemorialVerification["project"]>;
 }) => (
-	<div className="flex flex-col gap-3 border-l-2 border-primary bg-muted px-4 py-3 text-sm">
+	<div className="flex flex-col gap-3 border border-border px-4 py-3 text-sm">
 		<div className="flex flex-wrap items-center gap-2">
 			<p className="font-medium text-foreground">{project.name}</p>
 			<Badge variant={projectStatusBadgeVariants[project.status]}>
@@ -284,12 +284,12 @@ export const VerificationResult = ({
 							{result.verified ? (
 								<CircleCheck
 									aria-hidden="true"
-									className="size-5 shrink-0 text-primary"
+									className="size-5 shrink-0 text-foreground"
 								/>
 							) : (
 								<CircleX
 									aria-hidden="true"
-									className="size-5 shrink-0 text-destructive"
+									className="size-5 shrink-0 text-muted-foreground"
 								/>
 							)}
 							{result.verified
@@ -300,7 +300,7 @@ export const VerificationResult = ({
 							{result.verified ? AUTHENTIC[by] : NOT_RECOGNIZED}
 						</p>
 						{reason ? (
-							<p className="border-l-2 border-destructive bg-muted px-4 py-3 text-sm text-foreground">
+							<p className="border-l-2 border-border-strong bg-muted px-4 py-3 text-sm text-foreground">
 								{reason}
 							</p>
 						) : null}
