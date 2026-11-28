@@ -299,7 +299,7 @@ export const FindingsPanel = ({
 		<aside
 			aria-labelledby="apontamentos-titulo"
 			className={cn(
-				"flex flex-col gap-9.5 px-6 py-8 md:px-10",
+				"flex flex-col px-6 py-8 md:px-10",
 				// The side column is 22rem at lg, so the form keeps a usable width.
 				placement === "side" && "lg:px-6 xl:px-10",
 				placement === "below" &&
@@ -316,6 +316,7 @@ export const FindingsPanel = ({
 							? "Alerta para conferência humana"
 							: "Alertas para conferência humana"
 					}
+					className="mb-9.5"
 				/>
 			) : null}
 
@@ -342,15 +343,17 @@ export const FindingsPanel = ({
 					</p>
 				) : null}
 				{list}
-				{placement === "side" && composer ? (
-					<div id={composerId} className="flex flex-col pt-4">
-						{composer}
-					</div>
-				) : null}
 			</div>
 
-			{placement === "below" && composer ? (
-				<div id={composerId} className="flex flex-col">
+			{/* One place in the tree for both placements, so the history never remounts a draft. */}
+			{composer ? (
+				<div
+					id={composerId}
+					className={cn(
+						"flex flex-col",
+						placement === "side" ? "pt-4" : "pt-9.5 lg:pt-0",
+					)}
+				>
 					{composer}
 				</div>
 			) : null}

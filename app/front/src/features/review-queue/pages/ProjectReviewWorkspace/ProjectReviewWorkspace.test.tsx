@@ -549,6 +549,24 @@ describe("ProjectReviewWorkspace", () => {
 		expect(description()).toHaveValue("Ajustar os dados da edificação.");
 	});
 
+	it("keeps a typed new finding when the history moves the column below", () => {
+		signInAs("reviewer");
+		state.activeRoute = "/projetos/$id/calculo";
+		const { rerender } = renderWorkspace();
+		openComposer();
+		fireEvent.change(description(), {
+			target: { value: "Rever a demanda individual." },
+		});
+
+		state.activeRoute = "/projetos/$id/historico";
+		rerender(workspace());
+		expect(description()).toHaveValue("Rever a demanda individual.");
+
+		state.activeRoute = "/projetos/$id/calculo";
+		rerender(workspace());
+		expect(description()).toHaveValue("Rever a demanda individual.");
+	});
+
 	it("treats a blank description as an empty form", async () => {
 		signInAs("reviewer");
 		state.activeRoute = "/projetos/$id/dados";
