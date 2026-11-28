@@ -27,6 +27,7 @@ import {
 	StepFooter,
 	StepLayout,
 	useFindingRegistrar,
+	useSectionLayout,
 	useWorkspaceReviewing,
 	ValidationPanel,
 } from "../../components";
@@ -79,6 +80,7 @@ export const ConsumerUnitsPage = ({ projectId }: ConsumerUnitsPageProps) => {
 	const run = useRunCalculation();
 	const registrar = useFindingRegistrar();
 	const reviewing = useWorkspaceReviewing();
+	const layout = useSectionLayout();
 
 	const [isAdding, setIsAdding] = useState(false);
 	const [opened, setOpened] = useState<OpenedGroup | null>(null);
@@ -212,7 +214,8 @@ export const ConsumerUnitsPage = ({ projectId }: ConsumerUnitsPageProps) => {
 					</div>
 				) : (
 					<StepLayout
-						stacks="before"
+						layout={layout}
+						panelOrder="before"
 						context={
 							pendingAttention ? (
 								<div className="flex items-start gap-2 text-sm">

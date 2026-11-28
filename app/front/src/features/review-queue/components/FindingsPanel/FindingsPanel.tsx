@@ -2,6 +2,7 @@ import { SectionHeading } from "@components/SectionHeading";
 import { Button } from "@components/ui/button";
 import { Skeleton } from "@components/ui/skeleton";
 import {
+	type AsidePlacement,
 	describeFindingReference,
 	FindingDialog,
 	type FindingReferenceOptions,
@@ -58,7 +59,7 @@ interface FindingsPanelProps extends FindingCardActions {
 	/** The screen's conclusion above the list, such as the automatic triage. */
 	conclusion?: ReactNode;
 	/** `below` spreads the list and the composer side by side under the section. */
-	placement?: "side" | "below";
+	placement?: AsidePlacement;
 	className?: string;
 }
 

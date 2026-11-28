@@ -20,6 +20,7 @@ import {
 	StageFindingsNotice,
 	SubmissionChecklistPanel,
 	useFindingRegistrar,
+	useSectionLayout,
 	useWorkspaceReviewing,
 } from "../../components";
 import { stageFindingsOf } from "../../constants";
@@ -36,6 +37,7 @@ export const DocumentsPage = ({ projectId }: DocumentsPageProps) => {
 	const deleteMutation = useDeleteDocument();
 	const registrar = useFindingRegistrar();
 	const reviewing = useWorkspaceReviewing();
+	const layout = useSectionLayout();
 	const [fixQueue, setFixQueue] = useState<FixFindingQueue | null>(null);
 
 	const project = projectQuery.data?.data;
@@ -153,7 +155,7 @@ export const DocumentsPage = ({ projectId }: DocumentsPageProps) => {
 						projectId={projectId}
 						documents={checklist?.documents}
 						onCreateFinding={registrar.onDocument}
-						layout={reviewing ? "stacked" : "side"}
+						layout={layout}
 					/>
 				</section>
 			)}

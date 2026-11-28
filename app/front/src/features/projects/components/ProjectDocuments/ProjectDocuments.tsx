@@ -7,6 +7,7 @@ import type { ProjectDocument } from "@services/submission";
 import { FileText } from "lucide-react";
 import { useState } from "react";
 
+import type { SectionLayout } from "../ProjectWorkspace/workspace-context";
 import { PdfViewer } from "./PdfViewer";
 
 const formatFileSize = (bytes: number) => {
@@ -23,7 +24,7 @@ interface ProjectDocumentsProps {
 	documents?: ProjectDocument[];
 	onCreateFinding?: (document: ProjectDocument) => void;
 	/** `stacked` puts the list above the viewer, as a selector, when the findings take the side column. */
-	layout?: "side" | "stacked";
+	layout?: SectionLayout;
 	className?: string;
 }
 

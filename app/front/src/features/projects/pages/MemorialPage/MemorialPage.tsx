@@ -18,6 +18,7 @@ import {
 	StepFooter,
 	StepLayout,
 	SubmissionChecklistPanel,
+	useSectionLayout,
 	useWorkspaceReviewing,
 } from "../../components";
 import { getMemorialStamp, mayHaveOfficialMemorial } from "../../constants";
@@ -40,6 +41,7 @@ export const MemorialPage = ({ projectId }: MemorialPageProps) => {
 
 	const project = projectQuery.data?.data;
 	const reviewing = useWorkspaceReviewing();
+	const layout = useSectionLayout();
 	const permissions = useProjectPermissions(project);
 	// Whoever reviews only reads, the manager on a rejected project included.
 	const canEdit = permissions.canEdit && !reviewing;
@@ -156,7 +158,8 @@ export const MemorialPage = ({ projectId }: MemorialPageProps) => {
 				<div className="flex-1 px-6 py-8 md:px-10">{content}</div>
 			) : (
 				<StepLayout
-					stacks="after"
+					layout={layout}
+					panelOrder="after"
 					panel={
 						<SubmissionChecklistPanel
 							projectId={projectId}

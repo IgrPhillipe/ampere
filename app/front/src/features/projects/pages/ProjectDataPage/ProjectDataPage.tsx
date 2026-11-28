@@ -34,6 +34,7 @@ import {
 	StageFindingsNotice,
 	StepFooter,
 	StepLayout,
+	useSectionLayout,
 	useWorkspaceReviewing,
 } from "../../components";
 import {
@@ -122,6 +123,7 @@ export const ProjectDataPage = ({ projectId }: ProjectDataPageProps) => {
 	);
 	const { canEdit } = useProjectPermissions(project);
 	const reviewing = useWorkspaceReviewing();
+	const layout = useSectionLayout();
 	const isAdmin = useAuthStore((state) => state.user?.role === "admin");
 	// Whoever reviews only reads, the manager on a rejected project included.
 	const isEditable = projectId === undefined || (canEdit && !reviewing);
@@ -220,7 +222,8 @@ export const ProjectDataPage = ({ projectId }: ProjectDataPageProps) => {
 				className="flex flex-1 flex-col"
 			>
 				<StepLayout
-					stacks="before"
+					layout={layout}
+					panelOrder="before"
 					panel={
 						<aside className="flex flex-col gap-9.5 px-6 py-8 md:px-9.5">
 							<div className="flex flex-col gap-5">
