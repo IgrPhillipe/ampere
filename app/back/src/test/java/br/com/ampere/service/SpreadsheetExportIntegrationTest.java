@@ -1,6 +1,7 @@
 package br.com.ampere.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.nullValue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
@@ -31,6 +32,7 @@ import br.com.ampere.domain.Standard;
 import br.com.ampere.domain.SupplyVoltage;
 import br.com.ampere.domain.User;
 import br.com.ampere.domain.UserRole;
+import br.com.ampere.error.BusinessException;
 import br.com.ampere.repository.CalculationRepository;
 import br.com.ampere.repository.ConsumerUnitGroupRepository;
 import br.com.ampere.repository.FindingRepository;
@@ -63,6 +65,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.mock.web.MockMultipartFile;
@@ -108,6 +111,8 @@ class SpreadsheetExportIntegrationTest {
   @Autowired private IssuedDocumentRepository issuedDocumentRepository;
 
   @Autowired private JdbcTemplate jdbcTemplate;
+
+  @Autowired private SpreadsheetExportService exportService;
 
   private List<Standard> standards;
 
@@ -366,6 +371,19 @@ class SpreadsheetExportIntegrationTest {
       standardRepository.deleteAll();
       userRepository.deleteAll();
     }
+  }
+
+  @Test
+  void refusesTheExportOfASessionWhoseUserNoLongerExists() throws Exception {
+    Project project = calculated("2026-2003");
+    AuthenticatedUser gone = AuthenticatedUser.of("999999", "admin");
+
+    assertThatThrownBy(() -> exportService.calculation(project.getId(), gone))
+        .isInstanceOfSatisfying(
+            BusinessException.class,
+            refused -> assertThat(refused.getStatus()).isEqualTo(HttpStatus.UNAUTHORIZED))
+        .hasMessage("A sessão aponta para um usuário que não existe mais.");
+    assertThat(issuedDocumentRepository.count()).isZero();
   }
 
   @Test

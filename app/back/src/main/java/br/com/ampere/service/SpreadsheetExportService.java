@@ -117,7 +117,14 @@ public class SpreadsheetExportService {
             .filter(
                 latestVersion -> latestVersion.getCalculation().getId().equals(calculation.getId()))
             .orElse(null);
-    User issuer = userRepository.findById(user.id()).orElse(null);
+    User issuer =
+        userRepository
+            .findById(user.id())
+            .orElseThrow(
+                () ->
+                    new BusinessException(
+                        "A sessão aponta para um usuário que não existe mais.",
+                        HttpStatus.UNAUTHORIZED));
     OffsetDateTime issuedAt = Timestamps.now();
     String code = newCode();
     String filename = project.getProtocol() + "-calculo.xlsx";
@@ -130,7 +137,7 @@ public class SpreadsheetExportService {
             new CalculationWorkbook.Issue(
                 version == null ? null : version.getNumber(),
                 issuedAt,
-                issuer == null ? null : issuer.getName(),
+                issuer.getName(),
                 code,
                 links.forCode(code)));
     issuedDocumentRepository.save(
