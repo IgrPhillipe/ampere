@@ -1,6 +1,10 @@
 import { Badge } from "@components/ui/badge";
 
-/** A published table whose next revision is still waiting for review. */
+import {
+	pendingRevisionBadgeVariant,
+	pendingRevisionLabel,
+} from "../../constants";
+
 export const PendingRevisionBadge = () => (
-	<Badge variant="warning">Revisão Pendente</Badge>
+	<Badge variant={pendingRevisionBadgeVariant}>{pendingRevisionLabel}</Badge>
 );

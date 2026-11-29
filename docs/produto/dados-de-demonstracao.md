@@ -136,11 +136,11 @@ As 20 tabelas entram publicadas, digitadas pelo admin e conferidas pelo conferen
 | :--- | :--- | :--- |
 | Quadro 35 | Substituída, mais antiga que a vigente | Fatores menores nas três primeiras faixas acima de 40 m² |
 | Tabela 22 | Substituída, mais antiga que a vigente | Fator de lojas de 0,90 em vez de 1,00 |
-| Tabela 22 | Aguardando revisão, cadastrada pelo admin | Fator de tomadas da administração coletiva de 0,60 em vez de 0,50 |
+| Tabela 22 | Aguardando revisão, cadastrada pelo admin | Fator de tomadas da administração coletiva de 0,60 em vez de 0,50. Só o admin a altera; o conferente e os analistas podem aprová-la |
 | Quadro 37 | Aguardando revisão, cadastrada pelo admin | Fatores de segurança de 1,4 e 1,25 nas duas primeiras faixas. Só o admin a altera; o conferente e os analistas podem aprová-la |
 | Tabela 2 | Aguardando revisão, cadastrada pelo conferente | Faixa 53 a 66 kVA com condutor de 50 mm² e disjuntor de 125 A. O admin e os analistas podem aprová-la |
 
-A listagem mostra uma linha por tabela, com a revisão vigente. As revisões substituídas do Quadro 35 e da Tabela 22 aparecem só na aba "Histórico" ou no filtro "Substituída". O Quadro 37, a Tabela 2 e a Tabela 22 mostram o selo "Revisão Pendente", e "Revisar" abre a revisão aguardando aprovação. No filtro "Substituída", a Tabela 22 aparece com a revisão antiga e sem o selo.
+A listagem mostra uma linha por tabela, com a revisão vigente. As revisões substituídas do Quadro 35 e da Tabela 22 aparecem só na aba "Histórico" ou no filtro "Substituída". O Quadro 37, a Tabela 2 e a Tabela 22 mostram o selo "Revisão Pendente". A ação da linha depende de quem vê: o admin vê "Editar" no Quadro 37 e na Tabela 22, que cadastrou, e "Revisar" na Tabela 2; o conferente vê "Editar" na Tabela 2 e "Revisar" nas outras duas; o revisor vê "Revisar" nas três. A ação abre a revisão aguardando aprovação, e o clique na linha abre a vigente. No filtro "Substituída", a Tabela 22 aparece com a revisão antiga e sem o selo.
 
 A aba "Histórico" de cada uma mostra essa diferença no comparativo, a vigência de cada revisão e o botão "Abrir" para carregar qualquer uma delas.
 

@@ -1,5 +1,6 @@
-import { padCount } from "@features/shared";
+import { formatDate, padCount } from "@features/shared";
 import type {
+	NormativeTable,
 	NormativeTableCode,
 	NormativeTableRow,
 } from "@services/normative-tables";
@@ -16,6 +17,22 @@ export const formatRevision = (number: number) => `Revisão ${padCount(number)}`
 
 export const formatCount = (count: number, one: string, many: string) =>
 	`${padCount(count)} ${count === 1 ? one : many}`;
+
+/** From the approval to the approval of the revision that replaced it. */
+export const formatValidity = ({
+	status,
+	verifiedAt,
+	supersededAt,
+}: Pick<NormativeTable, "status" | "verifiedAt" | "supersededAt">) => {
+	if (!verifiedAt) return null;
+	if (supersededAt)
+		return `${formatDate(verifiedAt)} a ${formatDate(supersededAt)}`;
+
+	// A superseded revision without its end date would read as still in effect.
+	return status === "PUBLISHED"
+		? `Desde ${formatDate(verifiedAt)}`
+		: `${formatDate(verifiedAt)}, fim não registrado`;
+};
 
 /** The band as the printed table says it, like the back end's "25 a 50" or "acima de 100". */
 const formatBand = ({ lowerBound, upperBound, label }: NormativeTableRow) => {

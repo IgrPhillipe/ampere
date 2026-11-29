@@ -44,8 +44,7 @@ final class NormativeTableRevisions {
               NormativeTableStatus.SUPERSEDED,
               NormativeTableSeed.REGISTERED_BY,
               row -> "STORES".equals(row.getRowKey()) ? withValue(row, "0.90") : row),
-          // Behind the published one, so the listing shows a pending review next to a superseded
-          // one.
+          // Gives the Tabela 22 a superseded, a published and a pending revision.
           new Plan(
               NormativeTableCode.T22_GENERAL_LIGHTING_OUTLETS,
               NormativeTableStatus.DRAFT,
@@ -95,18 +94,17 @@ final class NormativeTableRevisions {
     OffsetDateTime now = OffsetDateTime.now(ZoneOffset.UTC);
     int created = 0;
     for (Plan plan : PLANS) {
+      List<NormativeTable> revisions =
+          tables.stream().filter(table -> table.getCode() == plan.code()).toList();
       boolean hasRevision =
-          tables.stream()
-              .anyMatch(
-                  table -> table.getCode() == plan.code() && table.getStatus() == plan.status());
+          revisions.stream().anyMatch(table -> table.getStatus() == plan.status());
       NormativeTable current =
-          tables.stream()
-              .filter(table -> table.getCode() == plan.code())
+          revisions.stream()
               .filter(table -> table.getStatus() == NormativeTableStatus.PUBLISHED)
               .filter(NormativeTableRevisions::isSeeded)
               .findFirst()
               .orElse(null);
-      if (hasRevision || current == null) {
+      if (hasRevision || current == null || isSettled(plan, current, revisions)) {
         continue;
       }
       revise(current, plan, now);
@@ -114,6 +112,27 @@ final class NormativeTableRevisions {
     }
 
     return created;
+  }
+
+  /**
+   * A draft goes only next to the seed's own revisions and must change the published one, so an
+   * approved demo draft does not come back as a copy of what it became.
+   */
+  private static boolean isSettled(
+      Plan plan, NormativeTable current, List<NormativeTable> revisions) {
+    if (plan.status() != NormativeTableStatus.DRAFT) {
+      return false;
+    }
+    long seededRevisions =
+        1
+            + PLANS.stream()
+                .filter(other -> other.code() == plan.code())
+                .filter(other -> other.status() == NormativeTableStatus.SUPERSEDED)
+                .count();
+    boolean changesNothing =
+        current.getRows().stream().allMatch(row -> plan.change().apply(row).sameValuesAs(row));
+
+    return revisions.size() > seededRevisions || changesNothing;
   }
 
   private void revise(NormativeTable current, Plan plan, OffsetDateTime now) {

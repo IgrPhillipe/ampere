@@ -2,7 +2,6 @@ import { EmptyState } from "@components/EmptyState";
 import { SectionHeading } from "@components/SectionHeading";
 import { Button } from "@components/ui/button";
 import { Skeleton } from "@components/ui/skeleton";
-import { formatDate } from "@features/shared";
 import { cn } from "@lib/utils";
 import {
 	type NormativeTable,
@@ -12,7 +11,8 @@ import {
 import { CircleAlert } from "lucide-react";
 import { useState } from "react";
 
-import { formatCount, formatRevision } from "../../constants";
+import { formatCount, formatRevision, formatValidity } from "../../constants";
+import { MetadataField } from "../MetadataField";
 import { NormativeTableStatusBadge } from "../NormativeTableStatusBadge";
 import {
 	type ComparedRevisions,
@@ -24,21 +24,6 @@ interface NormativeTableHistoryProps {
 	definition?: NormativeTableCode;
 	onOpenRevision?: (id: string) => void;
 }
-
-/** From the approval to the approval of the revision that replaced it. */
-const validityOf = ({ status, verifiedAt, supersededAt }: NormativeTable) => {
-	if (!verifiedAt) return { value: null, detail: null };
-	if (supersededAt)
-		return {
-			value: formatDate(verifiedAt),
-			detail: `até ${formatDate(supersededAt)}`,
-		};
-
-	// A superseded revision without its end date would read as still in effect.
-	return status === "PUBLISHED"
-		? { value: `Desde ${formatDate(verifiedAt)}`, detail: null }
-		: { value: formatDate(verifiedAt), detail: "fim não registrado" };
-};
 
 /** The open revision against the one before it, or the one after when it is the first. */
 const defaultComparison = (
@@ -54,56 +39,6 @@ const defaultComparison = (
 		? { from: revisions[index + 1].id, to: openId }
 		: { from: openId, to: revisions[index - 1].id };
 };
-
-const Field = ({
-	label,
-	value,
-	detail,
-	at,
-	mono = false,
-	empty = "Pendente",
-}: {
-	label: string;
-	value?: string | null;
-	detail?: string | null;
-	at?: string | null;
-	mono?: boolean;
-	empty?: string;
-}) => (
-	<div className="flex min-w-0 flex-col gap-1">
-		<dt className="font-mono text-2xs tracking-[0.11em] text-faint-foreground uppercase">
-			{label}
-		</dt>
-		<dd className="flex min-w-0 flex-col gap-0.5">
-			{value ? (
-				<span
-					className={cn(
-						"truncate text-sm text-foreground",
-						mono && "font-mono",
-					)}
-				>
-					{value}
-				</span>
-			) : (
-				<span className="text-sm text-muted-foreground">{empty}</span>
-			)}
-			{detail ? (
-				at ? (
-					<time
-						dateTime={at}
-						className="font-mono text-xs text-muted-foreground"
-					>
-						{detail}
-					</time>
-				) : (
-					<span className="font-mono text-xs text-muted-foreground">
-						{detail}
-					</span>
-				)
-			) : null}
-		</dd>
-	</div>
-);
 
 export const NormativeTableHistory = ({
 	table,
@@ -161,7 +96,6 @@ export const NormativeTableHistory = ({
 					{revisions.map((revision, index) => {
 						const isOpen = revision.id === table.id;
 						const label = formatRevision(revisions.length - index);
-						const validity = validityOf(revision);
 
 						return (
 							<li
@@ -195,36 +129,35 @@ export const NormativeTableHistory = ({
 									) : null}
 								</div>
 
-								<dl className="grid grid-cols-2 gap-x-6 gap-y-3 sm:grid-cols-4">
-									<Field
-										label="Vigência"
-										value={validity.value}
-										detail={validity.detail}
-										mono
-										empty="Após a aprovação"
-									/>
-									<Field
+								<dl className="grid grid-cols-2 gap-x-5 gap-y-3 sm:grid-cols-4">
+									<MetadataField label="Vigência" empty="Após a aprovação">
+										{revision.verifiedAt ? (
+											<time
+												dateTime={revision.verifiedAt}
+												className="font-mono text-sm text-foreground"
+											>
+												{formatValidity(revision)}
+											</time>
+										) : null}
+									</MetadataField>
+									<MetadataField
 										label="Cadastro"
-										value={revision.registeredByName}
-										detail={formatDate(revision.registeredAt)}
+										person={revision.registeredByName}
 										at={revision.registeredAt}
 									/>
-									<Field
+									<MetadataField
 										label="Aprovação"
-										value={revision.verifiedAt ? revision.verifiedByName : null}
-										detail={
-											revision.verifiedAt
-												? formatDate(revision.verifiedAt)
-												: null
-										}
+										person={revision.verifiedByName}
 										at={revision.verifiedAt}
 									/>
-									<Field
-										label="Norma"
-										value={`${revision.standard.name} ${revision.standard.revision}`}
-										detail={formatCount(revision.rowCount, "linha", "linhas")}
-										mono
-									/>
+									<MetadataField label="Norma">
+										<span className="truncate font-mono text-sm text-foreground">
+											{revision.standard.name} {revision.standard.revision}
+										</span>
+										<span className="text-sm text-muted-foreground">
+											{formatCount(revision.rowCount, "linha", "linhas")}
+										</span>
+									</MetadataField>
 								</dl>
 							</li>
 						);

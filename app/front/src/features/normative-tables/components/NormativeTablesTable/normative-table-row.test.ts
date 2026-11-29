@@ -1,5 +1,9 @@
-import type { NormativeTable } from "@services/normative-tables";
 import { describe, expect, it } from "vitest";
+
+import {
+	makeNormativeTable,
+	makeNormativeTableListItem,
+} from "@/test/fixtures/normative-table";
 
 import {
 	getNormativeTableAction,
@@ -7,21 +11,16 @@ import {
 	getNormativeTableTarget,
 } from "./normative-table-row";
 
-const draft = (registeredBy: string): NormativeTable => ({
-	id: "1",
-	standard: { name: "DIS-NOR-053", revision: "REV 06" },
-	code: "Q37_SAFETY_FACTOR",
-	title: "Fator de segurança",
-	identification: "Quadro 37",
-	item: "Anexo I, item 5",
-	page: "108",
-	version: 0,
-	status: "DRAFT",
-	rowCount: 1,
-	registeredBy,
-	registeredByName: registeredBy,
-	registeredAt: "2026-11-10T12:00:00Z",
-});
+const draft = (registeredBy: string) =>
+	makeNormativeTable({
+		status: "DRAFT",
+		registeredBy,
+		registeredByName: registeredBy,
+		registeredAt: "2026-11-10T12:00:00Z",
+		verifiedBy: null,
+		verifiedByName: null,
+		verifiedAt: null,
+	});
 
 describe("getNormativeTableAttention", () => {
 	it("asks someone else to approve the revision", () => {
@@ -46,14 +45,7 @@ describe("getNormativeTableAttention", () => {
 });
 
 describe("a published line with a draft waiting for review", () => {
-	const published: NormativeTable = {
-		...draft("admin@ampere.com"),
-		id: "2",
-		status: "PUBLISHED",
-		verifiedBy: "conferente@ampere.com",
-		verifiedByName: "conferente@ampere.com",
-		verifiedAt: "2026-11-11T12:00:00Z",
-	};
+	const published = makeNormativeTableListItem({ id: "2" });
 	const line = { ...published, pendingRevision: draft("revisor@ampere.com") };
 
 	it("leads to the draft", () => {

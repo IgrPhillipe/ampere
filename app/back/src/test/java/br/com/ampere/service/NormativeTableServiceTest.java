@@ -37,16 +37,11 @@ class NormativeTableServiceTest {
   private static final List<NormativeTable> TABLES =
       List.of(
           table(1L, NormativeTableCode.T19_THREE_PHASE_MOTORS, 1, 6),
-          table(2L, NormativeTableCode.Q35_APARTMENT_DEMAND, 2, 3),
+          table(2L, NormativeTableCode.Q35_APARTMENT_DEMAND, 2, 3, "Quadro 35 de 2025"),
           table(3L, NormativeTableCode.Q35_APARTMENT_DEMAND, 4, 5),
           table(4L, NormativeTableCode.T6_RESIDENTIAL_LIGHTING_OUTLETS, 5, null),
           table(5L, NormativeTableCode.Q37_SAFETY_FACTOR, 3, 4),
           table(6L, NormativeTableCode.Q37_SAFETY_FACTOR, 7, null));
-
-  static {
-    TABLES.get(1).supersede();
-    ReflectionTestUtils.setField(TABLES.get(1), "identification", "Quadro 35 de 2025");
-  }
 
   private final NormativeTableService service = service();
 
@@ -57,12 +52,12 @@ class NormativeTableServiceTest {
 
   @Test
   void pointsThePublishedLineToTheDraftWaitingForReview() {
-    List<NormativeTableListing> listings = list(NormativeTableQuery.all());
+    List<NormativeTableEntry> entries = list(NormativeTableQuery.all());
 
-    assertThat(listings)
+    assertThat(entries)
         .extracting(
-            NormativeTableListing::revisionCount,
-            listing -> listing.pendingRevision() == null ? null : listing.pendingRevision().getId())
+            NormativeTableEntry::revisionCount,
+            entry -> entry.pendingRevision() == null ? null : entry.pendingRevision().getId())
         .containsExactly(tuple(2, null), tuple(2, 6L), tuple(1, null), tuple(1, null));
   }
 
@@ -87,38 +82,36 @@ class NormativeTableServiceTest {
   @Test
   void theDraftLineHasNoPendingRevisionOfItsOwn() {
     assertThat(list(status(NormativeTableStatus.DRAFT)))
-        .allSatisfy(listing -> assertThat(listing.pendingRevision()).isNull());
+        .allSatisfy(entry -> assertThat(entry.pendingRevision()).isNull());
   }
 
   @Test
   void aSupersededLineNeverLeadsToTheDraft() {
     List<NormativeTable> revisions =
         List.of(
-            table(1L, NormativeTableCode.Q35_APARTMENT_DEMAND, 1, 2),
+            table(1L, NormativeTableCode.Q35_APARTMENT_DEMAND, 1, 2, "Quadro 35 de 2024"),
             table(2L, NormativeTableCode.Q35_APARTMENT_DEMAND, 3, 4),
             table(3L, NormativeTableCode.Q35_APARTMENT_DEMAND, 5, null));
-    revisions.get(0).supersede();
-    ReflectionTestUtils.setField(revisions.get(0), "identification", "Quadro 35 de 2024");
     NormativeTableService grouped = serviceOf(revisions);
     AuthenticatedUser admin = new AuthenticatedUser(1L, UserRole.ADMIN);
 
     assertThat(grouped.list(NormativeTableQuery.all(), admin))
         .singleElement()
-        .satisfies(listing -> assertThat(listing.pendingRevision().getId()).isEqualTo(3L));
+        .satisfies(entry -> assertThat(entry.pendingRevision().getId()).isEqualTo(3L));
     assertThat(grouped.list(status(NormativeTableStatus.SUPERSEDED), admin))
         .singleElement()
         .satisfies(
-            listing -> {
-              assertThat(listing.table().getId()).isEqualTo(1L);
-              assertThat(listing.pendingRevision()).isNull();
-              assertThat(listing.revisionCount()).isEqualTo(3);
+            entry -> {
+              assertThat(entry.table().getId()).isEqualTo(1L);
+              assertThat(entry.pendingRevision()).isNull();
+              assertThat(entry.revisionCount()).isEqualTo(3);
             });
     assertThat(grouped.list(search("de 2024"), admin))
         .singleElement()
         .satisfies(
-            listing -> {
-              assertThat(listing.table().getId()).isEqualTo(1L);
-              assertThat(listing.pendingRevision()).isNull();
+            entry -> {
+              assertThat(entry.table().getId()).isEqualTo(1L);
+              assertThat(entry.pendingRevision()).isNull();
             });
   }
 
@@ -204,12 +197,12 @@ class NormativeTableServiceTest {
         .isEqualTo(HttpStatus.CONFLICT);
   }
 
-  private List<NormativeTableListing> list(NormativeTableQuery query) {
+  private List<NormativeTableEntry> list(NormativeTableQuery query) {
     return service.list(query, new AuthenticatedUser(1L, UserRole.ADMIN));
   }
 
   private List<Long> ids(NormativeTableQuery query) {
-    return list(query).stream().map(listing -> listing.table().getId()).toList();
+    return list(query).stream().map(entry -> entry.table().getId()).toList();
   }
 
   private static NormativeTableQuery status(NormativeTableStatus status) {
@@ -237,11 +230,29 @@ class NormativeTableServiceTest {
 
   private static NormativeTable table(
       Long id, NormativeTableCode code, int registeredOn, Integer verifiedOn) {
+    return table(id, code, code.identification(), registeredOn, verifiedOn);
+  }
+
+  /** A superseded revision, under the identification printed back then. */
+  private static NormativeTable table(
+      Long id, NormativeTableCode code, int registeredOn, int verifiedOn, String identification) {
+    NormativeTable table = table(id, code, identification, registeredOn, verifiedOn);
+    table.supersede();
+
+    return table;
+  }
+
+  private static NormativeTable table(
+      Long id,
+      NormativeTableCode code,
+      String identification,
+      int registeredOn,
+      Integer verifiedOn) {
     NormativeTable table =
         new NormativeTable(
             new Standard(code.standard().code(), "REV 06"),
             code,
-            code.identification(),
+            identification,
             code.item(),
             code.page(),
             List.of(

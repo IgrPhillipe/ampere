@@ -8,13 +8,14 @@ import br.com.ampere.domain.SortDirection;
 import br.com.ampere.dto.ApiResponse;
 import br.com.ampere.dto.NormativeTableCodeResponse;
 import br.com.ampere.dto.NormativeTableComparisonResponse;
+import br.com.ampere.dto.NormativeTableListItemResponse;
 import br.com.ampere.dto.NormativeTablePublicationRequest;
 import br.com.ampere.dto.NormativeTableRequest;
 import br.com.ampere.dto.NormativeTableResponse;
 import br.com.ampere.dto.NormativeTableRowRequest;
 import br.com.ampere.service.AuthenticatedUser;
+import br.com.ampere.service.NormativeTableEntry;
 import br.com.ampere.service.NormativeTableHistoryService;
-import br.com.ampere.service.NormativeTableListing;
 import br.com.ampere.service.NormativeTableParameters;
 import br.com.ampere.service.NormativeTableQuery;
 import br.com.ampere.service.NormativeTableService;
@@ -81,8 +82,8 @@ public class NormativeTableController {
   @Operation(
       operationId = "listNormativeTables",
       summary =
-          "Lista uma linha por tabela, com a revisão vigente ou, sem ela, a aguardando revisão,"
-              + " filtradas e ordenadas")
+          "Lista uma linha por tabela, com a vigente ou, sem ela, o rascunho; com filtro ou"
+              + " busca, a linha mostra a revisão que casa, mesmo a substituída ou o rascunho")
   @ApiResponses({
     @io.swagger.v3.oas.annotations.responses.ApiResponse(
         responseCode = "200",
@@ -91,11 +92,14 @@ public class NormativeTableController {
         responseCode = "400",
         description = "Parâmetros inválidos")
   })
-  public ApiResponse<List<NormativeTableResponse>> list(
+  public ApiResponse<List<NormativeTableListItemResponse>> list(
       @Parameter(description = "Termo buscado na identificação, no título, no item ou na norma")
           @RequestParam(required = false)
           String search,
-      @Parameter(description = "Situações usadas para filtrar as tabelas; repita o parâmetro")
+      @Parameter(
+              description =
+                  "Situações das revisões; repita o parâmetro. A tabela entra pela revisão que"
+                      + " casa, e a linha mostra essa revisão")
           @RequestParam(name = "status", required = false)
           List<NormativeTableStatus> statuses,
       @Parameter(description = "Coluna usada na ordenação (code, registeredAt, verifiedAt)")
@@ -107,16 +111,7 @@ public class NormativeTableController {
       @AuthenticationPrincipal Jwt jwt) {
     NormativeTableQuery query = new NormativeTableQuery(search, statuses, sort, direction);
 
-    List<NormativeTableListing> listings = service.list(query, userOf(jwt));
-    PersonNames names =
-        namesOf(
-            listings.stream()
-                .flatMap(listing -> Stream.of(listing.table(), listing.pendingRevision()))
-                .filter(Objects::nonNull)
-                .toList());
-
-    return ApiResponse.of(
-        listings.stream().map(listing -> NormativeTableResponse.listing(listing, names)).toList());
+    return ApiResponse.of(listingsOf(service.list(query, userOf(jwt))));
   }
 
   @GetMapping("/{id}")
@@ -267,6 +262,19 @@ public class NormativeTableController {
   })
   public void delete(@PathVariable Long id, @AuthenticationPrincipal Jwt jwt) {
     service.delete(id, emailOf(jwt), userOf(jwt));
+  }
+
+  private List<NormativeTableListItemResponse> listingsOf(List<NormativeTableEntry> entries) {
+    PersonNames names =
+        namesOf(
+            entries.stream()
+                .flatMap(entry -> Stream.of(entry.table(), entry.pendingRevision()))
+                .filter(Objects::nonNull)
+                .toList());
+
+    return entries.stream()
+        .map(entry -> NormativeTableListItemResponse.from(entry, names))
+        .toList();
   }
 
   private List<NormativeTableResponse> summaries(List<NormativeTable> tables) {

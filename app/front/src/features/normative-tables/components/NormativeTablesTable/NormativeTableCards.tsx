@@ -1,13 +1,13 @@
 import { cn } from "@lib/utils";
-import type { NormativeTableListing } from "@services/normative-tables";
+import type { NormativeTableListItem } from "@services/normative-tables";
 
 import { NormativeTableStatusBadge } from "../NormativeTableStatusBadge";
 import { PendingRevisionBadge } from "./PendingRevisionBadge";
 import { TableIdentity } from "./TableIdentity";
 
 interface NormativeTableCardsProps {
-	tables: NormativeTableListing[];
-	onOpen: (table: NormativeTableListing) => void;
+	tables: NormativeTableListItem[];
+	onOpen: (table: NormativeTableListItem) => void;
 	className?: string;
 }
 

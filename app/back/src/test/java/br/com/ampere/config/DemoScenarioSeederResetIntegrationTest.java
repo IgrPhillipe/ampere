@@ -16,7 +16,10 @@ import br.com.ampere.domain.ResidentialMultifamily;
 import br.com.ampere.domain.Standard;
 import br.com.ampere.domain.SupplyVoltage;
 import br.com.ampere.domain.User;
+import br.com.ampere.domain.UserRole;
+import br.com.ampere.service.AuthenticatedUser;
 import br.com.ampere.service.GroupValidation;
+import br.com.ampere.service.NormativeTableService;
 import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.Map;
@@ -36,6 +39,7 @@ class DemoScenarioSeederResetIntegrationTest extends SeedIntegrationTestBase {
   private static final int SCENARIOS = 56;
 
   @Autowired private JdbcTemplate jdbcTemplate;
+  @Autowired private NormativeTableService normativeTableService;
 
   @BeforeEach
   void startEmpty() {
@@ -278,6 +282,24 @@ class DemoScenarioSeederResetIntegrationTest extends SeedIntegrationTestBase {
   }
 
   @Test
+  void neverBringsBackADraftOnceItWasApproved() {
+    scenarioSeeder(false).seed();
+    AuthenticatedUser reviewer = new AuthenticatedUser(1L, UserRole.REVIEWER);
+    for (NormativeTable draft :
+        withStatus(normativeTableRepository.findListingBy(), NormativeTableStatus.DRAFT)) {
+      String verifier =
+          NormativeTableSeed.REGISTERED_BY.equals(draft.getRegisteredBy())
+              ? NormativeTableSeed.VERIFIED_BY
+              : NormativeTableSeed.REGISTERED_BY;
+      normativeTableService.publish(draft.getId(), draft.getVersion(), verifier, reviewer);
+    }
+    long tables = normativeTableRepository.count();
+
+    assertThat(seedRevisions()).isZero();
+    assertThat(normativeTableRepository.count()).isEqualTo(tables);
+  }
+
+  @Test
   void neverRevisesATableTheSeedDidNotPublish() {
     Map<String, Standard> standards =
         standardRepository.findAll().stream()
@@ -300,16 +322,17 @@ class DemoScenarioSeederResetIntegrationTest extends SeedIntegrationTestBase {
     typedByThirdParties.publish("conferente@cliente.com");
     normativeTableRepository.save(typedByThirdParties);
 
-    int created =
-        transaction()
-            .execute(
-                status ->
-                    new NormativeTableRevisions(
-                            normativeTableRepository, new SeedTimestamps(entityManager))
-                        .seed());
-
-    assertThat(created).isZero();
+    assertThat(seedRevisions()).isZero();
     assertThat(normativeTableRepository.count()).isEqualTo(1);
+  }
+
+  private int seedRevisions() {
+    return transaction()
+        .execute(
+            status ->
+                new NormativeTableRevisions(
+                        normativeTableRepository, new SeedTimestamps(entityManager))
+                    .seed());
   }
 
   private static List<NormativeTable> withStatus(

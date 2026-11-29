@@ -12,6 +12,9 @@ import {
 } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import { makeNormativeTable } from "@/test/fixtures/normative-table";
+import { loadedQuery } from "@/test/fixtures/project-detail";
+
 import { NormativeTableHistory } from "./NormativeTableHistory";
 
 const quadro37: NormativeTableCode = {
@@ -30,22 +33,17 @@ const revision = (
 	id: string,
 	registeredAt: string,
 	fields: Partial<NormativeTable> = {},
-): NormativeTable => ({
-	id,
-	standard: { name: "DIS-NOR-053", revision: "REV 06" },
-	code: "Q37_SAFETY_FACTOR",
-	title: "Fator de segurança",
-	identification: "Quadro 37",
-	item: "Anexo I, item 5",
-	page: "108",
-	version: 0,
-	status: "DRAFT",
-	rowCount: 4,
-	registeredBy: "admin@ampere.com",
-	registeredByName: "Ana Gestora",
-	registeredAt,
-	...fields,
-});
+) =>
+	makeNormativeTable({
+		id,
+		status: "DRAFT",
+		rowCount: 4,
+		registeredAt,
+		verifiedBy: null,
+		verifiedByName: null,
+		verifiedAt: null,
+		...fields,
+	});
 
 const older = revision("1", "2026-07-01T12:00:00Z", {
 	status: "PUBLISHED",
@@ -97,19 +95,12 @@ const pick = async (picker: string, option: string) => {
 	await waitFor(() => expect(screen.queryAllByRole("option")).toHaveLength(0));
 };
 
-const revisionsReturn = (data: NormativeTable[]) => ({
-	isPending: false,
-	isError: false,
-	data: { data },
-});
+const revisionsReturn = (data: NormativeTable[]) => loadedQuery({ data });
 
 describe("NormativeTableHistory", () => {
 	beforeEach(() => {
 		hooks.revisions.mockReturnValue(revisionsReturn([newer, older]));
-		hooks.compare.mockReturnValue({
-			isError: false,
-			data: { data: comparison },
-		});
+		hooks.compare.mockReturnValue(loadedQuery({ data: comparison }));
 	});
 
 	it("lists every revision with who registered and who approved it", () => {
@@ -180,9 +171,8 @@ describe("NormativeTableHistory", () => {
 	});
 
 	it("shows how the origin printed a row whose label changed", () => {
-		hooks.compare.mockReturnValue({
-			isError: false,
-			data: {
+		hooks.compare.mockReturnValue(
+			loadedQuery({
 				data: {
 					...comparison,
 					changed: [
@@ -194,8 +184,8 @@ describe("NormativeTableHistory", () => {
 					included: [],
 					removed: [],
 				},
-			},
-		});
+			}),
+		);
 
 		render(<NormativeTableHistory table={newer} definition={quadro37} />);
 
@@ -276,9 +266,8 @@ describe("NormativeTableHistory", () => {
 	});
 
 	it("fades the values that stayed the same on a changed row", () => {
-		hooks.compare.mockReturnValue({
-			isError: false,
-			data: {
+		hooks.compare.mockReturnValue(
+			loadedQuery({
 				data: {
 					...comparison,
 					changed: [
@@ -300,8 +289,8 @@ describe("NormativeTableHistory", () => {
 					included: [],
 					removed: [],
 				},
-			},
-		});
+			}),
+		);
 
 		render(<NormativeTableHistory table={newer} definition={tabela2} />);
 
@@ -321,10 +310,11 @@ describe("NormativeTableHistory", () => {
 	});
 
 	it("says when nothing changed between the revisions", () => {
-		hooks.compare.mockReturnValue({
-			isError: false,
-			data: { data: { ...comparison, changed: [], included: [], removed: [] } },
-		});
+		hooks.compare.mockReturnValue(
+			loadedQuery({
+				data: { ...comparison, changed: [], included: [], removed: [] },
+			}),
+		);
 
 		render(<NormativeTableHistory table={newer} definition={quadro37} />);
 
@@ -361,10 +351,7 @@ describe("NormativeTableHistory navigation", () => {
 
 	beforeEach(() => {
 		hooks.revisions.mockReturnValue(revisionsReturn([current, replaced]));
-		hooks.compare.mockReturnValue({
-			isError: false,
-			data: { data: comparison },
-		});
+		hooks.compare.mockReturnValue(loadedQuery({ data: comparison }));
 	});
 
 	it("opens a superseded revision from the list", () => {
@@ -399,9 +386,11 @@ describe("NormativeTableHistory navigation", () => {
 		const currentValidity = within(validityField(currentRow));
 		const replacedValidity = within(validityField(replacedRow));
 
-		expect(currentValidity.getByText("Desde 15/11/2026")).toBeVisible();
-		expect(replacedValidity.getByText("10/07/2026")).toBeVisible();
-		expect(replacedValidity.getByText("até 15/11/2026")).toBeVisible();
+		expect(currentValidity.getByText("Desde 15/11/2026")).toHaveAttribute(
+			"datetime",
+			"2026-11-15T12:00:00Z",
+		);
+		expect(replacedValidity.getByText("10/07/2026 a 15/11/2026")).toBeVisible();
 	});
 
 	it("never shows a superseded revision missing its end date as in effect", () => {
@@ -417,6 +406,6 @@ describe("NormativeTableHistory navigation", () => {
 		const validity = within(validityField(replacedRow));
 
 		expect(validity.queryByText(/Desde/)).not.toBeInTheDocument();
-		expect(validity.getByText("fim não registrado")).toBeVisible();
+		expect(validity.getByText("10/07/2026, fim não registrado")).toBeVisible();
 	});
 });

@@ -6,6 +6,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
+import { makeNormativeTable } from "@/test/fixtures/normative-table";
 import { signInAs } from "@/test/fixtures/project-detail";
 
 import { NormativeTableForm } from "./NormativeTableForm";
@@ -22,22 +23,17 @@ const code: NormativeTableCode = {
 	valueLabels: ["Fator"],
 };
 
-const draft = (registeredBy: string): NormativeTable => ({
-	id: "1",
-	standard: { name: "DIS-NOR-053", revision: "REV 06" },
-	code: code.code,
-	title: code.title,
-	identification: code.identification,
-	item: code.item,
-	page: code.page,
-	version: 0,
-	status: "DRAFT",
-	rowCount: 1,
-	registeredBy,
-	registeredByName: registeredBy,
-	registeredAt: "2026-11-10T12:00:00Z",
-	rows: [{ upperBound: 25, value: 1.5 }],
-});
+const draft = (registeredBy: string) =>
+	makeNormativeTable({
+		status: "DRAFT",
+		registeredBy,
+		registeredByName: registeredBy,
+		registeredAt: "2026-11-10T12:00:00Z",
+		verifiedBy: null,
+		verifiedByName: null,
+		verifiedAt: null,
+		rows: [{ upperBound: 25, value: 1.5 }],
+	});
 
 const queryClient = new QueryClient();
 

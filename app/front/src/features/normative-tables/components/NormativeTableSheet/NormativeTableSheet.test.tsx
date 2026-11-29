@@ -1,41 +1,22 @@
-import type { NormativeTable } from "@services/normative-tables";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
-import { signInAs } from "@/test/fixtures/project-detail";
+import { makeNormativeTable } from "@/test/fixtures/normative-table";
+import { loadedQuery, signInAs } from "@/test/fixtures/project-detail";
 
 import { NormativeTableSheet } from "./NormativeTableSheet";
 
-const table: NormativeTable = {
+const table = makeNormativeTable({
 	id: "7",
-	standard: { name: "DIS-NOR-053", revision: "REV 06" },
-	code: "Q37_SAFETY_FACTOR",
-	title: "Fator de segurança",
-	identification: "Quadro 37",
-	item: "Anexo I, item 5",
-	page: "108",
-	version: 0,
-	status: "PUBLISHED",
-	rowCount: 1,
-	registeredBy: "admin@ampere.com",
-	registeredByName: "Ana Gestora",
-	registeredAt: "2026-07-01T12:00:00Z",
-	verifiedBy: "conferente@ampere.com",
-	verifiedByName: "Bruno Conferente",
-	verifiedAt: "2026-07-10T12:00:00Z",
 	rows: [{ upperBound: 25, value: 1.5 }],
-};
+});
 
 vi.mock("@services/normative-tables", async (importOriginal) => ({
 	...(await importOriginal<typeof import("@services/normative-tables")>()),
-	useGetNormativeTableCodes: () => ({ isPending: false, data: { data: [] } }),
-	useGetNormativeTable: () => ({ isPending: false, data: { data: table } }),
-	useGetNormativeTableRevisions: () => ({
-		isPending: false,
-		isError: false,
-		data: { data: [table] },
-	}),
+	useGetNormativeTableCodes: () => loadedQuery({ data: [] }),
+	useGetNormativeTable: () => loadedQuery({ data: table }),
+	useGetNormativeTableRevisions: () => loadedQuery({ data: [table] }),
 }));
 
 const renderSheet = (tableId: string | null) =>
