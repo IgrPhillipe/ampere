@@ -1,408 +1,396 @@
-# AMPERE: Automação e Modelagem para Projetos de Energia em Redes Edificadas
+# AMPERE
 
-O AMPERE automatiza o cálculo de demanda elétrica de edificações com múltiplas unidades consumidoras. A ferramenta aplica de forma padronizada as regras normativas vigentes da Neoenergia Pernambuco, elimina erros de interpretação das normas e reduz a reprovação de projetos por falhas de cálculo.
+AMPERE (Automação e Modelagem para Projetos de Energia em Redes Edificadas) automates the electrical demand calculation for buildings with multiple consumer units. It applies Neoenergia Pernambuco's current standards the same way every time, removes misreadings of the standards and records the rule behind every step, cutting project rejections caused by calculation errors.
 
----
+## Features
+- **Project tracking for designers:** a dashboard of every project with its status, filters, search and sorting kept in the URL, a single project page with summary and history, and deletion of drafts
+- **Building and consumer unit data:** the building type assigns DIS-NOR-053 REV 06 and DIS-NOR-030 REV 07 automatically, and consumer unit groups (residential, common-area or commercial loads, EV charging) are validated in real time before the calculation unlocks
+- **Step-by-step demand calculation:** an engine for the Drf, Ds, Dc and Dve parcels and the total demand Ded (DIS-NOR-053 Annex I and DIS-NOR-030), with the formula, values and normative table of every step, stored with the standard revisions in force at the time
+- **Normative tables in the database:** versioned by revision, registered and published by different people, with a row-by-row comparison of each revision
+- **Memorial and submission:** a standardized calculation memorial in PDF, digitally signed and carrying a verification code and QR code, a submission checklist (ART, single-line diagram, site plan), and XLSX and CSV exports
+- **Analyst review:** a review queue ordered by the 30-day deadline with pre-validation alerts, assignment, findings tied to the calculation step, approval or rejection with an opinion, resubmission with versioning, and a protocol timeline with rework metrics
 
-## Visão Geral
+## Tech Stack
+- **Backend:** Java 21, Spring Boot 4.1, Spring Data JPA, Spring Security (JWT), springdoc OpenAPI, OpenPDF, Bouncy Castle, ZXing, Apache POI
+- **Database:** PostgreSQL 16, with normative tables versioned by revision
+- **Frontend:** React 19, Vite 8, TypeScript 6, TanStack Router, Query and Table, Zustand, Zod, React Hook Form, ky, Tailwind CSS 4, shadcn/ui on Base UI
+- **Testing:** Spring Boot Test, Vitest, Testing Library, MSW
+- **Tooling:** Maven, Spotless, pnpm, Biome, ESLint, Husky, Docker Compose
+- **Infra:** Vercel (front-end), Render (API and database), GitHub Actions
+- **Design and management:** Figma (Lo-Fi and Hi-Fi prototypes of both profiles), Trello and GitHub Issues (backlog and weekly tracking), Markdown docs versioned with the code
 
-A Neoenergia Pernambuco recebe cerca de 1.400 projetos elétricos por ano de edificações com múltiplas unidades consumidoras. Cerca de 50 % são reprovados por erros no cálculo de demanda. A complexidade das tabelas, dos parâmetros e das regras normativas induz a erros tanto os clientes quanto as equipes de análise.
+## Getting Started
 
-O AMPERE calcula a demanda com as regras normativas vigentes, sempre do mesmo modo, e registra a regra usada em cada etapa.
+### Prerequisites
+- Docker, for PostgreSQL and the API (JDK 21 to run the API outside a container)
+- Node.js 24 or later, pnpm 10
 
-Detalhes em [`docs/negocio/premissas-desafio.md`](docs/negocio/premissas-desafio.md).
+### Installation
+```bash
+git clone git@github.com:IgrPhillipe/ampere.git
+cd ampere
+cp app/back/.env.example app/back/.env
+cp app/front/.env.example app/front/.env
+pnpm install
+pnpm --dir app/front install
+```
 
----
+### Running
+Everything together: the root brings up the database, the API and the front-end in one terminal, and `Ctrl+C` stops all three.
 
-## Tecnologias
+```bash
+pnpm dev
+```
 
-| Camada | Tecnologia | Papel |
-| :--- | :--- | :--- |
-| Back-end | Java e Spring Boot | API REST e motor de cálculo de demanda com classes de domínio |
-| Banco de dados | PostgreSQL | Entidades persistidas e tabelas normativas versionadas por revisão |
-| Front-end | React e Vite | Interface do projetista e do analista, consumindo a API |
-| Prototipação | Figma | Protótipos Lo-Fi e Hi-Fi das telas dos dois perfis |
-| Documentação | Markdown | Decisões, normas e processo, versionados junto com o código |
-| Gestão | Trello e GitHub Issues | Backlog, issues e acompanhamento semanal |
+Or each layer on its own. The front-end talks to the real API, and the API persists the domain classes in PostgreSQL.
 
-Documentação por camada:
+```bash
+cd app/back && docker compose up     # API at http://localhost:8080/api, docs at /api/docs
+cd app/front && pnpm dev             # front-end at http://localhost:5173, proxies /api to the back-end
+```
 
-- [`app/back/README.md`](app/back/README.md)
-- [`app/front/README.md`](app/front/README.md)
-- [`docs/tecnico/README.md`](docs/tecnico/README.md)
+With JDK 21, the API also runs locally against the containerized database: `docker compose up -d db` then `./mvnw spring-boot:run`.
 
----
+Other commands:
+- `./mvnw clean verify` (in `app/back`): compiles, checks formatting and runs the tests; needs PostgreSQL with the `ampere_test` database
+- `./mvnw spotless:apply` (in `app/back`): formats the code, required before a PR
+- `pnpm test`, `pnpm lint`, `pnpm build` and `pnpm validate` (in `app/front`)
 
-## Descoberta e Análise
+Development users, test credentials, authentication and API details are in [`app/back/README.md`](app/back/README.md) and [`app/front/README.md`](app/front/README.md); the demo scenarios are in [`docs/produto/dados-de-demonstracao.md`](docs/produto/dados-de-demonstracao.md). Contribution rules are in [CONTRIBUTING.md](CONTRIBUTING.md).
 
-O projeto tem três fases: **Imersão**, **Ideação** e **Desenvolvimento do MVP** ([`docs/processo.md`](docs/processo.md)). A Imersão está concluída e produziu os documentos abaixo.
+## Project Structure
+```text
+app/back/        Spring Boot API and demand calculation engine
+app/front/       React interface for designers, analysts and administrators
+docs/negocio/    challenge, root cause, benchmarking, stakeholders, submission process
+docs/produto/    user stories, objectives, delivery plans, demo data
+docs/tecnico/    standards, calculation engine, conventions, document signing
+docs/uso-de-ia/  AI usage log
+.github/         CI and pull request template
+```
 
-| Documento | Conteúdo |
+Documentation by layer: [`app/back/README.md`](app/back/README.md), [`app/front/README.md`](app/front/README.md), [`docs/tecnico/README.md`](docs/tecnico/README.md) and the index in [`docs/README.md`](docs/README.md). The docs are in Portuguese.
+
+### Discovery and Analysis
+
+The project has three phases: Immersion, Ideation and MVP Development ([`docs/processo.md`](docs/processo.md)). Immersion is complete and produced these documents:
+
+| Document | Content |
 | :--- | :--- |
-| [Premissas do desafio](docs/negocio/premissas-desafio.md) | O desafio apresentado pela Neoenergia PE: problema, impacto e proposta de solução |
-| [Análise de causa raiz](docs/negocio/analise-causa-raiz.md) | 5 Porquês e Ishikawa sobre a reprovação de projetos |
-| [Benchmarking](docs/negocio/benchmarking.md) | COPEL, CEMIG, Enel, CPFL e AltoQi comparadas em 9 critérios. Nenhuma une cálculo e aprovação |
-| [Objetivos do projeto](docs/produto/objetivos-projeto.md) | Metas do MVP e sua relação com a descoberta |
-| [Mapa de stakeholders](docs/negocio/mapa-stakeholders.md) | Atores afetados, por proximidade com o problema e posição dentro ou fora da Neoenergia |
-| [Processo de submissão](docs/negocio/processo-submissao.md) | Fluxo atual de envio, análise e devolução do projeto |
-| [Fontes normativas](docs/tecnico/fontes-normativas.md) | DIS-NOR-053, DIS-NOR-030, metodologia de cálculo e revisões |
-| [Questões em aberto](docs/produto/questoes-em-aberto.md) | Decisões pendentes para transformar objetivos em requisitos |
+| [Challenge premises](docs/negocio/premissas-desafio.md) | The challenge presented by Neoenergia PE: problem, impact and proposed solution |
+| [Root cause analysis](docs/negocio/analise-causa-raiz.md) | 5 Whys and Ishikawa on project rejections |
+| [Benchmarking](docs/negocio/benchmarking.md) | COPEL, CEMIG, Enel, CPFL and AltoQi compared on 9 criteria. None combines calculation and approval |
+| [Project objectives](docs/produto/objetivos-projeto.md) | MVP goals and how they relate to discovery |
+| [Stakeholder map](docs/negocio/mapa-stakeholders.md) | Affected actors, by proximity to the problem and position inside or outside Neoenergia |
+| [Submission process](docs/negocio/processo-submissao.md) | Current flow for submitting, reviewing and returning a project |
+| [Normative sources](docs/tecnico/fontes-normativas.md) | DIS-NOR-053, DIS-NOR-030, calculation methodology and revisions |
+| [Open questions](docs/produto/questoes-em-aberto.md) | Pending decisions to turn objectives into requirements |
 
----
+## Context
+Built for the **Projetos 3** and **Programação Orientada a Objetos** (Object-Oriented Programming) courses at CESAR School, 2026.2, with **Neoenergia Pernambuco** (Iberdrola group) as partner company.
 
-## Deploy
+Neoenergia Pernambuco receives about 1,400 electrical projects a year for buildings with multiple consumer units, and about 50% are rejected for errors in the demand calculation. The complexity of the tables, parameters and normative rules leads both clients and review teams into mistakes. Details in [`docs/negocio/premissas-desafio.md`](docs/negocio/premissas-desafio.md).
 
-| Ambiente | URL |
+### Deploy
+
+| Environment | URL |
 | :--- | :--- |
 | Front-end | https://ampere-virid.vercel.app |
 | Back-end (API) | https://ampere-4eyz.onrender.com/api |
 
----
+### Deliveries
 
-## Como Rodar
-
-O front consome a API real, e a API persiste as classes de domínio no PostgreSQL.
-
-**Back-end** (Java 21, Spring Boot e PostgreSQL). Requer Docker.
-
-```bash
-cd app/back && cp .env.example .env && docker compose up
-```
-
-A API sobe em `http://localhost:8080/api`, com a documentação em `/api/docs`. Com a JDK 21 instalada, a aplicação também roda localmente contra o banco em container. Detalhes em [`app/back/README.md`](app/back/README.md).
-
-**Front-end** (React 19, Vite e TypeScript). Requer Node 24+ e pnpm.
-
-```bash
-cd app/front && cp .env.example .env && pnpm install && pnpm dev
-```
-
-O front sobe em `http://localhost:5173` e faz proxy de `/api` para o back-end, que precisa estar rodando. Credenciais de teste e comandos em [`app/front/README.md`](app/front/README.md).
-
-**Tudo junto.** Com os dois `.env` criados e as dependências do front instaladas, a raiz sobe banco, API e front num terminal só. `Ctrl+C` derruba os três.
-
-```bash
-pnpm install && pnpm dev
-```
-
----
-
-## Entregas
-
-| Entrega | Data | Situação |
+| Delivery | Date | Status |
 | :--- | :--- | :--- |
-| [Entrega 01](#entrega-01) | 31/08/2026 | Finalizada |
-| [Entrega 02](#entrega-02) | 21/09/2026 | Finalizada |
-| [Entrega 03](#entrega-03) | 19/10/2026 | Finalizada |
-| [Entrega 04](#entrega-04) | 09/11/2026 | Finalizada |
+| [Delivery 01](#delivery-01) | 2026-08-31 | Done |
+| [Delivery 02](#delivery-02) | 2026-09-21 | Done |
+| [Delivery 03](#delivery-03) | 2026-10-19 | Done |
+| [Delivery 04](#delivery-04) | 2026-11-09 | Done |
 
-Critérios de cada entrega: [`docs/cronograma-poo.md`](docs/cronograma-poo.md) (POO) e [`docs/cronograma-projetos3.md`](docs/cronograma-projetos3.md) (Projetos 3).
+Criteria for each delivery: [`docs/cronograma-poo.md`](docs/cronograma-poo.md) (POO) and [`docs/cronograma-projetos3.md`](docs/cronograma-projetos3.md) (Projetos 3).
 
-### Entrega 01
+#### Delivery 01
 
-- **Data:** 31/08/2026
-- **Escopo:** 7 histórias de usuário em BDD, protótipo Lo-Fi das duas jornadas e screencast do protótipo.
+- **Date:** 2026-08-31
+- **Scope:** 7 user stories in BDD, a Lo-Fi prototype of both journeys and a screencast of the prototype.
 
-#### Artefatos
-
-| Artefato | Link |
+| Artifact | Link |
 | :--- | :--- |
-| Histórias de usuário | [`docs/produto/user-stories.md`](docs/produto/user-stories.md) |
-| Protótipo Lo-Fi | [Figma](https://www.figma.com/design/gSwTyjY0iSzmDNAe4s6XeE/Prot%C3%B3tipo-LO-FI?node-id=18-4) |
-| Screencast do protótipo | [YouTube](https://youtu.be/OI0QDboGtk4) |
+| User stories | [`docs/produto/user-stories.md`](docs/produto/user-stories.md) |
+| Lo-Fi prototype | [Figma](https://www.figma.com/design/gSwTyjY0iSzmDNAe4s6XeE/Prot%C3%B3tipo-LO-FI?node-id=18-4) |
+| Prototype screencast | [YouTube](https://youtu.be/OI0QDboGtk4) |
 
-#### Histórias e Telas
+Stories and screens:
 
-| História | Título | Perfil | Telas no protótipo Hi-Fi |
+| Story | Title | Profile | Screens in the Hi-Fi prototype |
 | :---: | :--- | :---: | :--- |
-| US01 | [Acompanhamento de projetos e status](docs/produto/user-stories.md#us01-acompanhamento-de-projetos-e-status) | Projetista | [H1: Meus projetos](https://www.figma.com/design/tbMeH3sx9YwDVb6oz7bCBG/Prot%C3%B3tipo-HI-FI?node-id=2037-2)<br>[H1a: Busca sem resultados](https://www.figma.com/design/tbMeH3sx9YwDVb6oz7bCBG/Prot%C3%B3tipo-HI-FI?node-id=2118-2)<br>[H1b: Detalhes](https://www.figma.com/design/tbMeH3sx9YwDVb6oz7bCBG/Prot%C3%B3tipo-HI-FI?node-id=2155-2) |
-| US02 | [Configuração inicial dos parâmetros da edificação](docs/produto/user-stories.md#us02-configuração-inicial-dos-parâmetros-da-edificação) | Projetista | [H2: Novo projeto](https://www.figma.com/design/tbMeH3sx9YwDVb6oz7bCBG/Prot%C3%B3tipo-HI-FI?node-id=2042-2) |
-| US03 | [Cadastro e validação em tempo real de UCs](docs/produto/user-stories.md#us03-cadastro-e-validação-em-tempo-real-de-unidades-consumidoras) | Projetista | [H3: Unidades consumidoras](https://www.figma.com/design/tbMeH3sx9YwDVb6oz7bCBG/Prot%C3%B3tipo-HI-FI?node-id=2044-2)<br>[H3a: Adicionar grupo](https://www.figma.com/design/tbMeH3sx9YwDVb6oz7bCBG/Prot%C3%B3tipo-HI-FI?node-id=2152-2) |
-| US04 | [Conferência do cálculo passo a passo da demanda](docs/produto/user-stories.md#us04-conferência-do-cálculo-passo-a-passo-da-demanda) | Projetista | [H4: Cálculo de demanda](https://www.figma.com/design/tbMeH3sx9YwDVb6oz7bCBG/Prot%C3%B3tipo-HI-FI?node-id=2032-2) |
-| US05 | [Geração de memorial e envio do projeto](docs/produto/user-stories.md#us05-geração-de-memorial-e-envio-do-projeto) | Projetista | [H5: Memorial](https://www.figma.com/design/tbMeH3sx9YwDVb6oz7bCBG/Prot%C3%B3tipo-HI-FI?node-id=2045-2)<br>[H5b: Envio concluído](https://www.figma.com/design/tbMeH3sx9YwDVb6oz7bCBG/Prot%C3%B3tipo-HI-FI?node-id=2147-2) |
-| US06 | [Fila de análise técnica priorizada](docs/produto/user-stories.md#us06-fila-de-análise-técnica-priorizada) | Analista | [H6: Fila de análise](https://www.figma.com/design/tbMeH3sx9YwDVb6oz7bCBG/Prot%C3%B3tipo-HI-FI?node-id=2082-2) |
-| US07 | [Auditoria de memória e registro de apontamentos](docs/produto/user-stories.md#us07-auditoria-de-memória-e-registro-pontual-de-apontamentos) | Analista | [H7: Análise do projeto](https://www.figma.com/design/tbMeH3sx9YwDVb6oz7bCBG/Prot%C3%B3tipo-HI-FI?node-id=2083-2)<br>[H8: Histórico do protocolo](https://www.figma.com/design/tbMeH3sx9YwDVb6oz7bCBG/Prot%C3%B3tipo-HI-FI?node-id=2085-2) |
+| US01 | [Project and status tracking](docs/produto/user-stories.md#us01-acompanhamento-de-projetos-e-status) | Designer | [H1: My projects](https://www.figma.com/design/tbMeH3sx9YwDVb6oz7bCBG/Prot%C3%B3tipo-HI-FI?node-id=2037-2)<br>[H1a: Search with no results](https://www.figma.com/design/tbMeH3sx9YwDVb6oz7bCBG/Prot%C3%B3tipo-HI-FI?node-id=2118-2)<br>[H1b: Details](https://www.figma.com/design/tbMeH3sx9YwDVb6oz7bCBG/Prot%C3%B3tipo-HI-FI?node-id=2155-2) |
+| US02 | [Initial setup of the building parameters](docs/produto/user-stories.md#us02-configuração-inicial-dos-parâmetros-da-edificação) | Designer | [H2: New project](https://www.figma.com/design/tbMeH3sx9YwDVb6oz7bCBG/Prot%C3%B3tipo-HI-FI?node-id=2042-2) |
+| US03 | [Registration and real-time validation of consumer units](docs/produto/user-stories.md#us03-cadastro-e-validação-em-tempo-real-de-unidades-consumidoras) | Designer | [H3: Consumer units](https://www.figma.com/design/tbMeH3sx9YwDVb6oz7bCBG/Prot%C3%B3tipo-HI-FI?node-id=2044-2)<br>[H3a: Add group](https://www.figma.com/design/tbMeH3sx9YwDVb6oz7bCBG/Prot%C3%B3tipo-HI-FI?node-id=2152-2) |
+| US04 | [Step-by-step review of the demand calculation](docs/produto/user-stories.md#us04-conferência-do-cálculo-passo-a-passo-da-demanda) | Designer | [H4: Demand calculation](https://www.figma.com/design/tbMeH3sx9YwDVb6oz7bCBG/Prot%C3%B3tipo-HI-FI?node-id=2032-2) |
+| US05 | [Memorial generation and project submission](docs/produto/user-stories.md#us05-geração-de-memorial-e-envio-do-projeto) | Designer | [H5: Memorial](https://www.figma.com/design/tbMeH3sx9YwDVb6oz7bCBG/Prot%C3%B3tipo-HI-FI?node-id=2045-2)<br>[H5b: Submission complete](https://www.figma.com/design/tbMeH3sx9YwDVb6oz7bCBG/Prot%C3%B3tipo-HI-FI?node-id=2147-2) |
+| US06 | [Prioritized technical review queue](docs/produto/user-stories.md#us06-fila-de-análise-técnica-priorizada) | Analyst | [H6: Review queue](https://www.figma.com/design/tbMeH3sx9YwDVb6oz7bCBG/Prot%C3%B3tipo-HI-FI?node-id=2082-2) |
+| US07 | [Calculation audit and findings](docs/produto/user-stories.md#us07-auditoria-de-memória-e-registro-pontual-de-apontamentos) | Analyst | [H7: Project review](https://www.figma.com/design/tbMeH3sx9YwDVb6oz7bCBG/Prot%C3%B3tipo-HI-FI?node-id=2083-2)<br>[H8: Protocol history](https://www.figma.com/design/tbMeH3sx9YwDVb6oz7bCBG/Prot%C3%B3tipo-HI-FI?node-id=2085-2) |
 
----
+#### Delivery 02
 
-### Entrega 02
+- **Date:** 2026-09-21
+- **Scope:** US01 and US02 implemented with a Spring Boot back-end, a React front-end and PostgreSQL.
 
-- **Data:** 21/09/2026
-- **Escopo:** US01 e US02 implementadas com back-end Spring Boot, front-end React e PostgreSQL.
+##### US01: Project and Status Tracking
 
-#### Histórias Implementadas
+> **As** an external designer,
+> **I want** to track all my projects and the status of each one on a central dashboard,
+> **So that** I know exactly which ones need action without relying on email or phone.
 
-##### US01: Acompanhamento de Projetos e Status
-
-> **Como** projetista externo,  
-> **Quero** acompanhar todos os meus projetos e o status de cada um em um painel centralizado,  
-> **Para que** eu saiba exatamente quais exigem ação sem depender de e-mail ou telefone.
-
-| Item | Descrição |
+| Item | Description |
 | :--- | :--- |
-| **Entregue** | Listagem com nome, endereço, quantidade de UCs, demanda, status e última atualização<br>Filtros por situação com contagem, preservados na URL<br>Busca por nome ou protocolo<br>Estado vazio "Nenhum projeto encontrado para os critérios informados"<br>Atalho "Corrigir" nos projetos reprovados |
+| **Delivered** | List with name, address, number of consumer units, demand, status and last update<br>Status filters with counts, kept in the URL<br>Search by name or protocol<br>Empty state "No project found for the given criteria"<br>"Fix" shortcut on rejected projects |
 | **Back-end** | [`ProjectController`](app/back/src/main/java/br/com/ampere/controller/ProjectController.java), [`ProjectListing`](app/back/src/main/java/br/com/ampere/service/ProjectListing.java) |
 | **Front-end** | [`ProjectsPage`](app/front/src/features/projects/pages/ProjectsPage/ProjectsPage.tsx) |
 | **Issues** | [#13](https://github.com/IgrPhillipe/ampere/issues/13), [#19](https://github.com/IgrPhillipe/ampere/issues/19), [#23](https://github.com/IgrPhillipe/ampere/issues/23) |
 
-##### US02: Configuração Inicial dos Parâmetros da Edificação
+##### US02: Initial Setup of the Building Parameters
 
-> **Como** projetista externo,  
-> **Quero** informar os parâmetros da edificação uma única vez,  
-> **Para que** o próprio sistema determine automaticamente a norma e as tabelas aplicadas ao cálculo, eliminando divergências de interpretação.
+> **As** an external designer,
+> **I want** to enter the building parameters only once,
+> **So that** the system itself determines the standard and tables that apply to the calculation, removing divergent interpretations.
 
-| Item | Descrição |
+| Item | Description |
 | :--- | :--- |
-| **Entregue** | Formulário de identificação e parâmetros técnicos<br>Campos obrigatórios bloqueiam o avanço<br>DIS-NOR-053 REV 06 e DIS-NOR-030 REV 07 atribuídas a partir do tipo de edificação, sem seleção manual<br>Norma persistida junto do projeto |
-| **Back-end** | [`BuildingType`](app/back/src/main/java/br/com/ampere/domain/BuildingType.java) e subclasses, [`ApplicableStandards`](app/back/src/main/java/br/com/ampere/service/ApplicableStandards.java), [`ProjectCreation`](app/back/src/main/java/br/com/ampere/service/ProjectCreation.java) |
+| **Delivered** | Identification and technical parameters form<br>Required fields block progress<br>DIS-NOR-053 REV 06 and DIS-NOR-030 REV 07 assigned from the building type, with no manual selection<br>Standard persisted with the project |
+| **Back-end** | [`BuildingType`](app/back/src/main/java/br/com/ampere/domain/BuildingType.java) and subclasses, [`ApplicableStandards`](app/back/src/main/java/br/com/ampere/service/ApplicableStandards.java), [`ProjectCreation`](app/back/src/main/java/br/com/ampere/service/ProjectCreation.java) |
 | **Front-end** | [`ProjectDataPage`](app/front/src/features/projects/pages/ProjectDataPage/ProjectDataPage.tsx) |
 | **Issues** | [#14](https://github.com/IgrPhillipe/ampere/issues/14), [#26](https://github.com/IgrPhillipe/ampere/issues/26), [#30](https://github.com/IgrPhillipe/ampere/issues/30) |
 
-#### Requisitos de POO
+##### OOP Requirements
 
-| Requisito | Onde é atendido |
+| Requirement | Where it is met |
 | :--- | :--- |
-| Mínimo de 3 classes de domínio persistidas | `Project`, `BuildingType`, `Standard`, `Finding` e `User` |
-| Histórias que leem e escrevem no banco | US02 grava o projeto; US01 lê a listagem |
-| **Herança** | `BuildingType` abstrata, estendida por `ResidentialMultifamily`, `NonResidential` e `Mixed` |
-| **Polimorfismo** | Cada subclasse sobrescreve `demandRules()`. A norma aplicável é derivada dessas regras, sem condicional por tipo |
-| **Encapsulamento** | Campos privados, invariantes validadas no construtor e nenhum setter sem uso |
-| Sem geração automática de código | Lombok proibido. DTOs são `record` e as entidades têm getters escritos à mão |
+| At least 3 persisted domain classes | `Project`, `BuildingType`, `Standard`, `Finding` and `User` |
+| Stories that read from and write to the database | US02 saves the project; US01 reads the list |
+| **Inheritance** | Abstract `BuildingType`, extended by `ResidentialMultifamily`, `NonResidential` and `Mixed` |
+| **Polymorphism** | Each subclass overrides `demandRules()`. The applicable standard is derived from those rules, with no conditional per type |
+| **Encapsulation** | Private fields, invariants validated in the constructor and no unused setter |
+| No code generation | Lombok is forbidden. DTOs are `record`s and entities have hand-written getters |
 
-#### Artefatos
+##### Artifacts
 
-| Artefato | Link |
+| Artifact | Link |
 | :--- | :--- |
-| Histórias implementadas (POST-IT) | [Histórias implementadas](#histórias-implementadas) |
-| Print do GitHub Issues | ![Print das GitHub Issues](docs/produto/Issues.png) |
-| Screencast do sistema | [YouTube, parte 1](https://youtu.be/YMnBWUuncdQ)<br>[YouTube, parte 2](https://youtu.be/6X58x5Wv9ho) |
-| Screencast da explicação do código | [YouTube, parte 1](https://youtu.be/_4FRXZAnfkg)<br>[YouTube, parte 2](https://youtu.be/_nDhOTqJTPY) |
+| Implemented stories (POST-IT) | [Delivery 02](#delivery-02) |
+| GitHub Issues screenshot | ![GitHub Issues screenshot](docs/produto/Issues.png) |
+| System screencast | [YouTube, part 1](https://youtu.be/YMnBWUuncdQ)<br>[YouTube, part 2](https://youtu.be/6X58x5Wv9ho) |
+| Code walkthrough screencast | [YouTube, part 1](https://youtu.be/_4FRXZAnfkg)<br>[YouTube, part 2](https://youtu.be/_nDhOTqJTPY) |
 
----
+#### Delivery 03
 
-### Entrega 03
+- **Date:** 2026-10-19
+- **Scope:** US03 and US04 in Sprint 2 (2026-09-20 to 2026-09-26); US05 and US06 in Sprint 3 (2026-09-27 to 2026-10-03).
+- **Planning:** [`docs/produto/plano-entrega-03.md`](docs/produto/plano-entrega-03.md) and the [Entrega 03 milestone](https://github.com/IgrPhillipe/ampere/milestone/2).
 
-- **Data:** 19/10/2026
-- **Escopo:** US03 e US04 na Sprint 2 (20/09 a 26/09); US05 e US06 na Sprint 3 (27/09 a 03/10).
-- **Planejamento:** [`docs/produto/plano-entrega-03.md`](docs/produto/plano-entrega-03.md) e [milestone Entrega 03](https://github.com/IgrPhillipe/ampere/milestone/2).
+##### US03: Registration and Real-Time Validation of Consumer Units
 
-#### Histórias Implementadas
+> **As** an external designer,
+> **I want** to register the consumer units grouped by type and get instant technical validation,
+> **So that** I can fix inconsistencies before the formal submission.
 
-##### US03: Cadastro e Validação em Tempo Real de Unidades Consumidoras
-
-> **Como** projetista externo,  
-> **Quero** cadastrar as unidades consumidoras agrupadas por tipo e receber validações técnicas instantâneas,  
-> **Para que** eu possa corrigir inconsistências antes da submissão formal.
-
-| Item | Descrição |
+| Item | Description |
 | :--- | :--- |
-| **Entregue** | Grupos de unidades por tipo: residencial, cargas de área comum ou comerciais e recarga de veículo elétrico<br>Situação de cada grupo (validado, revisar, falta dado) conforme DIS-NOR-053 e DIS-NOR-030<br>Painel de validação em tempo real, com as pendências que bloqueiam o cálculo e atalho para corrigir<br>"Calcular demanda" liberado somente sem pendências |
-| **Back-end** | [`ConsumerUnitGroup`](app/back/src/main/java/br/com/ampere/domain/ConsumerUnitGroup.java) e subclasses, [`ConsumerUnitGroupController`](app/back/src/main/java/br/com/ampere/controller/ConsumerUnitGroupController.java) |
+| **Delivered** | Unit groups by type: residential, common-area or commercial loads, and electric vehicle charging<br>Status of each group (validated, review, missing data) according to DIS-NOR-053 and DIS-NOR-030<br>Real-time validation panel with the issues that block the calculation and a shortcut to fix them<br>"Calculate demand" enabled only with no pending issues |
+| **Back-end** | [`ConsumerUnitGroup`](app/back/src/main/java/br/com/ampere/domain/ConsumerUnitGroup.java) and subclasses, [`ConsumerUnitGroupController`](app/back/src/main/java/br/com/ampere/controller/ConsumerUnitGroupController.java) |
 | **Front-end** | [`ConsumerUnitsPage`](app/front/src/features/projects/pages/ConsumerUnitsPage/ConsumerUnitsPage.tsx) |
 | **Issues** | [#53](https://github.com/IgrPhillipe/ampere/issues/53), [#57](https://github.com/IgrPhillipe/ampere/issues/57), [#58](https://github.com/IgrPhillipe/ampere/issues/58), [#68](https://github.com/IgrPhillipe/ampere/issues/68) |
 
-##### US04: Conferência do Cálculo Passo a Passo da Demanda
+##### US04: Step-by-Step Review of the Demand Calculation
 
-> **Como** projetista externo,  
-> **Quero** visualizar a memória de cálculo de demanda detalhada passo a passo com a regra normativa usada,  
-> **Para que** eu possa auditar o dimensionamento e sustentá-lo tecnicamente.
+> **As** an external designer,
+> **I want** to see the demand calculation report step by step, with the normative rule used,
+> **So that** I can audit the sizing and back it up technically.
 
-| Item | Descrição |
+| Item | Description |
 | :--- | :--- |
-| **Entregue** | Motor de cálculo com as parcelas Drf, Ds, Dc e Dve e a demanda total Ded (DIS-NOR-053 Anexo I e DIS-NOR-030)<br>Memória de cálculo por etapa, com fórmula, valores e tabela normativa aplicada<br>Painel de rastreabilidade: demanda calculada, mínimo por tensão, corrente, padrão de entrada, proteção geral e ramal<br>Cada cálculo gravado com as revisões das normas e as tabelas aplicadas no momento<br>Tabelas normativas no banco, cadastradas e aprovadas por pessoas diferentes na área administrativa<br>Histórico das revisões de cada tabela, com o comparativo das linhas<br>Exemplos 1 e 2 do Anexo I da DIS-NOR-053 como testes de regressão |
+| **Delivered** | Calculation engine with the Drf, Ds, Dc and Dve parcels and the total demand Ded (DIS-NOR-053 Annex I and DIS-NOR-030)<br>Calculation report per step, with formula, values and the normative table applied<br>Traceability panel: calculated demand, minimum per voltage, current, service entrance standard, main protection and service drop<br>Each calculation stored with the standard revisions and tables applied at the time<br>Normative tables in the database, registered and approved by different people in the admin area<br>Revision history of each table, with a row comparison<br>Examples 1 and 2 of DIS-NOR-053 Annex I as regression tests |
 | **Back-end** | [`DemandEngine`](app/back/src/main/java/br/com/ampere/domain/DemandEngine.java), [`Calculation`](app/back/src/main/java/br/com/ampere/domain/Calculation.java), [`NormativeTable`](app/back/src/main/java/br/com/ampere/domain/NormativeTable.java), [`DemandCalculationController`](app/back/src/main/java/br/com/ampere/controller/DemandCalculationController.java), [`NormativeTableController`](app/back/src/main/java/br/com/ampere/controller/NormativeTableController.java) |
 | **Front-end** | [`CalculationPage`](app/front/src/features/projects/pages/CalculationPage/CalculationPage.tsx), [`NormativeTablesPage`](app/front/src/features/normative-tables/pages/NormativeTablesPage/NormativeTablesPage.tsx) |
 | **Issues** | [#54](https://github.com/IgrPhillipe/ampere/issues/54), [#59](https://github.com/IgrPhillipe/ampere/issues/59), [#60](https://github.com/IgrPhillipe/ampere/issues/60), [#68](https://github.com/IgrPhillipe/ampere/issues/68) |
 
-##### US05: Geração de Memorial e Envio do Projeto
+##### US05: Memorial Generation and Project Submission
 
-> **Como** projetista externo,  
-> **Quero** gerar o memorial descritivo padronizado no formato da Neoenergia e validar o checklist documental,  
-> **Para que** a submissão ocorra sem risco de reprovação por documentação incompleta.
+> **As** an external designer,
+> **I want** to generate the standardized descriptive memorial in Neoenergia's format and validate the document checklist,
+> **So that** the submission carries no risk of rejection for incomplete documentation.
 
-| Item | Descrição |
+| Item | Description |
 | :--- | :--- |
-| **Entregue** | Memorial descritivo de cálculo de demanda em PDF, com prévia na tela e download, na identidade visual do sistema<br>Checagem antes do envio: cálculo concluído e anexos obrigatórios (ART, diagrama unifilar e planta de situação)<br>"Enviar para Análise" liberado somente com o checklist completo<br>Envio registra a data e muda o status para "Em análise" |
+| **Delivered** | Descriptive memorial of the demand calculation in PDF, with on-screen preview and download, in the system's visual identity<br>Check before submission: calculation complete and required attachments (ART, single-line diagram and site plan)<br>"Submit for Review" enabled only with the checklist complete<br>Submission records the date and changes the status to "Under review" |
 | **Back-end** | [`SubmissionService`](app/back/src/main/java/br/com/ampere/service/SubmissionService.java), [`SubmissionChecklist`](app/back/src/main/java/br/com/ampere/service/SubmissionChecklist.java), [`ProjectDocument`](app/back/src/main/java/br/com/ampere/domain/ProjectDocument.java), [`MemorialPdfService`](app/back/src/main/java/br/com/ampere/service/MemorialPdfService.java), [`SubmissionController`](app/back/src/main/java/br/com/ampere/controller/SubmissionController.java) |
 | **Front-end** | [`MemorialPage`](app/front/src/features/projects/pages/MemorialPage/MemorialPage.tsx), [`ProjectDetailPage`](app/front/src/features/projects/pages/ProjectDetailPage/ProjectDetailPage.tsx) |
 | **Issues** | [#55](https://github.com/IgrPhillipe/ampere/issues/55), [#61](https://github.com/IgrPhillipe/ampere/issues/61), [#62](https://github.com/IgrPhillipe/ampere/issues/62) |
 
-##### US06: Fila de Análise Técnica Priorizada
+##### US06: Prioritized Technical Review Queue
 
-> **Como** analista da Neoenergia,  
-> **Quero** visualizar a fila de projetos ordenada por prazo de vencimento e pré-validada pelo sistema,  
-> **Para que** eu possa priorizar os atendimentos críticos e focar a análise no julgamento técnico humano.
+> **As** a Neoenergia analyst,
+> **I want** to see the queue of projects ordered by due date and pre-validated by the system,
+> **So that** I can prioritize critical cases and focus the review on human technical judgment.
 
-| Item | Descrição |
+| Item | Description |
 | :--- | :--- |
-| **Entregue** | Fila dos projetos em análise ordenada pela urgência do prazo de 30 dias: atrasado, vence hoje ou no prazo<br>Indicadores no topo: todos na fila, vencendo o prazo, acima de 50 kVA e reanálise, que também filtram a listagem<br>Alertas da pré-validação do último cálculo em cada projeto<br>Busca por protocolo, projetista ou município<br>"Analisar" abre a análise do projeto |
+| **Delivered** | Queue of projects under review ordered by the urgency of the 30-day deadline: overdue, due today or on time<br>Indicators at the top (all in queue, deadline approaching, above 50 kVA, re-review) that also filter the list<br>Pre-validation alerts from each project's latest calculation<br>Search by protocol, designer or municipality<br>"Review" opens the project review |
 | **Back-end** | [`ReviewQueueService`](app/back/src/main/java/br/com/ampere/service/ReviewQueueService.java), [`ReviewQueueListing`](app/back/src/main/java/br/com/ampere/service/ReviewQueueListing.java), [`DeadlineStatus`](app/back/src/main/java/br/com/ampere/domain/DeadlineStatus.java), [`ReviewQueueController`](app/back/src/main/java/br/com/ampere/controller/ReviewQueueController.java) |
 | **Front-end** | [`ReviewQueuePage`](app/front/src/features/review-queue/pages/ReviewQueuePage/ReviewQueuePage.tsx) |
 | **Issues** | [#56](https://github.com/IgrPhillipe/ampere/issues/56), [#63](https://github.com/IgrPhillipe/ampere/issues/63), [#64](https://github.com/IgrPhillipe/ampere/issues/64) |
 
-#### Requisitos de POO
+##### OOP Requirements
 
-| Requisito | Onde é atendido |
+| Requirement | Where it is met |
 | :--- | :--- |
-| Classes de domínio persistidas | `ConsumerUnitGroup` e subclasses, `Calculation`, `NormativeTable` e `ProjectDocument` |
-| Histórias que leem e escrevem no banco | US03 grava e lê os grupos; US04 lê as tabelas publicadas e grava o cálculo; US05 grava os anexos e o envio; US06 lê a fila dos projetos em análise |
-| **Herança** | `ConsumerUnitGroup` abstrata, estendida por `ResidentialGroup`, `LoadGroup` e `EvChargingGroup` |
-| **Polimorfismo** | Cada subclasse sobrescreve `validate()` e `demand()`. O `DemandEngine` percorre os grupos sem condicional por tipo. `DemandComponent` e `LoadCategory` implementam o cálculo em cada constante |
-| **Encapsulamento** | `NormativeTable` muda de estado somente por `revise`, `publish` e `supersede`, e quem cadastra não publica. `Calculation` não tem setters |
-| Sem geração automática de código | Lombok proibido. DTOs são `record` e as entidades têm getters escritos à mão |
+| Persisted domain classes | `ConsumerUnitGroup` and subclasses, `Calculation`, `NormativeTable` and `ProjectDocument` |
+| Stories that read from and write to the database | US03 saves and reads the groups; US04 reads the published tables and saves the calculation; US05 saves the attachments and the submission; US06 reads the queue of projects under review |
+| **Inheritance** | Abstract `ConsumerUnitGroup`, extended by `ResidentialGroup`, `LoadGroup` and `EvChargingGroup` |
+| **Polymorphism** | Each subclass overrides `validate()` and `demand()`. `DemandEngine` walks the groups with no conditional per type. `DemandComponent` and `LoadCategory` implement the calculation in each constant |
+| **Encapsulation** | `NormativeTable` changes state only through `revise`, `publish` and `supersede`, and whoever registers it does not publish it. `Calculation` has no setters |
+| No code generation | Lombok is forbidden. DTOs are `record`s and entities have hand-written getters |
 
-#### Artefatos
+##### Artifacts
 
-| Artefato | Link |
+| Artifact | Link |
 | :--- | :--- |
-| Histórias implementadas (POST-IT) | [Histórias implementadas](#histórias-implementadas-1) |
-| Print do GitHub Issues (Sprint 2) | ![Print das GitHub Issues](docs/produto/Issues-Sprint02.png) |
-| Print do GitHub Issues (Sprint 3) | ![Print das GitHub Issues](docs/produto/Issues-Sprint03.png) |
-| Screencast do sistema | [YouTube](https://youtu.be/0YldcnTvi8g) |
-| Screencast da explicação do código | [YouTube](https://youtu.be/EUo41qSNQ8I) |
+| Implemented stories (POST-IT) | [Delivery 03](#delivery-03) |
+| GitHub Issues screenshot (Sprint 2) | ![GitHub Issues screenshot](docs/produto/Issues-Sprint02.png) |
+| GitHub Issues screenshot (Sprint 3) | ![GitHub Issues screenshot](docs/produto/Issues-Sprint03.png) |
+| System screencast | [YouTube](https://youtu.be/0YldcnTvi8g) |
+| Code walkthrough screencast | [YouTube](https://youtu.be/EUo41qSNQ8I) |
 
----
+#### Delivery 04
 
-### Entrega 04
+- **Date:** 2026-11-09
+- **Scope:** US07, US08, US09, US12, US18 and US20, in Sprints 4 to 6 (2026-10-04 to 2026-11-01).
+- **Planning:** [`docs/produto/plano-entrega-04.md`](docs/produto/plano-entrega-04.md) and the [Entrega 04 milestone](https://github.com/IgrPhillipe/ampere/milestone/3).
 
-- **Data:** 09/11/2026
-- **Escopo:** US07, US08, US09, US12, US18 e US20, nas Sprints 4 a 6 (04/10 a 01/11).
-- **Planejamento:** [`docs/produto/plano-entrega-04.md`](docs/produto/plano-entrega-04.md) e [milestone Entrega 04](https://github.com/IgrPhillipe/ampere/milestone/3).
+##### US07: Calculation Audit and Findings
 
-#### Histórias Implementadas
+> **As** a Neoenergia analyst,
+> **I want** to check the pre-validated calculation report and record findings tied directly to the step with the error,
+> **So that** the designer fixes only the divergent item without redoing everything.
 
-##### US07: Auditoria de Memória e Registro Pontual de Apontamentos
-
-> **Como** analista da Neoenergia,  
-> **Quero** conferir a memória de cálculo pré-validada e registrar apontamentos vinculados diretamente à etapa do erro,  
-> **Para que** o projetista corrija apenas o item divergente sem necessitar de retrabalho total.
-
-| Item | Descrição |
+| Item | Description |
 | :--- | :--- |
-| **Entregue** | "Analisar" atribui o projeto ao analista, e outro analista não assume o mesmo projeto<br>Análise com as abas Memória de Cálculo, Unidades Consumidoras, Documentos e Histórico, e visualizador dos PDFs anexados<br>Apontamentos com gravidade (bloqueante ou ajuste), etapa, referência ao grupo, à parcela ou ao documento, descrição e item da norma<br>Alerta da verificação automática vira apontamento com um clique<br>"Aprovar Projeto" só sem bloqueante aberto e "Reprovar com Apontamentos" só com apontamento, ambos com parecer<br>Na reanálise, "Aceitar Correção" ou "Reabrir" em cada apontamento |
+| **Delivered** | "Review" assigns the project to the analyst, and another analyst cannot take the same project<br>Review with the Calculation Report, Consumer Units, Documents and History tabs, and a viewer for the attached PDFs<br>Findings with severity (blocking or adjustment), step, reference to the group, parcel or document, description and standard item<br>An automatic check alert becomes a finding in one click<br>"Approve Project" only with no open blocking finding and "Reject with Findings" only with a finding, both with an opinion<br>On re-review, "Accept Fix" or "Reopen" on each finding |
 | **Back-end** | [`Finding`](app/back/src/main/java/br/com/ampere/domain/Finding.java), [`ProjectReviewService`](app/back/src/main/java/br/com/ampere/service/ProjectReviewService.java), [`FindingService`](app/back/src/main/java/br/com/ampere/service/FindingService.java), [`ProjectReviewController`](app/back/src/main/java/br/com/ampere/controller/ProjectReviewController.java), [`FindingController`](app/back/src/main/java/br/com/ampere/controller/FindingController.java) |
 | **Front-end** | [`ProjectReviewWorkspace`](app/front/src/features/review-queue/pages/ProjectReviewWorkspace), [`FindingsPanel`](app/front/src/features/review-queue/components/FindingsPanel) |
 | **Issues** | [#94](https://github.com/IgrPhillipe/ampere/issues/94), [#95](https://github.com/IgrPhillipe/ampere/issues/95), [#96](https://github.com/IgrPhillipe/ampere/issues/96), [#205](https://github.com/IgrPhillipe/ampere/issues/205) |
 
-##### US08: Linha do Tempo e Histórico do Protocolo
+##### US08: Protocol Timeline and History
 
-> **Como** analista da Neoenergia,  
-> **Quero** consultar a linha do tempo e os indicadores de retrabalho do protocolo,  
-> **Para que** eu possa acompanhar o histórico de versões e pendências antes de emitir a decisão final.
+> **As** a Neoenergia analyst,
+> **I want** to see the protocol's timeline and rework indicators,
+> **So that** I can follow the history of versions and pending issues before issuing the final decision.
 
-| Item | Descrição |
+| Item | Description |
 | :--- | :--- |
-| **Entregue** | Eventos gravados na criação, no envio, na pré-validação, na atribuição, na decisão, nas respostas aos apontamentos e no reenvio<br>Linha do tempo com autor, papel (Projetista, Analista ou Sistema), versão e data, com a alternância "Mais Recente Primeiro"<br>Ciclo em dias e métricas de retrabalho do protocolo<br>Histórico visível ao analista e ao projetista dono do projeto |
+| **Delivered** | Events recorded on creation, submission, pre-validation, assignment, decision, finding responses and resubmission<br>Timeline with author, role (Designer, Analyst or System), version and date, with a "Newest First" toggle<br>Cycle in days and rework metrics for the protocol<br>History visible to the analyst and to the designer who owns the project |
 | **Back-end** | [`ProjectEvent`](app/back/src/main/java/br/com/ampere/domain/ProjectEvent.java), [`ProjectEventService`](app/back/src/main/java/br/com/ampere/service/ProjectEventService.java), [`ProjectHistoryService`](app/back/src/main/java/br/com/ampere/service/ProjectHistoryService.java), [`ProjectRework`](app/back/src/main/java/br/com/ampere/service/ProjectRework.java), [`ProjectHistoryController`](app/back/src/main/java/br/com/ampere/controller/ProjectHistoryController.java) |
 | **Front-end** | [`ProjectHistoryPage`](app/front/src/features/projects/pages/ProjectHistoryPage), [`ProjectTimeline`](app/front/src/features/projects/components/ProjectTimeline/ProjectTimeline.tsx), [`ReworkPanel`](app/front/src/features/projects/components/ReworkPanel/ReworkPanel.tsx) |
 | **Issues** | [#102](https://github.com/IgrPhillipe/ampere/issues/102), [#103](https://github.com/IgrPhillipe/ampere/issues/103), [#104](https://github.com/IgrPhillipe/ampere/issues/104) |
 
-##### US09: Correção de Apontamentos e Reenvio com Versionamento
+##### US09: Fixing Findings and Resubmitting with Versioning
 
-> **Como** projetista externo,  
-> **Quero** acessar a lista de apontamentos da reprovação, corrigir apenas as etapas indicadas e reenviar uma nova versão do projeto,  
-> **Para que** eu não precise refazer o processo do zero.
+> **As** an external designer,
+> **I want** to open the list of findings from the rejection, fix only the steps pointed out and resubmit a new version of the project,
+> **So that** I do not have to start the process over.
 
-| Item | Descrição |
+| Item | Description |
 | :--- | :--- |
-| **Entregue** | "Corrigir", na listagem, abre os apontamentos e o parecer da reprovação<br>Lista por gravidade, com atalho para a etapa e o item apontado, e selo do apontamento dentro das etapas<br>Projeto reprovado volta a aceitar alteração de dados, unidades, cálculo e documentos<br>Resposta "Corrigido" ou "Contestar" em cada apontamento, com justificativa obrigatória na contestação<br>"Reenviar Projeto" exige o resumo das alterações e fica bloqueado com bloqueante sem resposta<br>O reenvio recalcula a demanda, incrementa a versão e devolve o projeto à fila como reanálise |
+| **Delivered** | "Fix", on the list, opens the findings and the rejection opinion<br>List by severity, with a shortcut to the step and item pointed out, and a finding badge inside the steps<br>A rejected project accepts changes to data, units, calculation and documents again<br>"Fixed" or "Contest" response on each finding, with a required justification when contesting<br>"Resubmit Project" requires a summary of changes and stays blocked while a blocking finding has no response<br>Resubmission recalculates the demand, increments the version and returns the project to the queue as a re-review |
 | **Back-end** | [`Finding`](app/back/src/main/java/br/com/ampere/domain/Finding.java), [`SubmissionService`](app/back/src/main/java/br/com/ampere/service/SubmissionService.java), [`SubmissionChecklist`](app/back/src/main/java/br/com/ampere/service/SubmissionChecklist.java), [`FindingController`](app/back/src/main/java/br/com/ampere/controller/FindingController.java) |
 | **Front-end** | [`ProjectOverviewPage`](app/front/src/features/projects/pages/ProjectOverviewPage), [`ProjectFindingsOverview`](app/front/src/features/projects/components/ProjectFindingsOverview/ProjectFindingsOverview.tsx), [`StageFindingsNotice`](app/front/src/features/projects/components/StageFindingsNotice/StageFindingsNotice.tsx) |
 | **Issues** | [#97](https://github.com/IgrPhillipe/ampere/issues/97), [#98](https://github.com/IgrPhillipe/ampere/issues/98), [#99](https://github.com/IgrPhillipe/ampere/issues/99) |
 
-##### US12: Detalhe do Projeto e Histórico de Tratamento
+##### US12: Project Detail and Handling History
 
-> **Como** projetista externo,  
-> **Quero** abrir qualquer projeto da minha listagem e ver o resumo e o histórico de tratamento,  
-> **Para que** eu entenda em que ponto o projeto está e o que aconteceu com ele sem alternar entre telas.
+> **As** an external designer,
+> **I want** to open any project on my list and see its summary and handling history,
+> **So that** I understand where the project stands and what happened to it without switching screens.
 
-| Item | Descrição |
+| Item | Description |
 | :--- | :--- |
-| **Entregue** | "Ver Projeto" e "Corrigir" abrem a página única do projeto<br>Cabeçalho com responsável técnico, versão, apontamentos em aberto, unidades, demanda e última movimentação<br>Faixa "Projeto enviado em" com a data e o protocolo<br>Seções com URL própria, editáveis para o dono em rascunho ou reprovado e somente leitura para os demais<br>Seção "Histórico" com a linha do tempo da US08 |
+| **Delivered** | "View Project" and "Fix" open the single project page<br>Header with technical lead, version, open findings, units, demand and last activity<br>"Project submitted on" banner with the date and the protocol<br>Sections with their own URL, editable by the owner while draft or rejected and read-only for everyone else<br>"History" section with the US08 timeline |
 | **Back-end** | [`ProjectService`](app/back/src/main/java/br/com/ampere/service/ProjectService.java), [`ProjectSummary`](app/back/src/main/java/br/com/ampere/service/ProjectSummary.java), [`ProjectController`](app/back/src/main/java/br/com/ampere/controller/ProjectController.java) |
 | **Front-end** | [`ProjectWorkspace`](app/front/src/features/projects/components/ProjectWorkspace/ProjectWorkspace.tsx), [`ProjectDetailHeader`](app/front/src/features/projects/components/ProjectDetailHeader/ProjectDetailHeader.tsx), [`ProjectOverviewPage`](app/front/src/features/projects/pages/ProjectOverviewPage) |
 | **Issues** | [#105](https://github.com/IgrPhillipe/ampere/issues/105), [#106](https://github.com/IgrPhillipe/ampere/issues/106), [#107](https://github.com/IgrPhillipe/ampere/issues/107) |
 
-##### US18: Filtros e Ordenação das Listagens
+##### US18: List Filters and Sorting
 
-> **Como** projetista ou analista,  
-> **Quero** filtrar e ordenar as listagens pelos critérios que importam no meu trabalho,  
-> **Para que** eu encontre rapidamente os projetos que preciso tratar.
+> **As** a designer or analyst,
+> **I want** to filter and sort the lists by the criteria that matter in my work,
+> **So that** I quickly find the projects I need to handle.
 
-| Item | Descrição |
+| Item | Description |
 | :--- | :--- |
-| **Entregue** | "Meus Projetos" ordena por nome, demanda, criação e atualização, e filtra por município, período e apontamentos<br>Fila de análise ordena por prazo, envio, demanda e alertas, e filtra por analista e município<br>Ordenação pelo cabeçalho das colunas e filtros guardados na URL<br>Etiquetas removíveis dos filtros ativos e "Limpar Filtros"<br>Busca, situação e ordenação nas tabelas normativas<br>Endereço pelo CEP, limitado à área atendida pela Neoenergia Pernambuco, com filtros de UF e município |
+| **Delivered** | "My Projects" sorts by name, demand, creation and update, and filters by municipality, period and findings<br>The review queue sorts by deadline, submission, demand and alerts, and filters by analyst and municipality<br>Sorting from the column headers and filters kept in the URL<br>Removable tags for active filters and "Clear Filters"<br>Search, status and sorting on the normative tables<br>Address by postal code (CEP), limited to the area served by Neoenergia Pernambuco, with state and municipality filters |
 | **Back-end** | [`ProjectListing`](app/back/src/main/java/br/com/ampere/service/ProjectListing.java), [`ProjectListQuery`](app/back/src/main/java/br/com/ampere/service/ProjectListQuery.java), [`ReviewQueueListing`](app/back/src/main/java/br/com/ampere/service/ReviewQueueListing.java), [`ReviewQueueQuery`](app/back/src/main/java/br/com/ampere/service/ReviewQueueQuery.java), [`NormativeTableQuery`](app/back/src/main/java/br/com/ampere/service/NormativeTableQuery.java), [`ConcessionArea`](app/back/src/main/java/br/com/ampere/domain/ConcessionArea.java) |
 | **Front-end** | [`ProjectsPage`](app/front/src/features/projects/pages/ProjectsPage/ProjectsPage.tsx), [`ReviewQueuePage`](app/front/src/features/review-queue/pages/ReviewQueuePage/ReviewQueuePage.tsx), [`NormativeTablesPage`](app/front/src/features/normative-tables/pages/NormativeTablesPage/NormativeTablesPage.tsx) |
 | **Issues** | [#108](https://github.com/IgrPhillipe/ampere/issues/108), [#109](https://github.com/IgrPhillipe/ampere/issues/109), [#110](https://github.com/IgrPhillipe/ampere/issues/110), [#177](https://github.com/IgrPhillipe/ampere/issues/177), [#181](https://github.com/IgrPhillipe/ampere/issues/181) |
 
-##### US20: Exclusão de Projeto em Rascunho
+##### US20: Deleting a Draft Project
 
-> **Como** projetista externo,  
-> **Quero** excluir projetos em rascunho que não vou mais enviar,  
-> **Para que** minha listagem mostre apenas o que está em andamento.
+> **As** an external designer,
+> **I want** to delete draft projects I will no longer submit,
+> **So that** my list shows only what is in progress.
 
-| Item | Descrição |
+| Item | Description |
 | :--- | :--- |
-| **Entregue** | "Excluir Projeto" só para rascunho, na listagem e no detalhe do projeto<br>Diálogo de confirmação com o nome e o protocolo<br>Listagem e contadores atualizados depois da exclusão<br>"Excluir Grupo" também pede confirmação |
-| **Back-end** | `DELETE /api/projects/{id}` já existente em [`ProjectController`](app/back/src/main/java/br/com/ampere/controller/ProjectController.java), que apaga em cascata |
+| **Delivered** | "Delete Project" only for drafts, on the list and on the project detail<br>Confirmation dialog with the name and the protocol<br>List and counters updated after deletion<br>"Delete Group" also asks for confirmation |
+| **Back-end** | The existing `DELETE /api/projects/{id}` in [`ProjectController`](app/back/src/main/java/br/com/ampere/controller/ProjectController.java), which deletes in cascade |
 | **Front-end** | [`ProjectDeleteDialog`](app/front/src/features/projects/components/ProjectDeleteDialog/ProjectDeleteDialog.tsx), [`ProjectsPage`](app/front/src/features/projects/pages/ProjectsPage/ProjectsPage.tsx) |
 | **Issues** | [#100](https://github.com/IgrPhillipe/ampere/issues/100), [#101](https://github.com/IgrPhillipe/ampere/issues/101) |
 
-#### Requisitos de POO
+##### OOP Requirements
 
-| Requisito | Onde é atendido |
+| Requirement | Where it is met |
 | :--- | :--- |
-| Classes de domínio persistidas | `Finding` e `ProjectEvent`, além das entregas anteriores |
-| Histórias que leem e escrevem no banco | US07 grava a atribuição, os apontamentos e a decisão; US08 grava e lê os eventos; US09 grava as respostas e a nova versão; US12 lê o resumo e o histórico; US18 lê as listagens filtradas; US20 apaga o rascunho |
-| **Encapsulamento** | `Project` muda de status somente por `submit`, `approve`, `reject` e `assignReviewer`, sem setter. `Finding` muda somente por `publish`, `respond` e `resolve`. `ProjectEvent` é imutável |
-| Sem geração automática de código | Lombok proibido. DTOs são `record` e as entidades têm getters escritos à mão |
+| Persisted domain classes | `Finding` and `ProjectEvent`, plus those of earlier deliveries |
+| Stories that read from and write to the database | US07 saves the assignment, the findings and the decision; US08 saves and reads the events; US09 saves the responses and the new version; US12 reads the summary and the history; US18 reads the filtered lists; US20 deletes the draft |
+| **Encapsulation** | `Project` changes status only through `submit`, `approve`, `reject` and `assignReviewer`, with no setter. `Finding` changes only through `publish`, `respond` and `resolve`. `ProjectEvent` is immutable |
+| No code generation | Lombok is forbidden. DTOs are `record`s and entities have hand-written getters |
 
-#### Artefatos
+##### Artifacts
 
-| Artefato | Link |
+| Artifact | Link |
 | :--- | :--- |
-| Histórias implementadas (POST-IT) | [Histórias implementadas](#histórias-implementadas-2) |
-| Print do GitHub Issues | Pendente |
-| Screencast final do sistema | [Youtube](https://youtu.be/uo62ex86vuQ) |
-| Screencast da explicação do código | [Youtube](https://youtu.be/QCxPnMIqprI) |
+| Implemented stories (POST-IT) | [Delivery 04](#delivery-04) |
+| GitHub Issues screenshot | Pending |
+| Final system screencast | [YouTube](https://youtu.be/uo62ex86vuQ) |
+| Code walkthrough screencast | [YouTube](https://youtu.be/QCxPnMIqprI) |
 
----
+### Links
 
-## Links
-
-| Área | Link |
+| Area | Link |
 | :--- | :--- |
-| Deploy (front) | [Vercel](https://ampere-virid.vercel.app) |
+| Deploy (front-end) | [Vercel](https://ampere-virid.vercel.app) |
 | Deploy (API) | [Render](https://ampere-4eyz.onrender.com/api) |
-| Site do grupo | [Google Sites](https://sites.google.com/cesar.school/site-grupo-4/) |
+| Team site | [Google Sites](https://sites.google.com/cesar.school/site-grupo-4/) |
 | Backlog | [GitHub Project](https://github.com/users/IgrPhillipe/projects/4) |
 | Issues | [GitHub Issues](https://github.com/IgrPhillipe/ampere/issues) |
-| Gestão do projeto | [Trello](https://trello.com/b/yd35ygrF/cesar-projetos-3) |
-| Ideação | [FigJam](https://www.figma.com/board/H7ZlU9nAbR72LiXVLUBmqo) |
-| Descoberta | [Figma](https://www.figma.com/files/team/1541129127160121770/project/636750169?fuid=1543015890914897932) |
-| Protótipo Hi-Fi | [Figma](https://www.figma.com/design/tbMeH3sx9YwDVb6oz7bCBG/Prot%C3%B3tipo-HI-FI) |
-| Protótipo Lo-Fi | [Figma](https://www.figma.com/design/gSwTyjY0iSzmDNAe4s6XeE/Prot%C3%B3tipo-LO-FI?node-id=18-4) |
+| Project management | [Trello](https://trello.com/b/yd35ygrF/cesar-projetos-3) |
+| Ideation | [FigJam](https://www.figma.com/board/H7ZlU9nAbR72LiXVLUBmqo) |
+| Discovery | [Figma](https://www.figma.com/files/team/1541129127160121770/project/636750169?fuid=1543015890914897932) |
+| Hi-Fi prototype | [Figma](https://www.figma.com/design/tbMeH3sx9YwDVb6oz7bCBG/Prot%C3%B3tipo-HI-FI) |
+| Lo-Fi prototype | [Figma](https://www.figma.com/design/gSwTyjY0iSzmDNAe4s6XeE/Prot%C3%B3tipo-LO-FI?node-id=18-4) |
 | Drive | [Google Drive](https://drive.google.com/drive/u/1/folders/13xm3xImWBu0tH-wV9_ENizb65mgrkQ3l) |
-| Cronograma de Projetos 3 | [`docs/cronograma-projetos3.md`](docs/cronograma-projetos3.md) |
-| Cronograma de POO | [`docs/cronograma-poo.md`](docs/cronograma-poo.md) |
+| Projetos 3 schedule | [`docs/cronograma-projetos3.md`](docs/cronograma-projetos3.md) |
+| POO schedule | [`docs/cronograma-poo.md`](docs/cronograma-poo.md) |
 
----
+### Team and Roles
 
-## Equipe e Papéis
-
-| Nome | Papel | E-mail | Entrada | Saída | LinkedIn | GitHub |
+| Name | Role | Email | Joined | Left | LinkedIn | GitHub |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| _Afonso Araujo_ | Engenheiro de Dados | ahma@cesar.school | 08/08/2026 | | [LinkedIn](https://www.linkedin.com/in/afonso-araujo-8ab810369/) | [GitHub](https://github.com/araujo1901mx) |
-| _André Montenegro_ | Dev FullStack | agmos@cesar.school | 08/08/2026 | | [LinkedIn](https://www.linkedin.com/in/andr%C3%A9-montenegro-420132391/) | [GitHub](https://github.com/andre4383) |
-| _Gabriel Boeckmann_ | Dev FullStack | gabs@cesar.school | 08/09/2026 | | [LinkedIn](https://www.linkedin.com/in/gabriel-araujo-boeckmann-e-silva/) | [GitHub](https://github.com/bielabs) |
-| _Igor Aragão_ | Tech Lead e Dev FullStack | ipara@cesar.school | 08/08/2026 | | [LinkedIn](https://www.linkedin.com/in/igrphillipe/) | [GitHub](https://github.com/IgrPhillipe) |
-| _Jean Augusto_ | Dev FullStack | jasm2@cesar.school | 08/08/2026 | | [LinkedIn](https://www.linkedin.com/in/jean-augusto-0562953b4/) | [GitHub](https://github.com/jeanaugustox) |
-| _Kellwen Costa_ | Dev Back-End | kilc@cesar.school | 08/08/2026 | | [LinkedIn](https://www.linkedin.com/in/kellwencosta/) | [GitHub](https://github.com/kellwencosta) |
-| _Lucas Gabriel_ | Dev FullStack | lgcs2@cesar.school | 08/08/2026 | | [LinkedIn](https://www.linkedin.com/in/lucasgabrielcs/) | [GitHub](https://github.com/lucasgabrielcs) |
-| _Williams Pontes_ | Product Owner e Dev Back-End | jwlp@cesar.school | 08/08/2026 | | [LinkedIn](https://www.linkedin.com/in/williams-pontes/) | [GitHub](https://github.com/WillPontes) |
-
----
-
-Projeto das disciplinas **Projetos 3** e **Programação Orientada a Objetos**, CESAR School, 2026.2.
-Empresa parceira: **Neoenergia Pernambuco** (grupo Iberdrola).
+| _Afonso Araujo_ | Data Engineer | ahma@cesar.school | 2026-08-08 | | [LinkedIn](https://www.linkedin.com/in/afonso-araujo-8ab810369/) | [GitHub](https://github.com/araujo1901mx) |
+| _André Montenegro_ | Full-Stack Developer | agmos@cesar.school | 2026-08-08 | | [LinkedIn](https://www.linkedin.com/in/andr%C3%A9-montenegro-420132391/) | [GitHub](https://github.com/andre4383) |
+| _Gabriel Boeckmann_ | Full-Stack Developer | gabs@cesar.school | 2026-09-08 | | [LinkedIn](https://www.linkedin.com/in/gabriel-araujo-boeckmann-e-silva/) | [GitHub](https://github.com/bielabs) |
+| _Igor Aragão_ | Tech Lead and Full-Stack Developer | ipara@cesar.school | 2026-08-08 | | [LinkedIn](https://www.linkedin.com/in/igrphillipe/) | [GitHub](https://github.com/IgrPhillipe) |
+| _Jean Augusto_ | Full-Stack Developer | jasm2@cesar.school | 2026-08-08 | | [LinkedIn](https://www.linkedin.com/in/jean-augusto-0562953b4/) | [GitHub](https://github.com/jeanaugustox) |
+| _Kellwen Costa_ | Back-End Developer | kilc@cesar.school | 2026-08-08 | | [LinkedIn](https://www.linkedin.com/in/kellwencosta/) | [GitHub](https://github.com/kellwencosta) |
+| _Lucas Gabriel_ | Full-Stack Developer | lgcs2@cesar.school | 2026-08-08 | | [LinkedIn](https://www.linkedin.com/in/lucasgabrielcs/) | [GitHub](https://github.com/lucasgabrielcs) |
+| _Williams Pontes_ | Product Owner and Back-End Developer | jwlp@cesar.school | 2026-08-08 | | [LinkedIn](https://www.linkedin.com/in/williams-pontes/) | [GitHub](https://github.com/WillPontes) |
