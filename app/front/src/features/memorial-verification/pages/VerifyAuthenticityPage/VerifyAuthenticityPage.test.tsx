@@ -67,11 +67,16 @@ const VERIFIED: MemorialVerification = {
 };
 
 const PROJECT = {
-	id: 42,
+	id: "42",
 	name: "Edifício Mirante",
 	owner: "Carla Projetista",
 	municipality: "Recife",
 	status: "UNDER_REVIEW" as const,
+};
+
+const MEMORIAL = {
+	filename: "memorial-2026-0481-v1.pdf",
+	blob: new Blob(["%PDF"], { type: "application/pdf" }),
 };
 
 const NOT_VERIFIED: MemorialVerification = {
@@ -91,7 +96,7 @@ const answerWith = (result: MemorialVerification) => {
 };
 
 const typeCode = (code: string) =>
-	fireEvent.change(screen.getByLabelText(/Código de Verificação/), {
+	fireEvent.change(screen.getByLabelText(/Código de verificação/), {
 		target: { value: code },
 	});
 
@@ -133,6 +138,12 @@ describe("VerifyAuthenticityPage", () => {
 		expect(screen.getByText("2026-0481")).toBeInTheDocument();
 		expect(screen.getByText("22/08/2026 às 14:30")).toBeInTheDocument();
 		expect(screen.getByText("Código 7F3A-91C2-04BD-2E77")).toBeInTheDocument();
+		expect(
+			screen.getByText(
+				"Código registrado. Para atestar o arquivo, envie o PDF ou o XLSX.",
+			),
+		).toBeInTheDocument();
+		expect(screen.queryByText(/sem nenhuma alteração/)).not.toBeInTheDocument();
 	});
 
 	it("tells when an uploaded PDF matches no version", async () => {
@@ -170,6 +181,7 @@ describe("VerifyAuthenticityPage", () => {
 		expect(await screen.findByText("Documento Autêntico")).toBeInTheDocument();
 		expect(screen.getByText("Memorial do envio")).toBeInTheDocument();
 		expect(screen.getByText("Válida, feita pelo AMPERE")).toBeInTheDocument();
+		expect(screen.getByText(/sem nenhuma alteração/)).toBeInTheDocument();
 		expect(screen.queryByText("Emitido em")).not.toBeInTheDocument();
 	});
 
@@ -266,18 +278,18 @@ describe("VerifyAuthenticityPage", () => {
 
 		expect(await screen.findByText("Documento Autêntico")).toBeInTheDocument();
 		expect(
-			screen.queryByLabelText(/Código de Verificação/),
+			screen.queryByLabelText(/Código de verificação/),
 		).not.toBeInTheDocument();
 
 		fireEvent.click(screen.getByRole("button", { name: "Nova Verificação" }));
 
-		expect(screen.getByLabelText(/Código de Verificação/)).toHaveValue("");
+		expect(screen.getByLabelText(/Código de verificação/)).toHaveValue("");
 		expect(screen.queryByText("Documento Autêntico")).not.toBeInTheDocument();
 	});
 
 	it("shows the project and the original memorial to whoever can open it", async () => {
 		answerWith({ ...VERIFIED, project: PROJECT });
-		original.mockResolvedValue(new Blob(["%PDF"], { type: "application/pdf" }));
+		original.mockResolvedValue(MEMORIAL);
 		render(<VerifyAuthenticityPage initialCode="7F3A-91C2-04BD-2E77" />);
 
 		expect(await screen.findByText("Edifício Mirante")).toBeInTheDocument();
@@ -294,9 +306,26 @@ describe("VerifyAuthenticityPage", () => {
 		expect(original).toHaveBeenCalledWith("42", 1, false);
 	});
 
+	it("offers to load the original again when it fails", async () => {
+		answerWith({ ...VERIFIED, project: PROJECT });
+		original
+			.mockRejectedValueOnce(new Error("offline"))
+			.mockResolvedValue(MEMORIAL);
+		render(<VerifyAuthenticityPage initialCode="7F3A-91C2-04BD-2E77" />);
+
+		fireEvent.click(
+			await screen.findByRole("button", { name: "Tentar Novamente" }),
+		);
+
+		expect(
+			await screen.findByTitle("Memorial original registrado no AMPERE"),
+		).toBeInTheDocument();
+		expect(original).toHaveBeenCalledTimes(2);
+	});
+
 	it("puts the uploaded memorial beside the original", async () => {
 		answerWith({ ...VERIFIED, signature: "VALID", project: PROJECT });
-		original.mockResolvedValue(new Blob(["%PDF"], { type: "application/pdf" }));
+		original.mockResolvedValue(MEMORIAL);
 		render(<VerifyAuthenticityPage />);
 
 		fireEvent.change(screen.getByLabelText("Arquivo do documento"), {

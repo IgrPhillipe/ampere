@@ -8,6 +8,7 @@ import {
 	formatStandards,
 	padCount,
 	useAuthStore,
+	useObjectUrl,
 } from "@features/shared";
 import { ROLE_ACCESS } from "@lib/route-guard";
 import { cn } from "@lib/utils";
@@ -16,7 +17,6 @@ import type { ProjectDetail } from "@services/projects";
 import type { Memorial } from "@services/submission";
 import { Link } from "@tanstack/react-router";
 import { Download } from "lucide-react";
-import { useEffect, useMemo } from "react";
 
 import type { MemorialStamp } from "../../constants";
 import { CalculationExportButton } from "../CalculationExportButton";
@@ -84,17 +84,7 @@ export const MemorialPreview = ({
 	const canVerify =
 		role !== undefined &&
 		(ROLE_ACCESS.verification as readonly string[]).includes(role);
-	const url = useMemo(
-		() => (memorial ? URL.createObjectURL(memorial.blob) : undefined),
-		[memorial],
-	);
-
-	useEffect(
-		() => () => {
-			if (url) URL.revokeObjectURL(url);
-		},
-		[url],
-	);
+	const url = useObjectUrl(memorial?.blob);
 
 	const download = () => {
 		if (memorial) downloadFile(memorial.blob, memorial.filename);

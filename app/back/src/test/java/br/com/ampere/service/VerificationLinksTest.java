@@ -7,7 +7,6 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.NullAndEmptySource;
 import org.junit.jupiter.params.provider.ValueSource;
-import org.springframework.mock.env.MockEnvironment;
 
 class VerificationLinksTest {
 
@@ -43,7 +42,8 @@ class VerificationLinksTest {
 
   @Test
   void theLinkCarriesTheCode() {
-    VerificationLinks links = new VerificationLinks("https://ampere.test", new MockEnvironment());
+    VerificationLinks links =
+        new VerificationLinks(VerificationLinks.resolve("https://ampere.test/", false));
 
     assertThat(links.forCode("7F3A-91C2-04BD-2E77"))
         .isEqualTo("https://ampere.test/verificar-autenticidade?codigo=7F3A-91C2-04BD-2E77");

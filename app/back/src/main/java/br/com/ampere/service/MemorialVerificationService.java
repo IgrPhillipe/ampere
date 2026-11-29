@@ -7,13 +7,14 @@ import br.com.ampere.domain.Project;
 import br.com.ampere.domain.ProjectDocument;
 import br.com.ampere.domain.ProjectStatus;
 import br.com.ampere.domain.ProjectVersion;
+import br.com.ampere.domain.SignatureStatus;
 import br.com.ampere.error.BusinessException;
 import br.com.ampere.repository.ApprovalMemorialRepository;
 import br.com.ampere.repository.IssuedDocumentRepository;
 import br.com.ampere.repository.ProjectVersionRepository;
 import br.com.ampere.security.PdfSignatureVerifier;
 import br.com.ampere.security.PdfSignatureVerifier.Inspection;
-import br.com.ampere.security.PdfSigner;
+import br.com.ampere.security.TrustedCertificates;
 import br.com.ampere.utils.MemorialFingerprint;
 import java.time.OffsetDateTime;
 import java.util.Arrays;
@@ -31,31 +32,22 @@ public class MemorialVerificationService {
   private final ProjectVersionRepository versionRepository;
   private final ApprovalMemorialRepository approvalMemorialRepository;
   private final PdfSignatureVerifier signatureVerifier;
-  private final PdfSigner signer;
+  private final TrustedCertificates trustedCertificates;
+  private final ProjectService projectService;
 
   public MemorialVerificationService(
       IssuedDocumentRepository issuedDocumentRepository,
       ProjectVersionRepository versionRepository,
       ApprovalMemorialRepository approvalMemorialRepository,
       PdfSignatureVerifier signatureVerifier,
-      PdfSigner signer) {
+      TrustedCertificates trustedCertificates,
+      ProjectService projectService) {
     this.issuedDocumentRepository = issuedDocumentRepository;
     this.versionRepository = versionRepository;
     this.approvalMemorialRepository = approvalMemorialRepository;
     this.signatureVerifier = signatureVerifier;
-    this.signer = signer;
-  }
-
-  /** The signature of an uploaded PDF; null when checking a code or a spreadsheet. */
-  public enum SignatureStatus {
-    /** Intact and made with the AMPERE certificate. */
-    VALID,
-    /** Changed after the signature, or not covering the whole file. */
-    INVALID,
-    /** Intact, but made with a certificate that is not the AMPERE one. */
-    UNTRUSTED,
-    /** No signature, as in the memorials issued before it. */
-    ABSENT
+    this.trustedCertificates = trustedCertificates;
+    this.projectService = projectService;
   }
 
   /** version is null for an unsubmitted calculation; approvedAt only for an approval memorial. */
@@ -71,17 +63,15 @@ public class MemorialVerificationService {
   public record ProjectInfo(
       Long id, String name, String owner, String municipality, ProjectStatus status) {}
 
-  /**
-   * verified is null when nothing matches; signature is null except for an uploaded PDF; project is
-   * null when nothing matches or the user cannot open it.
-   */
+  /** Nulls: verified without a match, signature off an uploaded PDF, project if not openable. */
   public record Result(Verified verified, SignatureStatus signature, ProjectInfo project) {}
 
-  /** A registered file, and whether it was signed when issued. */
-  private record Match(Verified verified, boolean signed) {}
+  /** A file found in issued_document, or only in the version tables that predate it. */
+  private record Match(Verified verified, boolean registered) {}
 
   @Transactional(readOnly = true)
   public Result byCode(String code, AuthenticatedUser user) {
+    user.requireReviewer();
     Verified verified =
         MemorialFingerprint.normalize(code)
             .flatMap(
@@ -106,6 +96,7 @@ public class MemorialVerificationService {
 
   @Transactional(readOnly = true)
   public Result byFile(byte[] content, AuthenticatedUser user) {
+    user.requireReviewer();
     boolean pdf = ProjectDocument.isPdf(content);
     if (!pdf && !startsWith(content, ZIP_SIGNATURE)) {
       throw new BusinessException("Envie o memorial em PDF ou a planilha em XLSX.");
@@ -116,12 +107,12 @@ public class MemorialVerificationService {
     }
 
     SignatureStatus signature = signature(signatureVerifier.inspect(content));
-    // A signed memorial needs its signature intact; one issued before the signature has none.
+    // The registry only holds signed memorials; no signature is accepted only before it existed.
     Verified verified =
         match
             .filter(
                 found ->
-                    found.signed()
+                    found.registered()
                         ? signature == SignatureStatus.VALID
                         : signature == SignatureStatus.ABSENT)
             .map(Match::verified)
@@ -130,11 +121,10 @@ public class MemorialVerificationService {
     return result(verified, signature, user);
   }
 
-  private static Result result(
-      Verified verified, SignatureStatus signature, AuthenticatedUser user) {
+  private Result result(Verified verified, SignatureStatus signature, AuthenticatedUser user) {
     Project project = verified == null ? null : verified.project();
     ProjectInfo info =
-        project == null || !ProjectService.isVisibleTo(project, user)
+        project == null || !projectService.canOpen(project, user)
             ? null
             : new ProjectInfo(
                 project.getId(),
@@ -149,7 +139,7 @@ public class MemorialVerificationService {
   private Optional<Match> registeredFile(String sha256) {
     return issuedDocumentRepository
         .findBySha256(sha256)
-        .map(document -> new Match(registered(document), document.isSigned()))
+        .map(document -> new Match(registered(document), true))
         .or(
             () ->
                 versionRepository
@@ -167,14 +157,10 @@ public class MemorialVerificationService {
       case ABSENT -> SignatureStatus.ABSENT;
       case INVALID -> SignatureStatus.INVALID;
       case INTACT ->
-          trusted(inspection.signerSha256()) ? SignatureStatus.VALID : SignatureStatus.UNTRUSTED;
+          trustedCertificates.trusts(inspection.signerSha256())
+              ? SignatureStatus.VALID
+              : SignatureStatus.UNTRUSTED;
     };
-  }
-
-  /** The current certificate, or one that signed a registered document before a key rotation. */
-  private boolean trusted(String certificateSha256) {
-    return certificateSha256.equals(signer.certificateSha256())
-        || issuedDocumentRepository.existsBySignerCertificateSha256(certificateSha256);
   }
 
   private static Verified registered(IssuedDocument document) {

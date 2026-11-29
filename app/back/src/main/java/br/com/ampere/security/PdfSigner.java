@@ -67,11 +67,6 @@ public class PdfSigner {
   }
 
   public byte[] sign(byte[] pdf, OffsetDateTime signedAt, String reason) {
-    return sign(pdf, signedAt, reason, credentials);
-  }
-
-  public static byte[] sign(
-      byte[] pdf, OffsetDateTime signedAt, String reason, SigningCredentials credentials) {
     try {
       PdfReader reader = new PdfReader(pdf);
       ByteArrayOutputStream output = new ByteArrayOutputStream();
@@ -137,7 +132,9 @@ public class PdfSigner {
       generator.addSignerInfoGenerator(
           new JcaSignerInfoGeneratorBuilder(new JcaDigestCalculatorProviderBuilder().build())
               .setSignedAttributeGenerator(withoutSigningTime)
-              .build(new JcaContentSignerBuilder(algorithm(key)).build(key), certificate));
+              .build(
+                  new JcaContentSignerBuilder(credentials.signatureAlgorithm()).build(key),
+                  certificate));
       generator.addCertificates(new JcaCertStore(credentials.chain()));
 
       return generator.generate(new CMSProcessableByteArray(signedContent), false).getEncoded();
@@ -147,13 +144,6 @@ public class PdfSigner {
         | IOException exception) {
       throw new IllegalStateException("Não foi possível assinar o PDF.", exception);
     }
-  }
-
-  private static String algorithm(PrivateKey key) {
-    return switch (key.getAlgorithm()) {
-      case "EC" -> "SHA256withECDSA";
-      default -> "SHA256withRSA";
-    };
   }
 
   static String commonName(X509Certificate certificate) {

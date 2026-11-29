@@ -97,6 +97,8 @@ import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.test.context.DynamicPropertyRegistry;
+import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.test.web.servlet.request.AbstractMockHttpServletRequestBuilder;
@@ -114,6 +116,14 @@ class ProjectVersionIntegrationTest {
   private static final String VERIFIER_EMAIL = "conferencia@ampere.com";
   private static final String ADMIN_EMAIL = "admin@ampere.com";
   private static final byte[] PDF = "%PDF-1.7\n%conteúdo".getBytes(StandardCharsets.UTF_8);
+
+  /** Signed documents before a rotation; trusted only because the configuration names it. */
+  private static final SigningCredentials RETIRED_KEY = SigningCredentials.selfSigned("CN=AMPERE");
+
+  @DynamicPropertySource
+  static void trustTheRetiredKey(DynamicPropertyRegistry registry) {
+    registry.add("ampere.signing.trusted-fingerprints", RETIRED_KEY::certificateSha256);
+  }
 
   @Autowired private MockMvc mockMvc;
 
@@ -356,6 +366,25 @@ class ProjectVersionIntegrationTest {
                 .findByProjectIdAndNumber(project.getId(), 1)
                 .orElseThrow()
                 .getSubmittedAt());
+  }
+
+  @Test
+  void theMemorialOfAResubmissionPrintsTheStandardsTheFirstSubmissionFixed() throws Exception {
+    Project project = submittedProject("2026-4064");
+    publishRevision("DIS-NOR-053", "REV 08");
+    resubmit(project, "Correção após a nova revisão.");
+    assertThat(latestCalculation(project).getMainStandardRevision()).isEqualTo("REV 08");
+
+    String memorial =
+        textOf(bytes(perform(get("/projects/" + project.getId() + "/versions/2/memorial"))));
+    // The consulted tables keep the revision the calculation recorded for each of them.
+    String beforeTheTables = memorial.substring(0, memorial.indexOf("IDENTIFICAÇÃO NORMA ITEM"));
+
+    assertThat(beforeTheTables)
+        .contains("DIS-NOR-053 REV 06 e DIS-NOR-030 REV 07, Residencial")
+        .contains("Revisões normativas fixadas na data do primeiro envio")
+        .contains("Norma principalDIS-NOR-053 REV 06")
+        .doesNotContain("REV 08");
   }
 
   @Test
@@ -740,11 +769,8 @@ class ProjectVersionIntegrationTest {
   void aRegisteredPdfSignedWithAnotherCertificateIsRefused() throws Exception {
     Project project = draft("2026-4043");
     byte[] forged =
-        PdfSigner.sign(
-            preview(project),
-            Timestamps.now(),
-            "Memorial do envio",
-            SigningCredentials.selfSigned("CN=AMPERE"));
+        new PdfSigner(SigningCredentials.selfSigned("CN=AMPERE"))
+            .sign(preview(project), Timestamps.now(), "Memorial do envio");
     // A row forged in the database still needs the AMPERE signature on the file.
     register(project, forged, signer.certificateSha256());
 
@@ -754,16 +780,57 @@ class ProjectVersionIntegrationTest {
   }
 
   @Test
-  void aMemorialSignedBeforeAKeyRotationStillVerifies() throws Exception {
+  void aMemorialSignedWithARetiredCertificateOfTheConfigurationStillVerifies() throws Exception {
     Project project = draft("2026-4048");
-    SigningCredentials previousKey = SigningCredentials.selfSigned("CN=AMPERE");
     byte[] signed =
-        PdfSigner.sign(preview(project), Timestamps.now(), "Memorial do envio", previousKey);
-    register(project, signed, previousKey.certificateSha256());
+        new PdfSigner(RETIRED_KEY).sign(preview(project), Timestamps.now(), "Memorial do envio");
+    register(project, signed, RETIRED_KEY.certificateSha256());
 
     verifyFile(signed)
         .andExpect(jsonPath("$.data.verified").value(true))
         .andExpect(jsonPath("$.data.signature").value("VALID"));
+  }
+
+  @Test
+  void aRowNamingACertificateOutOfTheConfigurationIsRefused() throws Exception {
+    Project project = draft("2026-4049");
+    SigningCredentials unknownKey = SigningCredentials.selfSigned("CN=AMPERE");
+    byte[] signed =
+        new PdfSigner(unknownKey).sign(preview(project), Timestamps.now(), "Memorial do envio");
+    // The row would have made the certificate trusted when trust came from the database.
+    register(project, signed, unknownKey.certificateSha256());
+
+    verifyFile(signed)
+        .andExpect(jsonPath("$.data.verified").value(false))
+        .andExpect(jsonPath("$.data.signature").value("UNTRUSTED"));
+  }
+
+  @Test
+  void aForgedRowForAnUnsignedPdfIsRefused() throws Exception {
+    Project project = draft("2026-4050");
+    byte[] unsigned = preview(project);
+    register(project, unsigned, null);
+
+    verifyFile(unsigned)
+        .andExpect(jsonPath("$.data.verified").value(false))
+        .andExpect(jsonPath("$.data.signature").value("ABSENT"));
+  }
+
+  @Test
+  void theFileVerificationIsLimitedPerUserNotPerAddress() throws Exception {
+    for (int sent = 0; sent < 20; sent++) {
+      verifyFile(PDF).andExpect(status().isOk());
+    }
+
+    verifyFile(PDF)
+        .andExpect(status().isTooManyRequests())
+        .andExpect(jsonPath("$.detail").value(containsString("Muitas verificações")));
+    mockMvc
+        .perform(
+            multipart("/memorial-verifications")
+                .file(new MockMultipartFile("file", "memorial.pdf", "application/pdf", PDF))
+                .header("Authorization", "Bearer " + token(ADMIN_EMAIL)))
+        .andExpect(status().isOk());
   }
 
   @Test
@@ -864,12 +931,12 @@ class ProjectVersionIntegrationTest {
         .andExpect(jsonPath("$.data.project").value(nullValue()));
     mockMvc
         .perform(get(path).header("Authorization", "Bearer " + token(ADMIN_EMAIL)))
-        .andExpect(jsonPath("$.data.project.id").value(project.getId()))
+        .andExpect(jsonPath("$.data.project.id").value(String.valueOf(project.getId())))
         .andExpect(jsonPath("$.data.project.owner").value("Usuário Teste"))
         .andExpect(jsonPath("$.data.project.status").value("UNDER_REVIEW"));
     mockMvc
         .perform(get(path).header("Authorization", "Bearer " + assignedAnalyst(project)))
-        .andExpect(jsonPath("$.data.project.id").value(project.getId()));
+        .andExpect(jsonPath("$.data.project.id").value(String.valueOf(project.getId())));
   }
 
   @Test

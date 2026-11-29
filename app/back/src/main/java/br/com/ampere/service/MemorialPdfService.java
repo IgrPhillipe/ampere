@@ -8,6 +8,7 @@ import br.com.ampere.domain.ConsumerUnitGroup;
 import br.com.ampere.domain.DemandContext;
 import br.com.ampere.domain.DemandStep;
 import br.com.ampere.domain.Finding;
+import br.com.ampere.domain.FixedStandards;
 import br.com.ampere.domain.Project;
 import br.com.ampere.domain.ProjectVersion;
 import br.com.ampere.domain.ProjectVersionMemorial;
@@ -22,9 +23,7 @@ import br.com.ampere.security.PdfSigner;
 import br.com.ampere.utils.BrazilianDateFormat;
 import br.com.ampere.utils.BrazilianNumberFormat;
 import br.com.ampere.utils.MemorialFingerprint;
-import br.com.ampere.utils.QrCode;
 import br.com.ampere.utils.Timestamps;
-import com.google.zxing.common.BitMatrix;
 import com.lowagie.text.Chunk;
 import com.lowagie.text.Document;
 import com.lowagie.text.Element;
@@ -34,14 +33,9 @@ import com.lowagie.text.Paragraph;
 import com.lowagie.text.Phrase;
 import com.lowagie.text.Rectangle;
 import com.lowagie.text.pdf.BaseFont;
-import com.lowagie.text.pdf.ColumnText;
-import com.lowagie.text.pdf.PdfAction;
-import com.lowagie.text.pdf.PdfContentByte;
-import com.lowagie.text.pdf.PdfGState;
 import com.lowagie.text.pdf.PdfName;
 import com.lowagie.text.pdf.PdfPCell;
 import com.lowagie.text.pdf.PdfPTable;
-import com.lowagie.text.pdf.PdfPageEventHelper;
 import com.lowagie.text.pdf.PdfString;
 import com.lowagie.text.pdf.PdfWriter;
 import java.awt.Color;
@@ -53,7 +47,9 @@ import java.math.BigDecimal;
 import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.Locale;
+import java.util.Objects;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -69,22 +65,22 @@ public class MemorialPdfService {
   private static final String EMPTY = "Não informado";
   private static final String NOT_APPLICABLE = "Não se aplica";
 
-  private static final float MARGIN = 48;
+  static final float MARGIN = 48;
   private static final float BOTTOM_MARGIN = 76;
-  private static final float QR_SIZE = 56;
+  static final float QR_SIZE = 56;
 
   // Same values as the --neo-* tokens of app/front/src/styles/tokens.css.
-  private static final Color GREEN = new Color(0x00A443);
+  static final Color GREEN = new Color(0x00A443);
   private static final Color PRIMARY = new Color(0x007F33);
   private static final Color ACCENT = new Color(0xDCEBE1);
-  private static final Color INK = new Color(0x002015);
+  static final Color INK = new Color(0x002015);
   private static final Color MUTED = new Color(0x615D5A);
-  private static final Color BORDER = new Color(0xD8CFC7);
+  static final Color BORDER = new Color(0xD8CFC7);
   private static final Color ON_PRIMARY_MUTED = new Color(0xBFDFCC);
 
   private static final BaseFont SANS = font("IBMPlexSans-Regular.ttf");
   private static final BaseFont SANS_MEDIUM = font("IBMPlexSans-Medium.ttf");
-  private static final BaseFont SANS_SEMIBOLD = font("IBMPlexSans-SemiBold.ttf");
+  static final BaseFont SANS_SEMIBOLD = font("IBMPlexSans-SemiBold.ttf");
   private static final BaseFont MONO = font("IBMPlexMono-Regular.ttf");
   private static final BaseFont MONO_MEDIUM = font("IBMPlexMono-Medium.ttf");
 
@@ -104,7 +100,7 @@ public class MemorialPdfService {
   private static final Font PROTOCOL_FONT = new Font(MONO_MEDIUM, 17, Font.NORMAL, Color.WHITE);
   private static final Font TOTAL_FONT = new Font(MONO_MEDIUM, 18, Font.NORMAL, INK);
   private static final Font CAPTION_FONT = new Font(SANS_MEDIUM, 9.5f, Font.NORMAL, INK);
-  private static final Font FOOTER_FONT = new Font(MONO, 7, Font.NORMAL, MUTED);
+  static final Font FOOTER_FONT = new Font(MONO, 7, Font.NORMAL, MUTED);
   private static final Font PREVIEW_TAG_FONT = new Font(MONO_MEDIUM, 8, Font.NORMAL, INK);
 
   private final ProjectService projectService;
@@ -149,7 +145,7 @@ public class MemorialPdfService {
       String signerCertificateSha256) {}
 
   /** url is the verification page of the code, printed as the QR code; null before the code. */
-  private record Stamp(int version, OffsetDateTime issuedAt, String code, String url) {}
+  record Stamp(int version, OffsetDateTime issuedAt, String code, String url) {}
 
   private record Column(String header, float width, boolean numeric) {}
 
@@ -249,29 +245,34 @@ public class MemorialPdfService {
     ByteArrayOutputStream output = new ByteArrayOutputStream();
     Document document = new Document(PageSize.A4, MARGIN, MARGIN, 56, BOTTOM_MARGIN);
     PdfWriter writer = PdfWriter.getInstance(document, output);
-    writer.setPageEvent(new PageFrame(project.getProtocol(), stamp));
-    describe(document, writer, project, stamp);
+    writer.setPageEvent(new MemorialPageFrame(project.getProtocol(), stamp));
+    // The screens show the pair the first version froze; the PDF prints the same one.
+    FixedStandards applied =
+        contexts.fixedStandards(project).orElseGet(() -> standardsOf(calculation));
+    String standards = label(applied);
+    describe(document, writer, project, stamp, standards);
     document.open();
 
-    addHeader(document, project, stamp);
-    addStamp(document, project, calculation, groups);
+    addHeader(document, project, stamp, standards);
+    addStamp(document, standards, calculation, groups);
     addIdentification(document, project, calculation);
     addConsumerUnits(document, groups, contexts.contextFor(project));
     addCalculationSteps(document, calculation);
     addDemandTotals(document, calculation);
-    addAppliedStandards(document, calculation, demandCalculationService.revisionsFixedAt(project));
+    addAppliedStandards(
+        document, applied, calculation, demandCalculationService.revisionsFixedAt(project));
     addReservations(document, project, reservations);
 
     document.close();
     return output.toByteArray();
   }
 
-  private static void describe(Document document, PdfWriter writer, Project project, Stamp stamp) {
+  private static void describe(
+      Document document, PdfWriter writer, Project project, Stamp stamp, String standards) {
     String protocol = project.getProtocol();
     String version = stamp == null ? "Prévia" : String.valueOf(stamp.version());
     User owner = project.getOwner();
     String designer = owner == null ? EMPTY : owner.getName();
-    String standards = standards(project);
 
     document.addTitle("Memorial de Cálculo de Demanda " + protocol);
     document.addAuthor(designer);
@@ -286,7 +287,7 @@ public class MemorialPdfService {
         .put(new PdfName("Standards"), new PdfString(standards, PdfString.TEXT_UNICODE));
   }
 
-  private static void addHeader(Document document, Project project, Stamp stamp) {
+  private static void addHeader(Document document, Project project, Stamp stamp, String standards) {
     Paragraph brand = new Paragraph("", BRAND_FONT);
     brand.add(spaced("AMPERE", BRAND_FONT, 1.5f));
     brand.add(new Chunk("   ", EYEBROW_FONT));
@@ -304,8 +305,7 @@ public class MemorialPdfService {
     Paragraph heading = new Paragraph("Memorial de Cálculo de Demanda", TITLE_FONT);
     heading.setLeading(0, 1.2f);
     title.addElement(heading);
-    Paragraph subtitle =
-        new Paragraph(standards(project) + ", " + project.getName(), SUBTITLE_FONT);
+    Paragraph subtitle = new Paragraph(standards + ", " + project.getName(), SUBTITLE_FONT);
     subtitle.setSpacingBefore(4);
     title.addElement(subtitle);
     title.setPaddingRight(16);
@@ -326,9 +326,12 @@ public class MemorialPdfService {
   }
 
   private static void addStamp(
-      Document document, Project project, Calculation calculation, List<ConsumerUnitGroup> groups) {
+      Document document,
+      String standards,
+      Calculation calculation,
+      List<ConsumerUnitGroup> groups) {
     PdfPTable stamp = table(new float[] {28, 24, 24, 24});
-    addStampCell(stamp, "Norma aplicada", standards(project), true);
+    addStampCell(stamp, "Norma aplicada", standards, true);
     addStampCell(stamp, "Unidades", units(groups), false);
     addStampCell(
         stamp, "Demanda prevista", decimal(calculation.getFinalTotalDemand()) + " kVA", false);
@@ -554,7 +557,10 @@ public class MemorialPdfService {
   }
 
   private static void addAppliedStandards(
-      Document document, Calculation calculation, OffsetDateTime revisionsFixedAt) {
+      Document document,
+      FixedStandards pair,
+      Calculation calculation,
+      OffsetDateTime revisionsFixedAt) {
     addSection(document, 5, "Normas Aplicadas");
     if (revisionsFixedAt != null) {
       document.add(
@@ -564,17 +570,15 @@ public class MemorialPdfService {
                   + "."));
     }
     PdfPTable fields = fields();
-    if (calculation.getMainStandard() != null) {
+    if (pair.mainStandard() != null) {
       addField(
-          fields,
-          "Norma principal",
-          standard(calculation.getMainStandard(), calculation.getMainStandardRevision()));
+          fields, "Norma principal", standard(pair.mainStandard(), pair.mainStandardRevision()));
     }
-    if (calculation.getSecondaryStandard() != null) {
+    if (pair.secondaryStandard() != null) {
       addField(
           fields,
           "Norma complementar",
-          standard(calculation.getSecondaryStandard(), calculation.getSecondaryStandardRevision()));
+          standard(pair.secondaryStandard(), pair.secondaryStandardRevision()));
     }
     document.add(fields);
 
@@ -715,20 +719,37 @@ public class MemorialPdfService {
   }
 
   /** Mono, uppercase and tracked, like the labels of the screens. */
-  private static Chunk eyebrow(String text, Font font) {
+  static Chunk eyebrow(String text, Font font) {
     return spaced(text.toUpperCase(PT_BR), font, 0.6f);
   }
 
-  private static Chunk spaced(String text, Font font, float spacing) {
+  static Chunk spaced(String text, Font font, float spacing) {
     Chunk chunk = new Chunk(text, font);
     chunk.setCharacterSpacing(spacing);
     return chunk;
   }
 
-  private static String standards(Project project) {
+  /** Before the first version is saved, the pair the calculation recorded. */
+  private static FixedStandards standardsOf(Calculation calculation) {
+    return new FixedStandards(
+        null,
+        calculation.getMainStandard(),
+        calculation.getMainStandardRevision(),
+        calculation.getSecondaryStandard(),
+        calculation.getSecondaryStandardRevision());
+  }
+
+  private static String label(FixedStandards standards) {
     String names =
-        project.getStandards().stream()
-            .map(standard -> standard(standard.getName(), standard.getRevision()))
+        Stream.of(
+                standards.mainStandard() == null
+                    ? null
+                    : standard(standards.mainStandard(), standards.mainStandardRevision()),
+                standards.secondaryStandard() == null
+                    ? null
+                    : standard(
+                        standards.secondaryStandard(), standards.secondaryStandardRevision()))
+            .filter(Objects::nonNull)
             .collect(Collectors.joining(" e "));
     return names.isEmpty() ? EMPTY : names;
   }
@@ -750,7 +771,7 @@ public class MemorialPdfService {
     return BrazilianNumberFormat.format(value);
   }
 
-  private static String orEmpty(String value) {
+  static String orEmpty(String value) {
     return value == null || value.isBlank() ? EMPTY : value;
   }
 
@@ -763,135 +784,6 @@ public class MemorialPdfService {
           file, BaseFont.IDENTITY_H, BaseFont.EMBEDDED, true, input.readAllBytes(), null);
     } catch (IOException exception) {
       throw new UncheckedIOException(exception);
-    }
-  }
-
-  /** Green brand bar on top and the identification of the version at the foot of every page. */
-  private static final class PageFrame extends PdfPageEventHelper {
-
-    private final String protocol;
-    private final Stamp stamp;
-
-    private PageFrame(String protocol, Stamp stamp) {
-      this.protocol = protocol;
-      this.stamp = stamp;
-    }
-
-    @Override
-    public void onEndPage(PdfWriter writer, Document document) {
-      Rectangle page = document.getPageSize();
-      PdfContentByte canvas = writer.getDirectContent();
-
-      canvas.saveState();
-      canvas.setColorFill(GREEN);
-      canvas.rectangle(0, page.getHeight() - 6, page.getWidth(), 6);
-      canvas.fill();
-
-      float footer = 40;
-      boolean hasQr = stamp != null && stamp.url() != null;
-      float right = page.getWidth() - MARGIN - (hasQr ? QR_SIZE + 10 : 0);
-      canvas.setColorStroke(BORDER);
-      canvas.setLineWidth(0.75f);
-      canvas.moveTo(MARGIN, footer + 12);
-      canvas.lineTo(right, footer + 12);
-      canvas.stroke();
-      canvas.restoreState();
-
-      String identification = "AMPERE, protocolo " + orEmpty(protocol);
-      String second;
-      if (stamp == null) {
-        identification += ", prévia";
-        second = "Prévia sem validade e sem código de verificação";
-        watermark(writer, page);
-      } else {
-        identification +=
-            ", versão " + stamp.version() + ", " + BrazilianDateFormat.dateTime(stamp.issuedAt());
-        second = "Código de verificação " + stamp.code();
-        if (hasQr) {
-          qrCode(canvas, page, stamp.url());
-          ColumnText.showTextAligned(
-              canvas, Element.ALIGN_LEFT, signedNotice(stamp), MARGIN, footer - 22, 0);
-        }
-      }
-
-      ColumnText.showTextAligned(
-          canvas,
-          Element.ALIGN_LEFT,
-          new Phrase(eyebrow(identification, FOOTER_FONT)),
-          MARGIN,
-          footer,
-          0);
-      ColumnText.showTextAligned(
-          canvas,
-          Element.ALIGN_LEFT,
-          new Phrase(eyebrow(second, FOOTER_FONT)),
-          MARGIN,
-          footer - 11,
-          0);
-      ColumnText.showTextAligned(
-          canvas,
-          Element.ALIGN_RIGHT,
-          new Phrase(eyebrow("Página " + writer.getPageNumber(), FOOTER_FONT)),
-          right,
-          footer,
-          0);
-    }
-
-    /** The address keeps its case: the path is case sensitive. */
-    private static Phrase signedNotice(Stamp stamp) {
-      Phrase phrase =
-          new Phrase(eyebrow("Assinado digitalmente. Conferência interna em ", FOOTER_FONT));
-      phrase.add(spaced(shortPage(stamp), FOOTER_FONT, 0.6f));
-
-      return phrase;
-    }
-
-    /** The verification page without the scheme and the query, short enough for the footer. */
-    private static String shortPage(Stamp stamp) {
-      String url = stamp.url();
-      int query = url.indexOf('?');
-
-      return (query < 0 ? url : url.substring(0, query)).replaceFirst("^https?://", "");
-    }
-
-    /** Drawn as vector modules, with a link over it for whoever reads the PDF on screen. */
-    private static void qrCode(PdfContentByte canvas, Rectangle page, String url) {
-      BitMatrix modules = QrCode.modules(url);
-      float module = QR_SIZE / modules.getWidth();
-      float left = page.getWidth() - MARGIN - QR_SIZE;
-      float bottom = 12;
-
-      canvas.saveState();
-      canvas.setColorFill(Color.BLACK);
-      for (int row = 0; row < modules.getHeight(); row++) {
-        for (int column = 0; column < modules.getWidth(); column++) {
-          if (modules.get(column, row)) {
-            canvas.rectangle(
-                left + column * module,
-                bottom + (modules.getHeight() - 1 - row) * module,
-                module,
-                module);
-          }
-        }
-      }
-      canvas.fill();
-      canvas.restoreState();
-      canvas.setAction(new PdfAction(url), left, bottom, left + QR_SIZE, bottom + QR_SIZE);
-    }
-
-    private static void watermark(PdfWriter writer, Rectangle page) {
-      PdfContentByte under = writer.getDirectContentUnder();
-      PdfGState opacity = new PdfGState();
-      opacity.setFillOpacity(0.08f);
-      under.saveState();
-      under.setGState(opacity);
-      under.setColorFill(INK);
-      under.beginText();
-      under.setFontAndSize(SANS_SEMIBOLD, 110);
-      under.showTextAligned(
-          Element.ALIGN_CENTER, "PRÉVIA", page.getWidth() / 2, page.getHeight() / 2, 45);
-      under.endText();
-      under.restoreState();
     }
   }
 }

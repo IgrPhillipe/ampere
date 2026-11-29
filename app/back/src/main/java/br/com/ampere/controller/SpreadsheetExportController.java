@@ -57,7 +57,10 @@ public class SpreadsheetExportController {
         description = "Projeto não encontrado ou ainda sem cálculo"),
     @io.swagger.v3.oas.annotations.responses.ApiResponse(
         responseCode = "409",
-        description = "Dados alterados depois do último cálculo")
+        description = "Dados alterados depois do último cálculo"),
+    @io.swagger.v3.oas.annotations.responses.ApiResponse(
+        responseCode = "429",
+        description = "Mais de 10 exportações por minuto do mesmo usuário")
   })
   public ResponseEntity<byte[]> calculation(
       @PathVariable Long projectId, @AuthenticationPrincipal Jwt jwt) {

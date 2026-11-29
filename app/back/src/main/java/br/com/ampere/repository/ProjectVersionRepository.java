@@ -14,7 +14,7 @@ public interface ProjectVersionRepository extends JpaRepository<ProjectVersion, 
 
   void deleteAllByProjectId(Long projectId);
 
-  /** Lifts ProjectVersionGuard for the rest of the transaction, for the demo reset only. */
+  /** Lifts ProjectVersionGuard for the rest of the transaction: the demo reset and draft delete. */
   @Query(value = "SELECT set_config('ampere.version_cleanup', 'on', true)", nativeQuery = true)
   String allowCleanup();
 

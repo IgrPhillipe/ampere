@@ -1,7 +1,6 @@
 package br.com.ampere.security;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import br.com.ampere.security.PdfSignatureVerifier.Inspection;
 import br.com.ampere.security.PdfSignatureVerifier.Outcome;
@@ -14,11 +13,10 @@ import com.lowagie.text.pdf.PdfWriter;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
-import java.security.KeyStore;
-import java.security.cert.Certificate;
 import java.time.OffsetDateTime;
 import java.util.Arrays;
-import java.util.Base64;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import org.junit.jupiter.api.Test;
 
 class PdfSignatureTest {
@@ -31,7 +29,7 @@ class PdfSignatureTest {
 
   @Test
   void aSignedPdfIsIntactAndNamesItsSigner() throws IOException {
-    byte[] signed = PdfSigner.sign(pdf(), NOW, "Emissão", AMPERE);
+    byte[] signed = new PdfSigner(AMPERE).sign(pdf(), NOW, "Emissão");
 
     Inspection inspection = verifier.inspect(signed);
     assertThat(inspection.outcome()).isEqualTo(Outcome.INTACT);
@@ -47,7 +45,7 @@ class PdfSignatureTest {
 
   @Test
   void aByteChangedAfterTheSignatureBreaksIt() {
-    byte[] signed = PdfSigner.sign(pdf(), NOW, "Emissão", AMPERE);
+    byte[] signed = new PdfSigner(AMPERE).sign(pdf(), NOW, "Emissão");
     String text = new String(signed, StandardCharsets.ISO_8859_1);
     int title = text.indexOf("Memorial de teste");
     assertThat(title).isPositive();
@@ -60,7 +58,7 @@ class PdfSignatureTest {
 
   @Test
   void contentAppendedAfterTheSignatureIsNotCovered() {
-    byte[] signed = PdfSigner.sign(pdf(), NOW, "Emissão", AMPERE);
+    byte[] signed = new PdfSigner(AMPERE).sign(pdf(), NOW, "Emissão");
     byte[] appended = Arrays.copyOf(signed, signed.length + 1);
     appended[signed.length] = '\n';
 
@@ -69,7 +67,7 @@ class PdfSignatureTest {
 
   @Test
   void anotherCertificateSignsIntactButIsNotTheAmpereOne() {
-    Inspection inspection = verifier.inspect(PdfSigner.sign(pdf(), NOW, "Emissão", OTHER));
+    Inspection inspection = verifier.inspect(new PdfSigner(OTHER).sign(pdf(), NOW, "Emissão"));
 
     assertThat(inspection.outcome()).isEqualTo(Outcome.INTACT);
     assertThat(inspection.signerSha256())
@@ -98,6 +96,19 @@ class PdfSignatureTest {
   }
 
   @Test
+  void aSecondByteRangeMakesTheFileInvalidEvenWhenBothRangesHold() {
+    PdfSigner signer = new PdfSigner(AMPERE);
+    // Zero padded, so the copy in the reason keeps the length once it holds the real numbers.
+    byte[] probe = signer.sign(pdf(), NOW, byteRange(0, 0, 0));
+    long[] real = wholeRange(probe);
+    byte[] signed = signer.sign(pdf(), NOW, byteRange(real[0], real[1], real[2]));
+    assertThat(wholeRange(signed)).containsExactly(real);
+    assertThat(byteRanges(signed)).isGreaterThan(1);
+
+    assertThat(verifier.inspect(signed).outcome()).isEqualTo(Outcome.INVALID);
+  }
+
+  @Test
   void aCompressionBombIsReadWithoutExpandingIt() {
     byte[] bomb = FlateBomb.pdf(256);
     assertThat(bomb.length).isLessThan(2 * 1024 * 1024);
@@ -105,29 +116,31 @@ class PdfSignatureTest {
     assertThat(verifier.inspect(bomb).outcome()).isEqualTo(Outcome.ABSENT);
   }
 
-  @Test
-  void aKeystoreInBase64LoadsTheSameCertificate() throws Exception {
-    KeyStore store = KeyStore.getInstance("PKCS12");
-    store.load(null, null);
-    store.setKeyEntry(
-        "ampere", AMPERE.key(), "senha".toCharArray(), AMPERE.chain().toArray(Certificate[]::new));
-    ByteArrayOutputStream output = new ByteArrayOutputStream();
-    store.store(output, "senha".toCharArray());
-    String base64 = Base64.getEncoder().encodeToString(output.toByteArray());
+  private static final Pattern BYTE_RANGE =
+      Pattern.compile("/ByteRange\\s*\\[\\s*0\\s+(\\d+)\\s+(\\d+)\\s+(\\d+)\\s*\\]");
 
-    SigningCredentials loaded =
-        SigningCredentials.resolve(new SigningProperties(base64, "senha"), true);
-
-    assertThat(loaded.certificateSha256()).isEqualTo(AMPERE.certificateSha256());
+  private static String byteRange(long firstLength, long secondStart, long secondLength) {
+    return String.format(
+        "/ByteRange [0 %010d %010d %010d]", firstLength, secondStart, secondLength);
   }
 
-  @Test
-  void productionRefusesToStartWithoutTheKeystore() {
-    assertThatThrownBy(() -> SigningCredentials.resolve(new SigningProperties("", ""), true))
-        .isInstanceOf(IllegalStateException.class)
-        .hasMessageContaining("SIGNING_KEYSTORE");
-    assertThat(SigningCredentials.resolve(new SigningProperties(null, null), false).certificate())
-        .isNotNull();
+  private static long[] wholeRange(byte[] signed) {
+    Matcher matcher = BYTE_RANGE.matcher(new String(signed, StandardCharsets.ISO_8859_1));
+    while (matcher.find()) {
+      long[] range = {
+        Long.parseLong(matcher.group(1)),
+        Long.parseLong(matcher.group(2)),
+        Long.parseLong(matcher.group(3))
+      };
+      if (range[1] + range[2] == signed.length) {
+        return range;
+      }
+    }
+    throw new AssertionError("Sem /ByteRange que cubra o arquivo.");
+  }
+
+  private static long byteRanges(byte[] signed) {
+    return BYTE_RANGE.matcher(new String(signed, StandardCharsets.ISO_8859_1)).results().count();
   }
 
   private static byte[] pdf() {

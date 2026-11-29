@@ -1,4 +1,4 @@
-package br.com.ampere.utils;
+package br.com.ampere.service;
 
 import com.google.zxing.BarcodeFormat;
 import com.google.zxing.EncodeHintType;
@@ -8,12 +8,13 @@ import com.google.zxing.qrcode.QRCodeWriter;
 import com.google.zxing.qrcode.decoder.ErrorCorrectionLevel;
 import java.util.Map;
 
-public final class QrCode {
+/** The QR code printed in the memorial footer. */
+final class MemorialQrCode {
 
-  private QrCode() {}
+  private MemorialQrCode() {}
 
   /** One cell per module, without the quiet zone: the caller leaves the margin around it. */
-  public static BitMatrix modules(String text) {
+  static BitMatrix modules(String text) {
     try {
       return new QRCodeWriter()
           .encode(

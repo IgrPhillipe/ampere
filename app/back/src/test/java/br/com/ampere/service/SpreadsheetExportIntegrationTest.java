@@ -1,8 +1,10 @@
 package br.com.ampere.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.nullValue;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -11,6 +13,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import br.com.ampere.config.NormativeTableSeed;
+import br.com.ampere.config.ProjectVersionGuard;
 import br.com.ampere.domain.ConnectionType;
 import br.com.ampere.domain.EntranceStandard;
 import br.com.ampere.domain.EvStationType;
@@ -29,6 +32,7 @@ import br.com.ampere.domain.Standard;
 import br.com.ampere.domain.SupplyVoltage;
 import br.com.ampere.domain.User;
 import br.com.ampere.domain.UserRole;
+import br.com.ampere.error.BusinessException;
 import br.com.ampere.repository.CalculationRepository;
 import br.com.ampere.repository.ConsumerUnitGroupRepository;
 import br.com.ampere.repository.FindingRepository;
@@ -61,11 +65,14 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import tools.jackson.databind.ObjectMapper;
 
@@ -102,6 +109,10 @@ class SpreadsheetExportIntegrationTest {
   @Autowired private CalculationRepository calculationRepository;
 
   @Autowired private IssuedDocumentRepository issuedDocumentRepository;
+
+  @Autowired private JdbcTemplate jdbcTemplate;
+
+  @Autowired private SpreadsheetExportService exportService;
 
   private List<Standard> standards;
 
@@ -185,7 +196,7 @@ class SpreadsheetExportIntegrationTest {
               "Verificação",
               "Observação");
       assertThat(text(authenticity, 2, 1)).isEqualTo("2026-2002");
-      assertThat(text(authenticity, 3, 1)).isEqualTo("cálculo ainda não enviado");
+      assertThat(text(authenticity, 3, 1)).isEqualTo("Cálculo ainda não enviado");
       assertThat(text(authenticity, 4, 1)).matches(BR_DATE_TIME);
       assertThat(text(authenticity, 5, 1)).isEqualTo("Usuário Teste");
       assertThat(text(authenticity, 6, 1)).isEqualTo(code);
@@ -195,7 +206,7 @@ class SpreadsheetExportIntegrationTest {
           .isEqualTo(text(authenticity, 7, 1));
       for (Sheet sheet : workbook) {
         assertThat(sheet.getFooter().getRight()).isEqualTo("Código de verificação " + code);
-        assertThat(sheet.getFooter().getLeft()).contains("protocolo 2026-2002");
+        assertThat(sheet.getFooter().getLeft()).isEqualTo("AMPERE, protocolo 2026-2002");
       }
     }
   }
@@ -331,6 +342,63 @@ class SpreadsheetExportIntegrationTest {
     as(DESIGNER, get(xlsxOf(project)))
         .andExpect(status().isConflict())
         .andExpect(jsonPath("$.detail").value(containsString("exportar a planilha")));
+    assertThat(issuedDocumentRepository.count()).isZero();
+  }
+
+  /** Outside the test transaction: the trigger runs only on a DELETE that reaches the database. */
+  @Test
+  @Transactional(propagation = Propagation.NOT_SUPPORTED)
+  void deletesADraftWhoseSpreadsheetWasRegisteredPastTheVersionGuard() throws Exception {
+    ProjectVersionGuard guard = new ProjectVersionGuard(jdbcTemplate);
+    try {
+      Project draft = calculated("2026-2002");
+      xlsx(draft);
+      assertThat(issuedDocumentRepository.count()).isEqualTo(1);
+      guard.install();
+
+      as(DESIGNER, delete("/projects/" + draft.getId())).andExpect(status().isNoContent());
+
+      assertThat(jdbcTemplate.queryForObject("SELECT count(*) FROM project", Long.class)).isZero();
+      assertThat(jdbcTemplate.queryForObject("SELECT count(*) FROM issued_document", Long.class))
+          .isZero();
+    } finally {
+      guard.uninstall();
+      // The seed of this test was committed; the next one would insert it again.
+      calculationRepository.deleteAll();
+      groupRepository.deleteAll();
+      projectRepository.deleteAll();
+      normativeTableRepository.deleteAll();
+      standardRepository.deleteAll();
+      userRepository.deleteAll();
+    }
+  }
+
+  @Test
+  void refusesTheExportOfASessionWhoseUserNoLongerExists() throws Exception {
+    Project project = calculated("2026-2003");
+    AuthenticatedUser gone = AuthenticatedUser.of("999999", "admin");
+
+    assertThatThrownBy(() -> exportService.calculation(project.getId(), gone))
+        .isInstanceOfSatisfying(
+            BusinessException.class,
+            refused -> assertThat(refused.getStatus()).isEqualTo(HttpStatus.UNAUTHORIZED))
+        .hasMessage("A sessão aponta para um usuário que não existe mais.");
+    assertThat(issuedDocumentRepository.count()).isZero();
+  }
+
+  @Test
+  void limitsTheDownloadsOfEachUserAndRegistersNoRefusedOne() throws Exception {
+    Project project = calculated("2026-2004");
+    for (int downloaded = 0; downloaded < 10; downloaded++) {
+      xlsx(project);
+    }
+
+    as(DESIGNER, get(xlsxOf(project)))
+        .andExpect(status().isTooManyRequests())
+        .andExpect(header().exists("Retry-After"))
+        .andExpect(jsonPath("$.detail").value(containsString("Muitas exportações da planilha")));
+    assertThat(issuedDocumentRepository.count()).isEqualTo(10);
+    as(ADMIN, get(xlsxOf(project))).andExpect(status().isOk());
   }
 
   @Test

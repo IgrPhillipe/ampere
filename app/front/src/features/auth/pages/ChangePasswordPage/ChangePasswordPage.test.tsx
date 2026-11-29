@@ -80,6 +80,19 @@ describe("ChangePasswordPage", () => {
 		);
 	});
 
+	it("ignora uma rota de origem fora do app", async () => {
+		mockChangePassword.mockImplementation((_payload, options) =>
+			options.onSuccess(),
+		);
+
+		render(<ChangePasswordPage redirectTo="/\\evil.com" />);
+		submitPasswords();
+
+		await waitFor(() =>
+			expect(mockNavigate).toHaveBeenCalledWith({ to: "/projetos" }),
+		);
+	});
+
 	it("mostra no campo que a senha temporária está incorreta", async () => {
 		const wrongPassword = await httpErrorOf(422, {
 			detail: "A senha atual está incorreta.",

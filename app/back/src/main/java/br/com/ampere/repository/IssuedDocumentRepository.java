@@ -27,6 +27,4 @@ public interface IssuedDocumentRepository extends JpaRepository<IssuedDocument, 
   Optional<IssuedDocument> findByVerificationCode(@Param("code") String code);
 
   boolean existsByVerificationCode(String code);
-
-  boolean existsBySignerCertificateSha256(String signerCertificateSha256);
 }

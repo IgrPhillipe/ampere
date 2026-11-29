@@ -45,7 +45,10 @@ public class MemorialVerificationController {
   @ApiResponses({
     @io.swagger.v3.oas.annotations.responses.ApiResponse(
         responseCode = "200",
-        description = "Resultado da verificação; verified é falso se o código não existe")
+        description = "Resultado da verificação; verified é falso se o código não existe"),
+    @io.swagger.v3.oas.annotations.responses.ApiResponse(
+        responseCode = "403",
+        description = "Apenas analista e administrador")
   })
   public ApiResponse<MemorialVerificationResponse> byCode(
       @PathVariable String code, @AuthenticationPrincipal Jwt jwt) {
@@ -68,8 +71,14 @@ public class MemorialVerificationController {
         responseCode = "400",
         description = "Arquivo que não é PDF nem XLSX"),
     @io.swagger.v3.oas.annotations.responses.ApiResponse(
+        responseCode = "403",
+        description = "Apenas analista e administrador"),
+    @io.swagger.v3.oas.annotations.responses.ApiResponse(
         responseCode = "413",
-        description = "Arquivo acima de 10 MB")
+        description = "Arquivo acima de 10 MB"),
+    @io.swagger.v3.oas.annotations.responses.ApiResponse(
+        responseCode = "429",
+        description = "Mais de 20 envios por minuto do mesmo usuário")
   })
   public ApiResponse<MemorialVerificationResponse> byFile(
       @Parameter(description = "PDF do memorial ou XLSX da planilha de cálculo") @RequestPart

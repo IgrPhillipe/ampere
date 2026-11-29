@@ -309,6 +309,7 @@ O `ROLE_ACCESS` de `lib/route-guard.ts` é a fonte única de quem chega a cada
 | Painel | o próprio | os projetos dele: prazos, o que exige ação e os indicadores do período | a fila, a carga da equipe, os usuários, o que exige ação e os indicadores da equipe no período |
 | Projetos | os próprios | os atribuídos a ele, em análise e decididos | todos, com filtro e coluna de analista |
 | Tabelas Normativas | não | sim | sim |
+| Verificar Autenticidade | não: o link do QR code volta ao painel com o aviso de que a verificação é feita pela Neoenergia | sim | sim |
 | Usuários | não | não | sim |
 
 Na interface, o papel `admin` aparece como "Gestor". Ele acompanha a fila em

@@ -14,4 +14,10 @@ public class SigningConfig {
       SigningProperties properties, Environment environment) {
     return SigningCredentials.resolve(properties, environment.matchesProfiles("prod"));
   }
+
+  @Bean
+  public TrustedCertificates trustedCertificates(
+      SigningCredentials signingCredentials, SigningProperties properties) {
+    return new TrustedCertificates(signingCredentials, properties.trustedFingerprints());
+  }
 }

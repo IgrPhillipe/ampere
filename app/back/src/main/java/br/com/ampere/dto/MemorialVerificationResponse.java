@@ -1,9 +1,10 @@
 package br.com.ampere.dto;
 
 import br.com.ampere.domain.IssuedDocumentType;
+import br.com.ampere.domain.ProjectStatus;
 import br.com.ampere.domain.ProjectVersion;
+import br.com.ampere.domain.SignatureStatus;
 import br.com.ampere.service.MemorialVerificationService;
-import br.com.ampere.service.MemorialVerificationService.SignatureStatus;
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.time.OffsetDateTime;
 
@@ -30,7 +31,27 @@ public record MemorialVerificationResponse(
             description =
                 "Projeto do documento; nulo quando não confere ou quando o analista não está"
                     + " atribuído a ele")
-        MemorialVerificationService.ProjectInfo project) {
+        ProjectResponse project) {
+
+  @Schema(description = "Projeto do documento verificado")
+  public record ProjectResponse(
+      @Schema(description = "Identificador do projeto") String id,
+      @Schema(description = "Nome do projeto") String name,
+      @Schema(description = "Nome do projetista dono do projeto") String owner,
+      @Schema(description = "Município da obra; nulo quando não informado") String municipality,
+      @Schema(description = "Situação atual do projeto") ProjectStatus status) {
+
+    public static ProjectResponse from(MemorialVerificationService.ProjectInfo project) {
+      return project == null
+          ? null
+          : new ProjectResponse(
+              String.valueOf(project.id()),
+              project.name(),
+              project.owner(),
+              project.municipality(),
+              project.status());
+    }
+  }
 
   public static MemorialVerificationResponse of(MemorialVerificationService.Result result) {
     MemorialVerificationService.Verified verified = result.verified();
@@ -50,6 +71,6 @@ public record MemorialVerificationResponse(
         verified.issuedAt(),
         result.signature(),
         verified.code(),
-        result.project());
+        ProjectResponse.from(result.project()));
   }
 }

@@ -1,19 +1,15 @@
 package br.com.ampere.service;
 
 import br.com.ampere.domain.Calculation;
-import br.com.ampere.domain.IssuedDocument;
-import br.com.ampere.domain.IssuedDocumentType;
 import br.com.ampere.domain.Project;
 import br.com.ampere.domain.ProjectVersion;
 import br.com.ampere.domain.User;
 import br.com.ampere.error.BusinessException;
-import br.com.ampere.repository.IssuedDocumentRepository;
 import br.com.ampere.repository.ProjectVersionRepository;
 import br.com.ampere.repository.UserRepository;
 import br.com.ampere.utils.BrazilianDateFormat;
 import br.com.ampere.utils.BrazilianNumberFormat;
 import br.com.ampere.utils.CsvFile;
-import br.com.ampere.utils.MemorialFingerprint;
 import br.com.ampere.utils.Timestamps;
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -75,7 +71,7 @@ public class SpreadsheetExportService {
   private final ConsumerUnitGroupService groupService;
   private final ReviewQueueService reviewQueueService;
   private final ProjectVersionRepository versionRepository;
-  private final IssuedDocumentRepository issuedDocumentRepository;
+  private final IssuedDocuments issuedDocuments;
   private final UserRepository userRepository;
   private final VerificationLinks links;
 
@@ -85,7 +81,7 @@ public class SpreadsheetExportService {
       ConsumerUnitGroupService groupService,
       ReviewQueueService reviewQueueService,
       ProjectVersionRepository versionRepository,
-      IssuedDocumentRepository issuedDocumentRepository,
+      IssuedDocuments issuedDocuments,
       UserRepository userRepository,
       VerificationLinks links) {
     this.projectService = projectService;
@@ -93,7 +89,7 @@ public class SpreadsheetExportService {
     this.groupService = groupService;
     this.reviewQueueService = reviewQueueService;
     this.versionRepository = versionRepository;
-    this.issuedDocumentRepository = issuedDocumentRepository;
+    this.issuedDocuments = issuedDocuments;
     this.userRepository = userRepository;
     this.links = links;
   }
@@ -117,9 +113,16 @@ public class SpreadsheetExportService {
             .filter(
                 latestVersion -> latestVersion.getCalculation().getId().equals(calculation.getId()))
             .orElse(null);
-    User issuer = userRepository.findById(user.id()).orElse(null);
+    User issuer =
+        userRepository
+            .findById(user.id())
+            .orElseThrow(
+                () ->
+                    new BusinessException(
+                        "A sessão aponta para um usuário que não existe mais.",
+                        HttpStatus.UNAUTHORIZED));
     OffsetDateTime issuedAt = Timestamps.now();
-    String code = newCode();
+    String code = issuedDocuments.newCode();
     String filename = project.getProtocol() + "-calculo.xlsx";
 
     byte[] content =
@@ -130,30 +133,12 @@ public class SpreadsheetExportService {
             new CalculationWorkbook.Issue(
                 version == null ? null : version.getNumber(),
                 issuedAt,
-                issuer == null ? null : issuer.getName(),
+                issuer.getName(),
                 code,
                 links.forCode(code)));
-    issuedDocumentRepository.save(
-        new IssuedDocument(
-            IssuedDocumentType.CALCULATION_SPREADSHEET,
-            project,
-            version,
-            MemorialFingerprint.sha256(content),
-            code,
-            issuedAt,
-            issuer,
-            null));
+    issuedDocuments.registerSpreadsheet(project, version, content, code, issuedAt, issuer);
 
     return new Download(filename, XLSX_CONTENT_TYPE, content);
-  }
-
-  private String newCode() {
-    String code = MemorialFingerprint.randomCode();
-    while (issuedDocumentRepository.existsByVerificationCode(code)) {
-      code = MemorialFingerprint.randomCode();
-    }
-
-    return code;
   }
 
   @Transactional(readOnly = true)

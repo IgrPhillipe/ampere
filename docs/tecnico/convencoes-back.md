@@ -286,7 +286,7 @@ Decisões:
 | Papel | O que é | Caminhos exclusivos |
 | :--- | :--- | :--- |
 | `user` | projetista | painel do projetista (`/dashboard/designer`); o resto são projetos, perfil e notificações, abertas a todos os papéis |
-| `reviewer` | analista | fila dos projetos atribuídos a ele (`/review-queue/**`, exceto `/review-queue/assignment` e `/review-queue/reviewers`), escrita da análise (abertura, decisão e apontamentos) do projeto atribuído a ele e revisões das tabelas normativas (`/normative-tables/**`), junto com o `admin` |
+| `reviewer` | analista | fila dos projetos atribuídos a ele (`/review-queue/**`, exceto `/review-queue/assignment` e `/review-queue/reviewers`), escrita da análise (abertura, decisão e apontamentos) do projeto atribuído a ele, revisões das tabelas normativas (`/normative-tables/**`) e verificação de autenticidade dos documentos emitidos (`/memorial-verifications/**`), junto com o `admin` |
 | `admin` | acesso total | gestão de usuários (`/users/**`, exceto `/users/me`, que vem antes no `SecurityConfig`) e atribuição em lote (`/review-queue/assignment`), além de tudo o que o `reviewer` faz |
 
 `UserRole.canReview()` diz quem analisa; o `SecurityConfig` monta `hasAnyRole` a partir dele. Rota nova de análise entra no mesmo `requestMatchers`.

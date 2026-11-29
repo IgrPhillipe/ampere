@@ -1,5 +1,9 @@
 import { useAuthStore } from "@features/shared";
-import { getRoleHomePath, PASSWORD_CHANGE_PATH } from "@lib/route-guard";
+import {
+	getRoleHomePath,
+	internalRedirect,
+	PASSWORD_CHANGE_PATH,
+} from "@lib/route-guard";
 import { useNavigate } from "@tanstack/react-router";
 import { useCallback } from "react";
 import { toast } from "sonner";
@@ -13,20 +17,19 @@ export const useStartSession = () => {
 
 	return useCallback(
 		({ token, user }: LoginResponse, redirectTo?: string) => {
+			const target = internalRedirect(redirectTo);
 			setSession({ ...user, token });
 			toast.success(`Bem-vindo, ${user.name}.`);
 
 			if (user.mustChangePassword) {
 				navigate({
 					to: PASSWORD_CHANGE_PATH,
-					search: { redirect: redirectTo },
+					search: { redirect: target },
 				});
 				return;
 			}
 
-			navigate(
-				redirectTo ? { href: redirectTo } : { to: getRoleHomePath(user.role) },
-			);
+			navigate(target ? { href: target } : { to: getRoleHomePath(user.role) });
 		},
 		[navigate, setSession],
 	);

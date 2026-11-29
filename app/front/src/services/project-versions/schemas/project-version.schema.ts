@@ -71,7 +71,7 @@ export const memorialVerificationSchema = z.object({
 	/** Only for whoever can open the project: the admin, or the analyst assigned to it. */
 	project: z
 		.object({
-			id: z.number().int().positive(),
+			id: z.string(),
 			name: z.string(),
 			owner: z.string(),
 			municipality: z.string().nullable(),
