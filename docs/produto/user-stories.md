@@ -344,7 +344,7 @@ Ambiente de auditoria normativa da memória de cálculo com ferramenta de aponta
 > **Para que** o projetista corrija apenas o item divergente sem necessitar de retrabalho total.
 
 ### Conversação (Regras de Negócio e Interface)
-O analista visualiza o painel de validações do sistema e os dados submetidos.  
+O analista visualiza os dados submetidos e, na Visão Geral, as conferências do envio: checklist, pendências das unidades e alertas da verificação automática. Em Unidades, no lugar do painel de validações do projetista, uma linha resume as pendências que o projeto enviado ainda tem.  
 É possível:
 - Aprovar diretamente o projeto
 - Abrir apontamentos categorizados como **"Bloqueante"** ou **"Ajuste"**, vinculados obrigatoriamente a uma etapa (ex.: Cargas especiais, Documentos).
@@ -353,7 +353,7 @@ Na reprovação, o sistema notifica o projetista dentro do próprio sistema ([US
 
 **Regras do apontamento:**
 - O projeto é atribuído ao analista pelo gestor ([US23](#us23-distribuição-da-fila-de-análise)). "Analisar" aparece só para o analista responsável. Outro analista não acessa o projeto; o gestor o vê em consulta, com "Em análise por" e o nome do responsável.
-- O apontamento nasce de duas formas: pelo atalho "Virar Apontamento" de um alerta da verificação automática, que já traz a etapa e o item da norma, ou pelo formulário da lateral. O formulário começa na seção aberta, e trocar a seção limpa o grupo, a parcela ou o documento escolhido.
+- O apontamento nasce de um atalho ou do formulário da coluna. Os atalhos preenchem o formulário: "Virar Apontamento", num alerta da verificação automática, traz a etapa e o item da norma; o grupo aberto em Unidades traz o grupo; "Apontar Documento", em Documentos, traz o tipo do documento. O formulário fica recolhido atrás de "Novo Apontamento", começa na seção aberta, e trocar a seção limpa o grupo, a parcela ou o documento escolhido.
 - Cada apontamento registra a gravidade (**Bloqueante** ou **Ajuste**), a etapa (Dados da edificação, Unidades consumidoras com o grupo, Cálculo com a parcela, ou Documentos com o tipo), a descrição, o item da norma quando houver, o autor e a data.
 - Até a decisão, os apontamentos ficam em rascunho e podem ser editados ou excluídos pelo analista.
 - "Aprovar Projeto" só é liberado sem apontamento bloqueante aberto. "Reprovar com Apontamentos" exige ao menos um apontamento. As duas decisões pedem confirmação e registram o parecer.
@@ -598,15 +598,27 @@ Página única do projeto, aberta a partir da listagem ou da fila de análise, c
 
 ### Conversação (Regras de Negócio e Interface)
 "Ver Projeto", "Continuar" e "Corrigir" em "Meus Projetos" e "Analisar" na fila abrem o projeto em `/projetos/$id`. Projetista, analista e admin veem a mesma página; só as ações mudam por perfil e situação:
-- Cabeçalho: protocolo, nome, situação, versão, endereço, projetista, unidades, demanda, normas, data de criação, data de envio, última movimentação e, para o projetista depois do primeiro envio, os apontamentos em aberto, com a ação principal ao lado do nome: "Enviar para Análise" (dono, rascunho, habilitado com a checagem completa) ou "Reenviar Projeto" (dono, reprovado), e "Excluir Projeto" no rascunho ([US20](#us20-exclusão-de-projeto-em-rascunho))
+- Cabeçalho: uma faixa de 2 a 5 células, que muda por papel e situação, e "Ver Detalhes" para o resto. Abaixo dela, a trilha com a seção aberta, o nome, a situação e o endereço
+  - Rascunho e aguardando envio (2): protocolo, com a última movimentação, e normas aplicadas
+  - Reprovado (3): protocolo, com a data da devolução e, para o projetista, a versão em correção; apontamentos em aberto; normas aplicadas
+  - Em análise, projetista (4): protocolo, com a data do envio; prazo de retorno; normas aplicadas; analista
+  - Em análise, analista (4 ou 5): protocolo, com a data do recebimento; prazo de retorno; normas aplicadas; apontamentos; e o analista responsável para quem não é ele, como o gestor
+  - Aprovado e vencido (4): protocolo, com a data da aprovação; validade; normas aplicadas; demanda aprovada
+  - Para quem analisa, a faixa termina com os apontamentos da análise, bloqueantes e pendentes, em qualquer situação: reprovado com 4 células, aprovado com 5
+  - "Ver Detalhes": responsável técnico, unidades, demanda, data de envio ou recebimento, dias corridos e suspensos, prazo suspenso do reprovado, analista, última movimentação e a data em que as revisões foram fixadas, sem repetir o que a faixa já mostra
+  - Ações ao lado do nome, como links de texto: "Enviar para Análise" (dono, rascunho, habilitado com a checagem completa), "Reenviar Projeto" (dono, reprovado), "Excluir Projeto" no rascunho ([US20](#us20-exclusão-de-projeto-em-rascunho)) e "Atribuir Analista" ou "Trocar Analista" para o gestor em projeto em análise
 - Seções: Visão Geral, Dados da Edificação (`/dados`), Unidades Consumidoras (`/unidades`), Cálculo de Demanda (`/calculo`), Memorial (`/memorial`), Documentos (`/documentos`) e Histórico (`/historico`). Cada seção indica se está concluída, desatualizada ou com apontamentos; num projeto enviado, todas aparecem concluídas
 - Visão Geral: parecer, um cartão por seção com o que ela tem e o que falta, apontamentos para responder e reenvio quando reprovado ([US09](#us09-correção-de-apontamentos-e-reenvio-com-versionamento)), próximos passos quando em análise
-- Seções editáveis em rascunho ou reprovado, pelo dono ou pelo admin; nos demais casos, só leitura
+- Seções editáveis em rascunho ou reprovado, pelo dono ou pelo admin no projeto dele; nos demais casos, só leitura. O admin que consulta o projeto de outro não vê os rodapés de etapa nem o recálculo
 - O cálculo roda só quando o projetista pede ("Calcular Demanda" ou "Recalcular"). Se os dados mudarem depois do último cálculo, a seção avisa que ele está desatualizado
 - Apontamentos de uma seção aparecem no topo dela e são respondidos ali (Corrigido ou Contestar). Um apontamento reaberto pelo analista aparece como "Reaberto", com a resposta anterior
-- Analista: a mesma página, com a coluna de apontamentos e a decisão ao lado das seções. "Apontar Documento", "Virar Apontamento" e o grupo aberto preenchem o novo apontamento. `/fila-de-analise/$id` redireciona para `/projetos/$id`
+- Analista: a mesma página, com a coluna de apontamentos ao lado das seções e a decisão no rodapé. No Histórico, a coluna desce para baixo da linha do tempo. `/fila-de-analise/$id` redireciona para `/projetos/$id`
+  - As etapas diferem das do projetista: Visão Geral traz as conferências do envio; Dados mostra os valores como texto, sem formulário; Unidades abre nos grupos, sem o painel de validações, com uma linha das pendências que o projeto enviado ainda tem; Cálculo começa pela verificação automática, seguida da decomposição, do dimensionamento e da composição das cargas; Memorial sai sem a checagem antes do envio; Documentos lista os anexos acima do visualizador. Os rodapés de etapa, o aviso de recálculo e os apontamentos no topo das seções são do projetista e não aparecem, nem para o gestor em consulta
+  - Coluna: a lista vem primeiro, com "Nesta Seção" e "Outras Seções", esta recolhida. O formulário fica recolhido atrás de "Novo Apontamento", no fim da lista, e começa na seção aberta, mostrada num chip "Vinculado a" com "Alterar" e o botão de remover o vínculo. "Virar Apontamento", o grupo aberto em Unidades e "Apontar Documento" preenchem o novo apontamento
+  - Ações na linha: "Editar" e "Excluir" no rascunho; "Aceitar" ou "Aceitar Correção" e "Reabrir" no que o projetista respondeu. Depois de cada ação, o foco fica na linha, ou passa ao próximo item quando ela some, e a coluna anuncia o resultado
+  - Na Visão Geral, a triagem automática é o campo de conclusão, no topo da coluna
 
-Enquanto o projeto está em análise, o topo exibe a data do envio e avisa que os dados ficam bloqueados até o parecer.
+Enquanto o projeto está em análise, a faixa do cabeçalho mostra a data do envio e, abaixo dela, um aviso diz que os dados ficam bloqueados até o parecer.
 
 ### Confirmação (Critérios de Aceite - BDD)
 

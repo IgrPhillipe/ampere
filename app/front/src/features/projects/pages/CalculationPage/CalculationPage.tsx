@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 
 import {
+	AttentionDot,
 	AutomaticVerification,
 	CalculationSteps,
 	DimensioningList,
@@ -26,6 +27,7 @@ import {
 	StepLayout,
 	TraceabilityPanel,
 	useFindingRegistrar,
+	useSectionLayout,
 	useWorkspaceReviewing,
 } from "../../components";
 import { stageFindingsOf } from "../../constants";
@@ -43,6 +45,7 @@ export const CalculationPage = ({ projectId }: CalculationPageProps) => {
 	const run = useRunCalculation();
 	const registrar = useFindingRegistrar();
 	const reviewing = useWorkspaceReviewing();
+	const layout = useSectionLayout();
 	const project = projectQuery.data?.data;
 	const findingsQuery = useGetFindingList(projectId, {
 		enabled: project?.status === "REJECTED",
@@ -53,8 +56,10 @@ export const CalculationPage = ({ projectId }: CalculationPageProps) => {
 		"CALCULATION",
 	);
 	const validation = validationQuery.data?.data;
-	const { canEdit: isEditable, canRecalculate } =
-		useProjectPermissions(project);
+	const permissions = useProjectPermissions(project);
+	// Whoever reviews only reads, the manager on a rejected project included.
+	const isEditable = permissions.canEdit && !reviewing;
+	const canRecalculate = permissions.canRecalculate && !reviewing;
 	const canCalculate = validation?.canCalculate ?? false;
 
 	const result = latestQuery.data?.data;
@@ -71,6 +76,14 @@ export const CalculationPage = ({ projectId }: CalculationPageProps) => {
 	const backToUnits = () =>
 		void navigate({ to: "/projetos/$id/unidades", params: { id: projectId } });
 
+	const verification = (
+		<AutomaticVerification
+			checks={result?.checks}
+			isLoading={isLoading}
+			onCreateFinding={registrar.onCheck}
+		/>
+	);
+
 	const retry = () => {
 		void projectQuery.refetch();
 		void validationQuery.refetch();
@@ -84,10 +97,7 @@ export const CalculationPage = ({ projectId }: CalculationPageProps) => {
 					role="status"
 					className="mx-6 mt-5 flex flex-wrap items-center gap-x-3 gap-y-1.5 md:mx-10"
 				>
-					<span
-						aria-hidden="true"
-						className="size-1.5 shrink-0 rounded-full bg-attention"
-					/>
+					<AttentionDot />
 					<p className="text-sm text-foreground">
 						{result?.changedTables?.length
 							? `Tabelas atualizadas: ${result.changedTables.join(", ")}. `
@@ -108,14 +118,17 @@ export const CalculationPage = ({ projectId }: CalculationPageProps) => {
 				</div>
 			) : null}
 
-			<StageFindingsNotice
-				projectId={projectId}
-				findings={stageFindings}
-				references={Object.fromEntries(
-					(result?.steps ?? []).map((step) => [step.code, step.title]),
-				)}
-				className="my-6"
-			/>
+			{/* The analyst follows the findings in their own column. */}
+			{reviewing ? null : (
+				<StageFindingsNotice
+					projectId={projectId}
+					findings={stageFindings}
+					references={Object.fromEntries(
+						(result?.steps ?? []).map((step) => [step.code, step.title]),
+					)}
+					className="my-6"
+				/>
+			)}
 
 			{isBlocked ? (
 				<div className="flex-1 px-6 py-8 md:px-8">
@@ -174,35 +187,25 @@ export const CalculationPage = ({ projectId }: CalculationPageProps) => {
 				</div>
 			) : (
 				<StepLayout
-					stacks="after"
+					layout={layout}
+					panelOrder="after"
 					wide
 					panel={
 						<>
 							<TraceabilityPanel calculation={result} isLoading={isLoading} />
-							<AutomaticVerification
-								checks={result?.checks}
-								isLoading={isLoading}
-								onCreateFinding={registrar.onCheck}
-								className="mx-6 mb-8 md:mx-9.5"
-							/>
+							<div className="mx-6 mb-8 md:mx-9.5">{verification}</div>
 						</>
 					}
 				>
 					<div className="flex min-w-0 flex-col gap-9.5 px-6 py-8 md:px-10">
 						{/* The analyst starts at the checks; the designer has them in the panel. */}
-						{reviewing ? (
-							<AutomaticVerification
-								checks={result?.checks}
-								isLoading={isLoading}
-								onCreateFinding={registrar.onCheck}
-							/>
-						) : null}
+						{layout === "stacked" ? verification : null}
 						<CalculationSteps
 							steps={result?.steps}
 							findings={stageFindings}
 							isLoading={isLoading}
 						/>
-						{reviewing ? (
+						{layout === "stacked" ? (
 							<DimensioningList calculation={result} isLoading={isLoading} />
 						) : null}
 						<LoadComposition

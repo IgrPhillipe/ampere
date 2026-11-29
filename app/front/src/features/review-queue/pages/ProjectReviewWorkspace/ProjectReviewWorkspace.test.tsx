@@ -24,6 +24,8 @@ const state = vi.hoisted(() => ({
 	reviewerId: "1" as string | null,
 	reviewerName: null as string | null,
 	openError: null as unknown,
+	findingsFailed: false,
+	refetchFindings: vi.fn(),
 	activeRoute: "/projetos/$id",
 	openReview: vi.fn(),
 	findings: [] as Finding[],
@@ -44,6 +46,10 @@ const state = vi.hoisted(() => ({
 		},
 	),
 }));
+
+const succeed = vi.fn((_: unknown, options?: { onSuccess?: () => void }) =>
+	options?.onSuccess?.(),
+);
 
 const unitConnection =
 	"Há apartamento trifásico, mas o tipo de ligação da edificação é monofásico: confira a ligação da edificação ou a das unidades.";
@@ -123,7 +129,15 @@ vi.mock("@services/project-review", async (importOriginal) => ({
 			error: state.openError,
 			mutate: state.openReview,
 		}),
-	useGetFindingList: () => loadedQuery({ data: state.findings }),
+	useGetFindingList: () =>
+		state.findingsFailed
+			? {
+					data: undefined,
+					isPending: false,
+					isError: true,
+					refetch: state.refetchFindings,
+				}
+			: loadedQuery({ data: state.findings }),
 	useCreateFinding: () => idleMutation({ mutate: state.createFinding }),
 	useUpdateFinding: () =>
 		idleMutation({
@@ -131,8 +145,8 @@ vi.mock("@services/project-review", async (importOriginal) => ({
 				options?.onSuccess?.(),
 			),
 		}),
-	useDeleteFinding: () => idleMutation(),
-	useResolveFinding: () => idleMutation(),
+	useDeleteFinding: () => idleMutation({ mutate: succeed }),
+	useResolveFinding: () => idleMutation({ mutate: succeed }),
 	useDecideProjectReview: () => idleMutation(),
 	useGetDocumentFile: () => ({ isPending: true }),
 }));
@@ -210,6 +224,8 @@ describe("ProjectReviewWorkspace", () => {
 		state.findings = [makeFinding({ status: "DRAFT", version: 1 })];
 		state.reviewerName = null;
 		state.openError = null;
+		state.findingsFailed = false;
+		state.refetchFindings.mockClear();
 		state.activeRoute = "/projetos/$id";
 	});
 
@@ -249,7 +265,9 @@ describe("ProjectReviewWorkspace", () => {
 			name: /A ART não traz a assinatura do responsável técnico/,
 		});
 
-		expect(trigger).toHaveAttribute("aria-expanded", "false");
+		// The trigger gives way to the form and hands it the focus, so it is no disclosure.
+		expect(trigger).not.toHaveAttribute("aria-expanded");
+		expect(trigger).not.toHaveAttribute("aria-controls");
 		expect(
 			row.compareDocumentPosition(trigger) & Node.DOCUMENT_POSITION_FOLLOWING,
 		).toBeTruthy();
@@ -264,7 +282,9 @@ describe("ProjectReviewWorkspace", () => {
 		renderWorkspace();
 
 		expect(screen.getByText("Nenhum apontamento nesta seção.")).toBeVisible();
-		expect(screen.getByText("Nesta Seção 00")).toBeVisible();
+		expect(
+			screen.getByRole("heading", { level: 3, name: "Nesta Seção 00" }),
+		).toBeVisible();
 		const others = screen.getByRole("button", { name: /Outras Seções 01/ });
 		expect(others).toHaveAttribute("aria-expanded", "false");
 		expect(others).toHaveAttribute("aria-controls", "outras-secoes-lista");
@@ -291,14 +311,39 @@ describe("ProjectReviewWorkspace", () => {
 	it("turns the other sections chevron whenever that list is open", () => {
 		signInAs("reviewer");
 		const { rerender } = renderWorkspace();
-		fireEvent.click(screen.getByRole("button", { name: "Editar" }));
+		fireEvent.click(
+			screen.getByRole("button", { name: "Editar apontamento 01" }),
+		);
 		state.activeRoute = "/projetos/$id/dados";
 		rerender(workspace());
 
 		const others = screen.getByRole("button", { name: /Outras Seções 01/ });
 
+		// The chevron turns on `aria-expanded`, so the state is what to check.
 		expect(others).toHaveAttribute("aria-expanded", "true");
-		expect(others.querySelector("svg")).toHaveClass("rotate-180");
+	});
+
+	it("collapses the other sections during an edit without losing it", () => {
+		signInAs("reviewer");
+		const { rerender } = renderWorkspace();
+		fireEvent.click(
+			screen.getByRole("button", { name: "Editar apontamento 01" }),
+		);
+		fireEvent.change(description(), { target: { value: "Texto em edição." } });
+		state.activeRoute = "/projetos/$id/dados";
+		rerender(workspace());
+		const others = screen.getByRole("button", { name: /Outras Seções 01/ });
+
+		fireEvent.click(others);
+
+		expect(others).toHaveAttribute("aria-expanded", "false");
+		expect(
+			screen.queryByRole("textbox", { name: /^Descrição/ }),
+		).not.toBeInTheDocument();
+
+		fireEvent.click(others);
+
+		expect(description()).toHaveValue("Texto em edição.");
 	});
 
 	it("keeps the list before the composer below the history", () => {
@@ -328,6 +373,26 @@ describe("ProjectReviewWorkspace", () => {
 			expect(
 				screen.getByRole("button", { name: "Novo Apontamento" }),
 			).toHaveFocus(),
+		);
+	});
+
+	it("marks the severity as required and ties its error to the options", async () => {
+		signInAs("reviewer");
+		renderWorkspace();
+		openComposer();
+
+		expect(
+			screen.getByRole("radiogroup", { name: /^Gravidade.*\(obrigatório\)$/ }),
+		).toBeVisible();
+
+		fireEvent.click(
+			screen.getByRole("button", { name: "Registrar Apontamento" }),
+		);
+
+		const error = await screen.findByText("A gravidade é obrigatória.");
+		expect(screen.getByRole("radio", { name: "Bloqueante" })).toHaveAttribute(
+			"aria-describedby",
+			expect.stringContaining(error.id),
 		);
 	});
 
@@ -486,6 +551,30 @@ describe("ProjectReviewWorkspace", () => {
 		).toHaveAttribute("aria-expanded", "true");
 	});
 
+	it("leaves the other sections collapsed for a finding registered on its own section", async () => {
+		signInAs("reviewer");
+		state.activeRoute = "/projetos/$id/dados";
+		const { rerender } = renderWorkspace();
+		openComposer();
+		fireEvent.click(screen.getByRole("radio", { name: "Ajuste" }));
+		fireEvent.change(description(), {
+			target: { value: "Ajustar os dados da edificação." },
+		});
+		fireEvent.click(
+			screen.getByRole("button", { name: "Registrar Apontamento" }),
+		);
+		await waitFor(() =>
+			expect(document.getElementById("apontamento-2")).toHaveFocus(),
+		);
+
+		state.activeRoute = "/projetos/$id/calculo";
+		rerender(workspace());
+
+		expect(
+			screen.getByRole("button", { name: /Outras Seções 02/ }),
+		).toHaveAttribute("aria-expanded", "false");
+	});
+
 	it("does not pull the focus back to a new finding on a refetch", async () => {
 		signInAs("reviewer");
 		state.activeRoute = "/projetos/$id/dados";
@@ -549,6 +638,24 @@ describe("ProjectReviewWorkspace", () => {
 		expect(description()).toHaveValue("Ajustar os dados da edificação.");
 	});
 
+	it("keeps a typed new finding when the history moves the column below", () => {
+		signInAs("reviewer");
+		state.activeRoute = "/projetos/$id/calculo";
+		const { rerender } = renderWorkspace();
+		openComposer();
+		fireEvent.change(description(), {
+			target: { value: "Rever a demanda individual." },
+		});
+
+		state.activeRoute = "/projetos/$id/historico";
+		rerender(workspace());
+		expect(description()).toHaveValue("Rever a demanda individual.");
+
+		state.activeRoute = "/projetos/$id/calculo";
+		rerender(workspace());
+		expect(description()).toHaveValue("Rever a demanda individual.");
+	});
+
 	it("treats a blank description as an empty form", async () => {
 		signInAs("reviewer");
 		state.activeRoute = "/projetos/$id/dados";
@@ -584,7 +691,9 @@ describe("ProjectReviewWorkspace", () => {
 		signInAs("reviewer");
 		renderWorkspace();
 
-		fireEvent.click(screen.getByRole("button", { name: "Editar" }));
+		fireEvent.click(
+			screen.getByRole("button", { name: "Editar apontamento 01" }),
+		);
 
 		expect(
 			screen.getByRole("heading", { name: "Editar Apontamento" }),
@@ -596,34 +705,44 @@ describe("ProjectReviewWorkspace", () => {
 		fireEvent.click(screen.getByRole("button", { name: "Cancelar" }));
 
 		await waitFor(() =>
-			expect(screen.getByRole("button", { name: "Editar" })).toHaveFocus(),
+			expect(
+				screen.getByRole("button", { name: "Editar apontamento 01" }),
+			).toHaveFocus(),
 		);
 	});
 
 	it("gives the focus back to the row after saving an edit", async () => {
 		signInAs("reviewer");
 		renderWorkspace();
-		fireEvent.click(screen.getByRole("button", { name: "Editar" }));
+		fireEvent.click(
+			screen.getByRole("button", { name: "Editar apontamento 01" }),
+		);
 		fireEvent.click(screen.getByRole("radio", { name: "Ajuste" }));
 
 		fireEvent.click(screen.getByRole("button", { name: "Salvar Apontamento" }));
 
 		await waitFor(() =>
-			expect(screen.getByRole("button", { name: "Editar" })).toHaveFocus(),
+			expect(
+				screen.getByRole("button", { name: "Editar apontamento 01" }),
+			).toHaveFocus(),
 		);
 	});
 
 	it("keeps an edited row of another section reachable after saving", async () => {
 		signInAs("reviewer");
 		const { rerender } = renderWorkspace();
-		fireEvent.click(screen.getByRole("button", { name: "Editar" }));
+		fireEvent.click(
+			screen.getByRole("button", { name: "Editar apontamento 01" }),
+		);
 		state.activeRoute = "/projetos/$id/dados";
 		rerender(workspace());
 
 		fireEvent.click(screen.getByRole("button", { name: "Salvar Apontamento" }));
 
 		await waitFor(() =>
-			expect(screen.getByRole("button", { name: "Editar" })).toHaveFocus(),
+			expect(
+				screen.getByRole("button", { name: "Editar apontamento 01" }),
+			).toHaveFocus(),
 		);
 		expect(
 			screen.getByRole("button", { name: /Outras Seções 01/ }),
@@ -633,7 +752,9 @@ describe("ProjectReviewWorkspace", () => {
 	it("starts the open tab's finding after canceling an edit", async () => {
 		signInAs("reviewer");
 		const { rerender } = renderWorkspace();
-		fireEvent.click(screen.getByRole("button", { name: "Editar" }));
+		fireEvent.click(
+			screen.getByRole("button", { name: "Editar apontamento 01" }),
+		);
 		state.activeRoute = "/projetos/$id/unidades";
 		rerender(workspace());
 
@@ -689,7 +810,9 @@ describe("ProjectReviewWorkspace", () => {
 	it("keeps an edit when a shortcut fires", () => {
 		signInAs("reviewer");
 		renderWorkspace();
-		fireEvent.click(screen.getByRole("button", { name: "Editar" }));
+		fireEvent.click(
+			screen.getByRole("button", { name: "Editar apontamento 01" }),
+		);
 		fireEvent.change(description(), { target: { value: "Texto em edição." } });
 
 		fireEvent.click(screen.getByRole("button", { name: "Virar Apontamento" }));
@@ -709,6 +832,31 @@ describe("ProjectReviewWorkspace", () => {
 		fireEvent.click(screen.getByRole("button", { name: "Virar Apontamento" }));
 
 		expect(description()).toHaveValue("Texto digitado.");
+	});
+
+	it("keeps a new finding with only the severity chosen when a shortcut fires", () => {
+		signInAs("reviewer");
+		renderWorkspace();
+		openComposer();
+		fireEvent.click(screen.getByRole("radio", { name: "Ajuste" }));
+
+		fireEvent.click(screen.getByRole("button", { name: "Virar Apontamento" }));
+
+		expect(description()).toHaveValue("");
+		expect(screen.getByRole("radio", { name: "Ajuste" })).toBeChecked();
+	});
+
+	it("keeps a new finding with only the standard item typed when a shortcut fires", () => {
+		signInAs("reviewer");
+		renderWorkspace();
+		openComposer();
+		const item = screen.getByRole("textbox", { name: /^Item da norma/ });
+		fireEvent.change(item, { target: { value: "6.27.3" } });
+
+		fireEvent.click(screen.getByRole("button", { name: "Virar Apontamento" }));
+
+		expect(description()).toHaveValue("");
+		expect(item).toHaveValue("6.27.3");
 	});
 
 	it("lets a shortcut fill a composer opened with nothing typed", () => {
@@ -734,11 +882,28 @@ describe("ProjectReviewWorkspace", () => {
 			}),
 		];
 		renderWorkspace();
-		const [first] = screen.getAllByRole("button", { name: "Editar" });
-		fireEvent.click(first);
+		fireEvent.click(
+			screen.getByRole("button", { name: "Editar apontamento 01" }),
+		);
 		fireEvent.change(description(), { target: { value: "Texto em edição." } });
 
-		fireEvent.click(screen.getByRole("button", { name: "Editar" }));
+		fireEvent.click(
+			screen.getByRole("button", { name: "Editar apontamento 02" }),
+		);
+
+		expect(description()).toHaveValue("Texto em edição.");
+	});
+
+	it("keeps an edit's typed text when its row moves to the other sections", () => {
+		signInAs("reviewer");
+		const { rerender } = renderWorkspace();
+		fireEvent.click(
+			screen.getByRole("button", { name: "Editar apontamento 01" }),
+		);
+		fireEvent.change(description(), { target: { value: "Texto em edição." } });
+
+		state.activeRoute = "/projetos/$id/dados";
+		rerender(workspace());
 
 		expect(description()).toHaveValue("Texto em edição.");
 	});
@@ -747,7 +912,9 @@ describe("ProjectReviewWorkspace", () => {
 		signInAs("reviewer");
 		const { rerender } = renderWorkspace();
 
-		fireEvent.click(screen.getByRole("button", { name: "Editar" }));
+		fireEvent.click(
+			screen.getByRole("button", { name: "Editar apontamento 01" }),
+		);
 		state.activeRoute = "/projetos/$id/unidades";
 		rerender(workspace());
 
@@ -781,6 +948,80 @@ describe("ProjectReviewWorkspace", () => {
 		).not.toHaveTextContent("Recarga veicular");
 	});
 
+	it("keeps the focus on the row and announces an accepted correction", async () => {
+		signInAs("reviewer");
+		state.findings = [
+			makeFinding({ status: "FIXED", respondedAt: "2026-10-06T12:00:00Z" }),
+		];
+		renderWorkspace();
+
+		fireEvent.click(
+			screen.getByRole("button", {
+				name: "Aceitar Correção do apontamento 01",
+			}),
+		);
+
+		await waitFor(() =>
+			expect(document.getElementById("apontamento-1")).toHaveFocus(),
+		);
+		expect(screen.getByText("Correção aceita.")).toBeInTheDocument();
+	});
+
+	it("keeps the focus on the row and announces a reopened finding", async () => {
+		signInAs("reviewer");
+		state.findings = [
+			makeFinding({ status: "CONTESTED", respondedAt: "2026-10-06T12:00:00Z" }),
+		];
+		renderWorkspace();
+
+		fireEvent.click(
+			screen.getByRole("button", { name: "Reabrir apontamento 01" }),
+		);
+
+		await waitFor(() =>
+			expect(document.getElementById("apontamento-1")).toHaveFocus(),
+		);
+		expect(screen.getByText("Apontamento reaberto.")).toBeInTheDocument();
+	});
+
+	it("moves the focus to the next row after a deletion and announces it", async () => {
+		signInAs("reviewer");
+		state.findings = [
+			makeFinding({ id: "1", status: "DRAFT" }),
+			makeFinding({
+				id: "2",
+				status: "DRAFT",
+				description: "Indique o norte.",
+			}),
+		];
+		renderWorkspace();
+
+		fireEvent.click(
+			screen.getByRole("button", { name: "Excluir apontamento 01" }),
+		);
+
+		await waitFor(() =>
+			expect(document.getElementById("apontamento-2")).toHaveFocus(),
+		);
+		expect(screen.getByText("Apontamento excluído.")).toBeInTheDocument();
+	});
+
+	it("moves the focus to the list title after deleting its last row", async () => {
+		signInAs("reviewer");
+		state.activeRoute = "/projetos/$id/documentos";
+		renderWorkspace();
+
+		fireEvent.click(
+			screen.getByRole("button", { name: "Excluir apontamento 01" }),
+		);
+
+		await waitFor(() =>
+			expect(
+				screen.getByRole("heading", { level: 3, name: /^Nesta Seção/ }),
+			).toHaveFocus(),
+		);
+	});
+
 	it("lets the analyst holding the review record findings and decide", () => {
 		signInAs("reviewer");
 		renderWorkspace();
@@ -792,7 +1033,9 @@ describe("ProjectReviewWorkspace", () => {
 		expect(
 			screen.getByRole("button", { name: "Novo Apontamento" }),
 		).toBeVisible();
-		expect(screen.getByRole("button", { name: "Excluir" })).toBeVisible();
+		expect(
+			screen.getByRole("button", { name: "Excluir apontamento 01" }),
+		).toBeVisible();
 		// The draft finding leaves rejection as the only decision.
 		expect(
 			screen.getByRole("button", { name: "Reprovar com Apontamentos" }),
@@ -815,6 +1058,24 @@ describe("ProjectReviewWorkspace", () => {
 
 		expect(value.querySelector('[data-slot="skeleton"]')).toBeInTheDocument();
 		expect(value).not.toHaveTextContent("...");
+	});
+
+	it("offers a retry instead of loading forever when the findings fail", () => {
+		signInAs("reviewer");
+		state.findingsFailed = true;
+		renderWorkspace();
+
+		expect(
+			screen.getByText("Apontamentos", { selector: "dt" }).nextElementSibling,
+		).toHaveTextContent("Não informado");
+		expect(
+			screen.getByText("Não foi possível carregar os apontamentos."),
+		).toBeVisible();
+		expect(document.querySelector("aside [aria-busy=true]")).toBeNull();
+
+		fireEvent.click(screen.getByRole("button", { name: "Tentar Novamente" }));
+
+		expect(state.refetchFindings).toHaveBeenCalled();
 	});
 
 	it("counts the blocking and pending findings in the strip", () => {

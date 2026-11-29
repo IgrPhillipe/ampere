@@ -1,29 +1,32 @@
 import { cn } from "@lib/utils";
 import type { ReactNode } from "react";
 
-import { useWorkspaceReviewing } from "../ProjectWorkspace";
+import type { SectionLayout } from "../ProjectWorkspace/workspace-context";
 
 interface StepLayoutProps {
-	/** The designer's panel beside the data; the analyst does not see it. */
+	/** `side` puts the designer's panel beside the data; `stacked` leaves the side column to the findings. */
+	layout: SectionLayout;
+	/** The designer's panel; the stacked layout leaves it out. */
 	panel: ReactNode;
-	/** Where the panel goes when the designer's view stacks, above or below the data. */
-	stacks: "before" | "after";
+	/** Where the panel goes when the side layout stacks on a narrow screen, above or below the data. */
+	panelOrder: "before" | "after";
 	/** Room for the traceability values beside the data. */
 	wide?: boolean;
-	/** One line above the data for the analyst, in place of the panel. */
+	/** One line above the data in the stacked layout, in place of the panel. */
 	context?: ReactNode;
 	children: ReactNode;
 }
 
 /** The step's data with the designer's panel; in review the findings keep the only side column. */
 export const StepLayout = ({
+	layout,
 	panel,
-	stacks,
+	panelOrder,
 	wide = false,
 	context,
 	children,
 }: StepLayoutProps) => {
-	if (useWorkspaceReviewing()) {
+	if (layout === "stacked") {
 		return (
 			<div className="flex flex-1 flex-col">
 				{context ? (
@@ -49,7 +52,7 @@ export const StepLayout = ({
 			<div
 				className={cn(
 					"flex flex-col border-border @5xl:border-l",
-					stacks === "before"
+					panelOrder === "before"
 						? "order-first border-b @5xl:order-none @5xl:border-b-0"
 						: "border-t @5xl:border-t-0",
 				)}

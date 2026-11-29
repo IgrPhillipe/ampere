@@ -92,24 +92,56 @@ describe("ProjectDetailHeader", () => {
 			"title",
 			"Recebido em 22/10/2026",
 		);
+		expect(within(strip()).getByText("Prazo de retorno")).toHaveAttribute(
+			"title",
+			"Prazo de retorno",
+		);
 	});
 
-	it("shows a loading metric as a block outside the text", () => {
+	it("draws the skeleton of a metric still on its way", () => {
 		render(
 			<ProjectDetailHeader
 				reviewing
-				metrics={[
-					{
-						label: "Apontamentos",
-						value: <span data-testid="carregando" className="block" />,
-					},
-				]}
+				metrics={[{ label: "Apontamentos", isLoading: true }]}
 				project={makeProjectDetail()}
 			/>,
 		);
 
-		const loading = screen.getByTestId("carregando");
-		expect(loading.parentElement).toBe(cell("Apontamentos"));
+		const value = cell("Apontamentos") as HTMLElement;
+		expect(value.querySelector('[data-slot="skeleton"]')).toBeInTheDocument();
+		expect(value).not.toHaveTextContent("Não informado");
+	});
+
+	it("marks every date of the strip and the details as a time", () => {
+		render(
+			<ProjectDetailHeader
+				project={makeProjectDetail({
+					status: "APPROVED",
+					reviewedAt: "2026-11-10T12:00:00Z",
+					approvalValidUntil: "2029-11-10",
+					standardsFixedAt: "2026-10-02T12:00:00Z",
+				})}
+			/>,
+		);
+
+		expect(caption("Protocolo")?.querySelector("time")).toHaveAttribute(
+			"dateTime",
+			"2026-11-10T12:00:00Z",
+		);
+		expect(cell("Válido até")?.querySelector("time")).toHaveAttribute(
+			"dateTime",
+			"2029-11-10",
+		);
+
+		const detail = openDetails();
+
+		expect(detail("Enviado em")?.querySelector("time")).toHaveAttribute(
+			"dateTime",
+			"2026-10-02T12:00:00Z",
+		);
+		expect(
+			screen.getByText(/Revisões fixadas/).querySelector("time"),
+		).toHaveTextContent("02/10/2026");
 	});
 
 	it("marks an overdue deadline in medium ink", () => {
@@ -124,7 +156,7 @@ describe("ProjectDetailHeader", () => {
 		);
 
 		expect(cell("Prazo de retorno")).toHaveTextContent("Vence hoje");
-		expect(cell("Prazo de retorno")).toHaveClass("font-medium");
+		expect(cell("Prazo de retorno")).toHaveAttribute("data-attention");
 	});
 
 	it("names the analyst to whoever is not responsible for the review", () => {
@@ -136,10 +168,10 @@ describe("ProjectDetailHeader", () => {
 		);
 
 		expect(cell("Analista")).toHaveTextContent("Alice Analista");
-		// A long name is cut instead of pushing the strip past the screen.
+		// A long name is cut instead of pushing the strip past the screen, so its title keeps it whole.
 		expect(
 			within(cell("Analista") as HTMLElement).getByTitle("Alice Analista"),
-		).toHaveClass("truncate");
+		).toBeInTheDocument();
 	});
 
 	it("shows a draft only its protocol and standards", () => {
@@ -245,8 +277,8 @@ describe("ProjectDetailHeader", () => {
 		expect(detail("Dias corridos")).toHaveTextContent("12 dias");
 		expect(screen.queryByText("Dias suspensos")).not.toBeInTheDocument();
 		expect(
-			screen.getByText(/Revisões fixadas no primeiro envio, em 02\/10\/2026/),
-		).toBeInTheDocument();
+			screen.getByText(/Revisões fixadas no primeiro envio/),
+		).toHaveTextContent("Revisões fixadas no primeiro envio, em 02/10/2026.");
 	});
 
 	it("shows the frozen deadline and the suspended days of a rejected project", () => {
@@ -268,7 +300,7 @@ describe("ProjectDetailHeader", () => {
 	});
 
 	it("lets the analyst name give way on a narrow line", () => {
-		// jsdom has no layout: the classes stand in for the 1024px measurement.
+		// jsdom has no layout: the attribute that drives the shrinking stands in for the 1024px measurement.
 		render(
 			<ProjectDetailHeader
 				reviewing
@@ -280,10 +312,9 @@ describe("ProjectDetailHeader", () => {
 		const cellOf = (label: string) =>
 			within(strip()).getByText(label).parentElement;
 
-		expect(cellOf("Analista")).toHaveClass("lg:shrink", "lg:min-w-24");
+		expect(cellOf("Analista")).toHaveAttribute("data-shrinks");
 		for (const label of ["Protocolo", "Prazo de retorno", "Normas aplicadas"]) {
-			expect(cellOf(label)).toHaveClass("flex-none");
-			expect(cellOf(label)).not.toHaveClass("lg:shrink");
+			expect(cellOf(label)).not.toHaveAttribute("data-shrinks");
 		}
 	});
 

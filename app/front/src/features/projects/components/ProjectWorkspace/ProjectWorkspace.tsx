@@ -3,7 +3,7 @@ import { EmptyState } from "@components/EmptyState";
 import { PageLayout } from "@components/layout";
 import { Button } from "@components/ui/button";
 import { Skeleton } from "@components/ui/skeleton";
-import { formatDate, type UserRole, useAuthStore } from "@features/shared";
+import { type UserRole, useAuthStore } from "@features/shared";
 import { getHttpStatus } from "@lib/api-error";
 import { cn } from "@lib/utils";
 import { useDeleteProject } from "@services/projects";
@@ -25,6 +25,7 @@ import { ProjectDeleteDialog } from "../ProjectDeleteDialog";
 import { ProjectDetailFooter } from "../ProjectDetailFooter";
 import { type HeaderMetric, ProjectDetailHeader } from "../ProjectDetailHeader";
 import {
+	AttentionDot,
 	ProjectSectionNav,
 	type ProjectSectionState,
 } from "../ProjectSectionNav";
@@ -174,10 +175,7 @@ export const ProjectWorkspace = ({
 			id={submitHintId}
 			className="flex items-center gap-2 text-sm text-foreground"
 		>
-			<span
-				aria-hidden="true"
-				className="size-1.5 shrink-0 rounded-full bg-attention"
-			/>
+			<AttentionDot />
 			Conclua as seções marcadas para enviar.
 		</p>
 	);
@@ -334,18 +332,8 @@ export const ProjectWorkspace = ({
 								aria-hidden="true"
 								className="size-4 shrink-0 text-faint-foreground"
 							/>
-							<span>
-								{project.submittedAt ? (
-									<>
-										Enviado em{" "}
-										<time dateTime={project.submittedAt}>
-											{formatDate(project.submittedAt)}
-										</time>
-										.{" "}
-									</>
-								) : null}
-								Os dados ficam bloqueados até o parecer do analista.
-							</span>
+							{/* The strip above already dates the submission. */}
+							<span>Os dados ficam bloqueados até o parecer do analista.</span>
 						</p>
 					) : null}
 					{notices}
@@ -395,7 +383,7 @@ export const ProjectWorkspace = ({
 									"border-t border-border",
 									// Pinned under the app header, scrolling on its own while the section scrolls in <main>.
 									placement === "side" &&
-										"lg:sticky lg:top-0 lg:max-h-[calc(100svh-var(--ds-size-header))] lg:self-start lg:overflow-y-auto lg:border-t-0",
+										"lg:sticky lg:top-0 lg:max-h-[calc(100svh-var(--spacing-header))] lg:self-start lg:overflow-y-auto lg:border-t-0",
 								)}
 							>
 								{asideContent}

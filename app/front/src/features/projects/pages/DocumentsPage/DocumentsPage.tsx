@@ -20,6 +20,7 @@ import {
 	StageFindingsNotice,
 	SubmissionChecklistPanel,
 	useFindingRegistrar,
+	useSectionLayout,
 	useWorkspaceReviewing,
 } from "../../components";
 import { stageFindingsOf } from "../../constants";
@@ -36,6 +37,7 @@ export const DocumentsPage = ({ projectId }: DocumentsPageProps) => {
 	const deleteMutation = useDeleteDocument();
 	const registrar = useFindingRegistrar();
 	const reviewing = useWorkspaceReviewing();
+	const layout = useSectionLayout();
 	const [fixQueue, setFixQueue] = useState<FixFindingQueue | null>(null);
 
 	const project = projectQuery.data?.data;
@@ -48,7 +50,9 @@ export const DocumentsPage = ({ projectId }: DocumentsPageProps) => {
 		"DOCUMENTS",
 	);
 	const checklist = submissionQuery.data?.data;
-	const { canEditDocuments: editable } = useProjectPermissions(project);
+	const { canEditDocuments } = useProjectPermissions(project);
+	// Whoever reviews only reads, the manager on a rejected project included.
+	const editable = canEditDocuments && !reviewing;
 	const { respondFindings: canRespond } = useProjectDetailActions({
 		status: project?.status,
 		ownerId: project?.ownerId,
@@ -105,15 +109,18 @@ export const DocumentsPage = ({ projectId }: DocumentsPageProps) => {
 
 	return (
 		<div className="flex flex-1 flex-col">
-			<StageFindingsNotice
-				projectId={projectId}
-				findings={documentFindings}
-				documents={checklist?.documents}
-				references={Object.fromEntries(
-					(checklist?.items ?? []).map((item) => [item.key, item.label]),
-				)}
-				className="my-6"
-			/>
+			{/* The analyst follows the findings in their own column. */}
+			{reviewing ? null : (
+				<StageFindingsNotice
+					projectId={projectId}
+					findings={documentFindings}
+					documents={checklist?.documents}
+					references={Object.fromEntries(
+						(checklist?.items ?? []).map((item) => [item.key, item.label]),
+					)}
+					className="my-6"
+				/>
+			)}
 
 			{editable ? (
 				<SubmissionChecklistPanel
@@ -148,7 +155,7 @@ export const DocumentsPage = ({ projectId }: DocumentsPageProps) => {
 						projectId={projectId}
 						documents={checklist?.documents}
 						onCreateFinding={registrar.onDocument}
-						layout={reviewing ? "stacked" : "side"}
+						layout={layout}
 					/>
 				</section>
 			)}

@@ -1,8 +1,8 @@
-import { ConclusionField } from "@components/ConclusionField";
 import { SectionHeading } from "@components/SectionHeading";
 import { Button } from "@components/ui/button";
 import { Skeleton } from "@components/ui/skeleton";
 import {
+	type AsidePlacement,
 	describeFindingReference,
 	FindingDialog,
 	type FindingReferenceOptions,
@@ -14,10 +14,11 @@ import { cn } from "@lib/utils";
 import type { Finding, FindingStage } from "@services/project-review";
 import type { ProjectDetail } from "@services/projects";
 import { ChevronDown, Plus } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { type ReactNode, useState } from "react";
 
+import { useFindingFocus } from "../../hooks/useFindingFocus";
 import type { FindingFormValues } from "../../schemas";
-import type { FindingEditor } from "../../types";
+import type { FindingEditor, FindingOutcome } from "../../types";
 import { isDraftFinding } from "../ReviewDecision/review-decision";
 import {
 	FindingActions,
@@ -25,13 +26,21 @@ import {
 	type FindingCardActions,
 } from "./FindingCard";
 import { FindingForm } from "./FindingForm";
+import { COMPOSER_TRIGGER_ID, findingRowId } from "./finding-focus-ids";
 
-const rowId = (finding: Pick<Finding, "id">) => `apontamento-${finding.id}`;
-const composerId = "novo-apontamento";
+const OUTCOME_MESSAGES = {
+	created: "Apontamento registrado.",
+	accepted: "Correção aceita.",
+	reopened: "Apontamento reaberto.",
+	deleted: "Apontamento excluído.",
+} as const satisfies Record<FindingOutcome["kind"], string>;
 
 interface FindingsPanelProps extends FindingCardActions {
 	findings?: Finding[];
 	isLoading?: boolean;
+	/** The list failed to load: a retry takes the skeleton's place. */
+	isError?: boolean;
+	onRetry?: () => void;
 	editable: boolean;
 	/** On an approved project, the unresolved findings are reservations. */
 	project?: Pick<ProjectDetail, "status">;
@@ -41,22 +50,24 @@ interface FindingsPanelProps extends FindingCardActions {
 	referenceOptions: FindingReferenceOptions;
 	isSaving: boolean;
 	pendingId?: string;
-	/** The finding just registered: focus goes to its row and the list announces it. */
-	createdId?: string;
+	/** What just happened to a finding: the focus follows it and the list announces it. */
+	outcome?: FindingOutcome;
 	onStart: () => void;
 	onSubmit: (values: FindingFormValues) => void;
 	onCancelEdit: () => void;
-	onDraftChange?: (hasText: boolean) => void;
-	/** Warnings of the automatic checks; shown as the screen's conclusion when given. */
-	triageAlerts?: number;
+	onDraftChange?: (values: Partial<FindingFormValues>) => void;
+	/** The screen's conclusion above the list, such as the automatic triage. */
+	conclusion?: ReactNode;
 	/** `below` spreads the list and the composer side by side under the section. */
-	placement?: "side" | "below";
+	placement?: AsidePlacement;
 	className?: string;
 }
 
 export const FindingsPanel = ({
 	findings,
 	isLoading = false,
+	isError = false,
+	onRetry,
 	editable,
 	project,
 	editor,
@@ -65,12 +76,12 @@ export const FindingsPanel = ({
 	referenceOptions,
 	isSaving,
 	pendingId,
-	createdId,
+	outcome,
 	onStart,
 	onSubmit,
 	onCancelEdit,
 	onDraftChange,
-	triageAlerts,
+	conclusion,
 	placement = "side",
 	className,
 	...actions
@@ -82,73 +93,26 @@ export const FindingsPanel = ({
 		? (findings?.filter((finding) => finding.stage !== currentStage) ?? [])
 		: [];
 	const editingId = editor.mode === "edit" ? editor.findingId : undefined;
-	// A finding edited from another section keeps its list open.
-	const editingElsewhere = elsewhere.some(
-		(finding) => finding.id === editingId,
-	);
 	const reservationOf = (finding: Finding) =>
 		project ? isReservation(finding, project) : false;
 
-	const [showsElsewhere, setShowsElsewhere] = useState(false);
-	const elsewhereOpen = showsElsewhere || editingElsewhere;
+	const {
+		elsewhereOpen,
+		toggleElsewhere,
+		trigger,
+		closeComposer,
+		beforeDelete,
+	} = useFindingFocus({ editor, findings, elsewhere, outcome });
 	const [openedId, setOpenedId] = useState<string | null>(null);
 	const opened = findings?.find((finding) => finding.id === openedId);
-	const trigger = useRef<HTMLButtonElement>(null);
-	// Where focus returns once the composer closes: its trigger, or the edited row's Editar.
-	const returnFocus = useRef<string | null>(null);
-
-	useEffect(() => {
-		if (editor.mode !== "idle" || !returnFocus.current) return;
-
-		const target = returnFocus.current;
-		returnFocus.current = null;
-		(document.getElementById(target) ?? trigger.current)?.focus();
-	}, [editor]);
-
-	// A finding registered for another section opens that list, once, to be reached.
-	const [revealedId, setRevealedId] = useState<string>();
-	if (
-		createdId &&
-		revealedId !== createdId &&
-		elsewhere.some((finding) => finding.id === createdId)
-	) {
-		setRevealedId(createdId);
-		setShowsElsewhere(true);
-	}
-
-	const focusedCreated = useRef<string | undefined>(undefined);
-
-	useEffect(() => {
-		if (!createdId || focusedCreated.current === createdId) return;
-
-		const row = document.getElementById(rowId({ id: createdId }));
-		if (!row) return;
-
-		focusedCreated.current = createdId;
-		row.focus();
-	}, [createdId, findings]);
-
-	// A row edited from another section stays reachable once the form closes.
-	const keepEditedRowOpen = () => {
-		if (editingElsewhere) setShowsElsewhere(true);
-	};
 
 	const submit = (values: FindingFormValues) => {
-		keepEditedRowOpen();
-		// A saved edit goes back to its row; a new one to the trigger until its row arrives.
-		returnFocus.current =
-			editor.mode === "edit"
-				? `${rowId({ id: editor.findingId })}-editar`
-				: "novo-apontamento-botao";
+		closeComposer();
 		onSubmit(values);
 	};
 
 	const cancel = () => {
-		keepEditedRowOpen();
-		returnFocus.current =
-			editor.mode === "edit"
-				? `${rowId({ id: editor.findingId })}-editar`
-				: "novo-apontamento-botao";
+		closeComposer();
 		onCancelEdit();
 	};
 
@@ -180,12 +144,13 @@ export const FindingsPanel = ({
 					autoFocus={autoFocusForm}
 					onSubmit={submit}
 					onCancel={cancel}
-					onDraftChange={onDraftChange}
+					onChange={onDraftChange}
 				/>
 			</section>
 		);
 
-	const renderList = (items: Finding[]) => (
+	/** `titleId` takes the focus when the list's last row is deleted. */
+	const renderList = (items: Finding[], titleId: string) => (
 		<ul className="flex flex-col">
 			{items.map((finding, position) =>
 				finding.id === editingId ? (
@@ -195,7 +160,7 @@ export const FindingsPanel = ({
 				) : (
 					<FindingRow
 						key={finding.id}
-						id={rowId(finding)}
+						id={findingRowId(finding.id)}
 						finding={finding}
 						index={position + 1}
 						reference={describeFindingReference(finding, referenceOptions)}
@@ -206,8 +171,17 @@ export const FindingsPanel = ({
 							editable ? (
 								<FindingActions
 									finding={finding}
+									index={position + 1}
 									pendingId={pendingId}
 									{...actions}
+									onDelete={(deleted) => {
+										const next = items[position + 1];
+										beforeDelete(
+											deleted,
+											next ? findingRowId(next.id) : titleId,
+										);
+										actions.onDelete(deleted);
+									}}
 								/>
 							) : undefined
 						}
@@ -220,59 +194,83 @@ export const FindingsPanel = ({
 	const subheading =
 		"font-mono text-2xs tracking-[0.11em] text-faint-foreground uppercase";
 
-	const list =
-		isLoading || !findings ? (
-			<div aria-busy="true" className="flex flex-col gap-3 pt-4">
-				<Skeleton className="h-5 w-40" />
-				<Skeleton className="h-16 w-full" />
-			</div>
-		) : (
-			<>
-				<section aria-label="Nesta Seção" className="flex flex-col pt-4">
-					{inSection.length === 0 ? (
-						<p className="border-b border-border py-4 text-sm text-muted-foreground">
-							{currentStage
-								? "Nenhum apontamento nesta seção."
-								: "Nenhum apontamento registrado."}
-						</p>
-					) : (
-						renderList(inSection)
-					)}
-				</section>
-
-				{elsewhere.length > 0 ? (
-					<section
-						aria-labelledby="outras-secoes-titulo"
-						className="flex flex-col pt-4"
+	const list = isError ? (
+		<div className="flex flex-col items-start gap-3 border-b border-border py-4">
+			<p className="text-sm text-muted-foreground">
+				Não foi possível carregar os apontamentos.
+			</p>
+			<Button type="button" variant="outline" size="sm" onClick={onRetry}>
+				Tentar Novamente
+			</Button>
+		</div>
+	) : isLoading || !findings ? (
+		<div aria-busy="true" className="flex flex-col gap-3 pt-4">
+			<Skeleton className="h-5 w-40" />
+			<Skeleton className="h-16 w-full" />
+		</div>
+	) : (
+		<>
+			<section
+				aria-labelledby={currentStage ? "nesta-secao-titulo" : undefined}
+				className="flex flex-col pt-4"
+			>
+				{/* Read like "Outras Seções"; the focus lands here when the list empties. */}
+				{currentStage ? (
+					<h3
+						id="nesta-secao-titulo"
+						tabIndex={-1}
+						className={cn(subheading, "py-1.5 focus:outline-none")}
 					>
-						<h3 id="outras-secoes-titulo">
-							<button
-								type="button"
-								aria-expanded={elsewhereOpen}
-								aria-controls="outras-secoes-lista"
-								onClick={() => setShowsElsewhere((shows) => !shows)}
-								className={cn(
-									subheading,
-									"flex w-full items-center justify-between gap-3 py-1.5 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
-								)}
-							>
-								Outras Seções {padCount(elsewhere.length)}
-								<ChevronDown
-									aria-hidden="true"
-									className={cn(
-										"size-3.5 transition-transform",
-										elsewhereOpen && "rotate-180",
-									)}
-								/>
-							</button>
-						</h3>
-						<div id="outras-secoes-lista">
-							{elsewhereOpen ? renderList(elsewhere) : null}
-						</div>
-					</section>
+						Nesta Seção {padCount(inSection.length)}
+					</h3>
 				) : null}
-			</>
-		);
+				{inSection.length === 0 ? (
+					<p className="border-b border-border py-4 text-sm text-muted-foreground">
+						{currentStage
+							? "Nenhum apontamento nesta seção."
+							: "Nenhum apontamento registrado."}
+					</p>
+				) : (
+					renderList(
+						inSection,
+						currentStage ? "nesta-secao-titulo" : "apontamentos-titulo",
+					)
+				)}
+			</section>
+
+			{elsewhere.length > 0 ? (
+				<section
+					aria-labelledby="outras-secoes-titulo"
+					className="flex flex-col pt-4"
+				>
+					<h3 id="outras-secoes-titulo">
+						<button
+							id="outras-secoes-botao"
+							type="button"
+							aria-expanded={elsewhereOpen}
+							aria-controls="outras-secoes-lista"
+							onClick={toggleElsewhere}
+							className={cn(
+								subheading,
+								"group/others flex w-full items-center justify-between gap-3 py-1.5 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
+							)}
+						>
+							Outras Seções {padCount(elsewhere.length)}
+							<ChevronDown
+								aria-hidden="true"
+								className="size-3.5 transition-transform group-aria-expanded/others:rotate-180"
+							/>
+						</button>
+					</h3>
+					<div id="outras-secoes-lista">
+						{elsewhereOpen
+							? renderList(elsewhere, "outras-secoes-botao")
+							: null}
+					</div>
+				</section>
+			) : null}
+		</>
+	);
 
 	const composer =
 		editable && editor.mode !== "edit" ? (
@@ -281,12 +279,10 @@ export const FindingsPanel = ({
 			) : (
 				<Button
 					ref={trigger}
-					id="novo-apontamento-botao"
+					id={COMPOSER_TRIGGER_ID}
 					type="button"
 					variant="link"
 					className="h-auto self-start px-0"
-					aria-expanded={false}
-					aria-controls={composerId}
 					onClick={onStart}
 				>
 					<Plus aria-hidden="true" />
@@ -299,7 +295,7 @@ export const FindingsPanel = ({
 		<aside
 			aria-labelledby="apontamentos-titulo"
 			className={cn(
-				"flex flex-col gap-9.5 px-6 py-8 md:px-10",
+				"flex flex-col px-6 py-8 md:px-10",
 				// The side column is 22rem at lg, so the form keeps a usable width.
 				placement === "side" && "lg:px-6 xl:px-10",
 				placement === "below" &&
@@ -307,50 +303,36 @@ export const FindingsPanel = ({
 				className,
 			)}
 		>
-			{triageAlerts !== undefined && placement === "side" ? (
-				<ConclusionField
-					label="Triagem automática"
-					value={padCount(triageAlerts)}
-					caption={
-						triageAlerts === 1
-							? "Alerta para conferência humana"
-							: "Alertas para conferência humana"
-					}
-				/>
-			) : null}
+			{conclusion ? <div className="mb-9.5">{conclusion}</div> : null}
 
 			<div className="flex flex-col">
 				<SectionHeading
 					id="apontamentos-titulo"
-					meta={
-						findings
-							? currentStage
-								? `Nesta Seção ${padCount(inSection.length)}`
-								: padCount(findings.length)
-							: undefined
-					}
+					tabIndex={-1}
+					meta={findings ? padCount(findings.length) : undefined}
 				>
 					Apontamentos
 				</SectionHeading>
 				{/* Kept mounted so the announcement is heard when the text arrives. */}
 				{editable ? (
 					<p role="status" className="sr-only">
-						{/* A new node per finding, so every registration is announced again. */}
-						{createdId ? (
-							<span key={createdId}>Apontamento registrado.</span>
+						{/* A new node per outcome, so a repeated one is announced again. */}
+						{outcome ? (
+							<span key={outcome.key}>{OUTCOME_MESSAGES[outcome.kind]}</span>
 						) : null}
 					</p>
 				) : null}
 				{list}
-				{placement === "side" && composer ? (
-					<div id={composerId} className="flex flex-col pt-4">
-						{composer}
-					</div>
-				) : null}
 			</div>
 
-			{placement === "below" && composer ? (
-				<div id={composerId} className="flex flex-col">
+			{/* One place in the tree for both placements, so the history never remounts a draft. */}
+			{composer ? (
+				<div
+					className={cn(
+						"flex flex-col",
+						placement === "side" ? "pt-4" : "pt-9.5 lg:pt-0",
+					)}
+				>
 					{composer}
 				</div>
 			) : null}

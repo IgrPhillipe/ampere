@@ -10,7 +10,6 @@ import br.com.ampere.domain.NormativeTableCode;
 import br.com.ampere.domain.NormativeTableSet;
 import br.com.ampere.domain.NormativeTableStatus;
 import br.com.ampere.domain.Project;
-import br.com.ampere.domain.ProjectVersion;
 import br.com.ampere.repository.NormativeTableRepository;
 import br.com.ampere.repository.ProjectVersionRepository;
 import java.util.EnumMap;
@@ -68,7 +67,8 @@ public class ProjectDemandContexts {
     if (project.getSubmittedAt() == null) {
       return null;
     }
-    return firstVersion(project)
+    return versionRepository
+        .findByProjectIdAndNumber(project.getId(), FIRST_VERSION)
         .map(
             first -> new FixedRevisions(first.getSubmittedAt(), tableIdsOf(first.getCalculation())))
         // The first submission issues its memorial before its version is saved.
@@ -81,10 +81,6 @@ public class ProjectDemandContexts {
     return project.getSubmittedAt() == null
         ? Optional.empty()
         : versionRepository.findStandardsByProjectIdAndNumber(project.getId(), FIRST_VERSION);
-  }
-
-  private Optional<ProjectVersion> firstVersion(Project project) {
-    return versionRepository.findByProjectIdAndNumber(project.getId(), FIRST_VERSION);
   }
 
   /** Read once by a caller that checks many drafts. */

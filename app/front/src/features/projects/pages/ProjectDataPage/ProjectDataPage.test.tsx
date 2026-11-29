@@ -6,6 +6,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
 	idleMutation,
 	loadedQuery,
+	makeFinding,
 	makeProjectDetail,
 	signInAs,
 } from "@/test/fixtures/project-detail";
@@ -15,6 +16,7 @@ import { ProjectDataPage } from "./ProjectDataPage";
 
 const state = vi.hoisted(() => ({
 	project: undefined as unknown,
+	findings: [] as unknown[],
 	create: undefined as unknown as ReturnType<typeof idleMutation>,
 	update: undefined as unknown as ReturnType<typeof idleMutation>,
 }));
@@ -33,7 +35,7 @@ vi.mock("@services/projects", async (importOriginal) => ({
 
 vi.mock("@services/project-review", async (importOriginal) => ({
 	...(await importOriginal<typeof import("@services/project-review")>()),
-	useGetFindingList: () => loadedQuery({ data: [] }),
+	useGetFindingList: () => loadedQuery({ data: state.findings }),
 }));
 
 vi.mock("@services/locations", async (importOriginal) => ({
@@ -105,6 +107,7 @@ describe("ProjectDataPage", () => {
 			},
 		);
 		state.project = undefined;
+		state.findings = [];
 		state.create = idleMutation();
 		state.update = idleMutation();
 	});
@@ -215,6 +218,27 @@ describe("ProjectDataPage", () => {
 		);
 	});
 
+	it("keeps the step footer away from the manager consulting a rejected project", () => {
+		signInAs("admin");
+		state.project = makeProjectDetail({ status: "REJECTED", ownerId: "2" });
+		renderPage("4", true);
+
+		expect(
+			screen.queryByRole("button", { name: /Avançar para Unidades/ }),
+		).not.toBeInTheDocument();
+	});
+
+	it("leaves the designer's findings notice out of the analyst's view", () => {
+		signInAs("reviewer");
+		state.project = makeProjectDetail({ status: "REJECTED" });
+		state.findings = [makeFinding({ stage: "PROJECT_DATA", status: "OPEN" })];
+		renderPage("4", true);
+
+		expect(
+			screen.queryByRole("heading", { name: /Apontamentos? Nesta Seção/ }),
+		).not.toBeInTheDocument();
+	});
+
 	it("shows the analyst the data as text, with the applied standards", () => {
 		signInAs("reviewer");
 		state.project = makeProjectDetail({
@@ -238,5 +262,10 @@ describe("ProjectDataPage", () => {
 			screen.getByText(/derivada do tipo, da tensão e do padrão de entrada/),
 		).toHaveTextContent("fixada em 22/10/2026");
 		expect(screen.queryByText("Norma derivada")).not.toBeInTheDocument();
+		// Codes and counts keep the form's mono.
+		expect(screen.getByText("CEP").nextElementSibling).toHaveClass("font-mono");
+		expect(screen.getByText("Nº de pavimentos").nextElementSibling).toHaveClass(
+			"font-mono",
+		);
 	});
 });

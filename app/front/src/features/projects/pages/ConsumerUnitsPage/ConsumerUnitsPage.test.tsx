@@ -141,6 +141,40 @@ const makeLoadGroup = (
 });
 
 describe("ConsumerUnitsPage", () => {
+	it("keeps the editing away from the manager consulting a rejected project", () => {
+		signInAs("admin");
+		state.project = makeProjectDetail({
+			id: "4",
+			status: "REJECTED",
+			ownerId: "2",
+		});
+		renderPage("4", true);
+
+		expect(
+			screen.queryByRole("button", { name: /Adicionar Grupo/ }),
+		).not.toBeInTheDocument();
+		expect(
+			screen.queryByRole("button", { name: /Calcular Demanda/ }),
+		).not.toBeInTheDocument();
+	});
+
+	it("leaves the designer's findings notice out of the analyst's view", () => {
+		signInAs("reviewer");
+		state.project = makeProjectDetail({ id: "4", status: "REJECTED" });
+		state.findings = [
+			makeFinding({
+				stage: "CONSUMER_UNITS",
+				status: "OPEN",
+				documentType: null,
+			}),
+		];
+		renderPage("4", true);
+
+		expect(
+			screen.queryByRole("heading", { name: /Apontamentos? Nesta Seção/ }),
+		).not.toBeInTheDocument();
+	});
+
 	beforeEach(() => {
 		signInAs("user");
 		state.project = makeProjectDetail({ id: "4", status: "DRAFT" });
@@ -786,7 +820,7 @@ describe("ConsumerUnitsPage", () => {
 				screen.queryByText("Validação em Tempo Real"),
 			).not.toBeInTheDocument();
 			expect(
-				screen.queryByText(/impede[m]? o cálculo/),
+				screen.queryByText(/pendências? nas unidades/),
 			).not.toBeInTheDocument();
 			expect(
 				screen.getByRole("heading", { name: "Grupos de Unidades" }),
@@ -798,7 +832,12 @@ describe("ConsumerUnitsPage", () => {
 			state.validation = { ...state.validation, pendingCount: 2 };
 			renderPage("4", true);
 
-			expect(screen.getByText(/02 pendências impedem o cálculo/)).toBeVisible();
+			expect(screen.getByText("02 pendências nas unidades")).toBeVisible();
+			expect(
+				screen.getByText(
+					"O projeto foi enviado com grupos que ainda bloqueiam o cálculo",
+				),
+			).toBeVisible();
 			state.validation = { ...state.validation, pendingCount: 0 };
 		});
 	});

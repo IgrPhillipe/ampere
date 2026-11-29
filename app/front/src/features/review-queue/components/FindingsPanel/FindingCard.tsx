@@ -5,6 +5,7 @@ import {
 	type FindingReferenceOptions,
 	FindingSummary,
 } from "@features/projects";
+import { padCount } from "@features/shared";
 import type {
 	Finding,
 	FindingResolution,
@@ -12,6 +13,7 @@ import type {
 } from "@services/project-review";
 
 import { isDraftFinding } from "../ReviewDecision/review-decision";
+import { findingEditButtonId } from "./finding-focus-ids";
 
 const designerAnswers = {
 	DRAFT: null,
@@ -29,12 +31,15 @@ export interface FindingCardActions {
 
 interface FindingActionsProps extends FindingCardActions {
 	finding: Finding;
+	/** The row's number in its list, which names each action. */
+	index: number;
 	pendingId?: string;
 }
 
 /** The row's own actions: edit or delete a draft, accept or reopen what the designer answered. */
 export const FindingActions = ({
 	finding,
+	index,
 	pendingId,
 	onEdit,
 	onDelete,
@@ -42,16 +47,20 @@ export const FindingActions = ({
 }: FindingActionsProps) => {
 	const isPending = pendingId === finding.id;
 	const link = "h-auto px-0";
+	// The visible text comes first, so a voice command still reaches the action.
+	const named = (action: string, joiner = "") =>
+		`${action} ${joiner}apontamento ${padCount(index)}`;
 
 	if (isDraftFinding(finding)) {
 		return (
 			<>
 				<Button
-					id={`apontamento-${finding.id}-editar`}
+					id={findingEditButtonId(finding.id)}
 					type="button"
 					variant="link"
 					size="sm"
 					className={link}
+					aria-label={named("Editar")}
 					disabled={isPending}
 					onClick={() => onEdit(finding)}
 				>
@@ -62,6 +71,7 @@ export const FindingActions = ({
 					variant="destructive-ghost"
 					size="sm"
 					className={link}
+					aria-label={named("Excluir")}
 					disabled={isPending}
 					onClick={() => onDelete(finding)}
 				>
@@ -79,6 +89,11 @@ export const FindingActions = ({
 					variant="link"
 					size="sm"
 					className={link}
+					aria-label={
+						finding.respondedAt
+							? named("Aceitar Correção", "do ")
+							: named("Aceitar")
+					}
 					disabled={isPending}
 					onClick={() => onResolve(finding, "ACCEPT")}
 				>
@@ -91,6 +106,7 @@ export const FindingActions = ({
 					variant="link"
 					size="sm"
 					className={link}
+					aria-label={named("Reabrir")}
 					disabled={isPending}
 					onClick={() => onResolve(finding, "REOPEN")}
 				>

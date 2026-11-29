@@ -28,3 +28,10 @@ export const useFindingRegistrar = () =>
 
 export const useWorkspaceReviewing = () =>
 	useContext(ProjectWorkspaceContext).reviewing;
+
+/** How a section lays out its own panel: `side` for the designer, `stacked` while the findings take the side column. */
+export type SectionLayout = "side" | "stacked";
+
+/** The layout a section passes to `StepLayout` and its own components. */
+export const useSectionLayout = (): SectionLayout =>
+	useWorkspaceReviewing() ? "stacked" : "side";

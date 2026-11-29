@@ -9,6 +9,8 @@ interface SectionHeadingProps {
 	actions?: ReactNode;
 	as?: "h2" | "h3";
 	id?: string;
+	/** `-1` lets a script move the focus to the title. */
+	tabIndex?: number;
 	className?: string;
 }
 
@@ -19,6 +21,7 @@ export const SectionHeading = ({
 	actions,
 	as: Tag = "h2",
 	id,
+	tabIndex,
 	className,
 }: SectionHeadingProps) => (
 	<div
@@ -27,7 +30,11 @@ export const SectionHeading = ({
 			className,
 		)}
 	>
-		<Tag id={id} className="text-lg font-medium tracking-[-0.018em]">
+		<Tag
+			id={id}
+			tabIndex={tabIndex}
+			className="text-lg font-medium tracking-[-0.018em] focus:outline-none"
+		>
 			{children}
 		</Tag>
 

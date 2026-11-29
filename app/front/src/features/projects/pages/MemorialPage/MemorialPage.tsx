@@ -18,6 +18,8 @@ import {
 	StepFooter,
 	StepLayout,
 	SubmissionChecklistPanel,
+	useSectionLayout,
+	useWorkspaceReviewing,
 } from "../../components";
 import { getMemorialStamp, mayHaveOfficialMemorial } from "../../constants";
 import { useProjectPermissions } from "../../hooks";
@@ -38,7 +40,11 @@ export const MemorialPage = ({ projectId }: MemorialPageProps) => {
 	const submissionQuery = useGetSubmission(projectId);
 
 	const project = projectQuery.data?.data;
-	const { canEdit } = useProjectPermissions(project);
+	const reviewing = useWorkspaceReviewing();
+	const layout = useSectionLayout();
+	const permissions = useProjectPermissions(project);
+	// Whoever reviews only reads, the manager on a rejected project included.
+	const canEdit = permissions.canEdit && !reviewing;
 	// Only a project out of edition can hold a stored memorial; the versions say which one.
 	const checksVersions =
 		project !== undefined && mayHaveOfficialMemorial(project.status);
@@ -152,7 +158,8 @@ export const MemorialPage = ({ projectId }: MemorialPageProps) => {
 				<div className="flex-1 px-6 py-8 md:px-10">{content}</div>
 			) : (
 				<StepLayout
-					stacks="after"
+					layout={layout}
+					panelOrder="after"
 					panel={
 						<SubmissionChecklistPanel
 							projectId={projectId}

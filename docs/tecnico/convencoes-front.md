@@ -165,8 +165,8 @@ O procedimento e as armadilhas conhecidas estão em
 e em `app/front/.migration/`.
 
 Já portados e prontos para uso: `avatar`, `badge`, `button`, `card`, `checkbox`,
-`dialog`, `dropdown-menu`, `field`, `input`, `label`, `popover`, `select`,
-`separator`, `sheet`, `skeleton`, `switch`, `table`, `tabs`, `textarea`.
+`dialog`, `dropdown-menu`, `field`, `input`, `label`, `popover`, `radio-group`,
+`select`, `separator`, `sheet`, `skeleton`, `switch`, `table`, `tabs`, `textarea`.
 
 As regras visuais, tokens e variantes estão em
 [`design-system-front.md`](design-system-front.md). Componentes de feature não
@@ -319,9 +319,15 @@ responsável, e os demais abrem o projeto em consulta (US23).
 
 O que cada papel faz no detalhe do projeto sai de uma função só,
 `getProjectDetailActions` (`features/projects/constants/project-detail-actions.ts`).
-Projetista, analista e admin veem o mesmo cabeçalho e as mesmas abas
-(`ProjectDetailLayout`, `ProjectDetailHeader`, `ProjectDetailTabs`); só as ações
-mudam. O admin age como analista, e como projetista nos projetos que são dele.
+A rota `/projetos/$id` monta `ProjectWorkspace` para o projetista e
+`ProjectReviewWorkspace` (feature `review-queue`) para quem analisa, conforme
+`useReviewsProject`. Os dois usam o mesmo `ProjectDetailHeader` e o mesmo
+`ProjectSectionNav`. O de análise passa `reviewing`, as métricas da faixa e a
+coluna de apontamentos (`FindingsPanel`). Nas seções, `useWorkspaceReviewing`
+decide o conteúdo e `useSectionLayout` (`side` ou `stacked`) o arranjo de
+`StepLayout` e `ProjectDocuments`; os atalhos de apontamento chegam por
+`useFindingRegistrar`. O admin age como analista, e como projetista nos projetos
+que são dele.
 
 O que cada papel pode editar nas etapas vem de `useProjectPermissions`, que
 repete a regra do back: rascunho ou reprovado para quem escreve, admin incluído;
@@ -649,8 +655,8 @@ um item antes de a rota existir.
 > gera componentes **Radix**. Todo componente novo precisa ser portado.
 
 Já portados, prontos para importar: `avatar`, `badge`, `button`, `card`, `checkbox`,
-`dialog`, `dropdown-menu`, `field`, `input`, `label`, `popover`, `select`,
-`separator`, `sheet`, `skeleton`, `switch`, `table`, `tabs`, `textarea`.
+`dialog`, `dropdown-menu`, `field`, `input`, `label`, `popover`, `radio-group`,
+`select`, `separator`, `sheet`, `skeleton`, `switch`, `table`, `tabs`, `textarea`.
 
 Para um componente fora da lista:
 

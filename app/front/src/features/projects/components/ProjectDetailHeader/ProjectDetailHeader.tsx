@@ -1,105 +1,70 @@
-import { describeDeadline, formatDays } from "@components/DeadlineStatusBadge";
-import { Button } from "@components/ui/button";
-import {
-	Popover,
-	PopoverContent,
-	PopoverTrigger,
-} from "@components/ui/popover";
 import { Skeleton } from "@components/ui/skeleton";
-import {
-	formatDate,
-	formatKva,
-	formatPostalCode,
-	formatStandards,
-	padCount,
-} from "@features/shared";
+import { formatPostalCode } from "@features/shared";
 import { cn } from "@lib/utils";
 import type { ProjectDetail } from "@services/projects";
-import type { DeadlineStatus } from "@services/review-queue";
-import { ChevronDown } from "lucide-react";
-import { isValidElement, type ReactNode } from "react";
+import type { ReactNode } from "react";
 
+import { projectStatusLabels } from "../../constants";
+import { AttentionDot } from "../ProjectSectionNav";
+import { ProjectDetails } from "./ProjectDetails";
 import {
-	projectStatusLabels,
-	projectVersion,
-	wasApproved,
-} from "../../constants";
+	cellsOf,
+	type HeaderMetric,
+	plainText,
+	type StripCell,
+} from "./project-strip";
+import { StripTextView } from "./StripTextView";
 
-export interface HeaderMetric {
-	label: string;
-	value?: ReactNode;
-	caption?: ReactNode;
-}
-
-interface StripCell extends HeaderMetric {
-	/** Deadline reached: medium ink and the attention dot of the tabs. */
-	attention?: boolean;
-	/** A name that gives way when the line runs short, cut with an ellipsis. */
-	shrinks?: boolean;
-	/** Facts this cell already shows, so the details leave them out. */
-	covers?: StripFact[];
-}
-
-type StripFact = "sent" | "reviewer" | "demand" | "lastActivity";
+export type { HeaderMetric } from "./project-strip";
 
 /** The divider and gap of the tabs, on every cell but the first of each visual row. */
 const cellClassName =
 	"relative flex min-w-0 flex-none flex-col gap-1 before:absolute before:top-1/2 before:left-0 before:hidden before:h-5 before:w-px before:-translate-y-1/2 before:bg-border even:pl-5 even:before:block lg:pr-5 lg:pl-5 lg:before:block lg:first:pl-0 lg:first:before:hidden";
 
-const textOf = (node: ReactNode) =>
-	typeof node === "string" ? node : undefined;
-
 const StripCellView = ({
 	label,
 	value,
 	caption,
+	isLoading = false,
 	attention,
 	shrinks = false,
 }: StripCell) => (
-	<div className={cn(cellClassName, shrinks && "lg:min-w-24 lg:shrink")}>
-		<dt className="truncate font-mono text-2xs tracking-[0.11em] whitespace-nowrap text-faint-foreground uppercase">
+	<div
+		data-shrinks={shrinks || undefined}
+		className={cn(
+			cellClassName,
+			"lg:data-shrinks:min-w-24 lg:data-shrinks:shrink",
+		)}
+	>
+		<dt
+			title={label}
+			className="truncate font-mono text-2xs tracking-[0.11em] text-faint-foreground uppercase"
+		>
 			{label}
 		</dt>
 		<dd
-			className={cn(
-				"flex items-center gap-2 font-mono text-sm whitespace-nowrap text-foreground",
-				attention && "font-medium",
-			)}
+			data-attention={attention || undefined}
+			className="flex items-center gap-2 font-mono text-sm whitespace-nowrap text-foreground data-attention:font-medium"
 		>
-			{attention ? (
-				<span
-					aria-hidden="true"
-					className="size-1.5 shrink-0 rounded-full bg-attention"
-				/>
-			) : null}
-			{/* A loading skeleton is a block, so only text goes in the truncating span. */}
-			{isValidElement(value) ? (
-				value
+			{attention ? <AttentionDot /> : null}
+			{isLoading ? (
+				<Skeleton className="h-5 w-24" />
 			) : (
-				<span title={textOf(value)} className="truncate">
-					{value ?? "Não informado"}
+				<span title={plainText(value)} className="truncate">
+					{value ? <StripTextView text={value} /> : "Não informado"}
 				</span>
 			)}
 		</dd>
 		{caption ? (
 			<dd
-				title={textOf(caption)}
-				className="truncate font-mono text-2xs whitespace-nowrap text-faint-foreground"
+				title={plainText(caption)}
+				className="truncate font-mono text-2xs text-faint-foreground"
 			>
-				{caption}
+				<StripTextView text={caption} />
 			</dd>
 		) : null}
 	</div>
 );
-
-const dated = (label: string, value?: string | null) =>
-	value ? `${label} ${formatDate(value)}` : undefined;
-
-const statusOfFrozenDeadline = (daysRemaining: number): DeadlineStatus => {
-	if (daysRemaining < 0) return "OVERDUE";
-	if (daysRemaining === 0) return "DUE_TODAY";
-	return "ON_TIME";
-};
 
 const addressOf = (project: ProjectDetail) =>
 	[
@@ -109,246 +74,6 @@ const addressOf = (project: ProjectDetail) =>
 	]
 		.filter(Boolean)
 		.join(", ");
-
-const deadlineCell = (project: ProjectDetail): StripCell => ({
-	label: "Prazo de retorno",
-	value:
-		project.deadlineStatus && project.daysRemaining != null
-			? describeDeadline(project.deadlineStatus, project.daysRemaining, {
-					withRemaining: true,
-				})
-			: project.reviewDeadline
-				? formatDate(project.reviewDeadline)
-				: "Prazo indisponível",
-	caption: dated("Até", project.reviewDeadline),
-	attention:
-		project.deadlineStatus === "OVERDUE" ||
-		project.deadlineStatus === "DUE_TODAY",
-});
-
-interface CellOptions {
-	reviewing: boolean;
-	correcting: boolean;
-	showReviewer: boolean;
-	metrics: HeaderMetric[];
-}
-
-/** Four or five fixed cells per role and status; the rest waits in the details. */
-const cellsOf = (
-	project: ProjectDetail,
-	{ reviewing, correcting, showReviewer, metrics }: CellOptions,
-): StripCell[] => {
-	const version = correcting ? projectVersion(project) : project.reviewCycle;
-	const protocol = (caption?: string, covers?: StripFact[]): StripCell => ({
-		label: "Protocolo",
-		value: `${project.protocol}${version > 0 ? ` v${padCount(version)}` : ""}`,
-		caption,
-		covers,
-	});
-	const norms = formatStandards(project.standards, project.standardsFixedAt);
-	const standards: StripCell = {
-		label: "Normas aplicadas",
-		value: norms.main ?? "Não informada",
-		caption: norms.others,
-	};
-	const reviewer: StripCell = {
-		label: "Analista",
-		value: project.reviewerName ?? "Aguardando atribuição",
-		shrinks: true,
-		covers: ["reviewer"],
-	};
-
-	if (project.status === "UNDER_REVIEW") {
-		return reviewing
-			? [
-					protocol(dated("Recebido em", project.submittedAt), ["sent"]),
-					deadlineCell(project),
-					standards,
-					...metrics,
-					...(showReviewer ? [reviewer] : []),
-				]
-			: [
-					protocol(dated("Enviado em", project.submittedAt), ["sent"]),
-					deadlineCell(project),
-					standards,
-					reviewer,
-				];
-	}
-
-	if (project.status === "REJECTED") {
-		return [
-			protocol(dated("Devolvido em", project.reviewedAt)),
-			{
-				label: "Apontamentos em aberto",
-				value: padCount(project.openFindingsCount),
-			},
-			standards,
-			...metrics,
-		];
-	}
-
-	if (wasApproved(project.status)) {
-		return [
-			protocol(dated("Aprovado em", project.reviewedAt)),
-			{
-				label:
-					project.status === "EXPIRED" ? "Validade encerrada" : "Válido até",
-				value: project.approvalValidUntil
-					? formatDate(project.approvalValidUntil)
-					: undefined,
-			},
-			standards,
-			{
-				label: "Demanda aprovada",
-				value:
-					project.demandKva === null
-						? "Sem cálculo"
-						: formatKva(project.demandKva, 1),
-				covers: ["demand"],
-			},
-			...metrics,
-		];
-	}
-
-	return [
-		protocol(dated("Última movimentação", project.lastActivityAt), [
-			"lastActivity",
-		]),
-		standards,
-		...metrics,
-	];
-};
-
-/** Everything the strip leaves out, in the order it is asked about. */
-const detailsOf = (
-	project: ProjectDetail,
-	reviewing: boolean,
-	strip: StripCell[],
-) => {
-	const covered = new Set(strip.flatMap(({ covers = [] }) => covers));
-	const reviewClock =
-		project.status === "UNDER_REVIEW" || project.status === "REJECTED";
-	const rows: { label: string; value: string; fact?: StripFact }[] = [
-		{
-			label: "Responsável técnico",
-			value: project.technicalResponsible
-				? `${project.technicalResponsible.name}, CREA ${project.technicalResponsible.crea}`
-				: "Não informado",
-		},
-		{
-			label: "Unidades",
-			value: `${padCount(project.consumerUnitsCount)} ${project.consumerUnitsCount === 1 ? "unidade" : "unidades"}`,
-		},
-		{
-			label: "Demanda",
-			value:
-				project.demandKva === null
-					? "Sem cálculo"
-					: formatKva(project.demandKva, 1),
-			fact: "demand",
-		},
-	];
-
-	if (project.submittedAt) {
-		rows.push({
-			label: reviewing ? "Recebido em" : "Enviado em",
-			value: formatDate(project.submittedAt),
-			fact: "sent",
-		});
-	}
-	if (reviewClock && project.elapsedDays != null) {
-		rows.push({
-			label: "Dias corridos",
-			value: formatDays(project.elapsedDays),
-		});
-	}
-	if (reviewClock && project.suspendedDays) {
-		rows.push({
-			label: "Dias suspensos",
-			value: formatDays(project.suspendedDays),
-		});
-	}
-	if (
-		project.status === "REJECTED" &&
-		project.reviewSuspended &&
-		project.daysRemaining != null
-	) {
-		rows.push({
-			label: "Prazo suspenso",
-			value: describeDeadline(
-				statusOfFrozenDeadline(project.daysRemaining),
-				project.daysRemaining,
-				{ withRemaining: true },
-			),
-		});
-	}
-	if (project.reviewerName) {
-		rows.push({
-			label: "Analista",
-			value: project.reviewerName,
-			fact: "reviewer",
-		});
-	}
-	rows.push({
-		label: "Última movimentação",
-		value: formatDate(project.lastActivityAt),
-		fact: "lastActivity",
-	});
-
-	return rows.filter(({ fact }) => !fact || !covered.has(fact));
-};
-
-const ProjectDetails = ({
-	project,
-	reviewing,
-	strip,
-}: {
-	project: ProjectDetail;
-	reviewing: boolean;
-	strip: StripCell[];
-}) => (
-	<Popover>
-		<PopoverTrigger
-			render={
-				<Button
-					variant="link"
-					size="sm"
-					className="h-auto shrink-0 self-center px-0"
-				/>
-			}
-		>
-			Ver Detalhes
-			<ChevronDown aria-hidden="true" />
-		</PopoverTrigger>
-		<PopoverContent
-			align="end"
-			aria-label="Detalhes do projeto"
-			className="w-80 rounded-none p-5"
-		>
-			<dl className="flex flex-col">
-				{detailsOf(project, reviewing, strip).map(({ label, value }) => (
-					<div
-						key={label}
-						className="flex items-baseline justify-between gap-4 border-b border-border-soft py-2 first:pt-0"
-					>
-						<dt className="font-mono text-2xs tracking-[0.11em] text-faint-foreground uppercase">
-							{label}
-						</dt>
-						<dd className="text-right font-mono text-sm text-foreground">
-							{value}
-						</dd>
-					</div>
-				))}
-			</dl>
-			{project.standardsFixedAt ? (
-				<p className="mt-3 text-sm text-muted-foreground">
-					Revisões fixadas no primeiro envio, em{" "}
-					{formatDate(project.standardsFixedAt)}.
-				</p>
-			) : null}
-		</PopoverContent>
-	</Popover>
-);
 
 interface ProjectDetailHeaderProps {
 	project?: ProjectDetail;
@@ -387,7 +112,8 @@ export const ProjectDetailHeader = ({
 
 	return (
 		<header className={cn("flex flex-col border-b border-border", className)}>
-			<div className="flex items-start gap-x-5 border-b border-border px-6 py-4 md:px-10">
+			{/* Below md "Ver Detalhes" takes its own line, so the cells keep the whole width. */}
+			<div className="flex flex-col gap-y-3 border-b border-border px-6 py-4 md:flex-row md:items-start md:gap-x-5 md:px-10">
 				{project ? (
 					<dl className="grid min-w-0 flex-1 grid-cols-2 gap-y-4 lg:flex">
 						{cells.map((cell) => (

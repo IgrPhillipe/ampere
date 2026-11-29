@@ -34,6 +34,7 @@ import {
 	StageFindingsNotice,
 	StepFooter,
 	StepLayout,
+	useSectionLayout,
 	useWorkspaceReviewing,
 } from "../../components";
 import {
@@ -122,8 +123,10 @@ export const ProjectDataPage = ({ projectId }: ProjectDataPageProps) => {
 	);
 	const { canEdit } = useProjectPermissions(project);
 	const reviewing = useWorkspaceReviewing();
+	const layout = useSectionLayout();
 	const isAdmin = useAuthStore((state) => state.user?.role === "admin");
-	const isEditable = projectId === undefined || canEdit;
+	// Whoever reviews only reads, the manager on a rejected project included.
+	const isEditable = projectId === undefined || (canEdit && !reviewing);
 	const choosesOwner = isAdmin && projectId === undefined;
 	const isSaving = createProject.isPending || updateProject.isPending;
 
@@ -197,7 +200,6 @@ export const ProjectDataPage = ({ projectId }: ProjectDataPageProps) => {
 		);
 	};
 
-	const [mainStandard, ...otherStandards] = project?.standards ?? [];
 	const standards = formatStandards(
 		project?.standards ?? [],
 		project?.standardsFixedAt,
@@ -205,7 +207,8 @@ export const ProjectDataPage = ({ projectId }: ProjectDataPageProps) => {
 
 	const content = (
 		<>
-			{projectId === undefined ? null : (
+			{/* The analyst follows the findings in their own column. */}
+			{projectId === undefined || reviewing ? null : (
 				<StageFindingsNotice
 					projectId={projectId}
 					findings={stageFindings}
@@ -219,7 +222,8 @@ export const ProjectDataPage = ({ projectId }: ProjectDataPageProps) => {
 				className="flex flex-1 flex-col"
 			>
 				<StepLayout
-					stacks="before"
+					layout={layout}
+					panelOrder="before"
 					panel={
 						<aside className="flex flex-col gap-9.5 px-6 py-8 md:px-9.5">
 							<div className="flex flex-col gap-5">
@@ -228,18 +232,18 @@ export const ProjectDataPage = ({ projectId }: ProjectDataPageProps) => {
 									label="Norma derivada"
 									value={
 										<span className="text-3xl tracking-[-0.03em]">
-											{mainStandard?.name ?? "DIS-NOR-053"}
+											{standards.mainName ?? "DIS-NOR-053"}
 										</span>
 									}
 									caption={
-										mainStandard
-											? `${mainStandard.revision} ${standards.status}`
+										standards.mainRevision
+											? `${standards.mainRevision} ${standards.status}`
 											: "Revisão vigente"
 									}
 								>
-									{mainStandard && otherStandards.length === 0 ? null : (
+									{standards.main && !standards.others ? null : (
 										<p className="-mt-2 font-mono text-xs opacity-85">
-											{mainStandard ? standards.others : "e DIS-NOR-030"}
+											{standards.main ? standards.others : "e DIS-NOR-030"}
 										</p>
 									)}
 								</ConclusionField>

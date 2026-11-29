@@ -1,4 +1,4 @@
-import { Skeleton } from "@components/ui/skeleton";
+import { ConclusionField } from "@components/ConclusionField";
 import {
 	buildFindingReferenceOptions,
 	type ProjectSectionKey,
@@ -41,6 +41,7 @@ import {
 import { checkToFindingValues } from "../../constants";
 import { useFindingEditor } from "../../hooks";
 import type { FindingFormValues } from "../../schemas";
+import type { FindingOutcome } from "../../types";
 
 /** Sections without a conclusion of their own, where the triage takes the green field. */
 const TRIAGE_SECTIONS: ProjectSectionKey[] = ["overview"];
@@ -93,7 +94,13 @@ export const ProjectReviewWorkspace = ({
 	const findingEditor = useFindingEditor();
 	const { editor } = findingEditor;
 	const [decision, setDecision] = useState<ReviewDecision | null>(null);
-	const [createdId, setCreatedId] = useState<string>();
+	const [outcome, setOutcome] = useState<FindingOutcome>();
+	const report = (kind: FindingOutcome["kind"], findingId: string) =>
+		setOutcome((current) => ({
+			kind,
+			findingId,
+			key: (current?.key ?? 0) + 1,
+		}));
 
 	const referenceOptions = buildFindingReferenceOptions({
 		groups: groupsQuery.data?.data ?? [],
@@ -124,17 +131,15 @@ export const ProjectReviewWorkspace = ({
 				{
 					onSuccess: (response) => {
 						findingEditor.reset();
-						setCreatedId(response?.data.id);
+						if (response) report("created", response.data.id);
 					},
 				},
 			);
 		}
 	};
 
-	const [draftHasText, setDraftHasText] = useState(false);
-	// Nothing typed is thrown away: an edit, or a new finding with text, has to be saved or canceled first.
-	const holdsWork =
-		editor.mode === "edit" || (editor.mode === "create" && draftHasText);
+	// Nothing typed is thrown away: an edit, or a new finding filled in, has to be saved or canceled first.
+	const holdsWork = editor.mode === "edit" || findingEditor.hasDraft;
 	const keepWork = () => {
 		toast.info(
 			"Salve ou cancele o apontamento em andamento antes de abrir outro.",
@@ -143,7 +148,7 @@ export const ProjectReviewWorkspace = ({
 
 	const startLinked = (values: Partial<FindingFormValues>) => {
 		if (holdsWork) return keepWork();
-		findingEditor.start(values);
+		findingEditor.startLinked(values);
 	};
 
 	const editFinding = (finding: Finding) => {
@@ -160,12 +165,19 @@ export const ProjectReviewWorkspace = ({
 					if (editor.mode === "edit" && editor.findingId === finding.id) {
 						findingEditor.reset();
 					}
+					report("deleted", finding.id);
 				},
 			},
 		);
 
 	const resolveFinding = (finding: Finding, resolution: FindingResolution) =>
-		resolveMutation.mutate({ projectId, findingId: finding.id, resolution });
+		resolveMutation.mutate(
+			{ projectId, findingId: finding.id, resolution },
+			{
+				onSuccess: () =>
+					report(resolution === "ACCEPT" ? "accepted" : "reopened", finding.id),
+			},
+		);
 
 	const confirmDecision = (chosen: ReviewDecision, opinion: string) =>
 		decideMutation.mutate(
@@ -197,11 +209,11 @@ export const ProjectReviewWorkspace = ({
 			metrics={[
 				{
 					label: "Apontamentos",
-					value: findings ? (
-						`${padCount(availability.blockingCount)} ${availability.blockingCount === 1 ? "bloqueante" : "bloqueantes"}`
-					) : (
-						<Skeleton className="h-5 w-24" />
-					),
+					value: findings
+						? `${padCount(availability.blockingCount)} ${availability.blockingCount === 1 ? "bloqueante" : "bloqueantes"}`
+						: undefined,
+					// A failed list leaves the figure unknown, and the column offers the retry.
+					isLoading: !findings && !findingsQuery.isError,
 					caption: findings
 						? `${padCount(availability.pendingCount)} ${availability.pendingCount === 1 ? "pendente" : "pendentes"}`
 						: undefined,
@@ -236,27 +248,39 @@ export const ProjectReviewWorkspace = ({
 			aside={(section, placement) => (
 				<FindingsPanel
 					placement={placement}
-					triageAlerts={
-						TRIAGE_SECTIONS.includes(section)
-							? calculation?.warningsCount
-							: undefined
+					conclusion={
+						placement === "side" &&
+						TRIAGE_SECTIONS.includes(section) &&
+						calculation ? (
+							<ConclusionField
+								label="Triagem automática"
+								value={padCount(calculation.warningsCount)}
+								caption={
+									calculation.warningsCount === 1
+										? "Alerta para conferência humana"
+										: "Alertas para conferência humana"
+								}
+							/>
+						) : undefined
 					}
 					findings={findings}
 					isLoading={findingsQuery.isPending}
+					isError={findingsQuery.isError}
+					onRetry={() => void findingsQuery.refetch()}
 					editable={actions.createFindings}
 					project={project}
 					editor={editor}
 					currentStage={sectionStage(section)}
 					autoFocusForm={findingEditor.autoFocus}
-					createdId={createdId}
-					onStart={() => findingEditor.start()}
+					outcome={outcome}
+					onStart={findingEditor.start}
 					referenceOptions={referenceOptions}
 					isSaving={createMutation.isPending || updateMutation.isPending}
 					pendingId={pendingId}
 					onSubmit={saveFinding}
 					onCancelEdit={findingEditor.reset}
 					onEdit={editFinding}
-					onDraftChange={setDraftHasText}
+					onDraftChange={findingEditor.change}
 					onDelete={removeFinding}
 					onResolve={resolveFinding}
 				/>
