@@ -4,7 +4,7 @@ Desenvolver um MVP capaz de automatizar e padronizar o cálculo de demanda elét
 
 - **Fase:** Imersão ([`../processo.md`](../processo.md))
 - **Responsável:** Jean Augusto
-- **Fonte:** [Google Sites: Desafio](https://sites.google.com/cesar.school/site-grupo-4/desafio)
+- **Fonte:** [Google Sites: Desafio](https://sites.google.com/cesar.school/ampere/desafio)
 
 ---
 

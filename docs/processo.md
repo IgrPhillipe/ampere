@@ -2,7 +2,7 @@
 
 O trabalho é dividido em três fases: **Imersão**, **Ideação** e **Desenvolvimento do MVP**. Cada artefato da equipe pertence a uma delas.
 
-Fonte: [Google Sites do Grupo 4, página Processo](https://sites.google.com/cesar.school/site-grupo-4/processo)
+Fonte: [Google Sites do Grupo 4, página Processo](https://sites.google.com/cesar.school/ampere/processo)
 
 ---
 
