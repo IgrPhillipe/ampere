@@ -20,7 +20,7 @@ It attributed to **DIS-NOR-053** a whole block of items that belong to **DIS-NOR
 
 In DIS-NOR-053 REV 06 **there is no item 6.26.4.1**: section 6.26 ends at 6.26.4, which deals with an additional QDM in the garage. A search for "3,3 kW" in the whole 053 PDF returns nothing.
 
-In a second version of the same document, the 3.3 kW rule appeared with a bigger error: as a default value for any station without a declared power. The standard restricts the note to a station "incorporada ao veículo" (built into the vehicle) whose power is not informed.
+In a second version of the same document, the 3.3 kW rule appeared with a bigger error: as a default value for any station without a declared power. The standard restricts the note to a station **built into the vehicle** whose power is not stated.
 
 ## Result
 
@@ -36,6 +36,6 @@ Item-by-item verification done on 2026-09-09 against the PDFs of DIS-NOR-053 REV
 
 ## Lesson
 
-A normative citation is not copied between documents, it is checked at the source. The normative sources document came to require, for every value that enters the engine: item, table and page printed in the footer of the standard; a check of which of the two standards the item belongs to; a double reading of every number; and, as the final gate, the five worked examples of Annex I must keep adding up.
+A normative citation is not copied between documents, it is checked at the source. The normative sources document came to require, for every value that enters the engine: item, table and page printed in the footer of the standard; a check of which of the two standards the item belongs to; a double reading of every number; and, as the final gate, the five worked examples of Annex I must keep matching.
 
 General rule: when the AI produces something with the exact form of a verifiable reference, the reference is verifiable and must be checked. The check costs minutes; without it, the error stays invisible.

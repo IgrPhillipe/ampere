@@ -20,4 +20,4 @@ No associated commit, because the command did not change the branch. The task wa
 
 ## Lesson
 
-Even simple suggestions are understood before being executed. A Git command that rewrites history only runs when the team member knows what it is going to change.
+Even simple suggestions must be understood before being executed. A Git command that rewrites history only runs when the team member knows what it is going to change.

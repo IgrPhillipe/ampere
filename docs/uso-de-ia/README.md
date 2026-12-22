@@ -35,7 +35,7 @@ One file per case avoids merge conflicts between team members. The case is recor
 | [0011](caso-0011-revisao-de-qa-por-agente.md) | QA Review by an AI Agent on AT03-US09 | Development | Benefit |
 | [0012](caso-0012-push-sem-considerar-o-ambiente.md) | Push Suggested without Considering the Local Environment | Development | Context not considered |
 | [0013](caso-0013-comando-de-git-sem-efeito.md) | Git Command with No Effect | Development | Incorrect answer |
-| [0014](caso-0014-erratas-na-dis-nor-030.md) | Swapped References in DIS-NOR-030 Itself | Development | Benefit |
+| [0014](caso-0014-erratas-na-dis-nor-030.md) | Wrong References in DIS-NOR-030 Itself | Development | Benefit |
 | [0015](caso-0015-desenvolvimento-guiado-por-plano.md) | Plan-Driven Development | Development | Benefit |
 | [0016](caso-0016-planos-paralelos-divergentes.md) | Plans Written in Parallel Diverged | Development | Inconsistency |
 | [0017](caso-0017-revisao-de-pr-por-ia.md) | PR Review with AI Support | Development | Benefit |
@@ -57,7 +57,7 @@ As an assistant in all phases, always with human review:
 In order of value delivered:
 
 - Locating DIS-NOR-053 and the Annex I methodology before the meeting with the client, who confirmed the same standards and pages ([0008](caso-0008-localizacao-da-norma.md))
-- Swapped references found in DIS-NOR-030 itself ([0014](caso-0014-erratas-na-dis-nor-030.md))
+- Wrong references found in DIS-NOR-030 itself ([0014](caso-0014-erratas-na-dis-nor-030.md))
 - PR and QA review: the AI covers conventions, bugs and edge cases, and the human reviewer focuses on UI, UX, flows and business rules ([0017](caso-0017-revisao-de-pr-por-ia.md), [0011](caso-0011-revisao-de-qa-por-agente.md))
 - Plan per issue reviewed before the code ([0015](caso-0015-desenvolvimento-guiado-por-plano.md))
 - Mapping the submission process from public sources ([0009](caso-0009-mapeamento-do-processo.md))

@@ -14,7 +14,7 @@ It gathered from Neoenergia PE's public pages the submission channels, the requi
 
 Benefit. Three steps went from unknown to confirmed:
 
-- **Submission**: portal for medium voltage, large customers and distributed generation; email for low voltage above 50 kW; requirement of a request letter, ART, signed drawings and a descriptive memorial with the demand calculation
+- **Submission**: portal for medium voltage, large customers and distributed generation; email for low voltage above 50 kW; requirement of a request letter, ART (technical responsibility record), signed drawings and a descriptive memorial with the demand calculation
 - **Project**: the ART requirement confirms that there is a registered responsible technical professional behind each project
 - **Return**: 30-day deadline, feedback with reasons and corrective actions, 36-month validity
 
