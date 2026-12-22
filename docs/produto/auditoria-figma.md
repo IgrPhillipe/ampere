@@ -1,139 +1,139 @@
-# Auditoria do Front Contra o Figma
+# Audit of the Front End Against Figma
 
-Comparação do front com o [Protótipo Hi-Fi](https://www.figma.com/design/tbMeH3sx9YwDVb6oz7bCBG/Prot%C3%B3tipo-HI-FI), feita em 08/11/2026 sobre a `main` (`2fbcc02d`).
+Comparison of the front end with the [Hi-Fi Prototype](https://www.figma.com/design/tbMeH3sx9YwDVb6oz7bCBG/Prot%C3%B3tipo-HI-FI), made on 2026-11-08 against `main` (`2fbcc02d`).
 
-**Documento vivo:** quando uma divergência muda, a linha passa a descrever o estado atual, com a data da revisão.
+**Living document:** when a discrepancy changes, the row then describes the current state, with the date of the revision.
 
-**Exceção decidida:** a mesa bege com a folha flutuante não é adotada. As telas seguem em página branca de largura total.
+**Decided exception:** the beige desk with the floating sheet is not adopted. Screens remain on a full-width white page.
 
-**Regra:** o Figma é a fonte do estilo. O front se ajusta a ele, e o Figma não muda. Telas sem protótipo seguem o mesmo sistema, a partir do padrão mais próximo.
+**Rule:** Figma is the source of the style. The front end adjusts to it, and Figma does not change. Screens without a prototype follow the same system, starting from the closest pattern.
 
-**Método:** 22 frames exportados do Figma e 26 telas do sistema capturadas a 1440 px, com o seed do `DemoScenarios` e os perfis projetista, analista e admin. As regras de estilo vêm da página "Documentação: Hierarquia visual" e das variáveis do arquivo.
+**Method:** 22 frames exported from Figma and 26 system screens captured at 1440 px, with the `DemoScenarios` seed and the designer, analyst and admin profiles. The style rules come from the "Documentação: Hierarquia visual" (Documentation: Visual hierarchy) page and from the file's variables.
 
-**Severidade:** Alta muda a leitura da tela (base, hierarquia, estado por cor). Média é componente compartilhado fora do padrão. Baixa é tamanho ou espaçamento pontual.
+**Severity:** High changes how the screen reads (base, hierarchy, state by color). Medium is a shared component off the pattern. Low is a one-off size or spacing issue.
 
 ---
 
 ## 1. Base
 
-Nenhum token do Figma existe no código. Corrigir a base resolve a maior parte das divergências de uma vez.
+No Figma token exists in the code. Fixing the base resolves most of the discrepancies at once.
 
-| Fundamento | Figma | Front | Arquivo |
+| Foundation | Figma | Front end | File |
 | :--- | :--- | :--- | :--- |
-| Fonte | Geist (texto) e Geist Mono (toda medição) | IBM Plex Sans e IBM Plex Mono | `styles/index.css`, `styles/tokens.css` |
-| Escala | Mono 60 (resultado), 40 (título da tela), 19 (seção), 15,5 (item), 13,5 (corpo), 13 (link), 12 (micro), mono 10,5 com 1,2 de espaçamento (etiqueta) | 12 a 30 px, título da tela em 30 | `tokens.css` (`--ds-text-*`) |
-| Peso | Medium em título e rótulo, SemiBold só em número | SemiBold em títulos, nomes e botões | `components/ui/button.tsx`, páginas |
-| Tinta | `#1E1A13` | `#002015` (verde quase preto) | `tokens.css` (`--neo-ink`) |
-| Tons de texto | Médio `#60594B` e fraco `#857C6B` | `#615D5A`; não há tom fraco | `tokens.css` |
-| Mesa | `#E7E5E0`, com o conteúdo numa folha branca | Fundo branco, sem folha | `tokens.css`, `AppLayout`, `PageLayout` |
-| Bordas | `#DED7C9`, `#D4CBBA`, `#EAE4D9` | `#D8CFC7` e `#B0A9A3` | `tokens.css` |
-| Campo de conclusão | `#00702E` | `#007F33`, com tile ativo `#00402A` | `tokens.css`, `FilterTiles` |
-| Cor de erro | Não existe. Atenção é `#FF9C1A` | `#C00000` em badge, botão, campo, toast e alerta | `tokens.css`, `badge.tsx`, `button.tsx`, `field.tsx`, `Providers.tsx` |
-| Espaçamento | 6, 12, 20 e 38 px | 4, 8, 16, 24 e 48 px | `tokens.css` (`--ds-space-*`) |
-| Fios | Seção 1,5 px em tinta, grupo e linha 1 px | 1 px e 2 px misturados, cabeçalho de tabela 2 px verde | `components/ui/table.tsx`, títulos de seção |
-| Forma | Cantos retos, sem sombra | `rounded-xs` a `rounded-full`, sombra no botão | `card.tsx`, `badge.tsx`, `button.tsx` |
+| Font | Geist (text) and Geist Mono (every measurement) | IBM Plex Sans and IBM Plex Mono | `styles/index.css`, `styles/tokens.css` |
+| Scale | Mono 60 (result), 40 (screen title), 19 (section), 15.5 (item), 13.5 (body), 13 (link), 12 (micro), mono 10.5 with 1.2 letter spacing (label) | 12 to 30 px, screen title at 30 | `tokens.css` (`--ds-text-*`) |
+| Weight | Medium on titles and labels, SemiBold only on numbers | SemiBold on titles, names and buttons | `components/ui/button.tsx`, pages |
+| Ink | `#1E1A13` | `#002015` (near-black green) | `tokens.css` (`--neo-ink`) |
+| Text tones | Medium `#60594B` and faint `#857C6B` | `#615D5A`; there is no faint tone | `tokens.css` |
+| Desk | `#E7E5E0`, with the content on a white sheet | White background, no sheet | `tokens.css`, `AppLayout`, `PageLayout` |
+| Borders | `#DED7C9`, `#D4CBBA`, `#EAE4D9` | `#D8CFC7` and `#B0A9A3` | `tokens.css` |
+| Conclusion field | `#00702E` | `#007F33`, with active tile `#00402A` | `tokens.css`, `FilterTiles` |
+| Error color | Does not exist. Attention is `#FF9C1A` | `#C00000` on badge, button, field, toast and alert | `tokens.css`, `badge.tsx`, `button.tsx`, `field.tsx`, `Providers.tsx` |
+| Spacing | 6, 12, 20 and 38 px | 4, 8, 16, 24 and 48 px | `tokens.css` (`--ds-space-*`) |
+| Rules | Section 1.5 px in ink, group and row 1 px | 1 px and 2 px mixed, table header 2 px green | `components/ui/table.tsx`, section titles |
+| Shape | Square corners, no shadow | `rounded-xs` to `rounded-full`, shadow on the button | `card.tsx`, `badge.tsx`, `button.tsx` |
 
-O [`design-system-front.md`](../tecnico/design-system-front.md) põe o site da Neoenergia acima do protótipo na precedência. A ordem passa a ser o Figma primeiro.
+[`design-system-front.md`](../tecnico/design-system-front.md) puts the Neoenergia website above the prototype in precedence. The order becomes Figma first.
 
-## 2. Padrões Recorrentes
+## 2. Recurring Patterns
 
-| # | Divergência | Figma | Front | Severidade | Onde corrigir |
+| # | Discrepancy | Figma | Front end | Severity | Where to fix |
 | :-: | :--- | :--- | :--- | :-: | :--- |
-| 1 | Mesa e folha | Barra superior sobre a mesa, conteúdo na folha branca recuada 32 px | Tudo branco de ponta a ponta, header com fio inferior | Alta | `AppLayout`, `PageLayout`, `Header` |
-| 2 | Situação | Texto mono em versalete, sem cor | Pílula colorida (verde, vermelha, azul, amarela) | Alta | `badge.tsx`, `ProjectStatusBadge`, `DeadlineStatusBadge`, `UserRoleBadge`, `UserStatusBadge`, `NormativeTableStatusBadge` |
-| 3 | Linha que pede ação | Barra de 2 px na margem esquerda | Ícone circular vermelho ou amarelo, ou barra de 4 px vermelha | Alta | `AttentionIndicator`, `ActionRequiredList`, `DataTable` |
-| 4 | Vermelho | Não existe | Excluir, remover anexo, parecer da reprovação, erro de campo, toasts `richColors` | Alta | `button.tsx` (`destructive*`), `field.tsx`, `ReviewOpinion`, `SubmissionChecklistPanel`, `Providers.tsx` |
-| 5 | Campo de conclusão | Um por tela, `#00702E`, dentro da folha | Faixa de ponta a ponta, tile ativo em segundo verde, ausente no memorial e na correção, encostado nas bordas em Dados. Na análise, a triagem automática é o campo da Visão Geral, no topo da coluna de apontamentos (28/11/2026) | Alta | Componente compartilhado para `FilterTiles`, `DashboardIndicators`, `ValidationPanel`, `TraceabilityPanel`, `ReworkPanel`, `SubmissionChecklistPanel`, `ProjectDataPage` |
-| 6 | Cabeçalho de página | Eyebrow em versalete, título 40 Medium, descrição em coluna à direita | Sem eyebrow, título 30 SemiBold, descrição embaixo | Média | `PageLayout` |
-| 7 | Título de seção | 19 Medium com fio de 1,5 px em tinta | 20 SemiBold com fio de 1 ou 2 px | Média | Novo `SectionHeading` |
-| 8 | Cabeçalho de tabela | Mono 10,5 em versalete, tom fraco, fio 1,5 px em tinta | Sans 12 SemiBold, fio 2 px verde, ícones de ordenação | Média | `components/ui/table.tsx`, `DataTable` |
-| 9 | Ação da linha | Link de texto em tinta "Ação →", igual em todas as linhas | Botão verde cheio nas urgentes e link nas demais | Média | `RowAction`, `InlineActionButton` |
-| 10 | Verde em texto e borda | Nunca sobre o papel | Item ativo da navegação, links, botão `outline`, "Baixar", "+ Adicionar Grupo" | Média | `HeaderNav`, `button.tsx` (`outline`, `link`) |
-| 11 | Campo de formulário | Rótulo mono em versalete, fio de 1 px bege, erro em laranja | Rótulo sans em caixa alta, fio de 2 px cinza, erro vermelho | Média | `field.tsx`, `input.tsx`, `select.tsx` |
-| 12 | Botão bloqueado | Vazado em cinza claro | Cinza preenchido | Média | `button.tsx` (`disabled:`) |
-| 13 | Filtros | Chips com contagem na linha da busca | Tiles verdes clicáveis e dropdowns numa segunda linha | Média | `ListToolbar`, `FilterTiles`, `FilterMenu` |
-| 14 | Acento preenchendo superfície | Nunca | Pílulas e fundos laranja em resumo, abas e alertas | Média | `attention-severity.ts`, `ProjectSummary`, `ProjectSectionNav` |
-| 15 | Medidas em sans | Toda medição em mono | Contadores de preenchimento, revisão da norma, último acesso | Baixa | `ProjectDataPage`, `LastAccessCell` |
-| 16 | Estado vazio | Texto na folha, sem cor | Card tracejado arredondado com ícone em círculo verde | Média | `EmptyState` |
+| 1 | Desk and sheet | Top bar over the desk, content on the white sheet inset 32 px | All white edge to edge, header with a bottom rule | High | `AppLayout`, `PageLayout`, `Header` |
+| 2 | State | Mono text in small caps, no color | Colored pill (green, red, blue, yellow) | High | `badge.tsx`, `ProjectStatusBadge`, `DeadlineStatusBadge`, `UserRoleBadge`, `UserStatusBadge`, `NormativeTableStatusBadge` |
+| 3 | Row that requires action | 2 px bar in the left margin | Red or yellow circular icon, or a 4 px red bar | High | `AttentionIndicator`, `ActionRequiredList`, `DataTable` |
+| 4 | Red | Does not exist | Delete, remove attachment, rejection written opinion, field error, `richColors` toasts | High | `button.tsx` (`destructive*`), `field.tsx`, `ReviewOpinion`, `SubmissionChecklistPanel`, `Providers.tsx` |
+| 5 | Conclusion field | One per screen, `#00702E`, inside the sheet | Edge-to-edge band, active tile in a second green, absent from the memorial and the correction, flush against the edges in "Dados" (Data). In the review, the automatic triage is the Overview field, at the top of the findings column (2026-11-28) | High | Shared component for `FilterTiles`, `DashboardIndicators`, `ValidationPanel`, `TraceabilityPanel`, `ReworkPanel`, `SubmissionChecklistPanel`, `ProjectDataPage` |
+| 6 | Page header | Small-caps eyebrow, 40 Medium title, description in a column on the right | No eyebrow, 30 SemiBold title, description below | Medium | `PageLayout` |
+| 7 | Section title | 19 Medium with a 1.5 px ink rule | 20 SemiBold with a 1 or 2 px rule | Medium | New `SectionHeading` |
+| 8 | Table header | Mono 10.5 in small caps, faint tone, 1.5 px ink rule | Sans 12 SemiBold, 2 px green rule, sort icons | Medium | `components/ui/table.tsx`, `DataTable` |
+| 9 | Row action | Text link in ink "Ação →" (Action →), the same on every row | Solid green button on urgent rows and link on the rest | Medium | `RowAction`, `InlineActionButton` |
+| 10 | Green on text and border | Never on the paper | Active navigation item, links, `outline` button, "Baixar" (Download), "+ Adicionar Grupo" (+ Add Group) | Medium | `HeaderNav`, `button.tsx` (`outline`, `link`) |
+| 11 | Form field | Mono label in small caps, 1 px beige rule, error in orange | Sans label in uppercase, 2 px gray rule, red error | Medium | `field.tsx`, `input.tsx`, `select.tsx` |
+| 12 | Disabled button | Hollow in light gray | Filled gray | Medium | `button.tsx` (`disabled:`) |
+| 13 | Filters | Chips with counts on the search row | Clickable green tiles and dropdowns on a second row | Medium | `ListToolbar`, `FilterTiles`, `FilterMenu` |
+| 14 | Accent filling a surface | Never | Orange pills and backgrounds in summary, tabs and alerts | Medium | `attention-severity.ts`, `ProjectSummary`, `ProjectSectionNav` |
+| 15 | Measurements in sans | Every measurement in mono | Fill-in counters, standard revision, last access | Low | `ProjectDataPage`, `LastAccessCell` |
+| 16 | Empty state | Text on the sheet, no color | Rounded dashed card with an icon in a green circle | Medium | `EmptyState` |
 
-## 3. Por Tela
+## 3. By Screen
 
-### Projetista
+### Designer
 
-| Tela | Principais divergências além dos padrões | Severidade |
+| Screen | Main discrepancies beyond the patterns | Severity |
 | :--- | :--- | :-: |
-| H1 Meus Projetos | Header com logo AMPERE, avatar e sem sino; colunas Protocolo e Pendências a mais, Situação antes de UCs | Média |
-| H1b Detalhes | Grade de 9 células com bordas no lugar da lista rótulo e valor; "Excluir Projeto" vermelho; sem campo de conclusão | Alta |
-| H11 Painel | Faixa de indicadores de ponta a ponta; "Exige Ação" com barra e texto vermelhos; "Atrasado" em pílula vermelha | Alta |
-| H15 Criar Conta e Entrar | Card centralizado arredondado com sombra, sem barra da marca nem folha; botão de largura total; link verde | Alta |
-| H16 Meu Perfil | Sem fio entre cabeçalho e corpo; "Alterar Senha" como botão verde contornado; sem rodapé de ações com fio | Média |
+| H1 "Meus Projetos" (My Projects) | Header with AMPERE logo, avatar and no bell; extra "Protocolo" (Protocol) and "Pendências" (Pending items) columns, "Situação" (Status) before UCs (consumer units) | Medium |
+| H1b "Detalhes" (Details) | 9-cell grid with borders instead of the label and value list; red "Excluir Projeto" (Delete Project); no conclusion field | High |
+| H11 "Painel" (Dashboard) | Edge-to-edge indicator band; "Exige Ação" (Requires Action) with red bar and text; "Atrasado" (Overdue) in a red pill | High |
+| H15 "Criar Conta e Entrar" (Create Account and Sign In) | Centered rounded card with shadow, no brand bar or sheet; full-width button; green link | High |
+| H16 "Meu Perfil" (My Profile) | No rule between header and body; "Alterar Senha" (Change Password) as a green outlined button; no actions footer with a rule | Medium |
 
-### Fluxo do Projeto
+### Project Flow
 
-| Tela | Principais divergências além dos padrões | Severidade |
+| Screen | Main discrepancies beyond the patterns | Severity |
 | :--- | :--- | :-: |
-| Cabeçalho do projeto | Resolvido em 28/11/2026: faixa de 2 a 5 células por papel e situação, com o resto em "Ver Detalhes"; a trilha nomeia a etapa ("Etapa 0X: nome") acima do nome; as ações do cabeçalho são links de texto e o primário fica no rodapé | Baixa |
-| Faixa de etapas | 7 abas sem índice, com ícones e pílula laranja; Figma tem 5 etapas com índice mono e fio de 2 px | Alta |
-| H2 Dados | `/projetos/novo` sem faixa de etapas nem ficha; campo da norma encostado nas bordas; contadores em sans | Alta |
-| H3 Unidades | "Calcular Demanda" liberado em contorno verde; coluna Fator mostra "AUTO" | Média |
-| H4 Cálculo | Verificação automática vira seção inteira acima da decomposição; aviso de desatualizado com borda laranja de 4 px; destaque do número oficial em verde claro, não `#F0F2EC` | Alta |
-| H5 Memorial | Sem campo de conclusão (checagem 06/06); primário "Ir para Documentos" no lugar de "Enviar para análise" | Alta |
-| Documentos | Remover anexo em vermelho; "Baixar" em verde; rótulos quebram por falta de largura | Média |
-| H9 Correção | Correção na Visão Geral, não na etapa; sem campo de conclusão com os bloqueantes; parecer em caixa vermelha; resumo das alterações na lateral com alerta vermelho | Alta |
-| Rodapé de etapa | Voltar como botão verde com texto; Figma usa quadrado de 40 px só com a seta | Média |
+| Project header | Resolved on 2026-11-28: band of 2 to 5 cells by role and status, with the rest in "Ver Detalhes" (View Details); the breadcrumb names the step ("Etapa 0X: nome", Step 0X: name) above the name; header actions are text links and the primary one is in the footer | Low |
+| Step band | 7 tabs without an index, with icons and an orange pill; Figma has 5 steps with a mono index and a 2 px rule | High |
+| H2 "Dados" (Data) | `/projetos/novo` without the step band or summary sheet; standard field flush against the edges; counters in sans | High |
+| H3 "Unidades" (Units) | "Calcular Demanda" (Calculate Demand) enabled in a green outline; the "Fator" (Factor) column shows "AUTO" | Medium |
+| H4 "Cálculo" (Calculation) | Automatic check becomes a whole section above the breakdown; outdated notice with a 4 px orange border; official number highlighted in light green, not `#F0F2EC` | High |
+| H5 "Memorial" | No conclusion field (check 06/06); primary "Ir para Documentos" (Go to Documents) instead of "Enviar para análise" (Submit for review) | High |
+| "Documentos" (Documents) | Remove attachment in red; "Baixar" in green; labels wrap for lack of width | Medium |
+| H9 "Correção" (Correction) | Correction in the Overview, not in the step; no conclusion field with the blocking findings; written opinion in a red box; summary of changes on the side with a red alert | High |
+| Step footer | Back as a green button with text; Figma uses a 40 px square with only the arrow | Medium |
 
-### Analista e Admin
+### Analyst and Admin
 
-| Tela | Principais divergências além dos padrões | Severidade |
+| Screen | Main discrepancies beyond the patterns | Severity |
 | :--- | :--- | :-: |
-| H6 Fila | 11 colunas: a tabela estoura a folha em 1440 px e corta o "Analisar"; 6 tiles clicáveis no lugar de 4 indicadores; prazo em pílula colorida | Alta |
-| H7 Análise | Abre na Visão Geral, não na Memória de Cálculo, com as conferências do envio; a triagem automática é o campo de conclusão dela, no topo da coluna de apontamentos (28/11/2026) | Baixa |
-| H8 Histórico | O analista vê três colunas e a linha do tempo fica espremida; botão de ordenação verde | Alta |
-| H17 Usuários | Perfil e situação em pílulas coloridas; ações num menu ⋮ no lugar de links visíveis; senha temporária em diálogo, não em faixa | Alta |
-| Tabelas Normativas | Situação em pílulas; "Revisar" em botão verde; filtros em dropdowns | Alta |
+| H6 "Fila" (Queue) | 11 columns: the table overflows the sheet at 1440 px and cuts off "Analisar" (Review); 6 clickable tiles instead of 4 indicators; deadline in a colored pill | High |
+| H7 "Análise" (Review) | Opens in the Overview, not in the "Memória de Cálculo" (Calculation Record), with the submission checks; the automatic triage is its conclusion field, at the top of the findings column (2026-11-28) | Low |
+| H8 "Histórico" (History) | The analyst sees three columns and the timeline is squeezed; green sort button | High |
+| H17 "Usuários" (Users) | Role and status in colored pills; actions in a ⋮ menu instead of visible links; temporary password in a dialog, not in a band | High |
+| "Tabelas Normativas" (Normative Tables) | Status in pills; "Revisar" (Review) as a green button; filters in dropdowns | High |
 
-## 4. Telas do Figma Sem Implementação
+## 4. Figma Screens Without Implementation
 
-| Frame | Situação |
+| Frame | State |
 | :--- | :--- |
-| H5b Envio Concluído | Sem tela e sem sprint. O envio volta para `/projetos/$id` |
-| H10 Reenvio Concluído | Sem tela e sem sprint. O reenvio volta para a Visão Geral |
-| H12 Indicadores e H13 Meus Pareceres | #138, Sprint 9 |
-| H14 Comparativo de Versões | #126, Sprint 8 |
-| Notificações (projetista e analista) | #129, Sprint 8 |
+| H5b "Envio Concluído" (Submission Complete) | No screen and no sprint. Submission returns to `/projetos/$id` |
+| H10 "Reenvio Concluído" (Resubmission Complete) | No screen and no sprint. Resubmission returns to the Overview |
+| H12 "Indicadores" (Indicators) and H13 "Meus Pareceres" (My Written Opinions) | #138, Sprint 9 |
+| H14 "Comparativo de Versões" (Version Comparison) | #126, Sprint 8 |
+| "Notificações" (Notifications; designer and analyst) | #129, Sprint 8 |
 
-O Painel do Administrador (US24) não está no Hi-Fi e segue o painel do H11.
+The Administrator Dashboard (US24) is not in the Hi-Fi and follows the H11 dashboard.
 
-## 5. Padrões Para as Telas em Desenvolvimento
+## 5. Patterns for the Screens in Development
 
-### H12 Indicadores (#138)
+### H12 "Indicadores" (#138)
 
-- Seletor de período segmentado, com o selecionado preenchido em tinta.
-- Campo de conclusão em toda a largura da folha, com eyebrow, 4 números mono e fios verticais de meia altura. Não é clicável.
-- Corpo em duas colunas separadas por fio vertical de 1 px.
-- Ranking com barra fina `#00702E` sobre trilho bege, cantos retos, contagem mono à direita.
-- Gráfico semanal com barras agrupadas azul e verde, sem eixo nem grade, legenda em versalete.
+- Segmented period selector, with the selected one filled in ink.
+- Conclusion field across the full width of the sheet, with eyebrow, 4 mono numbers and half-height vertical rules. It is not clickable.
+- Body in two columns separated by a 1 px vertical rule.
+- Ranking with a thin `#00702E` bar on a beige track, square corners, mono count on the right.
+- Weekly chart with grouped blue and green bars, no axis or grid, small-caps legend.
 
-### H13 Meus Pareceres (#138)
+### H13 "Meus Pareceres" (#138)
 
-- Busca, chips com contagem e dropdowns numa linha só, com fio abaixo.
-- Sem campo de conclusão.
-- Decisão em versalete, sem cor. Protocolo, UCs, demanda, versão e data em mono.
-- Sem barra na margem e sem coluna de ação: a linha abre a análise em consulta.
+- Search, chips with counts and dropdowns on a single row, with a rule below.
+- No conclusion field.
+- Decision in small caps, no color. Protocol, UCs, demand, version and date in mono.
+- No bar in the margin and no action column: the row opens the review in read-only mode.
 
-### H14 Comparativo de Versões (#126)
+### H14 "Comparativo de Versões" (#126)
 
-- Ficha no topo com protocolo, projetista, "v02 → v03" e demanda.
-- A coluna direita inteira é o campo de conclusão: "O que mudou" com o total em mono 60 e os itens numerados.
-- Tabela da memória com colunas v02, v03 e Δ em mono. Linhas alteradas com fundo bege claro e barra laranja de 2 px.
-- "Verificar autenticidade pelo código" como link em versalete.
+- Summary sheet at the top with protocol, designer, "v02 → v03" and demand.
+- The entire right column is the conclusion field: "O que mudou" (What changed) with the total in mono 60 and the numbered items.
+- Calculation record table with v02, v03 and Δ columns in mono. Changed rows with a light beige background and a 2 px orange bar.
+- "Verificar autenticidade pelo código" (Verify authenticity by code) as a small-caps link.
 
-### Notificações (#129)
+### "Notificações" (#129)
 
-- Painel de cerca de 380 px, borda de 1 px, cantos retos.
-- Não lida: texto em tinta e barra de 2 px em tinta na margem. Lida: tom médio, sem barra.
-- Horário em mono versalete fraco. Sem ícones, pontos coloridos ou contador colorido no sino.
+- Panel about 380 px wide, 1 px border, square corners.
+- Unread: text in ink and a 2 px ink bar in the margin. Read: medium tone, no bar.
+- Time in faint small-caps mono. No icons, colored dots or colored counter on the bell.
 
-## 6. O que o Front Tem a Mais
+## 6. What the Front End Has Extra
 
-Colunas Protocolo e Pendências, filtros por UF, município e data, menu ⋮, breadcrumb, abas Visão Geral, Documentos e Histórico, e o painel "O que Acontece Agora". As funções ficam e passam a seguir o estilo do Figma.
+"Protocolo" and "Pendências" columns, filters by state (UF), municipality and date, ⋮ menu, breadcrumb, Overview, "Documentos" and "Histórico" tabs, and the "O que Acontece Agora" (What Happens Now) panel. The functions stay and now follow the Figma style.
