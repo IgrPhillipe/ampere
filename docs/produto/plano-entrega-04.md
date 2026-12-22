@@ -68,7 +68,7 @@ The pattern is the same as in Deliveries 02 and 03: one issue per story, which w
 - US23 goes in before US24, which shows the load per analyst.
 - `AT05-US03`, in Sprint 8, goes in before `AT06-US03`, which builds the screens on top of its contract.
 
-**Total:** 61 issues open between #88 and #154: 6 in Delivery 03, 27 in Delivery 04 and 28 in Status Report 2. #142 to #147, for project duplication and supplementary documents, were closed as out of scope. US23 (#191) and US24 (#192), with tasks #193 to #196, entered Status Report 2 on 24 Oct. Also on 24 Oct: `AT32-INFRA` to `AT34-INFRA`, `AT03-US18`, `AT04-US18`, `AT03-US03`, `AT04-US05` and `AT05-US05` in Delivery 04, and `AT03-US11` and `AT04-US11` in Status Report 2. On 31 Oct, adjustments #204 to #215 entered Status Report 2.
+**Total:** 61 issues opened between #88 and #154: 6 in Delivery 03, 27 in Delivery 04 and 28 in Status Report 2. #142 to #147, for project duplication and supplementary documents, were closed as out of scope. US23 (#191) and US24 (#192), with tasks #193 to #196, entered Status Report 2 on 24 Oct. Also on 24 Oct: `AT32-INFRA` to `AT34-INFRA`, `AT03-US18`, `AT04-US18`, `AT03-US03`, `AT04-US05` and `AT05-US05` in Delivery 04, and `AT03-US11` and `AT04-US11` in Status Report 2. On 31 Oct, adjustments #204 to #215 entered Status Report 2.
 
 ---
 
@@ -238,7 +238,7 @@ Presentation on Saturday, 5 Dec. It counts as one of the two Projetos 3 grades.
 - [ ] Status transitions encapsulated in `Project`, with no setter
 - [ ] Tests of the decision, the assignment and the access to the file
 
-### `AT02-US07: "Project review" screen [Frontend]` (#96)
+### `AT02-US07: "Análise do projeto" (Project Review) screen [Frontend]` (#96)
 
 - [ ] Route `/fila-de-analise/$id`, protected for the `admin` role. The "Analisar" button of the queue stops being a tooltip (today it redirects to `/projetos/$id`, #184)
 - [ ] Header with designer, units, demand, standards and date received
@@ -265,7 +265,7 @@ Presentation on Saturday, 5 Dec. It counts as one of the two Projetos 3 grades.
 - [ ] The resubmitted project appears in the queue with the "Reanálise" filter from #86
 - [ ] Tests of the resubmission block and of the version increment
 
-### `AT02-US09: "Findings and resubmission" screen [Frontend]` (#99)
+### `AT02-US09: "Apontamentos e reenvio" (Findings and Resubmission) screen [Frontend]` (#99)
 
 - [ ] "Corrigir" in the listing opens the project details at `/projetos/$id` (US12). `/projetos/$id/apontamentos` redirects to it
 - [ ] Findings column in the details, by severity, with the shortcut to the step and the item
@@ -299,7 +299,7 @@ Presentation on Saturday, 5 Dec. It counts as one of the two Projetos 3 grades.
 - [x] Event seed following the timeline of each `ScenarioCase` (#190)
 - [x] Tests of the event order and the metrics
 
-### `AT02-US08: "History" tab of the review [Frontend]` (#104)
+### `AT02-US08: "Histórico" tab of the review [Frontend]` (#104)
 
 With the single page of #184, the history is the "Histórico" section of the project, the same for both profiles, and the decision stays in the side column.
 
@@ -385,8 +385,8 @@ Each story has the epic issue, the back-end task and the front-end task, in this
 | US10: Designer Registration and Profile (#118) | Delivered. `AT01-US10`: `POST /api/auth/register`, CREA and company in `User`, `GET` and `PUT /api/users/me`, password change, responsible technical professional in the memorial | **Sprint 6.** `AT02-US10`: "Criar Conta" (Create Account) and "Meu Perfil" (My Profile) screens, responsible technical professional in the title block |
 | US11: User Management (#121) | Delivered. `AT01-US11`: CRUD on `/api/users`, active status, temporary password with mandatory change, blocking of inactive accounts in the JWT filter. `AT03-US11` (#182): designer, analyst and administrator roles. `AT04-US11` (#178): designer of a project created by the administrator | Delivered. `AT02-US11`: "Usuários" (Users) screen with search and filters by role and status, temporary password shown only once and mandatory password change on login. The last access filter stays with `AT01-US24` |
 | US16: Designer Dashboard (#133) | **Sprint 7.** `AT01-US16`: `GET /api/dashboard/designer?period=` | **Sprint 7.** `AT02-US16`: "Painel" (Dashboard) screen as the designer's home |
-| US13: Frozen Submission Version (#124) | **Sprint 7.** `AT01-US13`: `ProjectVersion` entity with memorial, calculation and documents, `GET /api/projects/{id}/versions` and `GET .../versions/{n}/memorial`, comparison | **Sprint 8.** `AT02-US13`: versions and "Comparar Versões" (Compare Versions) in the "Histórico" section |
-| US14: In-System Notifications (#127) | **Sprint 7.** `AT01-US14`: `Notification` entity, generation on the events of US07, US09 and US15, `GET /api/notifications` and mark as read | **Sprint 8.** `AT02-US14`: counter on the bell and notifications panel for both profiles |
+| US13: Frozen Version of the Submission (#124) | **Sprint 7.** `AT01-US13`: `ProjectVersion` entity with memorial, calculation and documents, `GET /api/projects/{id}/versions` and `GET .../versions/{n}/memorial`, comparison | **Sprint 8.** `AT02-US13`: versions and "Comparar Versões" (Compare Versions) in the "Histórico" section |
+| US14: In-App Notifications (#127) | **Sprint 7.** `AT01-US14`: `Notification` entity, generation on the events of US07, US09 and US15, `GET /api/notifications` and mark as read | **Sprint 8.** `AT02-US14`: counter on the bell and notifications panel for both profiles |
 | US19: Spreadsheet Export (#139) | **Sprint 7.** `AT01-US19`: `GET /api/projects/{id}/calculation.xlsx` and `.csv` export of the listings with the filters | **Sprint 9.** `AT02-US19`: "Exportar Planilha" (Export Spreadsheet) and "Exportar CSV" (Export CSV) buttons |
 | US23: Review Queue Distribution (#191) | **Sprint 7.** `AT01-US23`: batch assignment and resubmission back to whoever rejected. The rule by municipality was removed on 20 Nov | **Sprint 8.** `AT02-US23`: batch selection and "Atribuir Analista" (Assign Analyst) in the queue. The "Distribuição" (Distribution) screen was removed on 20 Nov |
 | US15: Review Deadlines and Approval Validity (#130) | **Sprint 8.** `AT01-US15`: suspension and resumption of the deadline, `EXPIRED` status after 36 months, daily job | **Sprint 9.** `AT02-US15`: deadline, suspended days and validity in the queue and in the project dashboard |
