@@ -13,7 +13,7 @@ Calculadora de demanda elétrica para edificações com múltiplas unidades, com
 - Tabelas normativas versionadas por revisão
 - Perfis de projetista, analista e administrador
 
-## Stack
+## Tecnologias
 
 - **Frontend:** React 19, Vite 8, TypeScript 6, TanStack Router, Tailwind CSS 4
 - **Backend:** Java 21, Spring Boot 4, Spring Data JPA
