@@ -1,66 +1,66 @@
-# Análise de Causa Raiz
+# Root Cause Analysis
 
-Investigação estruturada das origens do alto índice de rejeição de projetos elétricos na Neoenergia PE, usando duas técnicas complementares: **5 Porquês** (profundidade) e **Diagrama de Ishikawa** (amplitude).
+Structured investigation of the origins of the high rejection rate of electrical projects at Neoenergia PE, using two complementary techniques: **5 Whys** (depth) and **Ishikawa Diagram** (breadth).
 
-Fase: **Imersão** ([`../processo.md`](../processo.md)). Responsável: Lucas Gabriel.
-Fontes: [Figma: 5 Por quês](https://www.figma.com/board/XyJzy2WicMqwNtRJcB35Mk/5-Por-qu%C3%AAs) e [Figma: Diagrama Ishikawa](https://www.figma.com/board/hOulvegTeIps2B5X7xdKZw/Diagrama-Ishikawa).
-
----
-
-## Problema Observado
-
-**50 % dos projetos elétricos para edificações com múltiplas unidades consumidoras submetidos à Neoenergia PE são rejeitados.**
+Phase: **Immersion** ([`../processo.md`](../processo.md)). Owner: Lucas Gabriel.
+Sources: [Figma: 5 Whys](https://www.figma.com/board/XyJzy2WicMqwNtRJcB35Mk/5-Por-qu%C3%AAs) and [Figma: Ishikawa Diagram](https://www.figma.com/board/hOulvegTeIps2B5X7xdKZw/Diagrama-Ishikawa).
 
 ---
 
-## 5 Porquês
+## Observed Problem
 
-| # | Pergunta                                | Resposta                                                                                                                                              |
+**50% of the electrical projects for multi-unit buildings submitted to Neoenergia PE are rejected.**
+
+---
+
+## 5 Whys
+
+| # | Question                                | Answer                                                                                                                                                |
 | :- | :-------------------------------------- | :---------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1 | Por que os projetos são rejeitados?     | Os cálculos de demanda elétrica entregues pelos projetistas estão incorretos.                                                                          |
-| 2 | Por que os cálculos estão incorretos?   | Os projetistas aplicam as regras normativas manualmente e ficam sujeitos a erros humanos de interpretação e ao uso de versões desatualizadas da DIS-NOR.  |
-| 3 | Por que o cálculo ainda depende desse processo manual e suscetível a erros?      | Não existe ferramenta oficial e padronizada pela Neoenergia que valide esses parâmetros automaticamente antes da submissão.                      |
-| 4 | Por que as ferramentas e planilhas usadas no mercado não resolvem esse problema?    | As iniciativas existentes são fragmentadas e cobrem apenas casos simples (< 50 kVA). Ignoram a complexidade de projetos agrupados e de maior porte.   |
-| 5 | Por que até hoje não se consolidou uma solução abrangente para esses projetos mais complexos? | As regras de validação eram tratadas como estáticas, sem motor de cálculo centralizado e oficial e sem versionamento auditável das normas.    |
+| 1 | Why are the projects rejected?          | The electrical demand calculations delivered by the designers are incorrect.                                                                          |
+| 2 | Why are the calculations incorrect?     | Designers apply the normative rules manually and are subject to human errors of interpretation and to the use of outdated versions of DIS-NOR.          |
+| 3 | Why does the calculation still depend on this manual, error-prone process?      | There is no official, standardized Neoenergia tool that validates these parameters automatically before submission.                       |
+| 4 | Why do the tools and spreadsheets used in the market not solve this problem?    | Existing initiatives are fragmented and cover only simple cases (< 50 kVA). They ignore the complexity of grouped and larger projects.    |
+| 5 | Why has a comprehensive solution for these more complex projects not been established to this day? | The validation rules were treated as static, with no centralized, official calculation engine and no auditable versioning of the standards. |
 
-### Causa Raiz Identificada
+### Identified Root Cause
 
-**Ausência de um sistema automatizado de cálculo de demanda elétrica conforme as normas da Neoenergia PE.**
+**Lack of an automated system for calculating electrical demand according to the Neoenergia PE standards.**
 
 ---
 
-## Diagrama de Ishikawa (4M)
+## Ishikawa Diagram (4M)
 
-**Efeito:** alto índice de rejeição de projetos elétricos por erros no cálculo de demanda.
+**Effect:** high rejection rate of electrical projects due to errors in the demand calculation.
 
-| Categoria     | Causas                                                                                                                                                                                              |
+| Category      | Causes                                                                                                                                                                                              |
 | :------------ | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Machine**   | Nenhum sistema de rastreabilidade das regras normativas aplicadas em cada etapa                                                                                                                      |
-| **Methods**   | Cálculo de demanda realizado inteiramente de forma manual<br>Ausência de checklist ou guia de verificação antes da submissão                                                                         |
-| **Personal**  | Falta de treinamento padronizado sobre as normas específicas da Neoenergia PE<br>Comunicação insuficiente entre equipes internas e projetistas externos sobre os critérios exigidos                   |
-| **Materials** | Documentação normativa dispersa, sem consolidação em formato acessível ao projetista<br>Normas sujeitas a interpretações divergentes sem mecanismo de desambiguação                                   |
+| **Machine**   | No system for tracing the normative rules applied at each step                                                                                                                                        |
+| **Methods**   | Demand calculation performed entirely by hand<br>No checklist or verification guide before submission                                                                                                 |
+| **Personal**  | No standardized training on the specific Neoenergia PE standards<br>Insufficient communication between internal teams and external designers about the required criteria                              |
+| **Materials** | Scattered normative documentation, not consolidated in a format accessible to the designer<br>Standards open to divergent interpretations with no disambiguation mechanism                            |
 
 ---
 
-## Convergência das Duas Técnicas
+## Convergence of the Two Techniques
 
-As duas análises chegam à mesma conclusão por caminhos diferentes:
+The two analyses reach the same conclusion by different paths:
 
-| 5 Porquês                                       | Ishikawa                                                                 |
+| 5 Whys                                          | Ishikawa                                                                 |
 | :---------------------------------------------- | :----------------------------------------------------------------------- |
-| Aplicação manual das regras (porquê 2)          | *Methods*: cálculo inteiramente manual                                   |
-| Ausência de ferramenta padronizada (porquê 3)   | *Machine*: nenhum sistema de rastreabilidade                             |
-| Interpretações divergentes (porquê 2)           | *Materials*: normas sem mecanismo de desambiguação                       |
-| Nenhum                                          | *Personal*: treinamento e comunicação (não aparece na cadeia dos porquês) |
+| Manual application of the rules (why 2)         | *Methods*: entirely manual calculation                                   |
+| No standardized tool (why 3)                    | *Machine*: no traceability system                                        |
+| Divergent interpretations (why 2)               | *Materials*: standards with no disambiguation mechanism                  |
+| None                                            | *Personal*: training and communication (does not appear in the why chain) |
 
-O eixo **Personal** é o único que a cadeia dos 5 Porquês não alcança. Ele se resolve por processo e capacitação, não por automação, e fica fora do escopo do MVP.
+The **Personal** axis is the only one the 5 Whys chain does not reach. It is solved through process and training, not automation, and is outside the MVP scope.
 
 ---
 
-## Desdobramentos
+## Outcomes
 
-A solução proposta ataca a causa raiz e as categorias *Machine*, *Methods* e *Materials*:
+The proposed solution attacks the root cause and the *Machine*, *Methods* and *Materials* categories:
 
-- [`objetivos-projeto.md`](../produto/objetivos-projeto.md): objetivo do MVP derivado desta análise
-- [`premissas-desafio.md`](premissas-desafio.md#proposta-de-solução): proposta de solução do desafio original
-- [`benchmarking.md`](benchmarking.md): confirmação de que nenhuma ferramenta de mercado cobre essa lacuna
+- [`objetivos-projeto.md`](../produto/objetivos-projeto.md): MVP objective derived from this analysis
+- [`premissas-desafio.md`](premissas-desafio.md#proposed-solution): proposed solution for the original challenge
+- [`benchmarking.md`](benchmarking.md): confirmation that no market tool covers this gap
