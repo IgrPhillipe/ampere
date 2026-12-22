@@ -1,73 +1,73 @@
-# Premissas do Desafio
+# Challenge Premises
 
-Desafio conforme apresentado pela Neoenergia Pernambuco: empresa, problema, impacto, stakeholders afetados e proposta de solução esperada.
+Challenge as presented by Neoenergia Pernambuco: company, problem, impact, affected stakeholders and the expected proposed solution.
 
-Fase: **Imersão** ([`../processo.md`](../processo.md)).
+Phase: **Immersion** ([`../processo.md`](../processo.md)).
 
-## Empresa
+## Company
 
-**Neoenergia Pernambuco** é a concessionária responsável pela distribuição de energia elétrica em todo o estado de Pernambuco e no município de Pedras de Fogo (PB). Atende cerca de **4,1 milhões de clientes** em **184 municípios**, além do arquipélago de Fernando de Noronha. A área de concessão tem mais de **98 mil km²**. Integra o grupo **Neoenergia**, controlado pela espanhola **Iberdrola**, um dos maiores grupos de energia do mundo.
+**Neoenergia Pernambuco** is the utility responsible for distributing electric power throughout the state of Pernambuco and the municipality of Pedras de Fogo (PB). It serves about **4.1 million customers** in **184 municipalities**, plus the Fernando de Noronha archipelago. The concession area is more than **98 thousand km²**. It is part of the **Neoenergia** group, controlled by the Spanish company **Iberdrola**, one of the largest energy groups in the world.
 
-O grupo está no Brasil desde 1997 e atua em **geração, transmissão, distribuição e comercialização de energia**, com operações em 18 estados e no Distrito Federal. Por meio de suas distribuidoras, atende cerca de **17 milhões de clientes**, alcançando uma população de aproximadamente 40 milhões de pessoas. Também investe em energia renovável, desenvolvimento sustentável e iniciativas socioambientais.
-
----
-
-## Problema
-
-Os cálculos de demanda apresentados em projetos elétricos de edificações com **múltiplas unidades consumidoras** têm elevado número de erros. A complexidade dos critérios técnicos, somada à quantidade de parâmetros, tabelas e regras normativas, aumenta a probabilidade de equívocos. Os erros ocorrem tanto nos clientes quanto na análise interna dos projetos.
-
-O problema é **recorrente** e está presente há muitos anos no processo de análise e aprovação.
+The group has been in Brazil since 1997 and operates in **generation, transmission, distribution and sale of energy**, with operations in 18 states and the Federal District. Through its distributors, it serves about **17 million customers**, reaching a population of approximately 40 million people. It also invests in renewable energy, sustainable development and social and environmental initiatives.
 
 ---
 
-## Impacto
+## Problem
 
-- **~50 %** dos aproximadamente **1.400 projetos** desse tipo recebidos anualmente são reprovados.
-- Alto índice de retrabalho para clientes e equipes de análise.
-- Falta de padronização: interpretações distintas geram soluções diferentes para um mesmo caso.
-- Aumento dos prazos de aprovação e redução da eficiência operacional.
+The demand calculations presented in electrical projects for buildings with **multiple consumer units** have a high number of errors. The complexity of the technical criteria, added to the number of parameters, tables and normative rules, increases the likelihood of mistakes. The errors occur both among clients and in the internal review of the projects.
+
+The problem is **recurring** and has been present for many years in the review and approval process.
 
 ---
 
-## Stakeholders Afetados
+## Impact
 
-| Stakeholder      | Impacto                                                      |
+- **~50%** of the approximately **1,400 projects** of this type received each year are rejected.
+- High rate of rework for clients and review teams.
+- Lack of standardization: different interpretations produce different solutions for the same case.
+- Longer approval times and lower operational efficiency.
+
+---
+
+## Affected Stakeholders
+
+| Stakeholder      | Impact                                                       |
 | :--------------- | :----------------------------------------------------------- |
-| Clientes         | Atrasos e retrabalho na aprovação dos projetos elétricos     |
-| Equipes técnicas | Maior tempo dedicado à análise e correção de inconsistências |
+| Clients          | Delays and rework in the approval of electrical projects     |
+| Technical teams  | More time spent reviewing and correcting inconsistencies     |
 
 ---
 
-## Tentativas Anteriores
+## Previous Attempts
 
-Os critérios de cálculo foram simplificados para projetos com **demanda inferior a 50 kVA**. O número de reprovações nessa faixa caiu significativamente. O problema persiste para projetos acima desse limite.
-
----
-
-## Proposta de Solução
-
-Ferramenta ou sistema que realiza os cálculos de forma **automática**, aplicando as regras normativas vigentes, tabelas e critérios técnicos de maneira **padronizada**.
-
-A solução deve:
-
-- Receber os parâmetros do projeto elétrico como entrada (tipo de edificação, número e tipo de unidades consumidoras, cargas instaladas etc.)
-- Aplicar automaticamente as tabelas e fórmulas normativas da Neoenergia PE
-- Retornar o cálculo de demanda resultante com rastreabilidade das regras aplicadas
-- Reduzir a taxa de reprovação ao eliminar erros de interpretação e cálculo manual
+The calculation criteria were simplified for projects with **demand below 50 kVA**. The number of rejections in that range fell significantly. The problem persists for projects above that limit.
 
 ---
 
-## Contexto Acadêmico
+## Proposed Solution
 
-O projeto é desenvolvido nas disciplinas:
+A tool or system that performs the calculations **automatically**, applying the normative rules in force, tables and technical criteria in a **standardized** way.
 
-- **Projetos 3** (desafio real proposto pela Neoenergia Pernambuco via CESAR School)
-- **Programação Orientada a Objetos (POO)** (2026.2, CESAR School)
+The solution must:
 
-### Requisito POO
+- Receive the electrical project parameters as input (building type, number and type of consumer units, installed loads etc.)
+- Automatically apply the Neoenergia PE normative tables and formulas
+- Return the resulting demand calculation with traceability of the rules applied
+- Reduce the rejection rate by eliminating errors of interpretation and manual calculation
 
-O motor de cálculo deve ser modelado com design **orientado a objetos**, evidenciando:
+---
 
-- **Encapsulamento**: regras normativas encapsuladas em classes de domínio
-- **Herança e polimorfismo**: tipos de edificação e unidades consumidoras como hierarquia de classes
-- **Separação de responsabilidades**: cálculo, validação e persistência em camadas distintas
+## Academic Context
+
+The project is developed in the courses:
+
+- **Projetos 3** (Projects 3; a real challenge proposed by Neoenergia Pernambuco through CESAR School)
+- **Object-Oriented Programming (OOP)** (2026.2, CESAR School)
+
+### OOP Requirement
+
+The calculation engine must be modeled with an **object-oriented** design, showing:
+
+- **Encapsulation**: normative rules encapsulated in domain classes
+- **Inheritance and polymorphism**: building types and consumer units as a class hierarchy
+- **Separation of responsibilities**: calculation, validation and persistence in distinct layers

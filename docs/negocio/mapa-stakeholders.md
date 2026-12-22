@@ -1,53 +1,53 @@
-# Mapa de Stakeholders
+# Stakeholder Map
 
-Atores envolvidos no processo de submissão e análise de projetos elétricos, classificados por **grau de proximidade com o problema** (primário, secundário, terciário) e por **posição em relação à Neoenergia** (dentro ou fora da empresa).
+Actors involved in the process of submitting and reviewing electrical projects, classified by **degree of proximity to the problem** (primary, secondary, tertiary) and by **position relative to Neoenergia** (inside or outside the company).
 
-Fase: **Imersão** ([`../processo.md`](../processo.md)). Responsável: Afonso Araújo.
-Fonte: [Figma: Mapa de Stakeholders](https://www.figma.com/board/9MbYu3RwGB9twN6NJmUWso/Mapa-de-Stakeholders).
+Phase: **Immersion** ([`../processo.md`](../processo.md)). Owner: Afonso Araújo.
+Source: [Figma: Stakeholder Map](https://www.figma.com/board/9MbYu3RwGB9twN6NJmUWso/Mapa-de-Stakeholders).
 
 ---
 
-## Critério de Classificação
+## Classification Criterion
 
-| Anel           | Significado                                                                        |
+| Ring           | Meaning                                                                            |
 | :------------- | :--------------------------------------------------------------------------------- |
-| **Primário**   | Atua diretamente na operação de energia, mais próximo do núcleo do negócio         |
-| **Secundário** | Participa diretamente do ciclo de projeto elétrico (elabora, analisa ou constrói)  |
-| **Terciário**  | Influencia ou é afetado, sem participar da execução técnica do projeto             |
+| **Primary**    | Acts directly in energy operations, closest to the core of the business            |
+| **Secondary**  | Takes part directly in the electrical project cycle (prepares, reviews or builds)  |
+| **Tertiary**   | Influences or is affected, without taking part in the technical execution of the project |
 
-O segundo eixo separa quem é **interno à Neoenergia** de quem é **externo**.
+The second axis separates who is **internal to Neoenergia** from who is **external**.
 
 ---
 
-## Mapa
+## Map
 
-| Anel           | Fora da empresa                                                                                                                   | Dentro da empresa                                                                                                       |
+| Ring           | Outside the company                                                                                                                | Inside the company                                                                                                      |
 | :------------- | :--------------------------------------------------------------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------ |
-| **Primário**   | Fornecedores de matérias-primas<br>Geradoras de energia elétrica                                                                    | Operação da rede elétrica<br>Gestão de ativos                                                                            |
-| **Secundário** | Projetistas e Engenheiros Eletricistas<br>Empresas de engenharia<br>Construtoras e Incorporadoras<br>Fabricantes de equipamentos elétricos | Área de normas técnicas<br>Área de análise de projetos<br>Planejamento e projetos<br>Engenharia                          |
-| **Terciário**  | Clientes / proprietários das edificações<br>Incorporadoras e empresas imobiliárias<br>ANEEL / órgãos reguladores                    | Jurídico / Compliance<br>Gestão de processos<br>Atendimento ao cliente<br>Gestão / Diretoria<br>TI / Desenvolvimento     |
+| **Primary**    | Raw material suppliers<br>Electric power generators                                                                                | Power grid operation<br>Asset management                                                                                  |
+| **Secondary**  | Designers and Electrical Engineers<br>Engineering firms<br>Construction companies and Developers<br>Electrical equipment manufacturers | Technical standards department<br>Project review department<br>Planning and projects<br>Engineering                  |
+| **Tertiary**   | Clients / building owners<br>Developers and real estate companies<br>ANEEL / regulatory agencies                                   | Legal / Compliance<br>Process management<br>Customer service<br>Management / Board<br>IT / Development                    |
 
 ---
 
-## Quem o Produto Atinge Diretamente
+## Whom the Product Affects Directly
 
-Duas caixas do anel **secundário** concentram o problema, uma de cada lado da submissão:
+Two boxes in the **secondary** ring concentrate the problem, one on each side of the submission:
 
-| Stakeholder                                | Posição       | Relação com o problema                                                              |
+| Stakeholder                                | Position      | Relation to the problem                                                             |
 | :----------------------------------------- | :------------ | :---------------------------------------------------------------------------------- |
-| **Projetistas e Engenheiros Eletricistas** | Fora          | Elaboram o cálculo de demanda manualmente e têm o projeto reprovado                 |
-| **Área de análise de projetos**            | Dentro        | Recebe o projeto, identifica a inconsistência e devolve para correção               |
+| **Designers and Electrical Engineers**     | Outside       | Prepare the demand calculation by hand and have the project rejected                |
+| **Project review department**              | Inside        | Receives the project, identifies the inconsistency and returns it for correction    |
 
-São os dois lados do ciclo de retrabalho descrito em [`premissas-desafio.md`](premissas-desafio.md#impacto). São também os dois lados que o [`benchmarking.md`](benchmarking.md) mostrou desassistidos: nenhuma ferramenta do mercado valida o cálculo antes do envio nem aponta onde está o erro.
+They are the two sides of the rework cycle described in [`premissas-desafio.md`](premissas-desafio.md#impact). They are also the two sides that [`benchmarking.md`](benchmarking.md) showed to be unserved: no market tool validates the calculation before submission or points out where the error is.
 
-Stakeholders de apoio relevantes para a construção da solução:
+Supporting stakeholders relevant to building the solution:
 
-- **Área de normas técnicas** (secundário, dentro): fonte das regras que o motor de cálculo aplica
-- **TI / Desenvolvimento** (terciário, dentro): eventual integração com o sistema oficial de submissão
-- **ANEEL / órgãos reguladores** (terciário, fora): define o marco regulatório acima das normas da distribuidora
+- **Technical standards department** (secondary, inside): source of the rules the calculation engine applies
+- **IT / Development** (tertiary, inside): possible integration with the official submission system
+- **ANEEL / regulatory agencies** (tertiary, outside): defines the regulatory framework above the distributor's standards
 
 ---
 
-## Em Aberto
+## Open
 
-O **usuário do MVP**, entre os dois do anel secundário, ainda não foi decidido. Ver [`questoes-em-aberto.md`](../produto/questoes-em-aberto.md).
+The **MVP user**, between the two in the secondary ring, has not been decided yet. See [`questoes-em-aberto.md`](../produto/questoes-em-aberto.md).

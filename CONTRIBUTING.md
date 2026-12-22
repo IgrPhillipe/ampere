@@ -1,33 +1,33 @@
-# Guia de Contribuição
+# Contributing Guide
 
-## Estrutura do Repositório
+## Repository Structure
 
 ```
 ampere/
 ├── app/
-│   ├── front/          # interface web (React + Vite)
-│   └── back/           # API + motor de cálculo (Java, Spring Boot, PostgreSQL)
-├── docs/               # documentação de negócio, produto e técnica
-└── CONTRIBUTING.md     # este arquivo
+│   ├── front/          # web interface (React + Vite)
+│   └── back/           # API + calculation engine (Java, Spring Boot, PostgreSQL)
+├── docs/               # business, product and technical documentation
+└── CONTRIBUTING.md     # this file
 ```
 
 ---
 
-## Fluxo de Trabalho (Git)
+## Workflow (Git)
 
-1. Crie ou escolha uma issue antes de implementar mudanças significativas.
-2. Crie uma branch a partir de `main`:
+1. Create or pick an issue before implementing significant changes.
+2. Create a branch from `main`:
    ```bash
    git checkout -b feat/nome-curto-da-feature
-   # ou: fix/descricao-do-bug
+   # or: fix/descricao-do-bug
    ```
-3. Implemente seguindo as convenções abaixo.
-4. Valide localmente.
-5. Abra um Pull Request com a descrição do que mudou, por que mudou e como testar.
+3. Implement following the conventions below.
+4. Validate locally.
+5. Open a Pull Request with a description of what changed, why it changed and how to test it.
 
-### Mensagens de Commit
+### Commit Messages
 
-[Conventional Commits](https://www.conventionalcommits.org/), em inglês:
+[Conventional Commits](https://www.conventionalcommits.org/), in English:
 
 ```
 feat: add demand calculation for residential buildings
@@ -38,34 +38,34 @@ refactor: extract ConsumerUnit into its own class
 
 ---
 
-## Convenções
+## Conventions
 
-| Tópico                      | Padrão                                                        |
+| Topic                       | Standard                                                      |
 | :-------------------------- | :------------------------------------------------------------ |
-| Classes, interfaces e enums | PascalCase (`ExampleService`)                                 |
-| Métodos e funções           | camelCase no front e no back (`findById`)                     |
-| Variáveis                   | camelCase (`pageSize`)                                        |
-| Constantes                  | UPPER_SNAKE_CASE (`MAX_PAGE_SIZE`)                            |
-| Pacotes Java                | minúsculo, sem separador (`br.com.ampere.controller`)         |
-| Arquivos front              | PascalCase em componentes e páginas, kebab-case no resto      |
-| Arquivos back               | nome da classe pública (`ExampleService.java`)                |
-| Tabelas e colunas do banco  | snake_case, convertido pelo Hibernate; não sobrescreva        |
-| Idioma do código            | inglês (identificadores, commits)                             |
-| Texto de UI                 | português                                                     |
-| Mensagens de erro (API)     | português quando expostas ao usuário                          |
+| Classes, interfaces and enums | PascalCase (`ExampleService`)                               |
+| Methods and functions       | camelCase on front-end and back-end (`findById`)              |
+| Variables                   | camelCase (`pageSize`)                                        |
+| Constants                   | UPPER_SNAKE_CASE (`MAX_PAGE_SIZE`)                            |
+| Java packages               | lowercase, no separator (`br.com.ampere.controller`)          |
+| Front-end files             | PascalCase for components and pages, kebab-case for the rest  |
+| Back-end files              | name of the public class (`ExampleService.java`)              |
+| Database tables and columns | snake_case, converted by Hibernate; do not override           |
+| Code language               | English (identifiers, commits)                                |
+| UI text                     | Portuguese                                                    |
+| Error messages (API)        | Portuguese when exposed to the user                           |
 
-> O código Java não usa `snake_case`. A única exceção é o schema do banco: o
-> Hibernate converte `pageSize` em `page_size` pela estratégia de nomenclatura padrão.
-
----
-
-## Requisito POO
-
-A disciplina de **Programação Orientada a Objetos** exige que o motor de cálculo evidencie design OOP (herança, polimorfismo, encapsulamento). Classes de domínio como `BuildingType` (tipo de edificação), `ConsumerUnitGroup` (grupo de unidades consumidoras) e `DemandEngine` (motor de cálculo de demanda) são modeladas explicitamente, sem lógica de negócio dispersa em funções soltas. Os nomes seguem a tabela acima. O termo normativo em português aparece entre parênteses na primeira menção, para manter a rastreabilidade com a norma.
+> Java code does not use `snake_case`. The only exception is the database schema:
+> Hibernate converts `pageSize` into `page_size` through the default naming strategy.
 
 ---
 
-## Checklist Antes do PR
+## OOP Requirement
+
+The **Object-Oriented Programming** course requires the calculation engine to show OOP design (inheritance, polymorphism, encapsulation). Domain classes such as `BuildingType` (type of building), `ConsumerUnitGroup` (group of consumer units) and `DemandEngine` (demand calculation engine) are modeled explicitly, with no business logic scattered across loose functions. Names follow the table above. The Portuguese normative term appears in parentheses at first mention, to keep traceability with the standard.
+
+---
+
+## Checklist Before the PR
 
 ### Front-end
 
@@ -73,13 +73,13 @@ A disciplina de **Programação Orientada a Objetos** exige que o motor de cálc
 cd app/front && pnpm validate && pnpm test && pnpm build
 ```
 
-- [ ] `pnpm validate` passa (formatação, lint e tipos)
-- [ ] `pnpm test` passa
-- [ ] `pnpm build` passa
-- [ ] `src/routeTree.gen.ts` regenerado e commitado, se alguma rota mudou
-- [ ] Nenhuma lógica de negócio nas camadas de rota e view
-- [ ] Componente novo do shadcn portado para Base UI e verificado no navegador
-- [ ] Texto de interface em português
+- [ ] `pnpm validate` passes (formatting, lint and types)
+- [ ] `pnpm test` passes
+- [ ] `pnpm build` passes
+- [ ] `src/routeTree.gen.ts` regenerated and committed, if any route changed
+- [ ] No business logic in the route and view layers
+- [ ] New shadcn component ported to Base UI and verified in the browser
+- [ ] Interface text in Portuguese
 
 ### Back-end
 
@@ -87,21 +87,21 @@ cd app/front && pnpm validate && pnpm test && pnpm build
 cd app/back && ./mvnw spotless:apply && ./mvnw clean verify
 ```
 
-- [ ] `./mvnw spotless:check` e `./mvnw clean verify` passam
-- [ ] Novos endpoints documentados na interface OpenAPI
-- [ ] Design OOP mantido (sem lógica de cálculo fora das classes de domínio)
+- [ ] `./mvnw spotless:check` and `./mvnw clean verify` pass
+- [ ] New endpoints documented in the OpenAPI interface
+- [ ] OOP design maintained (no calculation logic outside the domain classes)
 
 ---
 
-## Reportar Bugs
+## Reporting Bugs
 
-Abra uma issue com:
+Open an issue with:
 
-- Comportamento observado e comportamento esperado
-- Passos para reproduzir
-- Ambiente (local, deploy, branch)
-- Screenshots ou logs, quando relevante
+- Observed behavior and expected behavior
+- Steps to reproduce
+- Environment (local, deploy, branch)
+- Screenshots or logs, when relevant
 
 ---
 
-Projeto das disciplinas **Projetos 3 (SI)** e **Programação Orientada a Objetos** (CESAR School, 2026.2).
+Project of the courses **Projetos 3 (SI)** (Projects 3) and **Object-Oriented Programming** (CESAR School, 2026.2).

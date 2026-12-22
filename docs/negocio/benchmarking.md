@@ -1,201 +1,201 @@
 # Benchmarking
 
-Análise de mercado para o desafio da Neoenergia Pernambuco: tratamento do cálculo de demanda em edificações com múltiplas unidades consumidoras por outras concessionárias e pela ferramenta do projetista.
+Market analysis for the Neoenergia Pernambuco challenge: how demand calculation for multi-unit buildings is handled by other utilities and by the designer's tool.
 
-Fase: **Imersão** ([`../processo.md`](../processo.md)). Responsável: André Montenegro.
-Fontes: levantamento próprio da equipe e [board no Figma](https://www.figma.com/design/eiw2Pt6gUGCxStE0wVqrKd/Benchmarking).
+Phase: **Immersion** ([`../processo.md`](../processo.md)). Owner: André Montenegro.
+Sources: the team's own survey and [board on Figma](https://www.figma.com/design/eiw2Pt6gUGCxStE0wVqrKd/Benchmarking).
 
 ---
 
-## 1. Contexto
+## 1. Context
 
-Projetos elétricos de edificações com **múltiplas unidades consumidoras** apresentam alto índice de erro no cálculo de demanda. A complexidade dos critérios (muitos parâmetros, tabelas e regras normativas) gera equívocos tanto no cliente quanto na análise interna da concessionária.
+Electrical projects for buildings with **multiple consumer units** have a high error rate in the demand calculation. The complexity of the criteria (many parameters, tables and normative rules) causes mistakes both on the client's side and in the utility's internal review.
 
-| Indicador | Valor |
+| Indicator | Value |
 |---|---|
-| Projetos desse tipo recebidos por ano | ~1.400 |
-| Índice de reprovação | ~50% |
-| Tempo de ocorrência | Problema recorrente, há anos |
+| Projects of this type received per year | ~1,400 |
+| Rejection rate | ~50% |
+| Duration of the occurrence | Recurring problem, for years |
 
-**Consequências:** retrabalho para clientes e equipes técnicas, prazos de aprovação maiores e falta de padronização. O mesmo caso recebe soluções diferentes conforme quem interpreta a norma.
+**Consequences:** rework for clients and technical teams, longer approval times and lack of standardization. The same case gets different solutions depending on who interprets the standard.
 
-**Precedente relevante:** a simplificação dos critérios para projetos abaixo de 50 kVA já reduziu significativamente as reprovações nessa faixa. É evidência de que a causa é a complexidade do método, não desatenção de quem projeta.
+**Relevant precedent:** simplifying the criteria for projects below 50 kVA has already significantly reduced rejections in that range. It is evidence that the cause is the complexity of the method, not carelessness by the designer.
 
-A norma da Neoenergia que rege esse cálculo é a **DIS-NOR-053**, localizada depois deste levantamento. Metodologia, tabelas e processo de submissão: [`../tecnico/fontes-normativas.md`](../tecnico/fontes-normativas.md).
+The Neoenergia standard that governs this calculation is **DIS-NOR-053**, located after this survey. Methodology, tables and submission process: [`../tecnico/fontes-normativas.md`](../tecnico/fontes-normativas.md).
 
 ---
 
-## 2. Método
+## 2. Method
 
-Cada critério responde a um ponto explícito do desafio.
+Each criterion answers an explicit point of the challenge.
 
-| # | Critério | Origem no desafio |
+| # | Criterion | Origin in the challenge |
 |---|---|---|
-| 1 | Cobre edificações com múltiplas UCs | Recorte do problema |
-| 2 | Tem calculadora de demanda automática | Ideia de solução |
-| 3 | Calcula segundo a norma (NBR 5410/14039) | Complexidade normativa |
-| 4 | Padroniza o resultado do cálculo | "Falta de padronização... interpretações distintas" |
-| 5 | Valida erros antes do envio | Causa direta da reprovação |
-| 6 | Aponta onde está o erro e como corrigir | Retrabalho |
-| 7 | Mostra memória de cálculo | Necessária para a conferência |
-| 8 | Integrada ao sistema oficial de submissão | Prazo de aprovação |
-| 9 | Apoia a análise interna da concessionária | "Erros... internamente durante a análise" |
+| 1 | Covers buildings with multiple UCs (consumer units) | Problem scope |
+| 2 | Has an automatic demand calculator | Solution idea |
+| 3 | Calculates according to the standard (NBR 5410/14039) | Normative complexity |
+| 4 | Standardizes the calculation result | "Falta de padronização... interpretações distintas" (lack of standardization... different interpretations) |
+| 5 | Validates errors before submission | Direct cause of rejection |
+| 6 | Points out where the error is and how to fix it | Rework |
+| 7 | Shows the calculation record | Needed for checking |
+| 8 | Integrated with the official submission system | Approval time |
+| 9 | Supports the utility's internal review | "Erros... internamente durante a análise" (errors... internally during the review) |
 
-**Critérios descartados:** exigência de cadastro/CREA (a ART é obrigatória nesse tipo de projeto; é requisito legal, não lacuna) e interface para "cliente final" (o usuário real é o projetista que submete e o analista que revisa).
+**Discarded criteria:** requiring registration/CREA (the ART is mandatory in this type of project; it is a legal requirement, not a gap) and an interface for the "end customer" (the real user is the designer who submits and the analyst who reviews).
 
-O levantamento gerou evidência para a **questão 13** de [`questões em aberto`](../produto/questoes-em-aberto.md): o portal APR Web da CEMIG é restrito a responsável técnico com CREA. Pelo menos uma concessionária condiciona o acesso ao credenciamento.
-
----
-
-## 3. Referências Analisadas
-
-Nenhuma outra distribuidora é concorrente direta, pois todas operam em regiões distintas. Elas entram como **referência de processo**.
-
-### Concessionárias
-
-Links de cada referência na seção [Fontes](#fontes).
-
-| Referência | Descrição |
-|---|---|
-| **COPEL PEW** | Sistema oficial de submissão e histórico de projetos. Recebe documentação pronta, mas o cálculo de demanda é feito manualmente antes do envio. |
-| **CEMIG** | Portal de solicitação de Análise de Carga e Projeto Elétrico (APR Web), restrito a responsável técnico com CREA. Elimina o atendimento presencial, mas o cálculo continua sendo responsabilidade do projetista. |
-| **Enel** | Simulador online que calcula a demanda residencial conforme LIG BT 2014 e NBR 5410. Resultado imediato, porém isolado do processo oficial e restrito a unidade individual. |
-| **CPFL** | Portal de projetos particulares com normas técnicas publicadas definindo o modelo de cálculo. Regras claras, mas aplicação totalmente manual. |
-
-### Ferramenta do Projetista
-
-| Referência | Descrição |
-|---|---|
-| **AltoQi Builder** | Software BIM de projeto elétrico predial, usado antes da submissão. Dimensiona conforme NBR 5410 e normas das concessionárias, gera quadro de cargas e demanda, detecta erros e emite memorial automático. Não se comunica com a concessionária. |
+The survey produced evidence for **question 13** of [`open questions`](../produto/questoes-em-aberto.md): CEMIG's APR Web portal is restricted to a responsible technical professional registered with CREA. At least one utility makes access conditional on accreditation.
 
 ---
 
-## 4. Comparativo
+## 3. References Analyzed
 
-Legenda: `✓` atende; `✕` não atende; `◐` atende em parte (ver notas).
+No other distributor is a direct competitor, since they all operate in different regions. They are included as **process references**.
 
-A coluna **Neoenergia** é o estado atual do cliente, levantado em fontes públicas ([`../tecnico/fontes-normativas.md`](../tecnico/fontes-normativas.md)). Não é concorrente: está na tabela para localizar a lacuna no processo que o projeto pretende melhorar.
+### Utilities
 
-| Critério | **Neoenergia** | COPEL | CEMIG | Enel | CPFL | AltoQi |
+Links for each reference are in the [Sources](#sources) section.
+
+| Reference | Description |
+|---|---|
+| **COPEL PEW** | Official system for project submission and history. It receives finished documentation, but the demand calculation is done by hand before submission. |
+| **CEMIG** | Portal for requesting Load Analysis and Electrical Project (APR Web), restricted to a responsible technical professional registered with CREA. It eliminates in-person service, but the calculation remains the designer's responsibility. |
+| **Enel** | Online simulator that calculates residential demand according to LIG BT 2014 and NBR 5410. Immediate result, but isolated from the official process and restricted to a single unit. |
+| **CPFL** | Portal for private projects with published technical standards defining the calculation model. Clear rules, but entirely manual application. |
+
+### Designer's Tool
+
+| Reference | Description |
+|---|---|
+| **AltoQi Builder** | BIM software for building electrical design, used before submission. It sizes according to NBR 5410 and the utilities' standards, generates the load schedule and demand, detects errors and issues an automatic memorial. It does not communicate with the utility. |
+
+---
+
+## 4. Comparison
+
+Legend: `✓` meets; `✕` does not meet; `◐` partially meets (see notes).
+
+The **Neoenergia** column is the client's current state, gathered from public sources ([`../tecnico/fontes-normativas.md`](../tecnico/fontes-normativas.md)). It is not a competitor: it is in the table to locate the gap in the process the project intends to improve.
+
+| Criterion | **Neoenergia** | COPEL | CEMIG | Enel | CPFL | AltoQi |
 |---|:---:|:---:|:---:|:---:|:---:|:---:|
-| Cobre edificações com múltiplas UCs | ✓ | ✓ | ✓ | ✕ | ✓ | ✓ |
-| Calculadora de demanda automática | ✕ | ✕ | ✕ | ✓ | ✕ | ✓ |
-| Calcula segundo a norma | ✕ | ✕ | ✕ | ✓ | ◐ <sup>1</sup> | ✓ |
-| Padroniza o resultado | ✕ | ✕ | ✕ | ✓ | ◐ <sup>2</sup> | ✓ |
-| **Valida erros antes do envio** | ✕ | ✕ | ✕ | ✕ | ✕ | ✓ |
-| **Aponta o erro e como corrigir** | ◐ <sup>4</sup> | ✕ | ✕ | ✕ | ✕ | ✓ |
-| Mostra memória de cálculo | ✕ | ✕ | ✕ | ◐ <sup>3</sup> | ✕ | ✓ |
-| Integrada à submissão oficial | ✓ | ✓ | ✓ | ✕ | ✓ | ✕ |
-| Apoia a análise interna | ✓ | ✓ | ✓ | ✕ | ✓ | ✕ |
+| Covers buildings with multiple UCs | ✓ | ✓ | ✓ | ✕ | ✓ | ✓ |
+| Automatic demand calculator | ✕ | ✕ | ✕ | ✓ | ✕ | ✓ |
+| Calculates according to the standard | ✕ | ✕ | ✕ | ✓ | ◐ <sup>1</sup> | ✓ |
+| Standardizes the result | ✕ | ✕ | ✕ | ✓ | ◐ <sup>2</sup> | ✓ |
+| **Validates errors before submission** | ✕ | ✕ | ✕ | ✕ | ✕ | ✓ |
+| **Points out the error and how to fix it** | ◐ <sup>4</sup> | ✕ | ✕ | ✕ | ✕ | ✓ |
+| Shows the calculation record | ✕ | ✕ | ✕ | ◐ <sup>3</sup> | ✕ | ✓ |
+| Integrated with official submission | ✓ | ✓ | ✓ | ✕ | ✓ | ✕ |
+| Supports internal review | ✓ | ✓ | ✓ | ✕ | ✓ | ✕ |
 
-### Notas dos Itens Parciais
+### Notes on the Partial Items
 
-**1. CPFL, calcula segundo a norma `◐`**
-A GED 4621 **define** o modelo de cálculo para medição agrupada com todo o detalhe normativo, mas a CPFL não oferece nenhuma ferramenta que **execute** esse cálculo. A norma é clara, mas a aplicação é 100% manual pelo projetista. Atende no critério normativo, não no de automação.
+**1. CPFL, calculates according to the standard `◐`**
+GED 4621 **defines** the calculation model for grouped metering with all the normative detail, but CPFL offers no tool that **performs** that calculation. The standard is clear, but application is 100% manual by the designer. It meets the normative criterion, not the automation one.
 
-**2. CPFL, padroniza o resultado `◐`**
-Consequência da nota 1: por ser a norma mais explícita do grupo, a GED 4621 reduz a margem de interpretação e tende a produzir resultados mais consistentes entre projetistas. Sem execução automatizada, dois profissionais ainda podem chegar a números diferentes para o mesmo caso, que é o problema do desafio.
+**2. CPFL, standardizes the result `◐`**
+A consequence of note 1: being the most explicit standard of the group, GED 4621 reduces the room for interpretation and tends to produce more consistent results among designers. Without automated execution, two professionals can still reach different numbers for the same case, which is the challenge's problem.
 
-**3. Enel, mostra memória de cálculo `◐`**
-O simulador entrega o resultado da demanda de forma imediata, mas apresenta o valor final sem o detalhamento das parcelas e fatores aplicados. Serve para conferir a ordem de grandeza. Não substitui o memorial que a concessionária exige anexado ao projeto.
+**3. Enel, shows the calculation record `◐`**
+The simulator delivers the demand result immediately, but presents the final value without detailing the demand components and factors applied. It serves to check the order of magnitude. It does not replace the memorial that the utility requires to be attached to the project.
 
-**4. Neoenergia, aponta o erro e como corrigir `◐`**
-Por regra publicada, o resultado da análise é informado com as ressalvas, os motivos da reprovação e as providências corretivas necessárias ([`processo-submissao.md`](processo-submissao.md)). É mais do que as demais concessionárias comparadas oferecem. A lacuna não é a ausência de devolutiva, e sim o momento: ela chega **depois** do envio e de até 30 dias de análise, quando o retrabalho já é inevitável.
+**4. Neoenergia, points out the error and how to fix it `◐`**
+By published rule, the review result is reported with the reservations, the reasons for rejection and the necessary corrective measures ([`processo-submissao.md`](processo-submissao.md)). That is more than the other utilities compared offer. The gap is not the lack of feedback, but its timing: it arrives **after** submission and up to 30 days of review, when rework is already inevitable.
 
 ---
 
-## 5. Resultados
+## 5. Results
 
-**Nenhuma referência junta cálculo e aprovação.** As capacidades são complementares e nunca se sobrepõem:
+**No reference combines calculation and approval.** The capabilities are complementary and never overlap:
 
-- **Quem calcula bem opera fora do processo.** O simulador da Enel é isolado e só cobre unidade individual. A AltoQi resolve o cálculo completo, mas é ferramenta do projetista e não se comunica com a concessionária.
-- **Quem está dentro do processo não calcula.** COPEL, CEMIG e CPFL recebem o projeto pronto; o cálculo permanece manual e sujeito a interpretação.
-- **Validação prévia é a linha mais reveladora.** Nenhuma concessionária verifica o cálculo antes do envio. A Neoenergia informa os motivos da reprovação e as providências corretivas, mas só depois da análise, que leva até 30 dias. O erro nasce no cálculo manual e só é descoberto no fim do ciclo.
+- **Those that calculate well operate outside the process.** Enel's simulator is isolated and only covers a single unit. AltoQi solves the complete calculation, but it is a designer's tool and does not communicate with the utility.
+- **Those inside the process do not calculate.** COPEL, CEMIG and CPFL receive the finished project; the calculation remains manual and open to interpretation.
+- **Prior validation is the most revealing row.** No utility verifies the calculation before submission. Neoenergia reports the reasons for rejection and the corrective measures, but only after the review, which takes up to 30 days. The error originates in the manual calculation and is only discovered at the end of the cycle.
 
-### Implicação para a Solução
+### Implication for the Solution
 
-O diferencial não é mais uma calculadora; já existem boas. É ocupar o quadrante vazio: cálculo automatizado e padronizado, com **validação antes do envio**, dentro do fluxo oficial de submissão, atendendo o projetista e o analista.
+The differentiator is not one more calculator; good ones already exist. It is occupying the empty quadrant: automated, standardized calculation, with **validation before submission**, inside the official submission flow, serving the designer and the analyst.
 
-O ganho está em antecipar para a elaboração o que hoje só chega no fim de um ciclo de até 30 dias.
+The gain lies in bringing forward to the preparation stage what today only arrives at the end of a cycle of up to 30 days.
 
-### A Lacuna: Ninguém Junta Cálculo e Processo
+### The Gap: No One Combines Calculation and Process
 
-Os nove critérios se dividem em dois blocos. Cada grupo de ferramenta falha no bloco que o outro cobre.
+The nine criteria fall into two blocks. Each group of tools fails in the block the other covers.
 
-| Bloco | Critérios | Quem cobre | Quem falha |
+| Block | Criteria | Who covers it | Who fails |
 | :--- | :--- | :--- | :--- |
-| **Calcular** | Calculadora automática, calcula segundo a norma, padroniza o resultado, valida antes do envio, aponta o erro, memória de cálculo | AltoQi cobre os seis; Enel cobre três | **COPEL, CEMIG, CPFL e a própria Neoenergia falham nos seis** |
-| **Estar no processo** | Integrada ao sistema oficial de submissão, apoia a análise interna | COPEL, CEMIG, CPFL e Neoenergia | AltoQi e Enel |
+| **Calculate** | Automatic calculator, calculates according to the standard, standardizes the result, validates before submission, points out the error, calculation record | AltoQi covers all six; Enel covers three | **COPEL, CEMIG, CPFL and Neoenergia itself fail all six** |
+| **Be in the process** | Integrated with the official submission system, supports internal review | COPEL, CEMIG, CPFL and Neoenergia | AltoQi and Enel |
 
-Nenhuma coluna da tabela cobre os dois blocos. **A lacuna não é uma linha: é a interseção que não existe.**
+No column in the table covers both blocks. **The gap is not a row: it is the intersection that does not exist.**
 
-As seis capacidades de cálculo faltam em **todas** as distribuidoras que atendem edificações com múltiplas UCs, Neoenergia inclusive: quem recebe o projeto não calcula. O erro nasce no cálculo manual e só é descoberto na análise, até 30 dias depois.
+The six calculation capabilities are missing in **all** the distributors that serve buildings with multiple UCs, Neoenergia included: whoever receives the project does not calculate. The error originates in the manual calculation and is only discovered in the review, up to 30 days later.
 
-A Enel delimita o recorte: calcula e padroniza, e ainda assim não atende o caso. Está fora do processo oficial e é `✕` no primeiro critério, edificações com múltiplas UCs.
+Enel marks the boundary: it calculates and standardizes, and still does not serve the case. It is outside the official process and is `✕` on the first criterion, buildings with multiple UCs.
 
-[`objetivos-projeto.md`](../produto/objetivos-projeto.md) define esses dois blocos como objetivo do MVP, e as propostas são avaliadas contra eles em [`ideacao.md`](../produto/ideacao.md#comparativo-das-propostas).
+[`objetivos-projeto.md`](../produto/objetivos-projeto.md) defines these two blocks as the MVP objective, and the proposals are evaluated against them in [`ideacao.md`](../produto/ideacao.md#comparison-of-the-proposals).
 
 ---
 
-## 6. Glossário
+## 6. Glossary
 
-| Termo | Definição |
+| Term | Definition |
 |---|---|
-| **NBR** | Norma Brasileira (ABNT). A NBR 5410 regula instalações elétricas de baixa tensão; a NBR 14039, as de média tensão. |
-| **UC** | Unidade Consumidora: cada ponto de consumo atendido pela concessionária. O desafio trata de edificações com várias UCs (prédios e condomínios). |
-| **LIG BT** | Livro de Instruções Gerais para fornecimento em Baixa Tensão; norma da concessionária com as regras de conexão até 1 kV (ex.: LIG BT 2014, da Enel). |
-| **GED** | Código de normas técnicas da CPFL. A GED 4621 trata de medição agrupada em baixa tensão. |
-| **ART / CREA** | Anotação de Responsabilidade Técnica, registrada no Conselho Regional de Engenharia e Agronomia. Obrigatória neste tipo de projeto. |
+| **NBR** | Norma Brasileira (Brazilian Standard, ABNT). NBR 5410 governs low-voltage electrical installations; NBR 14039, medium-voltage ones. |
+| **UC** | Unidade Consumidora (consumer unit): each point of consumption served by the utility. The challenge deals with buildings with several UCs (apartment buildings and condominiums). |
+| **LIG BT** | Livro de Instruções Gerais (General Instructions Book) for Low Voltage supply; a utility standard with the connection rules up to 1 kV (e.g. LIG BT 2014, from Enel). |
+| **GED** | Code of CPFL's technical standards. GED 4621 deals with grouped metering in low voltage. |
+| **ART / CREA** | Anotação de Responsabilidade Técnica (technical responsibility record), registered with the Conselho Regional de Engenharia e Agronomia (Regional Council of Engineering and Agronomy). Mandatory in this type of project. |
 
 ---
 
-## 7. Limitações
+## 7. Limitations
 
-- As normas técnicas de cada distribuidora são públicas e estão referenciadas nas fontes. Os **recursos dos portais** (o que a interface faz ou deixa de fazer) vêm de levantamento próprio da equipe, pois as distribuidoras não publicam documentação funcional dos sistemas.
-- Células marcadas com `◐` indicam recurso parcial ou não verificável em fonte pública.
-- A GED 4621 da CPFL limita a medição agrupada a 3 a 12 UCs e 75 kVA; acima disso valem outras normas. Recortes equivalentes existem nas demais distribuidoras, o que reforça a ausência de um método único.
-- Referências avaliadas em agosto de 2026; portais e normas são revisados periodicamente (a GED 4621 está na versão 18, de set/2024).
+- Each distributor's technical standards are public and are referenced in the sources. The **portal features** (what the interface does or does not do) come from the team's own survey, since the distributors do not publish functional documentation of the systems.
+- Cells marked with `◐` indicate a feature that is partial or not verifiable in a public source.
+- CPFL's GED 4621 limits grouped metering to 3 to 12 UCs and 75 kVA; above that, other standards apply. Equivalent boundaries exist in the other distributors, which reinforces the absence of a single method.
+- References assessed in August 2026; portals and standards are revised periodically (GED 4621 is at version 18, from Sep 2024).
 
 ---
 
-## Fontes
+## Sources
 
-### Marco Regulatório
+### Regulatory Framework
 
-- [ANEEL: Resolução Normativa nº 1.000/2021](https://www2.aneel.gov.br/cedoc/ren20211000.pdf): regras de prestação do serviço de distribuição (conexão, aprovação de projeto, prazos e responsabilidades). Todas as distribuidoras abaixo precisam observá-la.
-- [ANEEL: página institucional da REN 1.000](https://www.gov.br/aneel/pt-br/assuntos/campanhas/resolucao-1000-da-aneel-seus-direitos-sobre-energia-eletrica-agora-num-so-lugar-2022)
+- [ANEEL: Resolução Normativa nº 1.000/2021](https://www2.aneel.gov.br/cedoc/ren20211000.pdf) (Normative Resolution No. 1.000/2021): rules for providing the distribution service (connection, project approval, deadlines and responsibilities). All the distributors below must observe it.
+- [ANEEL: institutional page of REN 1.000](https://www.gov.br/aneel/pt-br/assuntos/campanhas/resolucao-1000-da-aneel-seus-direitos-sobre-energia-eletrica-agora-num-so-lugar-2022)
 
-### Referências Analisadas
+### References Analyzed
 
 **COPEL**
 
-- [PEW: Projeto Elétrico Web](https://www.copel.com/pewweb/paginas/inicio.jsf): portal de submissão
-- [Manual de Apoio do Sistema PEW (PDF)](https://www.copel.com/pewweb/ajuda/ManualApoioPEW.pdf): confirma o fluxo. O projetista cadastrado envia o projeto pronto; o sistema mantém histórico, mas não calcula
+- [PEW: Projeto Elétrico Web](https://www.copel.com/pewweb/paginas/inicio.jsf) (Web Electrical Project): submission portal
+- [PEW System Support Manual (PDF)](https://www.copel.com/pewweb/ajuda/ManualApoioPEW.pdf): confirms the flow. The registered designer submits the finished project; the system keeps a history but does not calculate
 
 **CEMIG**
 
-- [Ligação nova ou alteração de carga para demandas específicas](https://www.cemig.com.br/como-solicitar-os-principais-servicos/ligacao-nova-e-aumento-de-carga/ligacao-nova-ou-alteracao-de-carga-para-demandas-especificas/): fluxo de solicitação
-- [Manual do Usuário do Sistema APR Web (PDF)](https://www.cemig.com.br/wp-content/uploads/2025/10/Sistema-APR-Web-Manual-do-Usuario.pdf): confirma o acesso restrito a responsável técnico com CREA
-- [Normas Técnicas de Conexão](https://www.cemig.com.br/normas-tecnicas/normas-tecnicas-de-conexao/)
-- [ND 5.5: Fornecimento de Energia Elétrica em Tensão Secundária (PDF)](https://www.cemig.com.br/wp-content/uploads/2025/10/nd5_5_000001p.pdf)
-- [ND 5.30: Requisitos para Conexão de Acessantes em BT (PDF)](https://www.cemig.com.br/wp-content/uploads/2024/04/ND_5.30_Conexao-em-BT.pdf)
+- [New connection or load change for specific demands](https://www.cemig.com.br/como-solicitar-os-principais-servicos/ligacao-nova-e-aumento-de-carga/ligacao-nova-ou-alteracao-de-carga-para-demandas-especificas/): request flow
+- [APR Web System User Manual (PDF)](https://www.cemig.com.br/wp-content/uploads/2025/10/Sistema-APR-Web-Manual-do-Usuario.pdf): confirms access is restricted to a responsible technical professional registered with CREA
+- [Technical Connection Standards](https://www.cemig.com.br/normas-tecnicas/normas-tecnicas-de-conexao/)
+- [ND 5.5: Fornecimento de Energia Elétrica em Tensão Secundária (Electric Power Supply at Secondary Voltage) (PDF)](https://www.cemig.com.br/wp-content/uploads/2025/10/nd5_5_000001p.pdf)
+- [ND 5.30: Requisitos para Conexão de Acessantes em BT (Requirements for Connecting LV Network Users) (PDF)](https://www.cemig.com.br/wp-content/uploads/2024/04/ND_5.30_Conexao-em-BT.pdf)
 
 **Enel**
 
-- [Ligação nova em baixa tensão](https://www.enel.com.br/pt-saopaulo/Para_Voce/ligacao-nova/baixa-tensao.html): simulador de demanda
-- [LIG BT 2014: Fornecimento em tensão secundária](https://www.eneldistribuicaosp.com.br/normas-tecnicas/lig-bt-2014): método de cálculo usado pelo simulador
+- [New low-voltage connection](https://www.enel.com.br/pt-saopaulo/Para_Voce/ligacao-nova/baixa-tensao.html): demand simulator
+- [LIG BT 2014: Fornecimento em tensão secundária (Supply at secondary voltage)](https://www.eneldistribuicaosp.com.br/normas-tecnicas/lig-bt-2014): calculation method used by the simulator
 
 **CPFL**
 
-- [Normas Técnicas CPFL](https://www.cpfl.com.br/normas-tecnicas)
-- [GED 4621: Medição agrupada para fornecimento em tensão secundária (PDF)](https://sites.cpfl.com.br/documentos-tecnicos/GED-4621.pdf): define o modelo de cálculo para 3 a 12 UCs no mesmo terreno, demanda total até 75 kVA. É a referência mais próxima do recorte do desafio.
+- [CPFL Technical Standards](https://www.cpfl.com.br/normas-tecnicas)
+- [GED 4621: Medição agrupada para fornecimento em tensão secundária (Grouped metering for supply at secondary voltage) (PDF)](https://sites.cpfl.com.br/documentos-tecnicos/GED-4621.pdf): defines the calculation model for 3 to 12 UCs on the same lot, total demand up to 75 kVA. It is the reference closest to the challenge's scope.
 
 **AltoQi**
 
-- [AltoQi Builder: Software para projetos elétricos em BIM](https://www.altoqi.com.br/builder/software-para-projetos-eletricos-em-bim)
-- [Parâmetros utilizados no dimensionamento pelo AltoQi Builder](https://suporte.altoqi.com.br/hc/pt-br/articles/115002210193)
+- [AltoQi Builder: Software for electrical projects in BIM](https://www.altoqi.com.br/builder/software-para-projetos-eletricos-em-bim)
+- [Parameters used in sizing by AltoQi Builder](https://suporte.altoqi.com.br/hc/pt-br/articles/115002210193)
 
-### Normas Técnicas Citadas
+### Technical Standards Cited
 
-- ABNT NBR 5410: Instalações elétricas de baixa tensão
-- ABNT NBR 14039: Instalações elétricas de média tensão (1,0 kV a 36,2 kV)
+- ABNT NBR 5410: Instalações elétricas de baixa tensão (Low-voltage electrical installations)
+- ABNT NBR 14039: Instalações elétricas de média tensão (Medium-voltage electrical installations) (1.0 kV to 36.2 kV)

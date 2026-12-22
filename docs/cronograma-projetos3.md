@@ -1,62 +1,62 @@
-# Cronograma de Projetos 3
+# Projetos 3 Schedule
 
-Aulas, conteúdo e entregáveis da disciplina, conforme o plano de ensino. As entregas avaliadas de POO estão em [`cronograma-poo.md`](cronograma-poo.md).
+Classes, content and deliverables of the course (Projects 3), according to the syllabus. The graded OOP deliveries are in [`cronograma-poo.md`](cronograma-poo.md).
 
-Responsáveis por acompanhar e atualizar: José Williams e Kellwen Costa.
+Responsible for tracking and updating: José Williams and Kellwen Costa.
 
-## Avaliação
+## Assessment
 
-A nota vem de dois Status Reports. A média de cada etapa combina a Nota de Processo (NP, acompanhamento das entregas da disciplina), a Nota Técnica (NT, entregas de POO, a disciplina co-requisito) e o Fator de Contribuição Técnica Individual (FACT). O SR1 foi em 03/10 e o SR2 é em 05/12.
+The grade comes from two Status Reports. The average of each stage combines the Process Grade (NP, tracking of the course deliveries), the Technical Grade (NT, deliveries of OOP, the co-requisite course) and the Individual Technical Contribution Factor (FACT). SR1 was on 3 Oct and SR2 is on 5 Dec.
 
-O uso de IA generativa é permitido de forma ética, crítica e transparente. O grupo responde pela qualidade, autoria e veracidade das entregas. O relatório de uso de IA é entregável de 28/11.
+The use of generative AI is allowed in an ethical, critical and transparent way. The group answers for the quality, authorship and truthfulness of the deliveries. The AI usage report is a deliverable for 28 Nov.
 
-## Aulas
+## Classes
 
-| Aula | Data | Conteúdo | Entregável |
+| Class | Date | Content | Deliverable |
 | :--: | :--- | :------- | :--------- |
-| 1 | 08/08 | Apresentação da disciplina e do desafio, formação dos grupos, criação do Google Sites e do board de imersão e ideação | Registro inicial do desafio, dos grupos e do board no Google Sites |
-| 2 | 15/08 | **Imersão**: definição e entendimento do problema (5 Porquês, Ishikawa), benchmarking, objetivos do projeto, cronograma inicial, mapa de stakeholders | Imersão no board e registro das 5 atividades no Google Sites |
-| 3 | 22/08 | **Ideação Parte 1**: brainstorming de soluções, riscos de cada solução, definição da proposta final com justificativa | Ideação no board e registro das 3 atividades no Google Sites |
-| 4 | 29/08 | **Ideação Parte 2**: histórias de usuário com matriz de esforço e impacto, protótipos de baixa fidelidade no Figma, papéis e responsabilidades, ferramentas e tecnologias, revisão do cronograma | Registro das atividades no Google Sites. Alteração de cronograma vai primeiro ao board, depois ao Google Sites |
-|  | 05/09 e 07/09 | Feriado da Independência |  |
-| 5 | 12/09 | **Kick Off** | Apresentação |
-| 6 | 19/09 | **MVP Sprint 1**: priorização das histórias, desenvolvimento das primeiras | Histórias priorizadas, Google Sites atualizado, código no GitHub |
-| 7 | 26/09 | **MVP Sprint 2**: continuação do desenvolvimento | GitHub e Google Sites atualizados |
-| 8 | 03/10 | **Status Report 1** | Apresentação |
-|  | 09/10, 10/10 e 12/10 | Feriados |  |
-| 9 | 17/10 | **MVP Sprint 3**: feedback do SR1, retrospectiva do primeiro ciclo, priorização, desenvolvimento | Retro no board, GitHub atualizado, Google Sites com print da retro |
-| 10 | 24/10 | **MVP Sprint 4**: ajustes pós-retro, priorização, desenvolvimento | GitHub e Google Sites atualizados, com os ajustes feitos após a retro |
-|  | 31/10 e 02/11 | Feriado de Finados |  |
-| 11 | 07/11 | **MVP Sprint 5**: desenvolvimento, validação com o cliente, melhorias após a validação | Código no GitHub, registro do feedback do cliente no Google Sites |
-| 12 | 14/11 | Rec'n Play (atividade assíncrona) |  |
-|  | 15/11 e 20/11 | Feriados |  |
-| 13 | 21/11 | Retrospectiva do projeto e preparação do SR2 | Retro no board, material parcial do SR2 |
-| 14 | 28/11 | Preparação do SR2 e relatório sobre uso de IA | Ajustes no material do SR2 e o relatório de IA ([`uso-de-ia/`](uso-de-ia/)) |
-| 15 | 05/12 | **Status Report 2** | Apresentação. Uma das duas notas de avaliação da disciplina |
-| 16 | 12/12 | Mostra TechDesign |  |
-|  | 19/12 | Prova final |  |
+| 1 | 8 Aug | Introduction to the course and the challenge, group formation, creation of the Google Sites and the immersion and ideation board | Initial record of the challenge, the groups and the board in Google Sites |
+| 2 | 15 Aug | **Immersion**: problem definition and understanding (5 Whys, Ishikawa), benchmarking, project objectives, initial schedule, stakeholder map | Immersion on the board and record of the 5 activities in Google Sites |
+| 3 | 22 Aug | **Ideation Part 1**: solution brainstorming, risks of each solution, definition of the final proposal with justification | Ideation on the board and record of the 3 activities in Google Sites |
+| 4 | 29 Aug | **Ideation Part 2**: user stories with effort and impact matrix, low-fidelity prototypes in Figma, roles and responsibilities, tools and technologies, schedule review | Record of the activities in Google Sites. A schedule change goes first to the board, then to Google Sites |
+|  | 5 Sep and 7 Sep | Independence Day holiday |  |
+| 5 | 12 Sep | **Kick Off** | Presentation |
+| 6 | 19 Sep | **MVP Sprint 1**: story prioritization, development of the first ones | Prioritized stories, updated Google Sites, code on GitHub |
+| 7 | 26 Sep | **MVP Sprint 2**: development continues | GitHub and Google Sites updated |
+| 8 | 3 Oct | **Status Report 1** | Presentation |
+|  | 9 Oct, 10 Oct and 12 Oct | Holidays |  |
+| 9 | 17 Oct | **MVP Sprint 3**: SR1 feedback, retrospective of the first cycle, prioritization, development | Retro on the board, GitHub updated, Google Sites with a screenshot of the retro |
+| 10 | 24 Oct | **MVP Sprint 4**: post-retro adjustments, prioritization, development | GitHub and Google Sites updated, with the adjustments made after the retro |
+|  | 31 Oct and 2 Nov | All Souls' Day holiday |  |
+| 11 | 7 Nov | **MVP Sprint 5**: development, validation with the client, improvements after validation | Code on GitHub, record of the client's feedback in Google Sites |
+| 12 | 14 Nov | Rec'n Play (asynchronous activity) |  |
+|  | 15 Nov and 20 Nov | Holidays |  |
+| 13 | 21 Nov | Project retrospective and SR2 preparation | Retro on the board, partial SR2 material |
+| 14 | 28 Nov | SR2 preparation and report on AI use | Adjustments to the SR2 material and the AI report ([`uso-de-ia/`](uso-de-ia/)) |
+| 15 | 5 Dec | **Status Report 2** | Presentation. One of the course's two assessment grades |
+| 16 | 12 Dec | TechDesign Showcase |  |
+|  | 19 Dec | Final exam |  |
 
-## Atribuições do Time
+## Team Assignments
 
-Definidas pelo time no board de cronograma. Atualizadas em 14/08/2026.
+Defined by the team on the schedule board. Updated on 2026-08-14.
 
-| Atividade | Responsável | Status |
+| Activity | Owner | Status |
 | :-------- | :---------- | :----- |
-| Repositório e composição inicial no GitHub | Igor Aragão | Concluído |
-| Google Sites, criação e atualização | Jean Augusto e André Montenegro | Concluído |
-| Board no Trello | José Williams | Concluído |
-| Exploração do problema, 5 Porquês e Ishikawa | Lucas Gabriel | Concluído |
-| Benchmarking | André Montenegro | Concluído |
-| Objetivos do projeto | Jean Augusto | Concluído |
-| Cronograma | José Williams e Kellwen Costa | Concluído |
-| Mapa de stakeholders | Afonso Araújo | Concluído |
-| Roteiro das apresentações | Jean Augusto | Em andamento |
-| Slides das apresentações | Kellwen Costa e Igor Aragão | Não iniciado |
-| Registro das atividades no Google Sites | Jean Augusto e André Montenegro | Em andamento |
+| Repository and initial setup on GitHub | Igor Aragão | Completed |
+| Google Sites, creation and updates | Jean Augusto and André Montenegro | Completed |
+| Board on Trello | José Williams | Completed |
+| Problem exploration, 5 Whys and Ishikawa | Lucas Gabriel | Completed |
+| Benchmarking | André Montenegro | Completed |
+| Project objectives | Jean Augusto | Completed |
+| Schedule | José Williams and Kellwen Costa | Completed |
+| Stakeholder map | Afonso Araújo | Completed |
+| Presentation script | Jean Augusto | In progress |
+| Presentation slides | Kellwen Costa and Igor Aragão | Not started |
+| Record of the activities in Google Sites | Jean Augusto and André Montenegro | In progress |
 
-A definição formal de papéis e responsabilidades é atividade da aula 4.
+The formal definition of roles and responsibilities is a class 4 activity.
 
-## Equipe
+## Team
 
 - Afonso Henrique Martins de Araujo
 - André Guilherme Montenegro de Oliveira Santos
@@ -67,4 +67,4 @@ A definição formal de papéis e responsabilidades é atividade da aula 4.
 - Kellwen Igor Liberato da Costa
 - Lucas Gabriel Cardoso Souza
 
-Papéis e contatos: [`../README.md`](../README.md#team-and-roles)
+Roles and contacts: [`../README.md`](../README.md#team-and-roles)
