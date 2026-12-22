@@ -1,84 +1,84 @@
-# Convenções do Back-end
+# Back-end Conventions
 
-Padrões de código, arquitetura e receitas do `app/back`. Documento único da stack. A tabela de nomenclatura geral do repositório está no [`CONTRIBUTING.md`](../../CONTRIBUTING.md); este documento cobre o que é específico de Java e Spring Boot.
+Code standards, architecture and recipes for `app/back`. The single document for this stack. The repository's general naming table is in [`CONTRIBUTING.md`](../../CONTRIBUTING.md); this document covers what is specific to Java and Spring Boot.
 
 **Stack:** Java 21, Spring Boot 4.1, Spring Data JPA, PostgreSQL 16, Maven, springdoc, Spotless
 
 ---
 
-## Nomenclatura
+## Naming
 
-| O quê | Convenção | Exemplo |
+| What | Convention | Example |
 | :--- | :--- | :--- |
-| Classes, interfaces e enums | PascalCase | `ExampleService` |
-| Métodos e variáveis | camelCase | `findById`, `pageSize` |
-| Constantes | UPPER_SNAKE_CASE | `NOT_FOUND_MESSAGE` |
-| Pacotes | minúsculo, sem separador | `br.com.ampere.controller` |
-| Arquivos | nome da classe pública | `ExampleService.java` |
-| Tabelas e colunas | snake_case | `example`, `page_size` |
+| Classes, interfaces and enums | PascalCase | `ExampleService` |
+| Methods and variables | camelCase | `findById`, `pageSize` |
+| Constants | UPPER_SNAKE_CASE | `NOT_FOUND_MESSAGE` |
+| Packages | lowercase, no separator | `br.com.ampere.controller` |
+| Files | name of the public class | `ExampleService.java` |
+| Tables and columns | snake_case | `example`, `page_size` |
 
-`snake_case` **não é usado no código Java**. A regra antiga vinha do projeto do semestre anterior, escrito em Python.
+`snake_case` **is not used in Java code**. The old rule came from the previous semester's project, written in Python.
 
-A exceção é o banco, sem custo: o Hibernate converte `pageSize` em `page_size` pela estratégia de nomenclatura padrão. **Não anote `@Column(name = "...")` só para repetir essa conversão.**
+The exception is the database, at no cost: Hibernate converts `pageSize` into `page_size` through the default naming strategy. **Do not annotate `@Column(name = "...")` just to repeat that conversion.**
 
-Identificadores e comentários em **inglês**; mensagem exibida ao usuário em **português**.
+Identifiers and comments in **English**; messages shown to the user in **Portuguese**.
 
-Duas palavras em português correspondem ao mesmo substantivo em inglês e são facilmente confundidas:
+Two Portuguese words correspond to the same English noun and are easily confused:
 
-| Classe | Significado | Onde a norma define |
+| Class | Meaning | Where the standard defines it |
 | :--- | :--- | :--- |
-| `Standard` (entidade) | **norma** (DIS-NOR-053, DIS-NOR-030) | AT02-US02 |
-| `EntranceStandard` (enum) | **padrão de entrada** (coletivo ou individual) | DIS-NOR-053, item 6.17 |
+| `Standard` (entity) | **standard** ("norma") (DIS-NOR-053, DIS-NOR-030) | AT02-US02 |
+| `EntranceStandard` (enum) | **service entrance standard** ("padrão de entrada") (collective or individual) | DIS-NOR-053, item 6.17 |
 
 ---
 
-## Estrutura de Pacotes
+## Package Structure
 
 ```
 br.com.ampere/
-├── controller/   HTTP: recebe, valida a entrada, chama o service, embrulha a saída
-├── service/      regra de negócio e orquestração
-├── domain/       entidades persistidas
-├── repository/   acesso ao banco
-├── dto/          entrada e saída da API
-├── error/        exceções de domínio e o tradutor para HTTP
-├── utils/        funções puras e reutilizáveis, sem dependências do projeto
-└── config/       configuração e bootstrap
+├── controller/   HTTP: receives, validates input, calls the service, wraps the output
+├── service/      business rules and orchestration
+├── domain/       persisted entities
+├── repository/   database access
+├── dto/          API input and output
+├── error/        domain exceptions and the translator to HTTP
+├── utils/        pure, reusable functions with no project dependencies
+└── config/       configuration and bootstrap
 ```
 
-Os quatro primeiros pacotes são os prescritos pelo [`app/back/README.md`](../../app/back/README.md). `dto/`, `error/`, `utils/` e `config/` existem por necessidade, não como camadas adicionais.
+The first four packages are the ones prescribed by [`app/back/README.md`](../../app/back/README.md). `dto/`, `error/`, `utils/` and `config/` exist out of need, not as additional layers.
 
-## O que Cada Camada Pode Importar
+## What Each Layer May Import
 
-| Camada | Pode | Não pode |
+| Layer | May | May not |
 | :--- | :--- | :--- |
-| `controller` | `service`, `dto` | `repository`, SQL, regra de negócio |
-| `service` | `repository`, `domain`, `error` | qualquer coisa de HTTP |
+| `controller` | `service`, `dto` | `repository`, SQL, business rules |
+| `service` | `repository`, `domain`, `error` | anything HTTP |
 | `repository` | `domain` | `service`, `controller` |
-| `domain` | nada do projeto | todas as outras |
-| `utils` | bibliotecas da linguagem | qualquer pacote do projeto |
+| `domain` | nothing from the project | all the others |
+| `utils` | language libraries | any project package |
 
-Regra prática: **service que importa algo de `org.springframework.web` indica código no lugar errado.** O service lança exceção de domínio; o `GlobalExceptionHandler` decide o status HTTP.
+Practical rule: **a service that imports something from `org.springframework.web` means code is in the wrong place.** The service throws a domain exception; the `GlobalExceptionHandler` decides the HTTP status.
 
-`utils` não é uma camada. Qualquer pacote pode importar suas funções, desde que elas continuem puras e independentes do domínio, dos repositories e do Spring. Classe em `utils` que dependa do projeto está no pacote errado.
+`utils` is not a layer. Any package may import its functions, as long as they stay pure and independent of the domain, the repositories and Spring. A class in `utils` that depends on the project is in the wrong package.
 
-O inverso também vale: decisão do controller além da forma de entrada e saída pertence ao service. É o que o [`docs/tecnico/README.md`](README.md) chama de rota fina.
+The reverse also holds: a controller decision beyond the shape of input and output belongs to the service. This is what [`docs/tecnico/README.md`](README.md) calls a thin route.
 
 ---
 
-## Sem Lombok
+## No Lombok
 
-O [`app/back/README.md`](../../app/back/README.md) veda geração automática de boilerplate. Sem `@Data`, `@Getter`, `@Builder`.
+[`app/back/README.md`](../../app/back/README.md) forbids automatic boilerplate generation. No `@Data`, `@Getter`, `@Builder`.
 
-Alternativas:
+Alternatives:
 
-- **DTOs são `record`.** Não é geração automática no sentido do Lombok: é sintaxe da linguagem, e o construtor, os getters e o `equals` vêm do próprio Java.
+- **DTOs are `record`s.** This is not automatic generation in the Lombok sense: it is language syntax, and the constructor, the getters and `equals` come from Java itself.
 
   ```java
   public record ExampleResponse(String id, String name) { }
   ```
 
-- **Entidades são classes normais**, com construtor e getter escritos à mão. O construtor sem argumentos é `protected`: o JPA exige um, e nenhum outro código deve usá-lo.
+- **Entities are regular classes**, with a handwritten constructor and getters. The no-argument constructor is `protected`: JPA requires one, and no other code should use it.
 
   ```java
   protected Example() {}
@@ -88,83 +88,83 @@ Alternativas:
   }
   ```
 
-- **Injeção por construtor**, nunca `@Autowired` em campo. Torna a dependência explícita e o campo `final`.
+- **Constructor injection**, never `@Autowired` on a field. It makes the dependency explicit and the field `final`.
 
 ---
 
-## Contrato da API
+## API Contract
 
-O contrato é definido pelo front; o back o cumpre:
+The contract is defined by the front end; the back end fulfills it:
 
-| O quê | Onde está definido no front |
+| What | Where it is defined in the front end |
 | :--- | :--- |
 | Envelope `{ data, pagination? }` | `src/features/shared/types/index.ts` |
-| Formato de erro `ProblemDetail` | `src/lib/api-error.ts` |
-| Prefixo `/api` e porta 8080 | `vite.config.ts` |
+| `ProblemDetail` error format | `src/lib/api-error.ts` |
+| `/api` prefix and port 8080 | `vite.config.ts` |
 
-Três pontos quebram silenciosamente: o `id` sai como string; sucesso vai embrulhado e erro não; o `detail` é texto de tela em português.
+Three points break silently: the `id` goes out as a string; success is wrapped and error is not; the `detail` is screen text in Portuguese.
 
-### Rotas REST
+### REST Routes
 
-O caminho nomeia o recurso, no plural e em kebab-case; o método HTTP diz a ação.
+The path names the resource, in the plural and in kebab-case; the HTTP method states the action.
 
-- Sem verbo no caminho: enviar um projeto é `POST /projects/{id}/submission`, publicar uma tabela é `POST /normative-tables/{id}/publication`.
-- Recurso de um projeto fica aninhado nele: `/projects/{id}/consumer-unit-groups`, `/projects/{id}/calculations`, `/projects/{id}/documents`.
-- Coleção que guarda todo o histórico é plural, e o mais recente é `/latest`: `GET /projects/{id}/calculations/latest`.
-- Sem papel no caminho: `/users`, `/review-queue/assignment` e `/review-queue/reviewers` são restritos ao `admin`, e `/normative-tables` e o resto de `/review-queue` ao `reviewer` e ao `admin`, pelo `SecurityConfig`, não por um prefixo `/admin`.
-- Ordenação de lista usa `sort=<coluna>` e `direction=ASC|DESC` (`SortDirection`). Cada lista tem o enum das suas colunas (`ProjectSort`, `ReviewQueueSort`), e o empate sai pelo `id`.
+- No verb in the path: submitting a project is `POST /projects/{id}/submission`, publishing a table is `POST /normative-tables/{id}/publication`.
+- A project resource is nested under it: `/projects/{id}/consumer-unit-groups`, `/projects/{id}/calculations`, `/projects/{id}/documents`.
+- A collection that keeps the whole history is plural, and the most recent one is `/latest`: `GET /projects/{id}/calculations/latest`.
+- No role in the path: `/users`, `/review-queue/assignment` and `/review-queue/reviewers` are restricted to `admin`, and `/normative-tables` and the rest of `/review-queue` to `reviewer` and `admin`, by `SecurityConfig`, not by an `/admin` prefix.
+- List sorting uses `sort=<coluna>` and `direction=ASC|DESC` (`SortDirection`). Each list has the enum of its columns (`ProjectSort`, `ReviewQueueSort`), and ties are broken by `id`.
 
 ### Envelope
 
-Toda resposta de **sucesso** é embrulhada em `ApiResponse<T>`; **erro nunca é**.
+Every **success** response is wrapped in `ApiResponse<T>`; **an error never is**.
 
 ```java
 return ApiResponse.of(items, new Pagination(items.size(), 1, items.size()));
 ```
 
-O `pagination` é omitido quando nulo. Os nomes dos campos espelham o tipo do front e precisam ser idênticos.
+`pagination` is omitted when null. The field names mirror the front-end type and must be identical.
 
-Duas exceções:
+Two exceptions:
 
-- `204 No Content`, que por definição não tem corpo: o `DELETE /projects/{id}` devolve vazio, não um `200` com `data` nulo.
-- Download de arquivo, que devolve os bytes com `Content-Disposition`: memorial, documentos e exportações em planilha. Erro nessas rotas continua em `ProblemDetail`.
+- `204 No Content`, which by definition has no body: `DELETE /projects/{id}` returns empty, not a `200` with null `data`.
+- File download, which returns the bytes with `Content-Disposition`: memorial, documents and spreadsheet exports. An error on these routes is still a `ProblemDetail`.
 
-### `id` Sai como String
+### `id` Goes Out as a String
 
-O schema do front declara `id: z.string()` e rejeita número. A entidade usa `Long`; **o DTO de resposta converte**.
+The front-end schema declares `id: z.string()` and rejects a number. The entity uses `Long`; **the response DTO converts**.
 
-### Erro em `ProblemDetail`
+### Errors as `ProblemDetail`
 
-O `GlobalExceptionHandler` traduz exceção em resposta RFC 7807. Duas exceções de domínio cobrem quase todos os casos:
+The `GlobalExceptionHandler` translates exceptions into RFC 7807 responses. Two domain exceptions cover almost every case:
 
 ```java
 throw new NotFoundException("Projeto não encontrado.");          // 404
 throw new BusinessException("Já existe um projeto com esse nome.", HttpStatus.CONFLICT);
 ```
 
-A mensagem é **texto de tela em português**. O front descarta qualquer mensagem com nome de pacote Java ou stack trace e exibe um texto genérico, então detalhe técnico na mensagem nunca chega ao usuário.
+The message is **screen text in Portuguese**. The front end discards any message with a Java package name or stack trace and shows a generic text, so technical detail in the message never reaches the user.
 
-### Validação
+### Validation
 
-Anote o `record` de entrada e use `@Valid` no controller. As mensagens viram `errors: [{ field, defaultMessage }]` na resposta, e o front monta `"campo: mensagem"` a partir delas.
+Annotate the input `record` and use `@Valid` in the controller. The messages become `errors: [{ field, defaultMessage }]` in the response, and the front end builds `"campo: mensagem"` ("field: message") from them.
 
 ```java
 public record ExampleRequest(
     @NotBlank(message = "O nome é obrigatório.") String name) {}
 ```
 
-### Parâmetros Compartilhados de Query
+### Shared Query Parameters
 
-Não repita conversão e normalização em cada controller ou service. Peças compartilhadas:
+Do not repeat conversion and normalization in each controller or service. Shared pieces:
 
-| Peça | Responsabilidade |
+| Piece | Responsibility |
 | :--- | :--- |
-| `PageQuery` | Valores padrão e Bean Validation de `page` e `pageSize` |
-| `SearchTerms` | `trim` e escape de `\`, `%` e `_` antes de consultas com `LIKE` |
-| `EnumParameterConfig` | Conversão de texto para qualquer enum da API, sem diferenciar caixa nem `_`: `createdAt` chega como `CREATED_AT` |
-| `messages.properties` | Mensagens localizadas para falhas de binding do Spring |
+| `PageQuery` | Default values and Bean Validation for `page` and `pageSize` |
+| `SearchTerms` | `trim` and escaping of `\`, `%` and `_` before `LIKE` queries |
+| `EnumParameterConfig` | Conversion of text into any API enum, ignoring case and `_`: `createdAt` arrives as `CREATED_AT` |
+| `messages.properties` | Localized messages for Spring binding failures |
 
-Controllers recebem enums diretamente. Isso mantém a validação no limite HTTP e permite que o OpenAPI publique os valores aceitos:
+Controllers receive enums directly. This keeps validation at the HTTP boundary and lets OpenAPI publish the accepted values:
 
 ```java
 public ApiResponse<ProjectListResponse> list(
@@ -173,150 +173,150 @@ public ApiResponse<ProjectListResponse> list(
     @RequestParam(required = false) String search) {
   ProjectListing listing =
       service.list(pagination.page(), pagination.pageSize(), status, search);
-  // Converte o resultado e monta o ApiResponse.
+  // Converts the result and builds the ApiResponse.
 }
 ```
 
-O service recebe o enum já convertido e usa `SearchTerms.normalize(search)` antes de chamar o repository. Valor de enum inválido sai como HTTP 400 com a lista de valores aceitos; erro numérico usa a mensagem localizada em `messages.properties`.
+The service receives the already converted enum and uses `SearchTerms.normalize(search)` before calling the repository. An invalid enum value goes out as HTTP 400 with the list of accepted values; a numeric error uses the localized message in `messages.properties`.
 
-**Enum no corpo da requisição não passa por esse conversor.** O `EnumParameterConfig` converte query string; corpo JSON é desserializado pelo Jackson, que não conhece esse conversor. Duas peças cobrem o corpo, ambas no mesmo `EnumParameterConfig` para ficarem juntas:
+**An enum in the request body does not go through this converter.** `EnumParameterConfig` converts the query string; a JSON body is deserialized by Jackson, which does not know this converter. Two pieces cover the body, both in the same `EnumParameterConfig` so they stay together:
 
-- o bean `JsonMapperBuilderCustomizer` liga `MapperFeature.ACCEPT_CASE_INSENSITIVE_ENUMS`, dando ao corpo a mesma tolerância de caixa da query string;
-- o handler de `HttpMessageNotReadableException` transforma valor inexistente em 400, nomeando o campo e listando os valores aceitos. Sem ele, a requisição cai no tratamento genérico e o usuário vê "Erro interno" por um tipo de edificação digitado errado.
+- the `JsonMapperBuilderCustomizer` bean turns on `MapperFeature.ACCEPT_CASE_INSENSITIVE_ENUMS`, giving the body the same case tolerance as the query string;
+- the `HttpMessageNotReadableException` handler turns a nonexistent value into a 400, naming the field and listing the accepted values. Without it, the request falls into the generic handling and the user sees "Erro interno" (internal error) because of a mistyped building type.
 
-Versão: o Spring Boot 4 usa **Jackson 3**; a exceção é `tools.jackson.databind.exc.InvalidFormatException` e o método é `getPropertyName()`. Exemplos com `com.fasterxml.jackson` e `getFieldName()` compilam, mas nunca casam em tempo de execução.
+Version: Spring Boot 4 uses **Jackson 3**; the exception is `tools.jackson.databind.exc.InvalidFormatException` and the method is `getPropertyName()`. Examples with `com.fasterxml.jackson` and `getFieldName()` compile, but never match at runtime.
 
-`src/test/resources/application.properties` **substitui** o arquivo de `main/resources`, não o complementa. Configuração que muda comportamento precisa estar nos dois ou virar bean.
+`src/test/resources/application.properties` **replaces** the file in `main/resources`, it does not complement it. Configuration that changes behavior must be in both or become a bean.
 
 ---
 
-## Formatação
+## Formatting
 
-**Spotless** com `google-java-format` é o formatador único, equivalente ao Biome no front. Motivo: o projeto do semestre anterior não tinha formatador e o estilo divergiu dentro do próprio repositório.
+**Spotless** with `google-java-format` is the only formatter, the equivalent of Biome in the front end. Reason: the previous semester's project had no formatter and the style diverged within the repository itself.
 
 ```bash
-./mvnw spotless:apply    # formata
-./mvnw spotless:check    # falha se algo estiver fora do padrão
+./mvnw spotless:apply    # formats
+./mvnw spotless:check    # fails if anything is off standard
 ```
 
-Rode `spotless:apply` antes de abrir PR. Indentação de 2 espaços e 100 colunas são definidas pelo google-java-format, não por preferência da equipe, e não se ajustam.
+Run `spotless:apply` before opening a PR. The 2-space indentation and 100 columns are defined by google-java-format, not by team preference, and cannot be adjusted.
 
 ---
 
-## Camadas
+## Layers
 
 ```
 ┌─────────────────────────────────┐
-│          controller/            │  HTTP: valida entrada, chama service, embrulha saída
+│          controller/            │  HTTP: validates input, calls service, wraps output
 ├─────────────────────────────────┤
-│           service/              │  regra de negócio e orquestração
+│           service/              │  business rules and orchestration
 ├─────────────────────────────────┤
-│          repository/            │  acesso ao banco (Spring Data)
+│          repository/            │  database access (Spring Data)
 ├─────────────────────────────────┤
-│           domain/               │  entidades persistidas
+│           domain/               │  persisted entities
 └─────────────────────────────────┘
-      dto/, error/, config/        entrada e saída, tradução de erro, bootstrap
+      dto/, error/, config/        input and output, error translation, bootstrap
 ```
 
-**Fluxo:** controller → service → repository → domain. Camada de cima chama a de baixo, nunca o contrário.
+**Flow:** controller → service → repository → domain. The layer above calls the one below, never the reverse.
 
-A fatia `projects` demonstra esse fluxo ponta a ponta com o primeiro domínio real do AMPERE.
+The `projects` slice demonstrates this flow end to end with AMPERE's first real domain.
 
-As regras de importação entre camadas estão em [O Que Cada Camada Pode Importar](#o-que-cada-camada-pode-importar).
+The import rules between layers are in [What Each Layer May Import](#what-each-layer-may-import).
 
 ---
 
-## O Caminho de uma Requisição
+## The Path of a Request
 
 `GET /api/projects`:
 
-1. O `context-path=/api` remove o prefixo; o `ProjectController` está mapeado em `/projects`.
-2. `list(...)` chama `service.list(...)` com paginação, filtro e busca.
-3. O service consulta os repositories de projetos e apontamentos.
-4. O controller converte as entidades em `ProjectResponse` e embrulha a listagem em `ApiResponse`.
+1. `context-path=/api` removes the prefix; `ProjectController` is mapped to `/projects`.
+2. `list(...)` calls `service.list(...)` with pagination, filter and search.
+3. The service queries the project and finding repositories.
+4. The controller converts the entities into `ProjectResponse` and wraps the listing in `ApiResponse`.
 
-O passo 3 separa as camadas: o controller não conhece persistência, e o service não conhece detalhes de HTTP.
+Step 3 separates the layers: the controller knows nothing about persistence, and the service knows nothing about HTTP details.
 
 ---
 
-## Banco
+## Database
 
-**`ddl-auto=update`**: o Hibernate cria e altera as tabelas a partir das entidades. Não há migration versionada.
+**`ddl-auto=update`**: Hibernate creates and alters the tables from the entities. There is no versioned migration.
 
-Atalho consciente, registrado em [`pendencias.md`](../pendencias.md). O custo aparece com as tabelas normativas: o [`README técnico`](README.md) exige que os parâmetros normativos sejam *"dados versionados e persistidos, não constantes no código"*, e revisão de norma sem histórico de schema não se sustenta. A solução prevista é Flyway.
+A deliberate shortcut, recorded in [`pendencias.md`](../pendencias.md). The cost shows up with the normative tables: the [technical `README`](README.md) requires normative parameters to be *"dados versionados e persistidos, não constantes no código"* (versioned and persisted data, not constants in the code), and a standard revision without schema history does not hold up. The planned solution is Flyway.
 
-`open-in-view=false` porque o default `true` mantém a sessão do Hibernate aberta durante a serialização, o que esconde problema de lazy loading até virar bug em produção. Com ele desligado, associação lazy é carregada dentro do service, com `@EntityGraph` no repository, como em `findDetailById`.
+`open-in-view=false` because the default `true` keeps the Hibernate session open during serialization, which hides lazy loading problems until they become production bugs. With it off, a lazy association is loaded inside the service, with `@EntityGraph` in the repository, as in `findDetailById`.
 
-**Coluna `NOT NULL` nova quebra o `ddl-auto=update`.** O PostgreSQL recusa `ALTER TABLE ... ADD COLUMN ... NOT NULL` sem default numa tabela populada; o Hibernate registra a falha no log e sobe mesmo assim, com a aplicação rodando contra um schema sem a coluna. O erro só aparece depois, disfarçado. Nesse caso, apague o banco de desenvolvimento uma vez:
+**A new `NOT NULL` column breaks `ddl-auto=update`.** PostgreSQL rejects `ALTER TABLE ... ADD COLUMN ... NOT NULL` without a default on a populated table; Hibernate logs the failure and starts anyway, with the application running against a schema without the column. The error only appears later, disguised. In that case, delete the development database once:
 
 ```bash
 docker compose down -v && docker compose up -d
 ```
 
-O `DataSeeder` repovoa tudo. O único dado perdido é o de seed; esse custo justifica o Flyway da pendência 16.
+`DataSeeder` repopulates everything. The only data lost is seed data; this cost justifies the Flyway of pending item 16.
 
-O `DataSeeder` cria os usuários, as normas e as tabelas normativas, e o `DemoScenarioSeeder` cria os projetos de demonstração, cada um só se o seu protocolo estiver livre ([`dados-de-demonstracao.md`](../produto/dados-de-demonstracao.md)). Sem Flyway não há migration para carregar dado inicial, e uma API que sobe com o banco vazio não mostra nada.
+`DataSeeder` creates the users, the standards and the normative tables, and `DemoScenarioSeeder` creates the demo projects, each only if its protocol is free ([`dados-de-demonstracao.md`](../produto/dados-de-demonstracao.md)). Without Flyway there is no migration to load initial data, and an API that starts with an empty database shows nothing.
 
 ---
 
-## Autenticação
+## Authentication
 
-`POST /api/auth/login` troca e-mail e senha por um **JWT assinado com HS256**, e `GET /api/auth/me` devolve o usuário da sessão. O token vai no header `Authorization: Bearer`, que o front já envia.
+`POST /api/auth/login` exchanges email and password for a **JWT signed with HS256**, and `GET /api/auth/me` returns the session user. The token goes in the `Authorization: Bearer` header, which the front end already sends.
 
-**Aberto:** o login, o cadastro (`/api/auth/register`) e a documentação (`/api/docs`, `/api/v3/api-docs`). Nas duas rotas de entrada o `SecurityConfig` ignora o token enviado: um token vencido salvo no navegador recusaria a requisição antes de ela chegar à rota. **Todo o resto exige token**, inclusive `/api/projects`.
+**Open:** login, registration (`/api/auth/register`) and the documentation (`/api/docs`, `/api/v3/api-docs`). On the two entry routes `SecurityConfig` ignores the token sent: an expired token saved in the browser would reject the request before it reached the route. **Everything else requires a token**, including `/api/projects`.
 
-| Onde | O quê |
+| Where | What |
 | :--- | :--- |
-| `security/SecurityConfig` | o que é aberto, o que exige token, encoder e decoder do JWT |
-| `security/TokenService` | emissão do token |
-| `security/ProblemDetailAuthenticationHandler` | 401 e 403 no mesmo `ProblemDetail` do resto da API |
-| `security/CorsProperties` | origens de outro domínio, por `CORS_ALLOWED_ORIGINS` |
-| `service/AuthService` | confere credencial e relê o usuário do banco |
+| `security/SecurityConfig` | what is open, what requires a token, JWT encoder and decoder |
+| `security/TokenService` | token issuance |
+| `security/ProblemDetailAuthenticationHandler` | 401 and 403 in the same `ProblemDetail` as the rest of the API |
+| `security/CorsProperties` | origins from another domain, through `CORS_ALLOWED_ORIGINS` |
+| `service/AuthService` | checks the credential and rereads the user from the database |
 
-Decisões:
+Decisions:
 
-- **Senha é BCrypt**, e `AuthUserResponse` não tem campo de hash: o DTO garante que ele não vaza.
-- **E-mail desconhecido e senha errada respondem igual.** Distinguir os dois revelaria quais e-mails existem na base.
-- **`/auth/me` relê o usuário do banco** em vez de confiar no token: nome e papel gravados no token ficam desatualizados.
-- **Toda requisição relê a situação e o papel da conta.** O `ActiveAccountConverter` lê só `active` e `role` pela chave primária: conta desativada responde 401 com *"Conta desativada. Procure a Neoenergia."*, e papel alterado ou conta inexistente derrubam o token. Sem isso, o token valeria até expirar.
-- **Conta inativa só é avisada a quem acerta a senha.** O login responde 403 com a mensagem da conta desativada; senha errada continua no 401 de sempre.
+- **The password is BCrypt**, and `AuthUserResponse` has no hash field: the DTO guarantees it does not leak.
+- **Unknown email and wrong password get the same response.** Telling them apart would reveal which emails exist in the database.
+- **`/auth/me` rereads the user from the database** instead of trusting the token: name and role stored in the token go stale.
+- **Every request rereads the account's status and role.** `ActiveAccountConverter` reads only `active` and `role` by primary key: a deactivated account gets 401 with *"Conta desativada. Procure a Neoenergia."* (account deactivated, contact Neoenergia), and a changed role or a nonexistent account voids the token. Without this, the token would be valid until it expired.
+- **An inactive account is only disclosed to someone who gets the password right.** Login responds 403 with the deactivated account message; a wrong password still gets the usual 401.
 
-**Rotas restritas por papel ficam no `SecurityConfig`.** O claim `role` do token vira `ROLE_USER`, `ROLE_REVIEWER` ou `ROLE_ADMIN`. Sem o papel, a resposta é 403 no mesmo `ProblemDetail` do resto da API.
+**Role-restricted routes live in `SecurityConfig`.** The token's `role` claim becomes `ROLE_USER`, `ROLE_REVIEWER` or `ROLE_ADMIN`. Without the role, the response is 403 in the same `ProblemDetail` as the rest of the API.
 
-| Papel | O que é | Caminhos exclusivos |
+| Role | What it is | Exclusive paths |
 | :--- | :--- | :--- |
-| `user` | projetista | painel do projetista (`/dashboard/designer`); o resto são projetos, perfil e notificações, abertas a todos os papéis |
-| `reviewer` | analista | fila dos projetos atribuídos a ele (`/review-queue/**`, exceto `/review-queue/assignment` e `/review-queue/reviewers`), escrita da análise (abertura, decisão e apontamentos) do projeto atribuído a ele, revisões das tabelas normativas (`/normative-tables/**`) e verificação de autenticidade dos documentos emitidos (`/memorial-verifications/**`), junto com o `admin` |
-| `admin` | acesso total | gestão de usuários (`/users/**`, exceto `/users/me`, que vem antes no `SecurityConfig`) e atribuição em lote (`/review-queue/assignment`), além de tudo o que o `reviewer` faz |
+| `user` | designer | designer dashboard (`/dashboard/designer`); the rest are projects, profile and notifications, open to all roles |
+| `reviewer` | analyst | queue of the projects assigned to them (`/review-queue/**`, except `/review-queue/assignment` and `/review-queue/reviewers`), writing the review (opening, decision and findings) of a project assigned to them, normative table revisions (`/normative-tables/**`) and authenticity verification of issued documents (`/memorial-verifications/**`), together with `admin` |
+| `admin` | full access | user management (`/users/**`, except `/users/me`, which comes earlier in `SecurityConfig`) and bulk assignment (`/review-queue/assignment`), besides everything `reviewer` does |
 
-`UserRole.canReview()` diz quem analisa; o `SecurityConfig` monta `hasAnyRole` a partir dele. Rota nova de análise entra no mesmo `requestMatchers`.
+`UserRole.canReview()` says who reviews; `SecurityConfig` builds `hasAnyRole` from it. A new review route goes in the same `requestMatchers`.
 
-Revisão de tabela normativa: `reviewer` e `admin` cadastram e aprovam, e quem cadastrou não aprova. Só quem cadastrou altera o rascunho; excluí-lo é de quem cadastrou ou do `admin`. A aprovação envia a `version` que a pessoa leu, e o `@Version` da entidade recusa com `409` o que mudou depois. Cada tabela tem no máximo uma revisão pendente: o serviço confere antes de gravar, e o índice único parcial `normative_table_one_draft_per_code` (`code` onde `status = 'DRAFT'`) recusa dois cadastros simultâneos com o mesmo `409`. O `ddl-auto` não cria índice parcial; o `config/NormativeTableDraftIndex` o cria a cada subida. No seed, `admin@ampere.com` e `conferente@ampere.com` aprovam o que o outro cadastra, e os analistas aprovam as duas.
+Normative table revision: `reviewer` and `admin` register and approve, and whoever registered does not approve. Only whoever registered changes the draft; deleting it is up to whoever registered or the `admin`. Approval sends the `version` the person read, and the entity's `@Version` rejects with `409` what changed afterwards. Each table has at most one pending revision: the service checks before saving, and the partial unique index `normative_table_one_draft_per_code` (`code` where `status = 'DRAFT'`) rejects two simultaneous registrations with the same `409`. `ddl-auto` does not create partial indexes; `config/NormativeTableDraftIndex` creates it on every startup. In the seed, `admin@ampere.com` and `conferente@ampere.com` approve what the other registers, and the analysts approve both.
 
-**Papel novo no enum exige reescrever o `CHECK` da coluna.** O Hibernate cria `app_user_role_check` com os valores do enum, e o `ddl-auto=update` não o refaz. O `config/UserRoleConstraint` reescreve o `CHECK` a cada subida, até o Flyway da pendência 16.
+**A new role in the enum requires rewriting the column's `CHECK`.** Hibernate creates `app_user_role_check` with the enum values, and `ddl-auto=update` does not redo it. `config/UserRoleConstraint` rewrites the `CHECK` on every startup, until the Flyway of pending item 16.
 
-### Dono do Projeto
+### Project Owner
 
-`/projects/**` não é restrito por papel no `SecurityConfig`: a regra depende do projeto, então fica no `ProjectService`.
+`/projects/**` is not restricted by role in `SecurityConfig`: the rule depends on the project, so it lives in `ProjectService`.
 
-| Papel | Lê | Escreve |
+| Role | Reads | Writes |
 | :--- | :--- | :--- |
-| `user` (projetista) | só os próprios projetos | só os próprios, em rascunho ou reprovado (documentos também aguardando envio); exclusão só em rascunho |
-| `reviewer` (analista) | os projetos enviados atribuídos a ele | nada: 403 |
-| `admin` | todos os projetos, de qualquer dono e situação | os de qualquer dono, com as mesmas regras de situação do projetista |
+| `user` (designer) | only their own projects | only their own, in draft or rejected (documents also while awaiting submission); deletion only in draft |
+| `reviewer` (analyst) | the submitted projects assigned to them | nothing: 403 |
+| `admin` | all projects, of any owner and status | those of any owner, with the same status rules as the designer |
 
-- **Projeto de outro dono responde 404**, igual a um id inexistente. Um 403 confirmaria que o projeto existe.
-- **Rascunho e projeto de outro analista respondem 404 ao analista**: ele só vê o que foi enviado e atribuído a ele. O projeto reatribuído sai do alcance de quem o tinha.
-- **O `admin` passa só pela regra de dono** (`ProjectVisibility.ALL`), nunca pelas de situação: projeto em análise ou aprovado fica congelado para todos, e a exclusão vale só para rascunho.
-- **Responder apontamento e enviar são do dono** (`ProjectService.findOwnedById`): o `admin` recebe 403 em projeto de outro projetista.
-- **O `admin` cria em nome de um projetista.** `ownerId` é obrigatório no `POST /projects` do `admin` (400 sem ele) e precisa ser de projetista ativo (422). O projetista cria para si: o `ownerId` dele é ignorado, assim como no `PUT`. O dono não muda depois da criação.
-- **Ninguém analisa o próprio projeto.** Abrir, apontar ou decidir um projeto seu responde 403, mesmo para o `admin`. A atribuição em lote recusa o dono com 422, e o reenvio não o devolve a ele (`Project.canBeReviewedBy`).
-- **Os services repetem a regra de papel do `SecurityConfig`** (`AuthenticatedUser.requireReviewer()`, `requireAdmin()` e `requireDesigner()`), para que um matcher fora do lugar não abra a rota.
-- **Troca de papel com trabalho em andamento responde 409**: projetista com projeto não aprovado, ou analista com análise em andamento que perderia a análise.
-- **Listagem, busca, municípios e contadores filtram no banco** (`searchAccessibleProjects`, `findAccessibleMunicipalities`, `countAccessiblePerStatus`), não na memória. O alcance de cada papel é o `ProjectVisibility` (`OWN`, `ASSIGNED`, `ALL`), lido de `AuthenticatedUser.projectVisibility()`.
-- A regra vale para tudo que fica aninhado no projeto: grupos, cálculo, documentos, memorial e envio. Os services desses recursos passam por `ProjectService.findById` (leitura), `findWritableById`, `draftOrFail` ou `editableOrFail` (escrita; o último aceita rascunho e reprovado), e não leem o projeto direto do repository.
+- **Another owner's project responds 404**, same as a nonexistent id. A 403 would confirm that the project exists.
+- **A draft and another analyst's project respond 404 to the analyst**: they only see what was submitted and assigned to them. A reassigned project leaves the reach of whoever had it.
+- **The `admin` only bypasses the owner rule** (`ProjectVisibility.ALL`), never the status rules: a project under review or approved is frozen for everyone, and deletion applies only to drafts.
+- **Answering a finding and submitting belong to the owner** (`ProjectService.findOwnedById`): the `admin` gets 403 on another designer's project.
+- **The `admin` creates on behalf of a designer.** `ownerId` is required in the `admin`'s `POST /projects` (400 without it) and must be an active designer (422). The designer creates for themselves: their `ownerId` is ignored, as in `PUT`. The owner does not change after creation.
+- **No one reviews their own project.** Opening, adding findings to or deciding a project of yours responds 403, even for the `admin`. Bulk assignment rejects the owner with 422, and resubmission does not return it to them (`Project.canBeReviewedBy`).
+- **The services repeat the `SecurityConfig` role rule** (`AuthenticatedUser.requireReviewer()`, `requireAdmin()` and `requireDesigner()`), so that a misplaced matcher does not open the route.
+- **Changing a role with work in progress responds 409**: a designer with an unapproved project, or an analyst with a review in progress who would lose the review.
+- **Listing, search, municipalities and counters filter in the database** (`searchAccessibleProjects`, `findAccessibleMunicipalities`, `countAccessiblePerStatus`), not in memory. Each role's reach is the `ProjectVisibility` (`OWN`, `ASSIGNED`, `ALL`), read from `AuthenticatedUser.projectVisibility()`.
+- The rule applies to everything nested under the project: groups, calculation, documents, memorial and submission. The services of these resources go through `ProjectService.findById` (read), `findWritableById`, `draftOrFail` or `editableOrFail` (write; the last accepts draft and rejected), and do not read the project directly from the repository.
 
-**O service não lê o contexto de segurança.** O controller recebe `@AuthenticationPrincipal Jwt` e converte o token em `AuthenticatedUser` (id e papel), que o service recebe como último parâmetro. Token sem id ou papel válido responde 401.
+**The service does not read the security context.** The controller receives `@AuthenticationPrincipal Jwt` and converts the token into `AuthenticatedUser` (id and role), which the service receives as its last parameter. A token without a valid id or role responds 401.
 
 ```java
 public ApiResponse<ProjectDetailResponse> detail(
@@ -325,88 +325,88 @@ public ApiResponse<ProjectDetailResponse> detail(
 }
 ```
 
-**Não há segredo versionado.** `JWT_SECRET` resolve em três caminhos, em `security/JwtSecret`:
+**There is no versioned secret.** `JWT_SECRET` resolves through three paths, in `security/JwtSecret`:
 
-| `JWT_SECRET` | Fora de produção | Com o profile `prod` |
+| `JWT_SECRET` | Outside production | With the `prod` profile |
 | :--- | :--- | :--- |
-| definida (≥ 32 caracteres) | assina com ela | assina com ela |
-| ausente ou vazia | gera uma chave por execução e avisa no log | **não sobe** |
-| menor que 32 caracteres | não sobe | não sobe |
+| set (≥ 32 characters) | signs with it | signs with it |
+| absent or empty | generates a key per run and warns in the log | **does not start** |
+| shorter than 32 characters | does not start | does not start |
 
-A chave gerada permite subir o repositório sem configuração. Custo: o token não sobrevive a um reinício, e o usuário precisa entrar de novo. Em produção, a aplicação não sobe em vez de assinar com uma chave que ninguém escolheu.
+The generated key allows the repository to start without configuration. Cost: the token does not survive a restart, and the user must log in again. In production, the application does not start instead of signing with a key no one chose.
 
 ---
 
 ## Docker
 
-| Comando | Para quê |
+| Command | What for |
 | :--- | :--- |
-| `docker compose up` | sobe tudo num comando, em qualquer máquina, sem JDK instalada |
-| `docker compose up -d db` + `./mvnw spring-boot:run` | ciclo rápido de edição, com a aplicação pela IDE |
+| `docker compose up` | starts everything in one command, on any machine, without a JDK installed |
+| `docker compose up -d db` + `./mvnw spring-boot:run` | fast editing cycle, with the application run from the IDE |
 
-O `Dockerfile` é multi-stage. O estágio de build usa o wrapper do próprio projeto, então a versão do Maven é a mesma da máquina de desenvolvimento, e as dependências resolvem numa camada separada. A imagem final carrega só o JRE e o jar.
+The `Dockerfile` is multi-stage. The build stage uses the project's own wrapper, so the Maven version is the same as on the development machine, and dependencies resolve in a separate layer. The final image carries only the JRE and the jar.
 
-O segundo modo existe porque Java não tem equivalente ao `--reload` do uvicorn; reconstruir a imagem a cada alteração tornaria o ciclo lento demais.
+The second mode exists because Java has no equivalent of uvicorn's `--reload`; rebuilding the image on every change would make the cycle too slow.
 
 ---
 
-## Antes de Seguir Tutorial da Internet
+## Before Following an Internet Tutorial
 
-**Este projeto é Spring Boot 4.1, e quase todo material publicado sobre Spring Boot é 3.x.** O Initializr já não oferece a linha 3.
+**This project is Spring Boot 4.1, and almost all published material about Spring Boot is 3.x.** The Initializr no longer offers the 3 line.
 
-Principais diferenças:
+Main differences:
 
 | Boot 3 | Boot 4 |
 | :--- | :--- |
 | `spring-boot-starter-web` | `spring-boot-starter-webmvc` |
-| `spring-boot-starter-test` | um starter de teste por módulo (`...-webmvc-test`, `...-data-jpa-test`) |
+| `spring-boot-starter-test` | one test starter per module (`...-webmvc-test`, `...-data-jpa-test`) |
 | `springdoc-openapi` 2.x | 3.x |
 
-Exemplo que não compila: confira esta tabela primeiro.
+An example that does not compile: check this table first.
 
 ---
 
-## Norma Aplicável: Polimorfismo, Não Condicional
+## Applicable Standard: Polymorphism, Not Conditionals
 
-A norma de um projeto não é escolhida por uma cadeia de `if`. `BuildingType` é abstrata, cada subclasse sobrescreve `demandRules()`, e `applicableStandards()` deriva o par de normas das regras que a subclasse declarou:
+A project's standard is not chosen by a chain of `if`s. `BuildingType` is abstract, each subclass overrides `demandRules()`, and `applicableStandards()` derives the pair of standards from the rules the subclass declared:
 
-| Subclasse | Parcelas que declara | Item da DIS-NOR-053 |
+| Subclass | Demand components it declares | DIS-NOR-053 item |
 | :--- | :--- | :--- |
-| `ResidentialMultifamily` | `Drf` por área útil, `Ds` por carga instalada | 6.22.1 e 6.22.4 |
-| `NonResidential` | `Dc` por carga instalada | 6.23.1 |
-| `Mixed` | `Drf` por área útil, `Dc` por carga instalada | 6.24.1 |
+| `ResidentialMultifamily` | `Drf` by usable floor area, `Ds` by installed load | 6.22.1 and 6.22.4 |
+| `NonResidential` | `Dc` by installed load | 6.23.1 |
+| `Mixed` | `Drf` by usable floor area, `Dc` by installed load | 6.24.1 |
 
-O par resultante é o mesmo nas três (as duas normas vigentes, como a US02 exige) **e ainda assim não é constante**: vem de um `flatMap` sobre listas de tamanho 2, 1 e 2 cujo conteúdo difere em todos os campos. Apagar um `StandardName` de uma regra colapsa o par, e é isso que o teste `derivesTheApplicableStandardsFromItsOwnRules` verifica.
+The resulting pair is the same in all three (the two standards in force, as US02 requires) **and yet it is not constant**: it comes from a `flatMap` over lists of size 2, 1 and 2 whose contents differ in every field. Removing one `StandardName` from a rule collapses the pair, and that is what the test `derivesTheApplicableStandardsFromItsOwnRules` checks.
 
-`BuildingCategory` é o segundo polimorfismo, mais simples: enum com corpo por constante que constrói a subclasse certa, no lugar da cadeia de `if` que o service teria. `category()` é método, não `instanceof`: com fetch lazy o objeto é um proxy do Hibernate, e `instanceof` erra.
+`BuildingCategory` is the second polymorphism, a simpler one: an enum with a body per constant that builds the right subclass, in place of the `if` chain the service would have. `category()` is a method, not `instanceof`: with lazy fetch the object is a Hibernate proxy, and `instanceof` gets it wrong.
 
-Tipo de edificação novo (6.25.1 Smart/Studio, 6.22.2 com carregador veicular) entra como subclasse nova, sem alterar nenhum `switch`.
+A new building type (6.25.1 Smart/Studio, 6.22.2 with electric vehicle charger) comes in as a new subclass, without changing any `switch`.
 
-## Cálculo de Demanda: `demand()` por Tipo de Grupo
+## Demand Calculation: `demand()` by Group Type
 
-O motor (`DemandEngine`) soma `Drf + Ds + Dc + Dve` sem consultar o tipo de nenhum grupo. Cada subclasse de `ConsumerUnitGroup` sobrescreve `demand()` e devolve a própria parcela:
+The engine (`DemandEngine`) adds `Drf + Ds + Dc + Dve` without checking the type of any group. Each subclass of `ConsumerUnitGroup` overrides `demand()` and returns its own demand component:
 
-| Subclasse | O que calcula | Tabela |
+| Subclass | What it calculates | Table |
 | :--- | :--- | :--- |
-| `ResidentialGroup` | demanda do apartamento × quantidade | Quadro 35 |
-| `LoadGroup` | cada parcela `a` a `i` da DIS-NOR-030 item 6.27, no corpo da constante de `LoadCategory` | Tabelas 7, 8, 9, 12, 14, 15, 16, 18/19 e 22 |
-| `EvChargingGroup` | pontos × potência | Nenhuma (o fator é aplicado depois) |
+| `ResidentialGroup` | apartment demand × quantity | Quadro 35 |
+| `LoadGroup` | each demand component `a` to `i` of DIS-NOR-030 item 6.27, in the body of the `LoadCategory` constant | Tabelas 7, 8, 9, 12, 14, 15, 16, 18/19 and 22 |
+| `EvChargingGroup` | points × power | None (the factor is applied afterwards) |
 
-O que vale para o prédio inteiro fica no corpo de cada constante de `DemandComponent`, em `combine()`, e não no grupo. Ali são aplicados o `Fc` do Quadro 36, obtido do total de apartamentos (Anexo I, item 3), o `Fr` do Quadro 37 e o fator do Quadro 33 sobre todos os pontos de recarga (Anexo I, item 13).
+What applies to the whole building lives in the body of each `DemandComponent` constant, in `combine()`, and not in the group. That is where the `Fc` of Quadro 36, obtained from the total number of apartments (Annex I, item 3), the `Fr` of Quadro 37 and the Quadro 33 factor over all charging points (Annex I, item 13) are applied.
 
-O `domain` não pode importar `repository`, então lê as tabelas pela interface `NormativeTables`; o service entrega um `NormativeTableSet` com as tabelas publicadas ou, num projeto já enviado, com as revisões fixadas no primeiro envio (`FixedRevisions`). Tabela ou linha ausente vira `MissingNormativeValueException`, que o service transforma em 422 com o nome da tabela.
+The `domain` cannot import `repository`, so it reads the tables through the `NormativeTables` interface; the service supplies a `NormativeTableSet` with the published tables or, for an already submitted project, with the revisions pinned at the first submission (`FixedRevisions`). A missing table or row becomes `MissingNormativeValueException`, which the service turns into a 422 with the name of the table.
 
-Cada execução grava um `Calculation` com as fórmulas, as referências e as duas revisões de norma: cálculo antigo continua apontando para a revisão sob a qual foi feito.
+Each run saves a `Calculation` with the formulas, the references and the two standard revisions: an old calculation still points to the revision under which it was made.
 
 ---
 
-## Receita: Criar uma Entidade Ponta a Ponta
+## Recipe: Create an Entity End to End
 
-> **Exemplo ilustrativo:** adapte os campos e operações ao domínio da história.
+> **Illustrative example:** adapt the fields and operations to the story's domain.
 
-Exemplo com a entidade `Project`.
+Example with the `Project` entity.
 
-### 1.1 Domínio: `domain/Project.java`
+### 1.1 Domain: `domain/Project.java`
 
 ```java
 @Entity
@@ -436,7 +436,7 @@ public class Project {
 }
 ```
 
-Sem Lombok: construtor e getter escritos à mão. O construtor sem argumentos é `protected` porque o JPA exige um. Não anote `@Column(name = "...")` só para escrever o snake_case que o Hibernate já gera.
+No Lombok: constructor and getters written by hand. The no-argument constructor is `protected` because JPA requires one. Do not annotate `@Column(name = "...")` just to write the snake_case that Hibernate already generates.
 
 ### 1.2 Repository: `repository/ProjectRepository.java`
 
@@ -446,9 +446,9 @@ public interface ProjectRepository extends JpaRepository<Project, Long> {
 }
 ```
 
-O Spring Data implementa a interface em tempo de execução. Declare apenas o que vai além do CRUD; o nome do método define a consulta.
+Spring Data implements the interface at runtime. Declare only what goes beyond CRUD; the method name defines the query.
 
-### 1.3 DTOs: `dto/ProjectRequest.java` e `dto/ProjectResponse.java`
+### 1.3 DTOs: `dto/ProjectRequest.java` and `dto/ProjectResponse.java`
 
 ```java
 public record ProjectRequest(
@@ -462,9 +462,9 @@ public record ProjectResponse(String id, String name) {
 }
 ```
 
-**O `id` sai como String.** O front declara `id: z.string()` e rejeita número. É o erro mais comum nesta etapa.
+**The `id` goes out as a String.** The front end declares `id: z.string()` and rejects a number. This is the most common error at this step.
 
-A mensagem do `@NotBlank` é texto de tela: aparece para o usuário como `"name: O nome é obrigatório."`.
+The `@NotBlank` message is screen text: it appears to the user as `"name: O nome é obrigatório."` (name is required).
 
 ### 1.4 Service: `service/ProjectService.java`
 
@@ -491,9 +491,9 @@ public class ProjectService {
 }
 ```
 
-Injeção por construtor, nunca `@Autowired` em campo. `@Transactional(readOnly = true)` na leitura, `@Transactional` na escrita.
+Constructor injection, never `@Autowired` on a field. `@Transactional(readOnly = true)` on reads, `@Transactional` on writes.
 
-**Esta camada não conhece HTTP.** Ela lança `NotFoundException` ou `BusinessException`; o `GlobalExceptionHandler` escolhe o status.
+**This layer knows nothing about HTTP.** It throws `NotFoundException` or `BusinessException`; the `GlobalExceptionHandler` picks the status.
 
 ### 1.5 Controller: `controller/ProjectController.java`
 
@@ -521,21 +521,21 @@ public class ProjectController {
 }
 ```
 
-O caminho **não repete `/api`**, que vem do `context-path`. Toda saída de sucesso vai embrulhada em `ApiResponse`. Sem regra de negócio e sem SQL no controller.
+The path **does not repeat `/api`**, which comes from the `context-path`. Every success output is wrapped in `ApiResponse`. No business rules and no SQL in the controller.
 
-### 1.6 Conferir
+### 1.6 Check
 
-O Hibernate cria a tabela no próximo boot, por causa do `ddl-auto=update`. Não há migration a escrever.
+Hibernate creates the table on the next boot, because of `ddl-auto=update`. There is no migration to write.
 
 ```bash
 curl -s localhost:8080/api/projects/1 | python3 -m json.tool
 ```
 
-O `/api/docs` lista o endpoint novo.
+`/api/docs` lists the new endpoint.
 
 ---
 
-## Receita: Devolver uma Lista Paginada
+## Recipe: Return a Paginated List
 
 ```java
 @GetMapping
@@ -551,27 +551,27 @@ public ApiResponse<List<ProjectResponse>> list(
 }
 ```
 
-O front numera páginas a partir de **1** e o Spring Data a partir de **0**, daí o `page - 1`.
+The front end numbers pages from **1** and Spring Data from **0**, hence `page - 1`.
 
-Quando os filtros são opcionais e a coluna de ordenação varia, o repository monta o JPQL com só os filtros informados, como o `ProjectRepositoryImpl`. Valor do usuário entra só por parâmetro da query; na string vai apenas texto fixo e o nome de um enum. Ordenação por dado de outra tabela, como a demanda do último cálculo, é uma subquery no `ORDER BY`, para a paginação continuar no banco.
-
----
-
-## Receita: CRUD Completo
-
-Quatro pontos além do que as receitas anteriores cobrem.
-
-**O service não importa `dto`.** O controller converte o request num record do pacote `service` (`ProjectParameters` para a entrada, `ProjectListing` para a saída) e converte de volta na resposta. A conversão fica num `parametersOf(request)` `private static` no fim do controller.
-
-**Retry precisa de bean separado.** O Spring só intercepta `@Transactional` em chamada entre beans. Um laço de retry que chama método do próprio service roda tudo na mesma transação, e uma transação que já violou constraint está marcada para rollback e recusa o segundo insert. Por isso `ProjectCreation` é separado de `ProjectService` e usa `saveAndFlush`: com `save`, a violação só aparece no commit, fora do `try`, e o retry nunca dispara.
-
-**Guarda de estado fica no service.** `Project.isDraft()` é predicado puro; quem lança `BusinessException` é o service, porque `domain` não pode importar `error`.
-
-**Delete de entidade com filho.** A FK gerada pelo `ddl-auto` não tem `ON DELETE CASCADE`. Apague o filho explicitamente antes (`findingRepository.deleteAllByProjectId(id)`); `orphanRemoval` só cobre associação que a entidade possui. A exceção é filho só de inserção, como o `ProjectEvent`: `@OnDelete(action = OnDeleteAction.CASCADE)` na FK cria o `ON DELETE CASCADE`, e nenhum `delete` precisa conhecê-lo.
+When filters are optional and the sort column varies, the repository builds the JPQL with only the filters provided, as `ProjectRepositoryImpl` does. A user value only goes in through a query parameter; the string receives only fixed text and the name of an enum. Sorting by data from another table, such as the demand of the latest calculation, is a subquery in `ORDER BY`, so that pagination stays in the database.
 
 ---
 
-## Receita: Sinalizar um Erro
+## Recipe: Complete CRUD
+
+Four points beyond what the previous recipes cover.
+
+**The service does not import `dto`.** The controller converts the request into a record of the `service` package (`ProjectParameters` for input, `ProjectListing` for output) and converts back in the response. The conversion lives in a `private static` `parametersOf(request)` at the end of the controller.
+
+**Retry needs a separate bean.** Spring only intercepts `@Transactional` on calls between beans. A retry loop that calls a method of the service itself runs everything in the same transaction, and a transaction that has already violated a constraint is marked for rollback and rejects the second insert. That is why `ProjectCreation` is separate from `ProjectService` and uses `saveAndFlush`: with `save`, the violation only appears at commit, outside the `try`, and the retry never fires.
+
+**State guards live in the service.** `Project.isDraft()` is a pure predicate; the service is what throws `BusinessException`, because `domain` cannot import `error`.
+
+**Deleting an entity with children.** The FK generated by `ddl-auto` has no `ON DELETE CASCADE`. Delete the child explicitly first (`findingRepository.deleteAllByProjectId(id)`); `orphanRemoval` only covers associations the entity owns. The exception is an insert-only child, such as `ProjectEvent`: `@OnDelete(action = OnDeleteAction.CASCADE)` on the FK creates the `ON DELETE CASCADE`, and no `delete` needs to know about it.
+
+---
+
+## Recipe: Signal an Error
 
 ```java
 throw new NotFoundException("Projeto não encontrado.");                        // 404
@@ -579,60 +579,60 @@ throw new BusinessException("O projeto já foi enviado para análise.");        
 throw new BusinessException("Já existe um projeto com esse nome.", HttpStatus.CONFLICT);
 ```
 
-Nunca capture a exceção no controller para montar a resposta: o `GlobalExceptionHandler` centraliza isso.
+Never catch the exception in the controller to build the response: the `GlobalExceptionHandler` centralizes that.
 
-A mensagem é o que o usuário lê: em português e sem jargão. O front descarta qualquer texto com nome de pacote Java ou stack trace e mostra `"Erro interno. Tente novamente."` no lugar.
+The message is what the user reads: in Portuguese and without jargon. The front end discards any text with a Java package name or stack trace and shows `"Erro interno. Tente novamente."` (internal error, try again) instead.
 
 ---
 
-## Receita: Rodar, Formatar, Validar
+## Recipe: Run, Format, Validate
 
-| Comando | O que faz |
+| Command | What it does |
 | :--- | :--- |
-| `docker compose up` | sobe banco e API em container, num comando, sem JDK instalada |
-| `docker compose up -d db` + `./mvnw spring-boot:run` | ciclo rápido: banco em container, app pela IDE |
-| `./mvnw spotless:apply` | formata; **rode antes do PR** |
-| `./mvnw clean verify` | compila, formata-check e roda os testes |
-| `docker compose down -v` | derruba tudo e **apaga o volume do banco** |
+| `docker compose up` | starts database and API in containers, in one command, without a JDK installed |
+| `docker compose up -d db` + `./mvnw spring-boot:run` | fast cycle: database in a container, app from the IDE |
+| `./mvnw spotless:apply` | formats; **run before the PR** |
+| `./mvnw clean verify` | compiles, format-checks and runs the tests |
+| `docker compose down -v` | takes everything down and **deletes the database volume** |
 
 ---
 
-## Onde as Coisas Estão
+## Where Things Are
 
-| Preciso de... | Está em |
+| I need... | It is in |
 | :--- | :--- |
-| Envelope de resposta | `dto/ApiResponse`, `dto/Pagination` |
-| Lançar erro de domínio | `error/NotFoundException`, `error/BusinessException` |
-| Tradução de erro para HTTP | `error/GlobalExceptionHandler` |
-| Configuração e variáveis | `src/main/resources/application.properties` |
-| Dado inicial de desenvolvimento | `config/DataSeeder` |
-| Parâmetros de entrada do service | `service/ProjectParameters` |
-| Normas aplicáveis de uma edificação | `service/ApplicableStandards`, `repository/StandardRepository` |
-| Tabelas normativas e seus códigos | `domain/NormativeTable`, `domain/NormativeTableCode`, `service/NormativeTableService` |
-| Motor de cálculo | `domain/DemandEngine`, `domain/DemandComponent`, `service/DemandCalculationService` |
-| Seed das tabelas em desenvolvimento | `config/NormativeTableSeed` |
-| Geração de protocolo | `utils/Protocols` |
-| Regra de dono do projeto | `service/ProjectService`, `service/AuthenticatedUser` |
-| Cadastro e perfil | `service/UserService`, `controller/UserController` |
-| Gestão de usuários e bloqueio de conta inativa | `service/UserAdministrationService`, `security/ActiveAccountConverter` |
-| Análise técnica e apontamentos | `service/ProjectReviewService`, `service/FindingService` |
-| Histórico do protocolo e métricas de retrabalho | `service/ProjectEventService`, `service/ProjectHistoryService` |
-| Documentação da API | `/api/docs` |
+| Response envelope | `dto/ApiResponse`, `dto/Pagination` |
+| To throw a domain error | `error/NotFoundException`, `error/BusinessException` |
+| Error translation to HTTP | `error/GlobalExceptionHandler` |
+| Configuration and variables | `src/main/resources/application.properties` |
+| Initial development data | `config/DataSeeder` |
+| Service input parameters | `service/ProjectParameters` |
+| Applicable standards of a building | `service/ApplicableStandards`, `repository/StandardRepository` |
+| Normative tables and their codes | `domain/NormativeTable`, `domain/NormativeTableCode`, `service/NormativeTableService` |
+| Calculation engine | `domain/DemandEngine`, `domain/DemandComponent`, `service/DemandCalculationService` |
+| Table seed in development | `config/NormativeTableSeed` |
+| Protocol generation | `utils/Protocols` |
+| Project owner rule | `service/ProjectService`, `service/AuthenticatedUser` |
+| Registration and profile | `service/UserService`, `controller/UserController` |
+| User management and inactive account blocking | `service/UserAdministrationService`, `security/ActiveAccountConverter` |
+| Technical review and findings | `service/ProjectReviewService`, `service/FindingService` |
+| Protocol history and rework metrics | `service/ProjectEventService`, `service/ProjectHistoryService` |
+| API documentation | `/api/docs` |
 
 ---
 
-## Quando Travar
+## When You Get Stuck
 
-- **`Non-resolvable parent POM`**: a versão do Spring Boot no `pom.xml` não existe no Maven Central. O id do Initializr (`4.1.1.RELEASE`) não é o da dependência (`4.1.1`).
-- **`Connection refused` na porta 5432**: o banco não está no ar. Rode `docker compose up -d db`.
-- **`Port 8080 already in use`**: outro container ou aplicação ocupa a porta. `docker ps` mostra qual; `SERVER_PORT=8081 ./mvnw spring-boot:run` contorna.
-- **`JAVA_HOME` apontando para a JDK errada**: o projeto exige a 21. `java -version` confirma, e o [`README`](../../app/back/README.md) mostra como apontar.
-- **Tutorial não compila**: provavelmente é Spring Boot 3.x. Diferenças em [Antes de Seguir Tutorial da Internet](#antes-de-seguir-tutorial-da-internet).
-- **O front recebe a resposta e não renderiza**: verifique se o `id` sai como string e se o sucesso está embrulhado em `data`.
-- **JDK 21 do Homebrew fora do PATH**: a fórmula é *keg-only*. Exporte `JAVA_HOME=/opt/homebrew/opt/openjdk@21/libexec/openjdk.jdk/Contents/Home` ou registre a JDK com o `sudo ln -sfn ...` que o `brew install openjdk@21` imprime.
-- **Preflight `OPTIONS` voltando 401**: front em outro domínio sem `CORS_ALLOWED_ORIGINS`. Front servido por proxy do próprio deploy é mesma origem e não precisa da variável.
-- **`500` em toda consulta a uma coluna nova**: `ddl-auto=update` não altera tipo de coluna nem acrescenta coluna `NOT NULL` a tabela com linhas; registra `WARN` no boot e sobe com o schema incompleto. Com acesso ao banco, rode `docker compose down -v` e o `DataSeeder` repovoa. O `-v` apaga também o banco de testes, no mesmo container; recrie antes do `verify`:
+- **`Non-resolvable parent POM`**: the Spring Boot version in `pom.xml` does not exist in Maven Central. The Initializr id (`4.1.1.RELEASE`) is not the dependency's (`4.1.1`).
+- **`Connection refused` on port 5432**: the database is not up. Run `docker compose up -d db`.
+- **`Port 8080 already in use`**: another container or application holds the port. `docker ps` shows which; `SERVER_PORT=8081 ./mvnw spring-boot:run` works around it.
+- **`JAVA_HOME` pointing to the wrong JDK**: the project requires 21. `java -version` confirms it, and the [`README`](../../app/back/README.md) shows how to point to it.
+- **A tutorial does not compile**: it is probably Spring Boot 3.x. Differences in [Before Following an Internet Tutorial](#before-following-an-internet-tutorial).
+- **The front end receives the response and does not render**: check that the `id` goes out as a string and that success is wrapped in `data`.
+- **Homebrew JDK 21 not on the PATH**: the formula is *keg-only*. Export `JAVA_HOME=/opt/homebrew/opt/openjdk@21/libexec/openjdk.jdk/Contents/Home` or register the JDK with the `sudo ln -sfn ...` that `brew install openjdk@21` prints.
+- **`OPTIONS` preflight returning 401**: front end on another domain without `CORS_ALLOWED_ORIGINS`. A front end served by the deploy's own proxy is same-origin and does not need the variable.
+- **`500` on every query that touches a new column**: `ddl-auto=update` does not change a column type or add a `NOT NULL` column to a table with rows; it logs a `WARN` at boot and starts with an incomplete schema. With access to the database, run `docker compose down -v` and `DataSeeder` repopulates it. `-v` also deletes the test database, in the same container; recreate it before `verify`:
   ```bash
   docker exec ampere-db-1 psql -U ampere -d ampere -c "CREATE DATABASE ampere_test OWNER ampere;"
   ```
-  Sem acesso ao banco, como num deploy gerenciado: defina `DDL_AUTO=create`, reinicie e **remova a variável** antes de reiniciar de novo. Enquanto ela existir, todo restart apaga os dados. Pendência 23 em [`../pendencias.md`](../pendencias.md).
+  Without access to the database, as on a managed deploy: set `DDL_AUTO=create`, restart and **remove the variable** before restarting again. While it exists, every restart erases the data. Pending item 23 in [`../pendencias.md`](../pendencias.md).

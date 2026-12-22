@@ -1,211 +1,211 @@
-# Plano da #230: Carga Mínima de Iluminação e Tomadas do Apartamento
+# Plan for #230: Minimum Lighting and Outlet Load of the Apartment
 
-AT08-US03. O item 6.27.1.1 da DIS-NOR-030 manda considerar, no apartamento trifásico, a carga mínima de iluminação e tomadas do item 6.26.1.1: tomadas pela área construída (Tabela 5) e 100 W por ponto de luz em cada cômodo. Hoje `ResidentialGroup` aceita a parcela `a` declarada sem conferir esse mínimo, não tem o número de cômodos, e a Tabela 5 não está semeada.
+AT08-US03. Item 6.27.1.1 of DIS-NOR-030 requires considering, in a three-phase apartment, the minimum lighting and outlet load of item 6.26.1.1: outlets by built area (Tabela 5) and 100 W per light point in each room. Today `ResidentialGroup` accepts the declared component `a` without checking this minimum, does not have the number of rooms, and Tabela 5 is not seeded.
 
-## Visão Geral
+## Overview
 
-- **Onde entra.** Na validação do grupo, não no cálculo. A demanda da parcela `a` do apartamento continua a mesma (Tabela 6 sobre o total, fator de potência 1,00). Carga abaixo do mínimo vira pendência Revisar e bloqueia o cálculo, como o limite de 75 kW.
-- **Só o trifásico.** O monofásico declara a carga total (item 6.28.1) e não tem cargas por parcela para conferir.
-- **Iluminação.** `cômodos × 100 W`, um ponto de luz por cômodo ou corredor. O valor vem do texto do item, não de tabela, e fica como constante do domínio, no mesmo padrão de `LOW_VOLTAGE_LIMIT_KW` (item 6.2.1).
-- **Tomadas.** Mínimo da Tabela 5 pela área. Valor de tabela, então persistido e versionado como as demais.
-- **Separação entre iluminação e tomadas.** Já existe no item de carga: `LampTechnology` diz se o item da parcela `a` é iluminação (com a lâmpada) ou tomadas de uso geral. O front já mostra o campo "Iluminação ou tomadas" nas cargas do apartamento, mas o back só o exige fora do residencial.
+- **Where it goes in.** In group validation, not in the calculation. The demand of the apartment's component `a` stays the same (Tabela 6 on the total, power factor 1.00). A load below the minimum becomes a "Revisar" (needs review) issue and blocks the calculation, like the 75 kW limit.
+- **Three-phase only.** Single-phase declares the total load (item 6.28.1) and has no per-component loads to check.
+- **Lighting.** `rooms × 100 W`, one light point per room or corridor. The value comes from the item's text, not from a table, and is a domain constant, in the same pattern as `LOW_VOLTAGE_LIMIT_KW` (item 6.2.1).
+- **Outlets.** Minimum of Tabela 5 by area. A table value, so persisted and versioned like the others.
+- **Separation between lighting and outlets.** It already exists in the load item: `LampTechnology` says whether the component `a` item is lighting (with the lamp) or general-use outlets. The front end already shows the field "Iluminação ou tomadas" (lighting or outlets) on the apartment loads, but the back end only requires it outside residential.
 
-### Modelo de Domínio
+### Domain Model
 
-A validação com as tabelas normativas é da #229, que entra primeiro e define o contrato comum. A #230 só acrescenta a regra do mínimo sobre ele.
+Validation with the normative tables belongs to #229, which goes in first and defines the common contract. #230 only adds the minimum rule on top of it.
 
-**Da #229, pré-requisito mesclado:**
+**From #229, merged prerequisite:**
 
-| Peça | Papel |
+| Piece | Role |
 | :--- | :--- |
-| `ConsumerUnitGroup.validate(DemandContext)` e `status(DemandContext)` | Substituem `validate()` e `status()` em `ConsumerUnitGroup` e nas subclasses. Cada subclasse continua dona da própria validação (polimorfismo). `DemandContext` é o record que já existe: `(NormativeTables tables, SupplyVoltage voltage, ConnectionType connectionType)` |
-| `NormativeTables.contains(NormativeTableCode)` | Diz se a tabela está no conjunto sem lançar `MissingNormativeValueException`. A validação roda em todo `GET` da lista e não pode falhar com 500 |
-| `ProjectDemandContexts` (`@Service`) | `contextFor(Project)`, com `tablesFor` e `fixedRevisions` saídos de `DemandCalculationService`. Projeto sem envio lê as tabelas publicadas; projeto enviado, as revisões fixadas |
-| `ValidatedGroup(ConsumerUnitGroup group, DemandContext context, List<ValidationIssue> issues)` | O service valida uma vez e entrega grupo, contexto e pendências ao controller; `ConsumerUnitGroupResponse.from(ValidatedGroup)` deixa de chamar `validate()` |
-| `GroupValidation.of(groups, context)` | Total de pendências com o contexto do projeto |
+| `ConsumerUnitGroup.validate(DemandContext)` and `status(DemandContext)` | Replace `validate()` and `status()` in `ConsumerUnitGroup` and in the subclasses. Each subclass still owns its own validation (polymorphism). `DemandContext` is the record that already exists: `(NormativeTables tables, SupplyVoltage voltage, ConnectionType connectionType)` |
+| `NormativeTables.contains(NormativeTableCode)` | Says whether the table is in the set without throwing `MissingNormativeValueException`. Validation runs on every `GET` of the list and cannot fail with 500 |
+| `ProjectDemandContexts` (`@Service`) | `contextFor(Project)`, with `tablesFor` and `fixedRevisions` moved out of `DemandCalculationService`. A project without a submission reads the published tables; a submitted project, the pinned revisions |
+| `ValidatedGroup(ConsumerUnitGroup group, DemandContext context, List<ValidationIssue> issues)` | The service validates once and delivers group, context and issues to the controller; `ConsumerUnitGroupResponse.from(ValidatedGroup)` stops calling `validate()` |
+| `GroupValidation.of(groups, context)` | Total of issues with the project's context |
 
-**Da #230:**
+**From #230:**
 
-| Peça | Papel |
+| Piece | Role |
 | :--- | :--- |
-| `ApartmentMinimumLoad` (carga mínima do apartamento) | Classe nova, final e imutável, no `domain`. Recebe cômodos e área útil; `check(List<LoadItem>, NormativeTables)` soma os itens da parcela `a` por `LampTechnology.lighting()`, compara a iluminação com `rooms × 0,1` kW e as tomadas com a Tabela 5, e devolve as pendências. Encapsula a regra do item 6.26.1.1 num lugar só |
-| `ResidentialGroup` | Campo `Integer rooms`, guardado só no trifásico, como `loads`. `validate(DemandContext)` passa `context.tables()` a `ApartmentMinimumLoad` |
-| `LoadCategory.LIGHTING_AND_OUTLETS.issues` | Passa a exigir `lampTechnology` também no apartamento, com mensagem própria |
-| `NormativeTableCode.T5_...` | Constante nova da Tabela 5 da DIS-NOR-030 |
+| `ApartmentMinimumLoad` (apartment minimum load) | New class, final and immutable, in `domain`. Receives rooms and usable floor area; `check(List<LoadItem>, NormativeTables)` adds up the component `a` items by `LampTechnology.lighting()`, compares lighting with `rooms × 0.1` kW and outlets with Tabela 5, and returns the issues. It encapsulates the rule of item 6.26.1.1 in one place |
+| `ResidentialGroup` | `Integer rooms` field, stored only in three-phase, like `loads`. `validate(DemandContext)` passes `context.tables()` to `ApartmentMinimumLoad` |
+| `LoadCategory.LIGHTING_AND_OUTLETS.issues` | Now requires `lampTechnology` in the apartment too, with its own message |
+| `NormativeTableCode.T5_...` | New constant for Tabela 5 of DIS-NOR-030 |
 
-O `domain` continua sem importar `repository`: as tabelas chegam pela interface `NormativeTables`, dentro do `DemandContext`, como no cálculo.
+The `domain` still does not import `repository`: the tables arrive through the `NormativeTables` interface, inside the `DemandContext`, as in the calculation.
 
-## 1. Campo Novo: Número de Cômodos
+## 1. New Field: Number of Rooms
 
-Nome no código: `rooms`. "Quartos" (`bedrooms`) já existe e não serve: cômodo inclui sala, cozinha, banheiro e área de serviço.
+Name in code: `rooms`. "Quartos" (bedrooms) (`bedrooms`) already exists and does not serve: a room includes living room, kitchen, bathroom and laundry area.
 
-| Camada | Arquivo | Mudança |
+| Layer | File | Change |
 | :--- | :--- | :--- |
-| Domínio | `domain/GroupSpec.java` | Componente `Integer rooms` no fim, com um construtor de 13 argumentos que o deixa nulo: só quem monta um apartamento trifásico passa o campo, e as demais chamadas (e os fixtures da #229) não mudam |
-| Entidade | `domain/ResidentialGroup.java` | `private Integer rooms`, coluna `rooms` anulável (tabela única do `SINGLE_TABLE`). `applySpec` guarda no trifásico e zera no monofásico; `spec()` devolve; `getRooms()`; `summary()` inclui "8 cômodos" quando informado |
-| Entrada | `dto/ConsumerUnitGroupRequest.java` | `@Min(value = 1, message = "O número de cômodos deve ser no mínimo {value}.") @Max(value = 50, message = "O número de cômodos deve ser no máximo {value}.") Integer rooms` |
-| Saída | `dto/ConsumerUnitGroupResponse.java` | `Integer rooms`, omitido quando nulo (`NON_NULL`) |
-| Controller | `controller/ConsumerUnitGroupController.java` | `parametersOf` repassa `request.rooms()`. O mapeamento por `ValidatedGroup` já vem da #229 |
-| OpenAPI | request e response | `@Schema(description = "Cômodos do apartamento trifásico; define a carga mínima de iluminação (DIS-NOR-030, item 6.26.1.1)")`. Conferir em `/api/docs` que `POST` e `PUT /api/projects/{projectId}/consumer-unit-groups` mostram o campo e os limites |
-| Histórico | `service/VersionFieldLabels.java` | `Map.entry("rooms", "Cômodos")` |
-| Schema da API (front) | `app/front/src/services/consumer-units/schemas/consumer-unit-group.schema.ts` | `rooms: z.number().int().positive().nullish()` em `residentialGroupSchema` |
-| Tipo do payload | `app/front/src/services/consumer-units/types.ts` | `rooms?: number \| null` |
-| Schema do formulário | `app/front/src/features/projects/schemas/consumer-unit-group.schema.ts` | `rooms: optionalNumber(...)`, inteiro, de 1 a 50, mensagens iguais às do back |
-| Formulário | `app/front/src/features/projects/components/GroupSheet/ResidentialGroupForm.tsx` | Campo "Cômodos e corredores" só no trifásico, com a descrição "Define a carga mínima de iluminação, 100 W por cômodo ou corredor (DIS-NOR-030, item 6.26.1.1)."; `submit` envia `rooms` só no trifásico; troca para monofásico limpa o valor, como `items`. Rever o `sm:col-span-2` de `compactUnit`, que hoje fecha a linha no trifásico |
+| Domain | `domain/GroupSpec.java` | `Integer rooms` component at the end, with a 13-argument constructor that leaves it null: only whoever builds a three-phase apartment passes the field, and the other calls (and #229's fixtures) do not change |
+| Entity | `domain/ResidentialGroup.java` | `private Integer rooms`, nullable `rooms` column (single table of `SINGLE_TABLE`). `applySpec` stores it in three-phase and clears it in single-phase; `spec()` returns it; `getRooms()`; `summary()` includes "8 cômodos" (8 rooms) when provided |
+| Input | `dto/ConsumerUnitGroupRequest.java` | `@Min(value = 1, message = "O número de cômodos deve ser no mínimo {value}.") @Max(value = 50, message = "O número de cômodos deve ser no máximo {value}.") Integer rooms` |
+| Output | `dto/ConsumerUnitGroupResponse.java` | `Integer rooms`, omitted when null (`NON_NULL`) |
+| Controller | `controller/ConsumerUnitGroupController.java` | `parametersOf` passes on `request.rooms()`. The mapping by `ValidatedGroup` already comes from #229 |
+| OpenAPI | request and response | `@Schema(description = "Cômodos do apartamento trifásico; define a carga mínima de iluminação (DIS-NOR-030, item 6.26.1.1)")`. Check in `/api/docs` that `POST` and `PUT /api/projects/{projectId}/consumer-unit-groups` show the field and the limits |
+| History | `service/VersionFieldLabels.java` | `Map.entry("rooms", "Cômodos")` |
+| API schema (front end) | `app/front/src/services/consumer-units/schemas/consumer-unit-group.schema.ts` | `rooms: z.number().int().positive().nullish()` in `residentialGroupSchema` |
+| Payload type | `app/front/src/services/consumer-units/types.ts` | `rooms?: number \| null` |
+| Form schema | `app/front/src/features/projects/schemas/consumer-unit-group.schema.ts` | `rooms: optionalNumber(...)`, integer, from 1 to 50, messages equal to the back end's |
+| Form | `app/front/src/features/projects/components/GroupSheet/ResidentialGroupForm.tsx` | Field "Cômodos e corredores" (rooms and corridors) only in three-phase, with the description "Define a carga mínima de iluminação, 100 W por cômodo ou corredor (DIS-NOR-030, item 6.26.1.1)." (defines the minimum lighting load, 100 W per room or corridor); `submit` sends `rooms` only in three-phase; switching to single-phase clears the value, like `items`. Review the `sm:col-span-2` of `compactUnit`, which today closes the row in three-phase |
 
-## 2. Pendências e Mensagens
+## 2. Issues and Messages
 
-Todas do apartamento trifásico. `field` é o caminho que o front usa para focar o campo (`toFormField` troca `loads` por `items`).
+All for the three-phase apartment. `field` is the path the front end uses to focus the field (`toFormField` swaps `loads` for `items`).
 
-| Situação | Severidade | `field` | Mensagem |
+| Situation | Severity | `field` | Message |
 | :--- | :--- | :--- | :--- |
-| Sem cômodos | Falta Dado | `rooms` | Informe o número de cômodos e corredores. Ele define a carga mínima de iluminação do apartamento (DIS-NOR-030, item 6.26.1.1). |
-| Item da parcela `a` sem classificação | Falta Dado | `loads[i].lampTechnology` | Informe se "Tomadas" é iluminação, e com que lâmpadas, ou tomadas de uso geral. A carga mínima de cada uma é conferida em separado (DIS-NOR-030, item 6.26.1.1). |
-| Iluminação abaixo do mínimo | Revisar | `loads[i].power` do primeiro item de iluminação, ou `rooms` sem nenhum | Iluminação de 0,6 kW abaixo do mínimo de 0,8 kW para 8 cômodos e corredores, 100 W por ponto de luz em cada um (DIS-NOR-030, item 6.26.1.1). |
-| Tomadas abaixo do mínimo | Revisar | `loads[i].power` do primeiro item de tomadas, ou `loads` sem nenhum | Tomadas de 2,0 kW abaixo do mínimo de X kW para 180 m² de área útil (DIS-NOR-030, item 6.26.1.1, Tabela 5). |
+| No rooms | "Falta Dado" (missing data) | `rooms` | “Informe o número de cômodos e corredores. Ele define a carga mínima de iluminação do apartamento (DIS-NOR-030, item 6.26.1.1).” (Enter the number of rooms and corridors. It defines the apartment's minimum lighting load.) |
+| Component `a` item without classification | "Falta Dado" | `loads[i].lampTechnology` | “Informe se "Tomadas" é iluminação, e com que lâmpadas, ou tomadas de uso geral. A carga mínima de cada uma é conferida em separado (DIS-NOR-030, item 6.26.1.1).” (State whether "Tomadas" is lighting, and with which lamps, or general-use outlets. The minimum load of each is checked separately.) |
+| Lighting below the minimum | "Revisar" | `loads[i].power` of the first lighting item, or `rooms` without any | “Iluminação de 0,6 kW abaixo do mínimo de 0,8 kW para 8 cômodos e corredores, 100 W por ponto de luz em cada um (DIS-NOR-030, item 6.26.1.1).” (Lighting of 0.6 kW below the minimum of 0.8 kW for 8 rooms and corridors, 100 W per light point in each.) |
+| Outlets below the minimum | "Revisar" | `loads[i].power` of the first outlet item, or `loads` without any | “Tomadas de 2,0 kW abaixo do mínimo de X kW para 180 m² de área útil (DIS-NOR-030, item 6.26.1.1, Tabela 5).” (Outlets of 2.0 kW below the minimum of X kW for 180 m² of usable floor area.) |
 
-Os números saem de `DeclaredValues.decimal`. As conferências só rodam com o dado de que dependem: sem cômodos não há a de iluminação; sem área útil, só a pendência de área que já existe; com item sem classificação, nenhuma das duas, para não acusar mínimo sobre soma incompleta.
+The numbers come from `DeclaredValues.decimal`. The checks only run with the data they depend on: without rooms there is no lighting check; without usable floor area, only the area issue that already exists; with an item without classification, neither of the two, so as not to flag a minimum on an incomplete sum.
 
 ## 3. Tabela 5
 
-"Número Mínimo de Tomadas em Função da Área Construída", Anexo II, p. 65/142, transcrita em `fontes-normativas.md` com as duas leituras. Só tomadas: 100 W por tomada geral e 600 W por tomada da cozinha, em 13 faixas de área fechadas em cima, até 250 m².
+"Número Mínimo de Tomadas em Função da Área Construída" (minimum number of outlets by built area), Annex II, p. 65/142, transcribed in `fontes-normativas.md` with both readings. Outlets only: 100 W per general outlet and 600 W per kitchen outlet, in 13 area bands closed at the top, up to 250 m².
 
-No seed, `T5_MINIMUM_OUTLETS` é tabela por faixa (`ranged`) sobre "Área total (m²)", com o Total I + II em W como valor e as quantidades de tomadas de 100 W e de 600 W como segundo e terceiro valores. `ApartmentMinimumLoad` converte o total para kW. Acima de 250 m² a tabela não tem linha: o mínimo de tomadas não é conferido e não gera pendência.
+In the seed, `T5_MINIMUM_OUTLETS` is a banded table (`ranged`) over "Área total (m²)" (total area (m²)), with Total I + II in W as the value and the quantities of 100 W and 600 W outlets as second and third values. `ApartmentMinimumLoad` converts the total to kW. Above 250 m² the table has no row: the outlet minimum is not checked and generates no issue.
 
-## 4. Arquivos a Mudar
+## 4. Files to Change
 
-| Arquivo | Mudança |
+| File | Change |
 | :--- | :--- |
-| `domain/NormativeTableCode.java` | Constante da Tabela 5 |
-| `domain/ApartmentMinimumLoad.java` | Novo |
-| `domain/ResidentialGroup.java` | `rooms`, mínimo em `validate(DemandContext)` |
-| `domain/LoadGroup.java`, `domain/EvChargingGroup.java` | `rooms` nulo no `spec()` |
-| `domain/LoadCategory.java` | Classificação exigida no apartamento |
+| `domain/NormativeTableCode.java` | Tabela 5 constant |
+| `domain/ApartmentMinimumLoad.java` | New |
+| `domain/ResidentialGroup.java` | `rooms`, minimum in `validate(DemandContext)` |
+| `domain/LoadGroup.java`, `domain/EvChargingGroup.java` | null `rooms` in `spec()` |
+| `domain/LoadCategory.java` | Classification required in the apartment |
 | `domain/GroupSpec.java` | `rooms` |
-| `config/NormativeTableSeed.java` | Linhas da Tabela 5 |
-| `config/DataSeeder.java` | Semeia as tabelas cujo código falta, não só o banco vazio (seção 6) |
-| `config/EnumCheckConstraints.java` | `normative_table.code`, para o código novo passar no `CHECK` |
-| `config/ScenarioGroups.java`, `config/DemoScenarios.java` | Cômodos e classificação da cobertura do 2026-2047 |
-| `service/DemandCalculationService.java` | `sameInput` ignora campos nulos (risco 3) |
-| `service/VersionFieldLabels.java` | Rótulo de `rooms` |
-| `dto/ConsumerUnitGroupRequest.java`, `dto/ConsumerUnitGroupResponse.java`, `controller/ConsumerUnitGroupController.java` | Campo novo |
-| Front: os arquivos da seção 1 e `ResidentialGroupForm.test.tsx` | Campo, schemas e testes |
-| `docs/tecnico/engine-calculo.md` | Parâmetro "Número de cômodos" na seção 3 e linha nova em "Validações Normativas" |
-| `docs/tecnico/fontes-normativas.md` | Tabela 5 transcrita e listada em "Tabelas Paramétricas a Persistir" |
-| `docs/produto/dados-de-demonstracao.md` | Linha do 2026-2047 |
+| `config/NormativeTableSeed.java` | Tabela 5 rows |
+| `config/DataSeeder.java` | Seeds the tables whose code is missing, not only the empty database (section 6) |
+| `config/EnumCheckConstraints.java` | `normative_table.code`, so the new code passes the `CHECK` |
+| `config/ScenarioGroups.java`, `config/DemoScenarios.java` | Rooms and classification of the 2026-2047 penthouse |
+| `service/DemandCalculationService.java` | `sameInput` ignores null fields (risk 3) |
+| `service/VersionFieldLabels.java` | `rooms` label |
+| `dto/ConsumerUnitGroupRequest.java`, `dto/ConsumerUnitGroupResponse.java`, `controller/ConsumerUnitGroupController.java` | New field |
+| Front end: the files of section 1 and `ResidentialGroupForm.test.tsx` | Field, schemas and tests |
+| `docs/tecnico/engine-calculo.md` | "Number of rooms" parameter in section 3 and a new row in "Normative Validations" |
+| `docs/tecnico/fontes-normativas.md` | Tabela 5 transcribed and listed in "Parametric Tables to Persist" |
+| `docs/produto/dados-de-demonstracao.md` | 2026-2047 row |
 
-Os caminhos do back são relativos a `app/back/src/main/java/br/com/ampere/`. Não estão na lista porque vêm da #229: `ConsumerUnitGroup`, `NormativeTables`, `NormativeTableSet`, `ProjectDemandContexts`, `ValidatedGroup`, `GroupValidation` e os chamadores (`ConsumerUnitGroupService`, `DesignerDashboardService`, `SpreadsheetExportService`, `CalculationWorkbook`).
+The back-end paths are relative to `app/back/src/main/java/br/com/ampere/`. These are not on the list because they come from #229: `ConsumerUnitGroup`, `NormativeTables`, `NormativeTableSet`, `ProjectDemandContexts`, `ValidatedGroup`, `GroupValidation` and the callers (`ConsumerUnitGroupService`, `DesignerDashboardService`, `SpreadsheetExportService`, `CalculationWorkbook`).
 
-## 5. Fatias
+## 5. Slices
 
-Cada fatia entra com o teste junto e termina com `./mvnw spotless:apply` e `./mvnw clean verify` verdes (ou `pnpm validate && pnpm test && pnpm build` na do front).
+Each slice goes in with its test and ends with `./mvnw spotless:apply` and `./mvnw clean verify` green (or `pnpm validate && pnpm test && pnpm build` for the front-end one).
 
-**Pré-requisito: fatia 2 da #229 mesclada.** Traz `validate(DemandContext)`, `status(DemandContext)`, `NormativeTables.contains`, `ProjectDemandContexts`, `ValidatedGroup` e `GroupValidation.of(groups, context)`. A fatia 1 abaixo não depende dela; as fatias 2 a 4 sim.
+**Prerequisite: slice 2 of #229 merged.** It brings `validate(DemandContext)`, `status(DemandContext)`, `NormativeTables.contains`, `ProjectDemandContexts`, `ValidatedGroup` and `GroupValidation.of(groups, context)`. Slice 1 below does not depend on it; slices 2 to 4 do.
 
-### Fatia 1: Tabela 5 Semeada (Feita)
+### Slice 1: Tabela 5 Seeded (Done)
 
-- Constante em `NormativeTableCode`, linhas no `NormativeTableSeed`, `normative_table.code` em `EnumCheckConstraints`, `DataSeeder` semeando o código que falta.
-- **Pronto quando:** num banco novo e num banco já semeado, "Tabelas Normativas" mostra a Tabela 5 publicada, com item e página; os cinco exemplos do Anexo I continuam passando; teste de integração do seed cobre o banco que já tinha as outras tabelas e não duplica nenhuma.
-- A semeadura em banco existente e o `CHECK` são da #230; a #229 não toca neles.
+- Constant in `NormativeTableCode`, rows in `NormativeTableSeed`, `normative_table.code` in `EnumCheckConstraints`, `DataSeeder` seeding the missing code.
+- **Done when:** on a new database and on an already seeded one, "Tabelas Normativas" (normative tables) shows Tabela 5 published, with item and page; the five Annex I examples keep passing; a seed integration test covers the database that already had the other tables and duplicates none.
+- The seeding into an existing database and the `CHECK` belong to #230; #229 does not touch them.
 
-### Fatia 2: Número de Cômodos no Contrato (Feita)
+### Slice 2: Number of Rooms in the Contract (Done)
 
-- `rooms` do `GroupSpec` à resposta, OpenAPI, `VersionFieldLabels`, `summary()`.
-- Pendência Falta Dado sem cômodos no trifásico.
-- `sameInput` ignora campos nulos.
-- **Pronto quando:** `POST` e `PUT` aceitam e devolvem `rooms`; `rooms: 0` e `rooms: 51` voltam 400 com a mensagem; trifásico sem cômodos volta `MISSING_DATA` com `field: "rooms"`; monofásico com `rooms` volta sem o campo; um cálculo gravado antes do campo continua atual.
+- `rooms` from `GroupSpec` to the response, OpenAPI, `VersionFieldLabels`, `summary()`.
+- "Falta Dado" issue without rooms in three-phase.
+- `sameInput` ignores null fields.
+- **Done when:** `POST` and `PUT` accept and return `rooms`; `rooms: 0` and `rooms: 51` come back 400 with the message; three-phase without rooms comes back `MISSING_DATA` with `field: "rooms"`; single-phase with `rooms` comes back without the field; a calculation saved before the field stays current.
 
-### Fatia 3: Classificação da Parcela `a` no Apartamento (Feita)
+### Slice 3: Classification of Component `a` in the Apartment (Done)
 
-- `LoadCategory.LIGHTING_AND_OUTLETS.issues` exige `lampTechnology` no apartamento.
-- Cobertura do 2026-2047 com "Tomadas" em `GENERAL_OUTLETS` e "Iluminação" na lâmpada do Exemplo 3, se ele disser qual, ou `COMPACT_FLUORESCENT_LED`. Parte da cobertura como a #229 a deixou.
-- **Pronto quando:** item sem classificação gera a pendência da seção 2; a demanda individual do 2026-2047 não muda em relação ao valor da #229, porque a parcela `a` residencial não lê a lâmpada.
+- `LoadCategory.LIGHTING_AND_OUTLETS.issues` requires `lampTechnology` in the apartment.
+- The 2026-2047 penthouse with "Tomadas" (outlets) in `GENERAL_OUTLETS` and "Iluminação" (lighting) with the lamp of Example 3, if it says which, or `COMPACT_FLUORESCENT_LED`. Start from the penthouse as #229 left it.
+- **Done when:** an item without classification generates the issue of section 2; the individual demand of 2026-2047 does not change from #229's value, because the residential component `a` does not read the lamp.
 
-### Fatia 4: Mínimo de Iluminação e de Tomadas (Feita)
+### Slice 4: Lighting and Outlet Minimum (Done)
 
-- `ApartmentMinimumLoad` e a chamada em `ResidentialGroup.validate(DemandContext)`, com `context.tables()`.
-- Pendências Revisar da seção 2.
-- Cômodos da cobertura do 2026-2047 (decisão 5) e números esperados de `DemoScenarioSeederIntegrationTest` e `IndividualDemandTest` atualizados sobre os da #229, se a cobertura mudar.
-- **Pronto quando:** os testes da seção 7 passam; `GET /validation` devolve `canCalculate: false` com carga abaixo do mínimo e `POST /calculations` volta 422; o 2026-2047 continua sem pendência e com o cálculo atual.
+- `ApartmentMinimumLoad` and the call in `ResidentialGroup.validate(DemandContext)`, with `context.tables()`.
+- "Revisar" issues of section 2.
+- Rooms of the 2026-2047 penthouse (decision 5) and expected numbers of `DemoScenarioSeederIntegrationTest` and `IndividualDemandTest` updated on top of #229's, if the penthouse changes.
+- **Done when:** the tests of section 7 pass; `GET /validation` returns `canCalculate: false` with a load below the minimum and `POST /calculations` returns 422; 2026-2047 stays without an issue and with the calculation current.
 
-### Fatia 5: Front (Feita)
+### Slice 5: Front End (Done)
 
-- Schemas, tipo e campo "Cômodos e corredores". Como a área útil e a potência, o campo salva vazio e a falta vira pendência Falta Dado; sem a marca de obrigatório, que o formulário reserva ao que ele mesmo exige.
-- **Testes** em `ResidentialGroupForm.test.tsx`: o campo aparece só no trifásico; some e é limpo ao trocar para monofásico; o payload envia `rooms` no trifásico e `null` no monofásico; 0 e 51 mostram o erro; a pendência com `field: "rooms"` foca o campo.
-- **Pronto quando:** `pnpm validate`, `pnpm test` e `pnpm build` passam; no navegador, a pendência aparece no grupo e some depois de corrigida.
-- Pode correr em paralelo às fatias 3 e 4 depois da 2, que fixa o contrato. A #230 é marcada Backend: se o front precisar de issue própria, abrir antes de começar.
+- Schemas, type and field "Cômodos e corredores". Like the usable floor area and the power, the field saves empty and the gap becomes a "Falta Dado" issue; without the required mark, which the form reserves for what it requires itself.
+- **Tests** in `ResidentialGroupForm.test.tsx`: the field appears only in three-phase; it disappears and is cleared when switching to single-phase; the payload sends `rooms` in three-phase and `null` in single-phase; 0 and 51 show the error; the issue with `field: "rooms"` focuses the field.
+- **Done when:** `pnpm validate`, `pnpm test` and `pnpm build` pass; in the browser, the issue appears on the group and disappears once fixed.
+- It can run in parallel with slices 3 and 4 after 2, which pins the contract. #230 is labeled Backend: if the front end needs its own issue, open it before starting.
 
-### Fatia 6: Documentação e Conferência (Feita)
+### Slice 6: Documentation and Check (Done)
 
-- `engine-calculo.md`, `fontes-normativas.md` e `dados-de-demonstracao.md` (seção 4).
-- Conferência no app (seção 9).
+- `engine-calculo.md`, `fontes-normativas.md` and `dados-de-demonstracao.md` (section 4).
+- Check in the app (section 9).
 
-## 6. Cenários de Demonstração e Bancos Já Semeados
+## 6. Demo Scenarios and Already Seeded Databases
 
-**Cenários.** Só o 2026-2047 (Residencial Torres do Pina) tem apartamento trifásico: "Cobertura", 2 unidades, 180 m², 3 quartos, com as cargas do Exemplo 3 da DIS-NOR-030 (tomadas 3,0 kW, iluminação 1,2 kW). A #229 muda primeiro a carga instalada da cobertura; a #230 acrescenta depois os cômodos e a classificação dos dois itens e atualiza os números esperados. O Exemplo 3 tem 180 m² e 12 cômodos, e a cobertura usa os mesmos 12: fica exatamente no mínimo, 1,2 kW de iluminação (12 × 100 W) e 3,0 kW de tomadas (Tabela 5, 170 < S ≤ 200), sem pendência. `DemoScenarioSeederIntegrationTest` já exige que todo grupo semeado valide sem pendência e que o cálculo do 2026-2047 esteja atual; essas asserções seguram a fatia.
+**Scenarios.** Only 2026-2047 (Residencial Torres do Pina) has a three-phase apartment: "Cobertura" (penthouse), 2 units, 180 m², 3 bedrooms, with the loads of Example 3 of DIS-NOR-030 (outlets 3.0 kW, lighting 1.2 kW). #229 changes the penthouse's installed load first; #230 then adds the rooms and the classification of the two items and updates the expected numbers. Example 3 has 180 m² and 12 rooms, and the penthouse uses the same 12: it sits exactly at the minimum, 1.2 kW of lighting (12 × 100 W) and 3.0 kW of outlets (Tabela 5, 170 < S ≤ 200), with no issue. `DemoScenarioSeederIntegrationTest` already requires every seeded group to validate without issues and the 2026-2047 calculation to be current; those assertions hold the slice.
 
-**Coluna nova.** `rooms` é anulável, porque a `consumer_unit_group` é a tabela única das três subclasses. O `ddl-auto=update` acrescenta a coluna sem o `docker compose down -v`, como aconteceu com `bedrooms` e `connection_type`.
+**New column.** `rooms` is nullable, because `consumer_unit_group` is the single table of the three subclasses. `ddl-auto=update` adds the column without `docker compose down -v`, as happened with `bedrooms` and `connection_type`.
 
-**Grupos que já existem.** Ficam com `rooms` nulo e passam a Falta Dado quando trifásicos; os itens da parcela `a` sem classificação também. É o comportamento correto: o mínimo nunca foi conferido. Não há backfill de dado do usuário, porque o número de cômodos não pode ser inferido.
+**Existing groups.** They keep `rooms` null and move to "Falta Dado" when three-phase; component `a` items without classification too. This is the correct behavior: the minimum was never checked. There is no backfill of user data, because the number of rooms cannot be inferred.
 
-**O 2026-2047 num banco já semeado.** O `DemoScenarioSeeder` só cria protocolo ausente, então o projeto antigo continua sem cômodos e passa a Falta Dado. Em desenvolvimento e no deploy de demonstração, subir uma vez com `ampere.seed.reset-scenarios=true` (`SEED_RESET_SCENARIOS=true`) recria os cenários do seed com o dado novo e não toca nos projetos de usuário.
+**2026-2047 on an already seeded database.** `DemoScenarioSeeder` only creates a missing protocol, so the old project stays without rooms and moves to "Falta Dado". In development and on the demo deploy, starting once with `ampere.seed.reset-scenarios=true` (`SEED_RESET_SCENARIOS=true`) recreates the seed scenarios with the new data and does not touch user projects.
 
-**Tabela 5 num banco já semeado.** `DataSeeder.seedNormativeTables` hoje sai quando há qualquer tabela. Passa a inserir cada código do `NormativeTableSeed` ausente do banco, com `registeredAt` e `verifiedAt` iguais aos da Tabela 6 publicada pelo seed, para que as revisões fixadas de um protocolo antigo a encontrem (`FixedRevisions.selects` usa a vigência na data do primeiro envio). Sem o `CHECK` reescrito em `EnumCheckConstraints`, o `INSERT` do código novo é recusado.
+**Tabela 5 on an already seeded database.** `DataSeeder.seedNormativeTables` today exits when there is any table. It now inserts each `NormativeTableSeed` code missing from the database, with `registeredAt` and `verifiedAt` equal to those of the Tabela 6 published by the seed, so that the pinned revisions of an old protocol find it (`FixedRevisions.selects` uses the validity on the date of the first submission). Without the `CHECK` rewritten in `EnumCheckConstraints`, the `INSERT` of the new code is rejected.
 
-## 7. Testes do Mínimo
+## 7. Minimum Tests
 
-`domain/ApartmentMinimumLoadTest.java` (unitário, com `DemandFixtures.tables()`; os casos de grupo montam o `DemandContext` com essas tabelas), casos em `domain/ConsumerUnitGroupTest.java` e, na integração, `controller/ConsumerUnitGroupApiIntegrationTest.java` e `service/ConsumerUnitGroupServiceIntegrationTest.java`.
+`domain/ApartmentMinimumLoadTest.java` (unit, with `DemandFixtures.tables()`; the group cases build the `DemandContext` with those tables), cases in `domain/ConsumerUnitGroupTest.java` and, in integration, `controller/ConsumerUnitGroupApiIntegrationTest.java` and `service/ConsumerUnitGroupServiceIntegrationTest.java`.
 
-**Por cômodo.**
+**By room.**
 
-- 8 cômodos e 0,8 kW de iluminação: sem pendência; o mínimo igual passa.
-- 8 cômodos e 0,79 kW: Revisar, com 0,8 kW, 8 cômodos e o item 6.26.1.1 na mensagem.
-- Iluminação em dois itens, um com quantidade 4: soma `quantidade × potência` antes de comparar.
-- Cômodos informados e nenhum item de iluminação: Revisar, com `field: "rooms"`.
-- Sem cômodos: Falta Dado em `rooms` e nenhuma pendência de iluminação.
-- Monofásico com cômodos no pedido: o campo é descartado e nenhuma pendência nova aparece.
+- 8 rooms and 0.8 kW of lighting: no issue; equal to the minimum passes.
+- 8 rooms and 0.79 kW: "Revisar", with 0.8 kW, 8 rooms and item 6.26.1.1 in the message.
+- Lighting in two items, one with quantity 4: add up `quantity × power` before comparing.
+- Rooms provided and no lighting item: "Revisar", with `field: "rooms"`.
+- No rooms: "Falta Dado" on `rooms` and no lighting issue.
+- Single-phase with rooms in the request: the field is discarded and no new issue appears.
 
-**Por área.**
+**By area.**
 
-- Área no limite superior de uma faixa da Tabela 5: usa a faixa de baixo, como no Quadro 35.
-- Tomadas iguais ao mínimo: sem pendência. Um centésimo abaixo: Revisar, com a área, o mínimo e a Tabela 5 na mensagem.
-- Área acima de 250 m²: a Tabela 5 não tem linha; nenhuma pendência de tomadas, e a de iluminação continua.
-- Sem área útil: só a pendência de área que já existe.
-- Tabela 5 ausente do conjunto: nenhuma exceção, nenhuma pendência de tomadas, e a de iluminação continua (decisão 4).
-- Projeto reprovado com revisões fixadas antes da Tabela 5: mesma regra do caso anterior.
+- Area at the upper limit of a Tabela 5 band: uses the band below, as in Quadro 35.
+- Outlets equal to the minimum: no issue. One hundredth below: "Revisar", with the area, the minimum and Tabela 5 in the message.
+- Area above 250 m²: Tabela 5 has no row; no outlet issue, and the lighting one remains.
+- No usable floor area: only the area issue that already exists.
+- Tabela 5 absent from the set: no exception, no outlet issue, and the lighting one remains (decision 4).
+- Rejected project with revisions pinned before Tabela 5: same rule as the previous case.
 
-**Classificação.** Item da parcela `a` sem `lampTechnology`: Falta Dado no caminho do item, e nenhuma das duas conferências.
+**Classification.** Component `a` item without `lampTechnology`: "Falta Dado" on the item's path, and neither of the two checks.
 
-**Pela API.** Trifásico abaixo do mínimo: `POST` volta 200 com `status: "REVIEW"`; `GET /validation`, `canCalculate: false`; `POST /calculations`, 422. Corrigido por `PUT`: `status: "VALIDATED"`.
+**Through the API.** Three-phase below the minimum: `POST` returns 200 with `status: "REVIEW"`; `GET /validation`, `canCalculate: false`; `POST /calculations`, 422. Fixed by `PUT`: `status: "VALIDATED"`.
 
-## 8. Ponto de Contato com a #229
+## 8. Point of Contact with #229
 
-A #229 (motores pela Tabela 19) entra primeiro e é dona do encanamento comum. A #230 parte dele mesclado.
+#229 (motors per Tabela 19) goes in first and owns the common plumbing. #230 starts from it merged.
 
-- **Validação com contexto: da #229.** `validate(DemandContext)` e `status(DemandContext)`, `NormativeTables.contains(NormativeTableCode)`, `ProjectDemandContexts.contextFor(Project)`, `ValidatedGroup(group, context, issues)`, `ConsumerUnitGroupResponse.from(ValidatedGroup)` e `GroupValidation.of(groups, context)`. A #230 não cria nenhuma dessas peças: só usa `context.tables()` em `ResidentialGroup.validate`.
-- **Seed: da #230.** Tabela 5 no `NormativeTableCode` e no `NormativeTableSeed`, `DataSeeder` semeando o código ausente e `normative_table.code` em `EnumCheckConstraints`. A #229 não toca nisso. O conflito de merge em `NormativeTableSeed` e `NormativeTableCode`, se houver, é mecânico.
-- **`sameInput`.** A #229 grava a chave `motorInstalledLoad` no snapshot quando há motor; ignorar campos nulos (risco 3) é compatível com ela.
-- **`ScenarioGroups.penthouseLoads` e o 2026-2047.** A #229 muda antes a carga instalada da cobertura e os números esperados do Exemplo 3. A #230 acrescenta cômodos e classificação sobre a versão dela e atualiza `DemoScenarioSeederIntegrationTest`, `IndividualDemandTest` e a nota de `engine-calculo.md` depois.
-- **`ResidentialGroup` e `LoadCategory`.** A #229 lê motores na parcela `g`; esta mexe na validação da parcela `a`. Arquivos iguais, trechos diferentes.
+- **Validation with context: from #229.** `validate(DemandContext)` and `status(DemandContext)`, `NormativeTables.contains(NormativeTableCode)`, `ProjectDemandContexts.contextFor(Project)`, `ValidatedGroup(group, context, issues)`, `ConsumerUnitGroupResponse.from(ValidatedGroup)` and `GroupValidation.of(groups, context)`. #230 creates none of these pieces: it only uses `context.tables()` in `ResidentialGroup.validate`.
+- **Seed: from #230.** Tabela 5 in `NormativeTableCode` and `NormativeTableSeed`, `DataSeeder` seeding the missing code and `normative_table.code` in `EnumCheckConstraints`. #229 does not touch this. The merge conflict in `NormativeTableSeed` and `NormativeTableCode`, if any, is mechanical.
+- **`sameInput`.** #229 saves the `motorInstalledLoad` key in the snapshot when there is a motor; ignoring null fields (risk 3) is compatible with it.
+- **`ScenarioGroups.penthouseLoads` and 2026-2047.** #229 changes first the penthouse's installed load and the expected numbers of Example 3. #230 adds rooms and classification on top of its version and updates `DemoScenarioSeederIntegrationTest`, `IndividualDemandTest` and the note in `engine-calculo.md` afterwards.
+- **`ResidentialGroup` and `LoadCategory`.** #229 reads motors in component `g`; this one changes the validation of component `a`. Same files, different sections.
 
-## 9. Verificação no App
+## 9. Verification in the App
 
-Subir o Postgres, o back (`./mvnw spring-boot:run` em `app/back`) e o front (`pnpm dev` em `app/front`), com `SEED_RESET_SCENARIOS=true` na primeira subida.
+Start Postgres, the back end (`./mvnw spring-boot:run` in `app/back`) and the front end (`pnpm dev` in `app/front`), with `SEED_RESET_SCENARIOS=true` on the first start.
 
-- **"Tabelas Normativas"** (`admin@ampere.com`): Tabela 5 publicada, com item e página.
-- **2026-2047** (`user@ampere.com`): a "Cobertura" abre com "Cômodos e corredores" em 12, sem pendência, e o cálculo segue atual. Baixar os cômodos não muda nada; subir para 13 deixa a iluminação de 1,2 kW abaixo de 1,3 kW, o grupo vai para Revisar e o botão de calcular trava. Trocar a ligação para monofásica esconde o campo.
-- **Projeto novo:** grupo trifásico sem cômodos mostra Falta Dado, e a pendência foca o campo.
-- **`/api/docs`:** `rooms` em `POST` e `PUT /api/projects/{projectId}/consumer-unit-groups`, com os limites.
+- **"Tabelas Normativas"** (`admin@ampere.com`): Tabela 5 published, with item and page.
+- **2026-2047** (`user@ampere.com`): the "Cobertura" opens with "Cômodos e corredores" at 12, without an issue, and the calculation stays current. Lowering the rooms changes nothing; raising to 13 leaves the 1.2 kW of lighting below 1.3 kW, the group goes to "Revisar" and the calculate button locks. Switching the connection to single-phase hides the field.
+- **New project:** a three-phase group without rooms shows "Falta Dado", and the issue focuses the field.
+- **`/api/docs`:** `rooms` in `POST` and `PUT /api/projects/{projectId}/consumer-unit-groups`, with the limits.
 
-## 10. Riscos e Decisões em Aberto
+## 10. Risks and Open Decisions
 
-1. **Valores da Tabela 5. Resolvida.** Transcrita da DIS-NOR-030 REV 07, p. 65/142, com duas leituras, em `fontes-normativas.md`.
-2. **Área construída ou área útil. Resolvida: área útil.** A Tabela 5 usa área construída; o grupo só tem área útil, que é menor e afrouxa o mínimo. A mensagem diz "área útil", e o critério entra em "Critérios Adotados na Implementação" de `engine-calculo.md`, junto com o de acima de 250 m²: sem conferência de tomadas e sem pendência, porque a norma manda declarar as tomadas e a tabela não tem linha.
-3. **Cálculos atuais viram desatualizados.** `sameInput` compara o `GroupSpec` gravado com o atual; o campo novo aparece como `rooms: null` e não existe no JSON antigo, então todo cálculo residencial já gravado passaria a desatualizado. A fatia 2 remove os campos nulos das duas árvores antes de comparar. É compatível com a chave `motorInstalledLoad`, que a #229 grava só quando há motor. A comparação de versões não muda: `ProjectVersionService` já descarta as folhas nulas ao achatar o JSON, e campo ausente e `null` caem no mesmo caso.
-4. **Tabela 5 ausente.** Projeto em rascunho num banco sem a Tabela 5, ou reprovado com revisões fixadas antes dela, não teria como resolver uma pendência de tabela: a revisão fixada nunca a inclui. Recomendo não conferir as tomadas nesse caso, sem pendência, e manter a conferência de iluminação, que não depende de tabela. A alternativa, Revisar com "publique a Tabela 5", trava o reenvio desses protocolos para sempre.
-5. **Cômodos do 2026-2047. Resolvida: 12.** O Exemplo 3 (p. 52 e 53) tem 180 m² e 12 cômodos; tomadas de 3.000 W e iluminação de 1.200 W ficam exatamente no mínimo.
-6. **Um ponto por cômodo. Resolvida.** O item 6.26.1.1 pede no mínimo um ponto de luz por cômodo ou corredor, com 100 W por ponto. Corredor também conta: o campo se chama "Cômodos e corredores".
-7. **Classificação obrigatória.** Exigir "Iluminação ou tomadas" no apartamento acrescenta um campo por item da parcela `a` e põe Falta Dado em todo trifásico já cadastrado. A alternativa, comparar o total da parcela com a soma dos dois mínimos, dispensa o campo, mas não detecta tomadas abaixo do mínimo compensadas por iluminação acima. Recomendo exigir, como a issue pede a conferência em separado.
-8. **Grupos de projetos já enviados.** A validação roda também na leitura de projetos em análise e aprovados: um grupo trifásico enviado antes da mudança aparece como Falta Dado para o analista. Não bloqueia nada, porque esses projetos não recalculam. Se incomodar na demonstração, o `SEED_RESET_SCENARIOS` resolve os do seed.
-9. **Custo da validação.** Com o `ProjectDemandContexts` da #229, a lista de grupos e o painel do projetista carregam as tabelas do projeto. `pendingStage` já recebe as publicadas uma vez para todos os rascunhos; os reprovados leem as revisões fixadas, uma consulta por projeto. O volume é pequeno.
-10. **Front numa issue de back.** A #230 é Backend, mas o campo não tem uso sem o formulário. Se o time quiser rastrear o front à parte, abrir a issue antes da fatia 5.
+1. **Tabela 5 values. Resolved.** Transcribed from DIS-NOR-030 REV 07, p. 65/142, with two readings, in `fontes-normativas.md`.
+2. **Built area or usable floor area. Resolved: usable floor area.** Tabela 5 uses built area; the group only has usable floor area, which is smaller and loosens the minimum. The message says "área útil" (usable floor area), and the criterion goes into "Criteria Adopted in the Implementation" of `engine-calculo.md`, together with that for above 250 m²: no outlet check and no issue, because the standard requires declaring the outlets and the table has no row.
+3. **Current calculations become outdated.** `sameInput` compares the saved `GroupSpec` with the current one; the new field appears as `rooms: null` and does not exist in the old JSON, so every residential calculation already saved would become outdated. Slice 2 removes the null fields from both trees before comparing. It is compatible with the `motorInstalledLoad` key, which #229 saves only when there is a motor. Version comparison does not change: `ProjectVersionService` already discards null leaves when flattening the JSON, and an absent field and `null` fall into the same case.
+4. **Tabela 5 absent.** A draft project on a database without Tabela 5, or a rejected one with revisions pinned before it, would have no way to resolve a table issue: the pinned revision never includes it. I recommend not checking the outlets in that case, without an issue, and keeping the lighting check, which does not depend on a table. The alternative, "Revisar" with "publique a Tabela 5" (publish Tabela 5), locks the resubmission of those protocols forever.
+5. **Rooms of 2026-2047. Resolved: 12.** Example 3 (p. 52 and 53) has 180 m² and 12 rooms; 3,000 W outlets and 1,200 W lighting sit exactly at the minimum.
+6. **One point per room. Resolved.** Item 6.26.1.1 asks for at least one light point per room or corridor, with 100 W per point. A corridor also counts: the field is called "Cômodos e corredores".
+7. **Mandatory classification.** Requiring "Iluminação ou tomadas" in the apartment adds one field per component `a` item and puts "Falta Dado" on every registered three-phase one. The alternative, comparing the component total with the sum of the two minimums, dispenses with the field, but does not detect outlets below the minimum offset by lighting above it. I recommend requiring it, as the issue asks for the check to be separate.
+8. **Groups of already submitted projects.** Validation also runs when reading projects under review and approved: a three-phase group submitted before the change appears as "Falta Dado" to the analyst. It blocks nothing, because those projects do not recalculate. If it is a bother in the demo, `SEED_RESET_SCENARIOS` fixes the seed ones.
+9. **Cost of validation.** With #229's `ProjectDemandContexts`, the group list and the designer dashboard load the project's tables. `pendingStage` already receives the published ones once for all drafts; rejected ones read the pinned revisions, one query per project. The volume is small.
+10. **Front end in a back-end issue.** #230 is Backend, but the field has no use without the form. If the team wants to track the front end separately, open the issue before slice 5.
