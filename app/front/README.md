@@ -1,24 +1,24 @@
 # Front-end
 
-> Interface web para entrada de dados do projeto elétrico e visualização do cálculo de demanda.
+> Web interface for entering electrical project data and viewing the demand calculation.
 
 **Stack:** React 19, Vite 8, TypeScript 6, TanStack Router, TanStack Query 5,
 TanStack Table 9, Zustand, Zod 4, React Hook Form, ky, Tailwind CSS 4,
-shadcn/ui sobre Base UI, MSW
+shadcn/ui on Base UI, MSW
 
 ---
 
-## Propósito
+## Purpose
 
-- Formulário guiado para inserção dos parâmetros do projeto (tipo de edificação, unidades consumidoras, cargas instaladas)
-- Exibição do resultado do cálculo de demanda com rastreabilidade das regras aplicadas
-- Interface acessível para projetistas externos e analistas
+- Guided form for entering the project parameters (building type, consumer units, installed loads)
+- Display of the demand calculation result with traceability of the applied rules
+- Accessible interface for external designers and analysts
 
 ---
 
-## Como Executar
+## How to Run
 
-Requisitos: **Node 24+** (versão fixada em `.nvmrc`) e **pnpm**.
+Requirements: **Node 24+** (version pinned in `.nvmrc`) and **pnpm**.
 
 ```bash
 cd app/front
@@ -27,81 +27,81 @@ pnpm install
 pnpm dev
 ```
 
-A aplicação sobe em `http://localhost:5173`. O proxy do Vite encaminha as
-chamadas para `/api` a `http://localhost:8080`, onde roda o back-end Spring Boot.
+The application starts at `http://localhost:5173`. The Vite proxy forwards
+calls to `/api` to `http://localhost:8080`, where the Spring Boot back end runs.
 
-Por padrão o front consome a API real. Com `VITE_ENABLE_MSW=true`, o MSW
-responde no lugar dela só nos fluxos de login e listagem de projetos. Principais
-usuários de teste (a lista completa e os cenários estão em
+By default the front end consumes the real API. With `VITE_ENABLE_MSW=true`, MSW
+responds in its place only in the login and project listing flows. Main
+test users (the full list and the scenarios are in
 [`docs/produto/dados-de-demonstracao.md`](../../docs/produto/dados-de-demonstracao.md)):
 
-| E-mail | Senha | Papel |
+| Email | Password | Role |
 | :--- | :--- | :--- |
 | `user@ampere.com` | `senha@123` | user |
 | `admin@ampere.com` | `senha@123` | admin |
 | `conferente@ampere.com` | `senha@123` | admin |
 | `revisor@ampere.com` | `senha@123` | reviewer |
 
-`user` é o projetista, `reviewer` é o analista e `admin` faz o que os dois fazem
-e cuida das tabelas normativas.
+`user` is the designer, `reviewer` is the analyst and `admin` does what both do
+and takes care of the normative tables.
 
 ---
 
-## Comandos
+## Commands
 
-| Comando | O que faz |
+| Command | What it does |
 | :--- | :--- |
-| `pnpm dev` | servidor de desenvolvimento e geração da árvore de rotas |
-| `pnpm validate` | formata, corrige o lint e checa os tipos; obrigatório antes do PR |
-| `pnpm test` | roda os testes do Vitest |
-| `pnpm type-check` | checa os tipos |
-| `pnpm build` | type-check e bundle de produção |
-| `pnpm lint` | Biome e ESLint, sem corrigir |
-| `pnpm preview` | serve o build de produção localmente |
+| `pnpm dev` | development server and route tree generation |
+| `pnpm validate` | formats, fixes lint and checks types; required before the PR |
+| `pnpm test` | runs the Vitest tests |
+| `pnpm type-check` | checks types |
+| `pnpm build` | type-check and production bundle |
+| `pnpm lint` | Biome and ESLint, without fixing |
+| `pnpm preview` | serves the production build locally |
 
-O hook de `pre-push` roda o `pnpm validate:ci`, que só checa, quando `app/front`
-mudou, e o `./mvnw validate` quando `app/back` mudou.
+The `pre-push` hook runs `pnpm validate:ci`, which only checks, when `app/front`
+has changed, and `./mvnw validate` when `app/back` has changed.
 
 ---
 
-## Variáveis de Ambiente
+## Environment Variables
 
-| Variável | Obrigatória | Descrição |
+| Variable | Required | Description |
 | :--- | :--- | :--- |
-| `VITE_API_URL` | Não (padrão `/api`) | URL base da API |
-| `VITE_PROXY_TARGET` | Não (padrão `http://localhost:8080`) | destino do proxy de `/api` em desenvolvimento |
-| `VITE_ENABLE_MSW` | Não (padrão `false`) | liga os mocks do MSW no lugar da API real |
+| `VITE_API_URL` | No (default `/api`) | API base URL |
+| `VITE_PROXY_TARGET` | No (default `http://localhost:8080`) | target of the `/api` proxy in development |
+| `VITE_ENABLE_MSW` | No (default `false`) | turns on the MSW mocks in place of the real API |
 
-`src/config/config.ts` valida as variáveis na inicialização. Importe `AppConfig`
-de `@config`; não leia `import.meta.env` diretamente. O prefixo `VITE_` é
-obrigatório.
+`src/config/config.ts` validates the variables at startup. Import `AppConfig`
+from `@config`; do not read `import.meta.env` directly. The `VITE_` prefix is
+required.
 
 ---
 
-## Documentação
+## Documentation
 
-| Documento | Conteúdo |
+| Document | Content |
 | :--- | :--- |
-| [Convenções](../../docs/tecnico/convencoes-front.md) | estrutura, nomes e aliases, camadas, roteamento, auth, erros, tema e as receitas de feature, service, rota e componente |
-| [Design system](../../docs/tecnico/design-system-front.md) | identidade Neoenergia, tokens, componentes, navegação, logo e checklist visual |
-| [`.migration/`](.migration/) | registro dos portes de Radix para Base UI |
+| [Conventions](../../docs/tecnico/convencoes-front.md) | structure, names and aliases, layers, routing, auth, errors, theme and the recipes for feature, service, route and component |
+| [Design system](../../docs/tecnico/design-system-front.md) | Neoenergia identity, tokens, components, navigation, logo and visual checklist |
+| [`.migration/`](.migration/) | record of the ports from Radix to Base UI |
 
-Documentação técnica geral: [`docs/tecnico/README.md`](../../docs/tecnico/README.md)
-README central: [`README.md`](../../README.md)
+General technical documentation: [`docs/tecnico/README.md`](../../docs/tecnico/README.md)
+Central README: [`README.md`](../../README.md)
 
 ---
 
-## Estrutura
+## Structure
 
 ```
 src/
-├── components/     ui/ (shadcn), form/, layout/, compartilhados
-├── config/         variáveis de ambiente validadas
-├── features/       domínios: páginas, componentes, schemas, store
+├── components/     ui/ (shadcn), form/, layout/, shared
+├── config/         validated environment variables
+├── features/       domains: pages, components, schemas, store
 ├── lib/            http, queryClient, api-error, route-guard, utils
 ├── mocks/          MSW
-├── providers/      providers globais
-├── routes/         TanStack Router (roteamento por arquivo)
-├── services/       camada de API, uma pasta por entidade
-└── styles/         tokens.css + estilos globais em index.css
+├── providers/      global providers
+├── routes/         TanStack Router (file-based routing)
+├── services/       API layer, one folder per entity
+└── styles/         tokens.css + global styles in index.css
 ```
