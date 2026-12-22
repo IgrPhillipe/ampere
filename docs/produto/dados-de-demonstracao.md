@@ -130,17 +130,17 @@ Each story generates the notifications of the real flow: decisions for the desig
 
 ## Normative Tables
 
-The 20 tables come in published, typed in by the admin and checked by the "conferente" (checker). The seed adds revisions, only from the tables it published itself, each with rows that actually differ:
+The 20 tables come in published, typed in by the admin and checked by the "conferente" (verifier). The seed adds revisions, only from the tables it published itself, each with rows that actually differ:
 
 | Table | State | Difference |
 | :--- | :--- | :--- |
 | Quadro 35 | Superseded, older than the one in force | Lower factors in the first three ranges above 40 m² |
 | Tabela 22 | Superseded, older than the one in force | Store factor of 0.90 instead of 1.00 |
-| Tabela 22 | Awaiting review, registered by the admin | Outlet factor for common-area administration of 0.60 instead of 0.50. Only the admin can change it; the checker and the analysts can approve it |
-| Quadro 37 | Awaiting review, registered by the admin | Safety factors of 1.4 and 1.25 in the first two ranges. Only the admin can change it; the checker and the analysts can approve it |
-| Tabela 2 | Awaiting review, registered by the checker | 53 to 66 kVA range with a 50 mm² conductor and a 125 A circuit breaker. The admin and the analysts can approve it |
+| Tabela 22 | Awaiting review, registered by the admin | Outlet factor for common-area administration of 0.60 instead of 0.50. Only the admin can change it; the verifier and the analysts can approve it |
+| Quadro 37 | Awaiting review, registered by the admin | Safety factors of 1.4 and 1.25 in the first two ranges. Only the admin can change it; the verifier and the analysts can approve it |
+| Tabela 2 | Awaiting review, registered by the verifier | 53 to 66 kVA range with a 50 mm² conductor and a 125 A circuit breaker. The admin and the analysts can approve it |
 
-The listing shows one row per table, with the revision in force. The superseded revisions of Quadro 35 and Tabela 22 appear only in the "Histórico" (History) tab or under the "Substituída" (Superseded) filter. Quadro 37, Tabela 2 and Tabela 22 show the "Revisão Pendente" (Pending Revision) badge. The row action depends on who is looking: the admin sees "Editar" (Edit) on Quadro 37 and Tabela 22, which they registered, and "Revisar" (Review) on Tabela 2; the checker sees "Editar" on Tabela 2 and "Revisar" on the other two; the "revisor" (the Revisor Teste analyst) sees "Revisar" on all three. The action opens the revision awaiting approval, and clicking the row opens the one in force. Under the "Substituída" filter, Tabela 22 appears with the old revision and without the badge.
+The listing shows one row per table, with the revision in force. The superseded revisions of Quadro 35 and Tabela 22 appear only in the "Histórico" (History) tab or under the "Substituída" (Superseded) filter. Quadro 37, Tabela 2 and Tabela 22 show the "Revisão Pendente" (Pending Revision) badge. The row action depends on who is looking: the admin sees "Editar" (Edit) on Quadro 37 and Tabela 22, which they registered, and "Revisar" (Review) on Tabela 2; the verifier sees "Editar" on Tabela 2 and "Revisar" on the other two; the "revisor" (the Revisor Teste analyst) sees "Revisar" on all three. The action opens the revision awaiting approval, and clicking the row opens the one in force. Under the "Substituída" filter, Tabela 22 appears with the old revision and without the badge.
 
 Each one's "Histórico" tab shows this difference in the comparison, the validity period of each revision and the "Abrir" (Open) button to load any of them.
 
