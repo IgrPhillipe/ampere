@@ -82,7 +82,7 @@ A risk common to all, which therefore does not set them apart: the standard is r
 
 ## Final Solution Proposal
 
-**Chosen solution:** single system, with profiles. The external designer is guided through the filling in, calculates and exports the demand. The internal analyst uses the same system, with a panel to review and handle what was submitted. A single system serves both profiles.
+**Chosen solution:** single system, with profiles. The external designer guides the filling in, calculates and exports the demand. The internal analyst uses the same system, with a panel to review and handle what was submitted. A single system serves both profiles.
 
 **Rationale:** it covers both sides of the [benchmarking gap](../negocio/benchmarking.md#the-gap-no-one-combines-calculation-and-process). It calculates, validates and standardizes like the designer's tool, and lives inside the submission and review process like the utility's portal. It occupies the intersection that does not exist today: both profiles use the same flow, from filling in to review and the handling between analyst and designer.
 

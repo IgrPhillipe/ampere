@@ -43,7 +43,7 @@ No Figma token exists in the code. Fixing the base resolves most of the discrepa
 | 2 | State | Mono text in small caps, no color | Colored pill (green, red, blue, yellow) | High | `badge.tsx`, `ProjectStatusBadge`, `DeadlineStatusBadge`, `UserRoleBadge`, `UserStatusBadge`, `NormativeTableStatusBadge` |
 | 3 | Row that requires action | 2 px bar in the left margin | Red or yellow circular icon, or a 4 px red bar | High | `AttentionIndicator`, `ActionRequiredList`, `DataTable` |
 | 4 | Red | Does not exist | Delete, remove attachment, rejection written opinion, field error, `richColors` toasts | High | `button.tsx` (`destructive*`), `field.tsx`, `ReviewOpinion`, `SubmissionChecklistPanel`, `Providers.tsx` |
-| 5 | Conclusion field | One per screen, `#00702E`, inside the sheet | Edge-to-edge band, active tile in a second green, absent from the memorial and the correction, flush against the edges in "Dados" (Data). In the review, the automatic triage is the Overview field, at the top of the findings column (2026-11-28) | High | Shared component for `FilterTiles`, `DashboardIndicators`, `ValidationPanel`, `TraceabilityPanel`, `ReworkPanel`, `SubmissionChecklistPanel`, `ProjectDataPage` |
+| 5 | Conclusion field | One per screen, `#00702E`, inside the sheet | Edge-to-edge band, active tile in a second green, absent from the memorial and the correction, flush against the edges in "Dados" (Data). In the review, the automatic triage is the conclusion field of "Visão Geral" (Overview), at the top of the findings column (2026-11-28) | High | Shared component for `FilterTiles`, `DashboardIndicators`, `ValidationPanel`, `TraceabilityPanel`, `ReworkPanel`, `SubmissionChecklistPanel`, `ProjectDataPage` |
 | 6 | Page header | Small-caps eyebrow, 40 Medium title, description in a column on the right | No eyebrow, 30 SemiBold title, description below | Medium | `PageLayout` |
 | 7 | Section title | 19 Medium with a 1.5 px ink rule | 20 SemiBold with a 1 or 2 px rule | Medium | New `SectionHeading` |
 | 8 | Table header | Mono 10.5 in small caps, faint tone, 1.5 px ink rule | Sans 12 SemiBold, 2 px green rule, sort icons | Medium | `components/ui/table.tsx`, `DataTable` |
@@ -79,7 +79,7 @@ No Figma token exists in the code. Fixing the base resolves most of the discrepa
 | H4 "Cálculo" (Calculation) | Automatic check becomes a whole section above the breakdown; outdated notice with a 4 px orange border; official number highlighted in light green, not `#F0F2EC` | High |
 | H5 "Memorial" | No conclusion field (check 06/06); primary "Ir para Documentos" (Go to Documents) instead of "Enviar para análise" (Submit for review) | High |
 | "Documentos" (Documents) | Remove attachment in red; "Baixar" in green; labels wrap for lack of width | Medium |
-| H9 "Correção" (Correction) | Correction in the Overview, not in the step; no conclusion field with the blocking findings; written opinion in a red box; summary of changes on the side with a red alert | High |
+| H9 "Correção" (Correction) | Correction in "Visão Geral", not in the step; no conclusion field with the blocking findings; written opinion in a red box; summary of changes on the side with a red alert | High |
 | Step footer | Back as a green button with text; Figma uses a 40 px square with only the arrow | Medium |
 
 ### Analyst and Admin
@@ -87,7 +87,7 @@ No Figma token exists in the code. Fixing the base resolves most of the discrepa
 | Screen | Main discrepancies beyond the patterns | Severity |
 | :--- | :--- | :-: |
 | H6 "Fila" (Queue) | 11 columns: the table overflows the sheet at 1440 px and cuts off "Analisar" (Review); 6 clickable tiles instead of 4 indicators; deadline in a colored pill | High |
-| H7 "Análise" (Review) | Opens in the Overview, not in the "Memória de Cálculo" (Calculation Record), with the submission checks; the automatic triage is its conclusion field, at the top of the findings column (2026-11-28) | Low |
+| H7 "Análise" (Review) | Opens in "Visão Geral", not in the "Memória de Cálculo" (Calculation Record), with the submission checks; the automatic triage is its conclusion field, at the top of the findings column (2026-11-28) | Low |
 | H8 "Histórico" (History) | The analyst sees three columns and the timeline is squeezed; green sort button | High |
 | H17 "Usuários" (Users) | Role and status in colored pills; actions in a ⋮ menu instead of visible links; temporary password in a dialog, not in a band | High |
 | "Tabelas Normativas" (Normative Tables) | Status in pills; "Revisar" (Review) as a green button; filters in dropdowns | High |
@@ -97,7 +97,7 @@ No Figma token exists in the code. Fixing the base resolves most of the discrepa
 | Frame | State |
 | :--- | :--- |
 | H5b "Envio Concluído" (Submission Complete) | No screen and no sprint. Submission returns to `/projetos/$id` |
-| H10 "Reenvio Concluído" (Resubmission Complete) | No screen and no sprint. Resubmission returns to the Overview |
+| H10 "Reenvio Concluído" (Resubmission Complete) | No screen and no sprint. Resubmission returns to "Visão Geral" |
 | H12 "Indicadores" (Indicators) and H13 "Meus Pareceres" (My Written Opinions) | #138, Sprint 9 |
 | H14 "Comparativo de Versões" (Version Comparison) | #126, Sprint 8 |
 | "Notificações" (Notifications; designer and analyst) | #129, Sprint 8 |
@@ -136,4 +136,4 @@ The Administrator Dashboard (US24) is not in the Hi-Fi and follows the H11 dashb
 
 ## 6. What the Front End Has Extra
 
-"Protocolo" and "Pendências" columns, filters by state (UF), municipality and date, ⋮ menu, breadcrumb, Overview, "Documentos" and "Histórico" tabs, and the "O que Acontece Agora" (What Happens Now) panel. The functions stay and now follow the Figma style.
+"Protocolo" and "Pendências" columns, filters by state (UF), municipality and date, ⋮ menu, breadcrumb, "Visão Geral", "Documentos" and "Histórico" tabs, and the "O que Acontece Agora" (What Happens Now) panel. The functions stay and now follow the Figma style.

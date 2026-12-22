@@ -26,7 +26,7 @@ All with the password `senha@123`.
 
 ## Projects
 
-Deadlines and dates are relative to the moment of the seed: a project submitted 30 days ago is due today, and so on. For resubmitted ones, the deadline discounts the days the project stayed rejected (US15): it resumes with the days that remained at rejection. The history follows the real order: creation, documents and calculation, submission, findings, reply, resubmission. Over time the deadlines age; to renew them, see [How to Reset](#how-to-reset).
+Deadlines and dates are relative to the moment of the seed: a project submitted 30 days ago is due today, and so on. For resubmitted ones, the deadline excludes the days the project stayed rejected (US15): it resumes with the days that remained at rejection. The history follows the real order: creation, documents and calculation, submission, findings, reply, resubmission. Over time the deadlines age; to renew them, see [How to Reset](#how-to-reset).
 
 Each scenario also records the protocol timeline: creation, submission or resubmission, pre-validation, assignment, decision and replies to findings, always with the dates of its own story. The re-review projects, especially `2026-2009` (cycle 2) and `2026-2017` (cycle 3), exercise the metrics of submitted versions, decisions, findings and redone calculation steps.
 
@@ -112,7 +112,7 @@ Designers: **U** = Usuário Teste, **C** = Carla, **J** = João, **A** = Admin, 
 | 2026-2018 | Residencial Casa Amarela | U | Ana | Approved after an accepted contestation, residential |
 | 2026-2041 | Centro Comercial Caruaru Plaza | C | Ana | Approved after correction, non-residential |
 | 2026-2042 | Edifício Parque das Flores | B | Revisor | Old project of the inactive designer |
-| 2026-2046 | Edifício Mirante da Torre | U | Revisor | Approved with two reservations: they appear in the written opinion, in the Overview and in the approval memorial |
+| 2026-2046 | Edifício Mirante da Torre | U | Revisor | Approved with two reservations: they appear in the written opinion, in "Visão Geral" (Overview) and in the approval memorial |
 
 ### Expired
 
@@ -124,7 +124,7 @@ Designers: **U** = Usuário Teste, **C** = Carla, **J** = João, **A** = Admin, 
 
 ## Notifications
 
-Each story generates the notifications of the real flow: decisions for the designer and resubmissions for the analyst. Only today's remain unread: "2026-1004 reprovado" (2026-1004 rejected) and "2026-1006 aprovado" (2026-1006 approved) for `user@ampere.com`. The deadline and validity warnings come from the sweep that runs when the API starts. An already seeded database only receives the notifications with `SEED_RESET_SCENARIOS=true`.
+Each story generates the notifications of the real flow: decisions for the designer and resubmissions for the analyst. Only today's remain unread: "2026-1004 reprovado" (2026-1004 rejected) and "2026-1006 aprovado" (2026-1006 approved) for `user@ampere.com`. The deadline and validity warnings come from the scan that runs when the API starts. An already seeded database only receives the notifications with `SEED_RESET_SCENARIOS=true`.
 
 ---
 
