@@ -1,87 +1,87 @@
-# Uso de Inteligência Artificial no Projeto
+# Use of Artificial Intelligence in the Project
 
-Registro contínuo do uso de IA ao longo de Projetos 3, para o relatório da **aula 14 (28/11/2026)**.
+Continuous log of AI use throughout Projetos 3, for the report of **class 14 (2026-11-28)**.
 
-O plano de ensino pede um relatório com quatro elementos: como a IA foi utilizada; em quais atividades o uso foi benéfico; em quais situações apresentou limitações, com exemplos práticos de respostas incorretas ou alucinações; e uma reflexão sobre cuidados e boas práticas.
+The course syllabus asks for a report with four elements: how AI was used; in which activities the use was beneficial; in which situations it showed limitations, with practical examples of incorrect answers or hallucinations; and a reflection on precautions and good practices.
 
-Este diretório guarda os casos conforme acontecem. As quatro seções finais são escritas ao término do semestre, a partir dos casos.
+This directory keeps the cases as they happen. The four final sections are written at the end of the semester, from the cases.
 
-## Como Registrar um Caso
+## How to Record a Case
 
-Um arquivo por caso, nomeado `caso-NNNN-descricao-curta.md`, com estas seções fixas:
+One file per case, named `caso-NNNN-descricao-curta.md`, with these fixed sections:
 
-- **Atividade**: o que estava sendo feito e em que fase do projeto
-- **O que a IA Fez**: a ação ou afirmação, sem interpretação
-- **Resultado**: benefício ou limitação, e o efeito prático
-- **Evidência**: arquivo, commit, trecho ou link que comprova
-- **Aprendizado**: o que o time passa a fazer diferente
+- **Activity**: what was being done and in which phase of the project
+- **What the AI Did**: the action or statement, without interpretation
+- **Result**: benefit or limitation, and the practical effect
+- **Evidence**: file, commit, excerpt or link that proves it
+- **Lesson**: what the team will do differently from then on
 
-Um arquivo por caso evita conflito de merge entre os integrantes. O caso é registrado no dia em que acontece; reconstruí-lo em novembro não é viável.
+One file per case avoids merge conflicts between team members. The case is recorded on the day it happens; reconstructing it in November is not feasible.
 
-## Índice de Casos
+## Case Index
 
-| # | Caso | Fase | Tipo |
+| # | Case | Phase | Type |
 | :-: | :--- | :--- | :--- |
-| [0001](caso-0001-descompasso-de-cronograma.md) | Diagnóstico invertido de descompasso entre cronogramas | Ideação | Resposta incorreta |
-| [0002](caso-0002-normas-abnt-como-bloqueio.md) | Normas pagas apontadas como bloqueio sem verificação | Ideação | Resposta incorreta |
-| [0003](caso-0003-devolutiva-de-reprovacao.md) | Suposição sobre a devolutiva de reprovação | Ideação | Suposição não verificada |
-| [0004](caso-0004-ishikawa-para-agrupar-solucoes.md) | Categorias de causa usadas para agrupar soluções | Ideação | Erro de método |
-| [0005](caso-0005-excesso-de-cerimonia.md) | Matrizes de risco e decisão desproporcionais ao problema | Ideação | Excesso de complexidade |
-| [0006](caso-0006-confusao-dis-nor-e-abnt.md) | Redação misturou norma gratuita da Neoenergia com norma paga da ABNT | Ideação | Ambiguidade |
-| [0007](caso-0007-divergencia-entre-documentos.md) | Documento derivado divergiu da fonte de verdade | Ideação | Inconsistência |
-| [0008](caso-0008-localizacao-da-norma.md) | Localização da DIS-NOR-053 e extração da metodologia | Imersão | Benefício |
-| [0009](caso-0009-mapeamento-do-processo.md) | Mapeamento do processo de submissão por fontes públicas | Imersão | Benefício |
-| [0010](caso-0010-citacao-de-item-normativo-inexistente.md) | Citação de item normativo que não existe na norma citada | Especificação | Alucinação |
-| [0011](caso-0011-revisao-de-qa-por-agente.md) | Revisão de QA por agente de IA na AT03-US09 | Desenvolvimento | Benefício |
-| [0012](caso-0012-push-sem-considerar-o-ambiente.md) | Envio sugerido sem considerar o ambiente local | Desenvolvimento | Contexto não considerado |
-| [0013](caso-0013-comando-de-git-sem-efeito.md) | Comando de Git sem efeito | Desenvolvimento | Resposta incorreta |
-| [0014](caso-0014-erratas-na-dis-nor-030.md) | Referências trocadas na própria DIS-NOR-030 | Desenvolvimento | Benefício |
-| [0015](caso-0015-desenvolvimento-guiado-por-plano.md) | Desenvolvimento guiado por plano | Desenvolvimento | Benefício |
-| [0016](caso-0016-planos-paralelos-divergentes.md) | Planos escritos em paralelo divergiram | Desenvolvimento | Inconsistência |
-| [0017](caso-0017-revisao-de-pr-por-ia.md) | Revisão de PR com apoio de IA | Desenvolvimento | Benefício |
+| [0001](caso-0001-descompasso-de-cronograma.md) | Reversed Diagnosis of a Mismatch between Schedules | Ideation | Incorrect answer |
+| [0002](caso-0002-normas-abnt-como-bloqueio.md) | Paid Standards Flagged as a Blocker without Verification | Ideation | Incorrect answer |
+| [0003](caso-0003-devolutiva-de-reprovacao.md) | Assumption about the Rejection Feedback | Ideation | Unverified assumption |
+| [0004](caso-0004-ishikawa-para-agrupar-solucoes.md) | Cause Categories Used to Group Solutions | Ideation | Method error |
+| [0005](caso-0005-excesso-de-cerimonia.md) | Risk and Decision Matrices Disproportionate to the Problem | Ideation | Excessive complexity |
+| [0006](caso-0006-confusao-dis-nor-e-abnt.md) | Wording Mixed Neoenergia's Free Standard with ABNT's Paid Standard | Ideation | Ambiguity |
+| [0007](caso-0007-divergencia-entre-documentos.md) | Derived Document Diverged from the Source of Truth | Ideation | Inconsistency |
+| [0008](caso-0008-localizacao-da-norma.md) | Locating DIS-NOR-053 and Extracting the Methodology | Immersion | Benefit |
+| [0009](caso-0009-mapeamento-do-processo.md) | Mapping the Submission Process from Public Sources | Immersion | Benefit |
+| [0010](caso-0010-citacao-de-item-normativo-inexistente.md) | Citation of a Standard Item That Does Not Exist in the Cited Standard | Specification | Hallucination |
+| [0011](caso-0011-revisao-de-qa-por-agente.md) | QA Review by an AI Agent on AT03-US09 | Development | Benefit |
+| [0012](caso-0012-push-sem-considerar-o-ambiente.md) | Push Suggested without Considering the Local Environment | Development | Context not considered |
+| [0013](caso-0013-comando-de-git-sem-efeito.md) | Git Command with No Effect | Development | Incorrect answer |
+| [0014](caso-0014-erratas-na-dis-nor-030.md) | Swapped References in DIS-NOR-030 Itself | Development | Benefit |
+| [0015](caso-0015-desenvolvimento-guiado-por-plano.md) | Plan-Driven Development | Development | Benefit |
+| [0016](caso-0016-planos-paralelos-divergentes.md) | Plans Written in Parallel Diverged | Development | Inconsistency |
+| [0017](caso-0017-revisao-de-pr-por-ia.md) | PR Review with AI Support | Development | Benefit |
 
-O relatório final, entregue em 28/11/2026, desenvolve as quatro seções abaixo a partir destes casos.
+The final report, delivered on 2026-11-28, develops the four sections below from these cases.
 
-## Como a IA Foi Utilizada
+## How AI Was Used
 
-Como assistente em todas as fases, sempre com revisão humana:
+As an assistant in all phases, always with human review:
 
-- **Ideação e imersão**: pesquisa em fontes públicas da Neoenergia, extração das normas em PDF, mapeamento do processo de submissão, preparação dos boards
-- **Especificação**: histórias de usuário, critérios em BDD, entradas e saídas do motor de cálculo, plano de entregas
-- **Desenvolvimento**: plano por issue antes do código, explicação de código existente, sugestões de solução, apoio em testes e mensagens de commit. A implementação e a decisão são do integrante
-- **Qualidade**: revisão de PR (convenções, bugs e melhorias de código) e agente no papel de QA, revisando o diff contra os critérios da issue
-- **Documentação**: documentação técnica e de produto, registro de pendências
+- **Ideation and immersion**: research in Neoenergia's public sources, extraction of the standards from PDF, mapping of the submission process, preparation of the boards
+- **Specification**: user stories, BDD criteria, inputs and outputs of the calculation engine, delivery plan
+- **Development**: plan per issue before the code, explanation of existing code, solution suggestions, support with tests and commit messages. Implementation and decision belong to the team member
+- **Quality**: PR review (conventions, bugs and code improvements) and an agent in the QA role, reviewing the diff against the issue's criteria
+- **Documentation**: technical and product documentation, log of pending items
 
-## Onde o Uso Foi Benéfico
+## Where the Use Was Beneficial
 
-Em ordem de valor entregue:
+In order of value delivered:
 
-- Localização da DIS-NOR-053 e da metodologia do Anexo I antes da reunião com a cliente, que confirmou as mesmas normas e páginas ([0008](caso-0008-localizacao-da-norma.md))
-- Referências trocadas encontradas na própria DIS-NOR-030 ([0014](caso-0014-erratas-na-dis-nor-030.md))
-- Revisão de PR e de QA: a IA cobre convenções, bugs e casos de borda, e o revisor humano foca em UI, UX, fluxos e regras de negócio ([0017](caso-0017-revisao-de-pr-por-ia.md), [0011](caso-0011-revisao-de-qa-por-agente.md))
-- Plano por issue revisado antes do código ([0015](caso-0015-desenvolvimento-guiado-por-plano.md))
-- Mapeamento do processo de submissão por fontes públicas ([0009](caso-0009-mapeamento-do-processo.md))
+- Locating DIS-NOR-053 and the Annex I methodology before the meeting with the client, who confirmed the same standards and pages ([0008](caso-0008-localizacao-da-norma.md))
+- Swapped references found in DIS-NOR-030 itself ([0014](caso-0014-erratas-na-dis-nor-030.md))
+- PR and QA review: the AI covers conventions, bugs and edge cases, and the human reviewer focuses on UI, UX, flows and business rules ([0017](caso-0017-revisao-de-pr-por-ia.md), [0011](caso-0011-revisao-de-qa-por-agente.md))
+- Plan per issue reviewed before the code ([0015](caso-0015-desenvolvimento-guiado-por-plano.md))
+- Mapping the submission process from public sources ([0009](caso-0009-mapeamento-do-processo.md))
 
-## Onde Apresentou Limitações
+## Where It Showed Limitations
 
-- **Alucinação**: item normativo atribuído a uma norma em que não existe ([0010](caso-0010-citacao-de-item-normativo-inexistente.md))
-- **Resposta incorreta**: comparação contra fonte não oficial ([0001](caso-0001-descompasso-de-cronograma.md)), bloqueio declarado sem verificar dependência ([0002](caso-0002-normas-abnt-como-bloqueio.md)), comando sem efeito ([0013](caso-0013-comando-de-git-sem-efeito.md))
-- **Suposição não verificada**: analogia com benchmarking tratada como fato ([0003](caso-0003-devolutiva-de-reprovacao.md))
-- **Erro de método e excesso de complexidade**: ([0004](caso-0004-ishikawa-para-agrupar-solucoes.md), [0005](caso-0005-excesso-de-cerimonia.md))
-- **Ambiguidade e inconsistência**: ([0006](caso-0006-confusao-dis-nor-e-abnt.md), [0007](caso-0007-divergencia-entre-documentos.md)), planos escritos em paralelo com a mesma peça desenhada de dois jeitos ([0016](caso-0016-planos-paralelos-divergentes.md))
-- **Contexto não considerado**: ambiente da máquina ignorado no envio ([0012](caso-0012-push-sem-considerar-o-ambiente.md))
+- **Hallucination**: standard item attributed to a standard in which it does not exist ([0010](caso-0010-citacao-de-item-normativo-inexistente.md))
+- **Incorrect answer**: comparison against an unofficial source ([0001](caso-0001-descompasso-de-cronograma.md)), blocker declared without verifying the dependency ([0002](caso-0002-normas-abnt-como-bloqueio.md)), command with no effect ([0013](caso-0013-comando-de-git-sem-efeito.md))
+- **Unverified assumption**: analogy with the benchmarking treated as fact ([0003](caso-0003-devolutiva-de-reprovacao.md))
+- **Method error and excessive complexity**: ([0004](caso-0004-ishikawa-para-agrupar-solucoes.md), [0005](caso-0005-excesso-de-cerimonia.md))
+- **Ambiguity and inconsistency**: ([0006](caso-0006-confusao-dis-nor-e-abnt.md), [0007](caso-0007-divergencia-entre-documentos.md)), plans written in parallel with the same piece designed two ways ([0016](caso-0016-planos-paralelos-divergentes.md))
+- **Context not considered**: the machine's environment ignored when pushing ([0012](caso-0012-push-sem-considerar-o-ambiente.md))
 
-## Cuidados e Boas Práticas
+## Precautions and Good Practices
 
-- Conferir na fonte primária toda referência verificável
-- Comparar apenas fontes oficiais
-- Separar fato de inferência
-- Verificar dependência antes de declarar bloqueio
-- Escolher o método pelo tamanho da decisão
-- Manter uma fonte de verdade por conteúdo
-- Revisar o plano antes do código e comparar planos de issues que tocam as mesmas classes
-- Nenhuma sugestão entra sem ser entendida e validada por lint, tipos, testes, build e revisão de PR
-- Usar a IA também como revisora, com a decisão final do integrante
-- O integrante é o autor e responde pelo resultado
-- Registrar os casos no dia em que acontecem
-- Não enviar dados sensíveis à IA
+- Check every verifiable reference at the primary source
+- Compare only official sources
+- Separate fact from inference
+- Verify the dependency before declaring a blocker
+- Choose the method according to the size of the decision
+- Keep one source of truth per content
+- Review the plan before the code and compare plans of issues that touch the same classes
+- No suggestion goes in without being understood and validated by lint, types, tests, build and PR review
+- Use the AI also as a reviewer, with the final decision by the team member
+- The team member is the author and answers for the result
+- Record the cases on the day they happen
+- Do not send sensitive data to the AI
