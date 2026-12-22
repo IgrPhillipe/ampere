@@ -1,40 +1,40 @@
 # Back-end
 
-> API e motor de cálculo de demanda elétrica em Java com Spring Boot.
+> Electrical demand calculation API and engine in Java with Spring Boot.
 
 **Stack:** Java 21, Spring Boot 4.1, Spring Data JPA, PostgreSQL 16, Maven, springdoc, Spotless
 
 ---
 
-## Propósito
+## Purpose
 
-- Expor endpoints HTTP que recebem os parâmetros de projetos elétricos e retornam o cálculo de demanda
-- Encapsular as regras normativas da Neoenergia Pernambuco em classes de domínio
-- Garantir rastreabilidade: cada resultado indica quais regras foram aplicadas
-
----
-
-## Requisitos Técnicos (Disciplina POO)
-
-- Mínimo de **3 classes de domínio** (entidades persistidas no banco)
-- Todas as histórias leem e/ou escrevem no banco de dados
-- Princípios OOP aplicados: encapsulamento, herança, polimorfismo
-- Geração automática de boilerplate (ex.: Lombok) **não é permitida**
+- Expose HTTP endpoints that receive the parameters of electrical projects and return the demand calculation
+- Encapsulate the Neoenergia Pernambuco normative rules in domain classes
+- Ensure traceability: each result states which rules were applied
 
 ---
 
-## Como Executar
+## Technical Requirements (OOP Course)
 
-Requisitos: **JDK 21** e **Docker**.
+- At least **3 domain classes** (entities persisted in the database)
+- Every story reads from and/or writes to the database
+- OOP principles applied: encapsulation, inheritance, polymorphism
+- Automatic boilerplate generation (e.g., Lombok) is **not allowed**
 
-Tudo em container:
+---
+
+## How to Run
+
+Requirements: **JDK 21** and **Docker**.
+
+Everything in containers:
 
 ```bash
 cp .env.example .env
 docker compose up
 ```
 
-Apenas o banco em container, com a aplicação pela IDE ou pelo wrapper:
+Only the database in a container, with the application run from the IDE or the wrapper:
 
 ```bash
 cp .env.example .env
@@ -42,57 +42,58 @@ docker compose up -d db
 ./mvnw spring-boot:run
 ```
 
-API em `http://localhost:8080/api`, documentação em `http://localhost:8080/api/docs`.
+API at `http://localhost:8080/api`, documentation at `http://localhost:8080/api/docs`.
 
-### Exportações
+### Exports
 
-- `GET /api/projects/{id}/calculation.xlsx` baixa o último cálculo gravado, com as abas
-  Identificação, Grupos, Etapas, Resultado, Verificações, Tabelas Aplicadas e Autenticidade. Projeto
-  sem cálculo responde 404; dados alterados depois do cálculo respondem 409, como no memorial. Cada
-  download é registrado com código próprio, que analistas e administradores conferem em
+- `GET /api/projects/{id}/calculation.xlsx` downloads the last saved calculation, with the sheets
+  "Identificação" (Identification), "Grupos" (Groups), "Etapas" (Steps), "Resultado" (Result),
+  "Verificações" (Checks), "Tabelas Aplicadas" (Applied Tables) and "Autenticidade" (Authenticity). A
+  project without a calculation responds 404; data changed after the calculation responds 409, as in the
+  memorial. Each download is recorded with its own code, which analysts and administrators check at
   `/verificar-autenticidade`.
-- `GET /api/projects/export.csv` exporta todos os projetos visíveis ao usuário.
-- `GET /api/review-queue/export.csv` exporta os projetos da fila visíveis ao usuário (apenas
-  `reviewer` e `admin`).
+- `GET /api/projects/export.csv` exports all projects visible to the user.
+- `GET /api/review-queue/export.csv` exports the queue projects visible to the user (only
+  `reviewer` and `admin`).
 
-As exportações CSV aceitam os mesmos filtros e parâmetros `sort`/`direction` das respectivas
-listagens, sem paginação. Os arquivos usam ponto e vírgula, codificação UTF-8 com BOM, cabeçalhos
-e situações em português, números em pt-BR e datas no horário de Recife.
+The CSV exports accept the same filters and `sort`/`direction` parameters as their respective
+listings, without pagination. The files use semicolons, UTF-8 encoding with BOM, headers and
+statuses in Portuguese, numbers in pt-BR and dates in Recife time.
 
 ---
 
-## Comandos
+## Commands
 
-| Comando | O que faz |
+| Command | What it does |
 | :--- | :--- |
-| `docker compose up` | banco e API em container |
-| `docker compose up -d db` | apenas o banco |
-| `./mvnw spring-boot:run` | roda a aplicação localmente |
-| `./mvnw spotless:apply` | formata o código; obrigatório antes do PR |
-| `./mvnw clean verify` | compila, checa a formatação e roda os testes; exige o PostgreSQL no ar com o banco `ampere_test` |
-| `docker compose down -v` | derruba tudo e **apaga o volume do banco** |
+| `docker compose up` | database and API in containers |
+| `docker compose up -d db` | only the database |
+| `./mvnw spring-boot:run` | runs the application locally |
+| `./mvnw spotless:apply` | formats the code; required before the PR |
+| `./mvnw clean verify` | compiles, checks formatting and runs the tests; requires PostgreSQL running with the `ampere_test` database |
+| `docker compose down -v` | brings everything down and **deletes the database volume** |
 
 ---
 
-## Autenticação
+## Authentication
 
-`/api/projects` exige token. A cada inicialização fora dos profiles `prod` e `test`, ou com o profile `demo`, o `DataSeeder` cria os usuários de desenvolvimento que ainda não existem (a checagem é por e-mail). Todos têm a senha `senha@123`:
+`/api/projects` requires a token. On every startup outside the `prod` and `test` profiles, or with the `demo` profile, `DataSeeder` creates the development users that do not exist yet (the check is by email). All of them have the password `senha@123`:
 
-| E-mail | Papel | Observação |
+| Email | Role | Note |
 | :--- | :--- | :--- |
 | `user@ampere.com` | `user` | CREA 123456/PE |
 | `projetista@ampere.com` | `user` | Carla Projetista, CREA 654321/PE |
-| `joao@ampere.com` | `user` | João Batista, CREA 223344/PB, projetos em Pedras de Fogo |
-| `novo@ampere.com` | `user` | Diego Novato, senha temporária: troca no primeiro login |
-| `inativo@ampere.com` | `user` | Conta desativada |
+| `joao@ampere.com` | `user` | João Batista, CREA 223344/PB, projects in Pedras de Fogo |
+| `novo@ampere.com` | `user` | Diego Novato, temporary password: changes it at first login |
+| `inativo@ampere.com` | `user` | Deactivated account |
 | `admin@ampere.com` | `admin` | |
-| `conferente@ampere.com` | `admin` | Publica as tabelas que o admin cadastra |
+| `conferente@ampere.com` | `admin` | Publishes the tables that the admin enters |
 | `revisor@ampere.com` | `reviewer` | |
 | `analista@ampere.com` | `reviewer` | Ana Analista |
 
-O `DemoScenarioSeeder` cria, por protocolo, os projetos de cada caso do sistema: rascunhos, análise, reprovações, aprovações e revisões de tabela normativa. Cada cenário só entra se o protocolo estiver livre, com datas coerentes e prazos relativos ao momento do seed. Projeto do seed criado antes do histórico do protocolo ganha os eventos da própria história na próxima subida, sem reset. `ampere.seed.reset-scenarios=true` (ou `SEED_RESET_SCENARIOS=true`) apaga e recria só os projetos do seed, com datas novas. Os cenários estão em [`docs/produto/dados-de-demonstracao.md`](../../docs/produto/dados-de-demonstracao.md). Em produção, `SPRING_PROFILES_ACTIVE=prod,demo` liga os dois seeds e mantém o `JWT_SECRET` obrigatório; nesse caso o seed nunca altera um projeto que não criou.
+`DemoScenarioSeeder` creates, by protocol, the projects for each case in the system: drafts, review, rejections, approvals and normative table revisions. Each scenario is added only if the protocol is free, with consistent dates and deadlines relative to the moment of the seed. A seed project created before the protocol history existed gets the events of its own story on the next startup, without a reset. `ampere.seed.reset-scenarios=true` (or `SEED_RESET_SCENARIOS=true`) deletes and recreates only the seed projects, with new dates. The scenarios are in [`docs/produto/dados-de-demonstracao.md`](../../docs/produto/dados-de-demonstracao.md). In production, `SPRING_PROFILES_ACTIVE=prod,demo` turns on both seeds and keeps `JWT_SECRET` required; in that case the seed never changes a project it did not create.
 
-O conferente existe para a dupla leitura das tabelas normativas: quem cadastra uma tabela não a publica. O revisor é o analista; num banco antigo, em que ele era `admin`, o `DataSeeder` o passa para `reviewer`.
+The checker (`conferente`) exists for the double reading of the normative tables: whoever enters a table does not publish it. The `revisor` account is the analyst; in an old database, where it was `admin`, `DataSeeder` moves it to `reviewer`.
 
 ```bash
 curl -s -X POST http://localhost:8080/api/auth/login \
@@ -100,195 +101,195 @@ curl -s -X POST http://localhost:8080/api/auth/login \
   -d '{"email":"user@ampere.com","password":"senha@123"}'
 ```
 
-A gestão de usuários (`/api/users/**`, exceto `/api/users/me`), a atribuição em lote (`/api/review-queue/assignment`), a lista de analistas da atribuição (`/api/review-queue/reviewers`) e o painel do administrador (`/api/dashboard/admin`) exigem o papel `admin`; as tabelas normativas (`/api/normative-tables/**`) e o resto da fila (`/api/review-queue/**`) aceitam `reviewer` e `admin`. Nas tabelas, quem cadastra uma revisão não a publica, e só quem cadastrou altera o rascunho; excluí-lo é de quem cadastrou ou do `admin`. Os caminhos nomeiam o recurso, nunca o papel: a restrição fica no `SecurityConfig`.
+User management (`/api/users/**`, except `/api/users/me`), bulk assignment (`/api/review-queue/assignment`), the list of analysts for assignment (`/api/review-queue/reviewers`) and the administrator dashboard (`/api/dashboard/admin`) require the `admin` role; the normative tables (`/api/normative-tables/**`) and the rest of the queue (`/api/review-queue/**`) accept `reviewer` and `admin`. In the tables, whoever enters a revision does not publish it, and only whoever entered it changes the draft; deleting it is for whoever entered it or for the `admin`. The paths name the resource, never the role: the restriction lives in `SecurityConfig`.
 
-### Cadastro e Perfil
+### Registration and Profile
 
-| Método e caminho | O que faz |
+| Method and path | What it does |
 | :--- | :--- |
-| `POST /api/auth/register` | Cria a conta de projetista, aberto, e já devolve o token como o login |
-| `GET /api/users/me` | Perfil da sessão com os dados profissionais |
-| `PUT /api/users/me` | Atualiza nome, CREA, UF, empresa e telefone; o e-mail não muda |
-| `PUT /api/users/me/password` | Troca a senha informando a atual |
+| `POST /api/auth/register` | Creates the designer account, open to anyone, and already returns the token like login does |
+| `GET /api/users/me` | Session profile with the professional data |
+| `PUT /api/users/me` | Updates name, CREA, state, company and phone; the email does not change |
+| `PUT /api/users/me/password` | Changes the password given the current one |
 
-- O cadastro sempre cria o papel `user`; analistas são criados pelo administrador.
-- E-mail único sem diferença de maiúsculas: repetido responde 409. A senha tem ao menos 8 caracteres, com letra e número.
-- O CREA é só o número, e a UF vai no campo próprio. É obrigatório para o projetista e opcional para o analista.
-- O nome e o CREA do dono saem em `technicalResponsible` no detalhe do projeto e no memorial em PDF.
+- Registration always creates the `user` role; analysts are created by the administrator.
+- Email is unique regardless of case: a duplicate responds 409. The password has at least 8 characters, with a letter and a number.
+- CREA is only the number, and the state goes in its own field. It is required for the designer and optional for the analyst.
+- The owner's name and CREA are returned in `technicalResponsible` in the project details and in the PDF memorial.
 
-Cada projeto pertence a quem o criou. O projetista vê só os próprios projetos; o analista lê os enviados que o gestor atribuiu a ele e não altera nenhum. Os projetos do seed pertencem a `user@ampere.com`, `projetista@ampere.com`, `joao@ampere.com`, `inativo@ampere.com` e `admin@ampere.com`. Detalhes em [`convencoes-back.md`](../../docs/tecnico/convencoes-back.md#dono-do-projeto).
+Each project belongs to whoever created it. The designer sees only their own projects; the analyst reads the submitted ones that the manager assigned to them and changes none. The seed projects belong to `user@ampere.com`, `projetista@ampere.com`, `joao@ampere.com`, `inativo@ampere.com` and `admin@ampere.com`. Details in [`convencoes-back.md`](../../docs/tecnico/convencoes-back.md#project-owner).
 
-### Resumo e Histórico do Projeto
+### Project Summary and History
 
-`GET /api/projects/{id}` inclui, além dos dados técnicos, os valores usados no resumo:
+`GET /api/projects/{id}` includes, besides the technical data, the values used in the summary:
 
-| Campo | Regra |
+| Field | Rule |
 | :--- | :--- |
-| `technicalResponsible` | Nome e CREA do dono do projeto |
-| `reviewCycle` | Número do envio para análise |
-| `openFindingsCount` | Apontamentos `OPEN` ou `CONTESTED`; zero em projeto aprovado |
-| `consumerUnitsCount` | Soma das quantidades dos grupos de unidades consumidoras |
-| `demandKva` | Demanda do último cálculo; `null` enquanto não houver cálculo |
-| `lastActivityAt` | Data do evento mais recente do histórico, inclusive o cálculo da demanda pedido pelo projetista; edição sem evento não conta. Sem eventos, usa `updatedAt` |
-| `reviewDeadline` | Último dia do prazo de análise, já somados os dias suspensos; `null` fora de `UNDER_REVIEW` |
-| `deadlineStatus` | `ON_TIME`, `DUE_TODAY` ou `OVERDUE`; `null` fora de `UNDER_REVIEW` |
-| `daysRemaining` | Dias até o prazo, negativo quando atrasado. Em `UNDER_REVIEW` e enquanto reprovado (congelado: são os dias com que o reenvio volta à fila); `null` nos demais |
-| `elapsedDays` | Dias corridos de análise, sem os suspensos; para na decisão. `null` antes do primeiro envio |
-| `suspendedDays` | Dias em que o prazo ficou suspenso, a espera atual inclusive; `null` antes do primeiro envio |
-| `reviewSuspended` | `true` quando reprovado aguardando correção: o prazo não corre |
-| `approvalValidUntil` | Último dia de validade da aprovação (36 meses); continua preenchido em `EXPIRED`, `null` se nunca aprovado |
-| `standards` | Normas aplicáveis vigentes antes do primeiro envio; depois dele, o par de normas e revisões gravado no cálculo da versão 1 |
-| `applicableStandards` | As normas de `standards` numa linha, como "DIS-NOR-053 REV 06 e DIS-NOR-030 REV 07" |
-| `standardsFixedAt` | Data da versão 1, em que as revisões foram fixadas; `submittedAt` enquanto a versão 1 não está gravada, e sempre no projeto enviado antes das versões; `null` antes do primeiro envio |
+| `technicalResponsible` | Name and CREA of the project owner |
+| `reviewCycle` | Number of the submission for review |
+| `openFindingsCount` | `OPEN` or `CONTESTED` findings; zero on an approved project |
+| `consumerUnitsCount` | Sum of the quantities of the consumer unit groups |
+| `demandKva` | Demand from the last calculation; `null` while there is no calculation |
+| `lastActivityAt` | Date of the most recent history event, including the demand calculation requested by the designer; an edit without an event does not count. Without events, uses `updatedAt` |
+| `reviewDeadline` | Last day of the review deadline, with suspended days already added; `null` outside `UNDER_REVIEW` |
+| `deadlineStatus` | `ON_TIME`, `DUE_TODAY` or `OVERDUE`; `null` outside `UNDER_REVIEW` |
+| `daysRemaining` | Days until the deadline, negative when overdue. In `UNDER_REVIEW` and while rejected (frozen: these are the days with which the resubmission returns to the queue); `null` otherwise |
+| `elapsedDays` | Calendar days of review, without the suspended ones; stops at the decision. `null` before the first submission |
+| `suspendedDays` | Days in which the deadline was suspended, including the current wait; `null` before the first submission |
+| `reviewSuspended` | `true` when rejected and awaiting fixes: the deadline does not run |
+| `approvalValidUntil` | Last day the approval is valid (36 months); remains filled in on `EXPIRED`, `null` if never approved |
+| `standards` | Applicable standards in force before the first submission; after it, the pair of standards and revisions saved in the version 1 calculation |
+| `applicableStandards` | The standards in `standards` on one line, such as "DIS-NOR-053 REV 06 e DIS-NOR-030 REV 07" (DIS-NOR-053 REV 06 and DIS-NOR-030 REV 07) |
+| `standardsFixedAt` | Date of version 1, when the revisions were fixed; `submittedAt` while version 1 is not saved, and always on a project submitted before versions existed; `null` before the first submission |
 
-A listagem `GET /api/projects` traz `reviewDeadline`, `reviewSuspended` e `approvalValidUntil` com as mesmas regras, e `GET /api/projects/status-counts` conta `expired` à parte de `approved`.
+The `GET /api/projects` listing returns `reviewDeadline`, `reviewSuspended` and `approvalValidUntil` with the same rules, and `GET /api/projects/status-counts` counts `expired` separately from `approved`.
 
-Cada item da listagem traz também `reviewerId` e `reviewerName`, do analista responsável, `null` enquanto não houver. O parâmetro `reviewer` filtra pelo ID do analista, ou `none` para os projetos sem analista, como na fila; vale só para o `admin` e é ignorado para projetista e analista. ID inválido, inexistente ou de quem não analisa responde 400. `GET /api/projects/export.csv` aceita o mesmo filtro e traz a coluna Analista, com "Sem analista" quando vazia.
+Each listing item also returns `reviewerId` and `reviewerName`, of the responsible analyst, `null` while there is none. The `reviewer` parameter filters by the analyst's ID, or `none` for projects without an analyst, as in the queue; it applies only to the `admin` and is ignored for designer and analyst. An ID that is invalid, nonexistent or belongs to someone who does not review responds 400. `GET /api/projects/export.csv` accepts the same filter and includes the "Analista" (Analyst) column, with "Sem analista" (No analyst) when empty.
 
-O dono consulta o histórico do próprio projeto em `GET /api/projects/{id}/events?direction=DESC`. Analistas acessam o histórico dos projetos enviados; administradores, o de qualquer projeto. A regra é a mesma do detalhe. Outro projetista recebe 404, sem revelar a existência do projeto.
+The owner reads the history of their own project at `GET /api/projects/{id}/events?direction=DESC`. Analysts access the history of submitted projects; administrators, that of any project. The rule is the same as for the details. Another designer receives 404, without revealing that the project exists.
 
-### Gestão de Usuários
+### User Management
 
-Restrita ao papel `admin` pelo `SecurityConfig`, sem prefixo de papel no caminho. `/api/users/me` continua aberto a todos os papéis.
+Restricted to the `admin` role by `SecurityConfig`, with no role prefix in the path. `/api/users/me` remains open to all roles.
 
-| Método e caminho | O que faz |
+| Method and path | What it does |
 | :--- | :--- |
-| `GET /api/users` | Lista em ordem de nome, paginada; `search` busca no nome e no e-mail sem acentos, `role` filtra por `user`, `reviewer` ou `admin`, `active` pela situação, `mustChangePassword` pela troca de senha pendente e `inactiveDays` (1 ou mais) por último login há mais de N dias ou nunca feito |
-| `POST /api/users` | Cria a conta com nome, e-mail e papel; devolve a senha temporária |
-| `PUT /api/users/{id}` | Substitui nome, papel e situação (`active`), os três obrigatórios; é por aqui que se desativa e reativa. O e-mail não muda |
-| `POST /api/users/{id}/password-reset` | Gera uma nova senha temporária |
+| `GET /api/users` | Lists in name order, paginated; `search` searches name and email ignoring accents, `role` filters by `user`, `reviewer` or `admin`, `active` by status, `mustChangePassword` by pending password change and `inactiveDays` (1 or more) by last login more than N days ago or never made |
+| `POST /api/users` | Creates the account with name, email and role; returns the temporary password |
+| `PUT /api/users/{id}` | Replaces name, role and status (`active`), all three required; this is how an account is deactivated and reactivated. The email does not change |
+| `POST /api/users/{id}/password-reset` | Generates a new temporary password |
 
-- A senha temporária só sai em `data.temporaryPassword`, na resposta da criação e da redefinição. Não há e-mail: o administrador a repassa.
-- Com senha temporária, `mustChangePassword` vem `true` no login e em `/api/auth/me`, até a troca em `PUT /api/users/me/password`. Enquanto isso, só a troca, `GET /api/users/me` e `GET /api/auth/me` respondem; as outras rotas devolvem 403 com `code: "PASSWORD_CHANGE_REQUIRED"`, também numa sessão já aberta quando o administrador redefine a senha.
-- Conta inativa recebe 403 no login, com *"Conta desativada. Procure a Neoenergia."*, mas só se a senha estiver certa. O token já emitido passa a responder 401 com a mesma mensagem: o filtro do JWT relê a situação e o papel da conta a cada requisição. Papel alterado e conta inexistente também derrubam o token, com a mensagem de sessão expirada.
-- A redefinição de senha não derruba o token já aberto. Para cortar o acesso na hora, desative a conta.
-- O administrador não desativa a própria conta nem remove o próprio papel `admin` (400).
-- Erros: 400 para dados ou filtro inválidos, 404 para usuário inexistente, 409 para e-mail já cadastrado.
+- The temporary password is only returned in `data.temporaryPassword`, in the creation and reset responses. There is no email: the administrator passes it on.
+- With a temporary password, `mustChangePassword` comes as `true` at login and in `/api/auth/me`, until the change at `PUT /api/users/me/password`. Until then, only the change, `GET /api/users/me` and `GET /api/auth/me` respond; the other routes return 403 with `code: "PASSWORD_CHANGE_REQUIRED"`, also in an already open session when the administrator resets the password.
+- An inactive account receives 403 at login, with *"Conta desativada. Procure a Neoenergia."* (Account deactivated. Contact Neoenergia.), but only if the password is correct. An already issued token starts responding 401 with the same message: the JWT filter rereads the account status and role on every request. A changed role and a nonexistent account also invalidate the token, with the expired session message.
+- A password reset does not invalidate an already open token. To cut access immediately, deactivate the account.
+- The administrator cannot deactivate their own account or remove their own `admin` role (400).
+- Errors: 400 for invalid data or filter, 404 for a nonexistent user, 409 for an email already registered.
 
 ---
 
-## Fila de Análise
+## Review Queue
 
-`GET /api/review-queue` lista os projetos `UNDER_REVIEW`, com prazo de 30 dias corridos a partir do envio, suspenso enquanto o projeto fica reprovado (ver [Prazos e Validade](#prazos-e-validade)). Cada item traz `deadline`, `daysRemaining`, `elapsedDays` (dias corridos sem os suspensos) e `suspendedDays`. O contrato completo está no Swagger; os critérios que ele não explica:
+`GET /api/review-queue` lists the `UNDER_REVIEW` projects, with a deadline of 30 calendar days from submission, suspended while the project is rejected (see [Deadlines and Validity](#deadlines-and-validity)). Each item returns `deadline`, `daysRemaining`, `elapsedDays` (calendar days without the suspended ones) and `suspendedDays`. The full contract is in Swagger; the criteria it does not explain:
 
-| Parâmetro | Padrão | Valores |
+| Parameter | Default | Values |
 | :--- | :--- | :--- |
-| `search` | vazio | protocolo, projetista ou município, sem diferenciar maiúsculas ou acentos |
-| `filter` | `ALL` | Em análise: `ALL`, `DUE_SOON` (vence hoje ou atrasado), `HIGH_DEMAND` (último cálculo acima de 50 kVA), `REANALYSIS` (dois ou mais envios). Decididos: `APPROVED` (inclui a aprovação vencida) e `REJECTED`, da decisão mais recente para a mais antiga quando a ordem é `deadline` |
-| `sort` | `deadline` | `deadline` (prazo final, com a suspensão), `submittedAt` (data do último envio), `demand` (último cálculo) ou `warnings` (alertas do último cálculo) |
-| `direction` | `ASC` | `ASC` ou `DESC`; o empate é desfeito pelo ID crescente |
-| `reviewer` | vazio | ID do analista, ou `none` para os projetos sem analista |
-| `state`, `municipality` | vazio | UFs e municípios; repita o parâmetro para mais de um |
+| `search` | empty | protocol, designer or municipality, ignoring case and accents |
+| `filter` | `ALL` | Under review: `ALL`, `DUE_SOON` (due today or overdue), `HIGH_DEMAND` (last calculation above 50 kVA), `REANALYSIS` (two or more submissions). Decided: `APPROVED` (includes expired approval) and `REJECTED`, from the most recent decision to the oldest when the order is `deadline` |
+| `sort` | `deadline` | `deadline` (final deadline, with suspension), `submittedAt` (date of the last submission), `demand` (last calculation) or `warnings` (warnings from the last calculation) |
+| `direction` | `ASC` | `ASC` or `DESC`; ties are broken by ascending ID |
+| `reviewer` | empty | Analyst ID, or `none` for projects without an analyst |
+| `state`, `municipality` | empty | States and municipalities; repeat the parameter for more than one |
 
-Busca, filtro e ordenação valem antes da paginação. O analista vê só os projetos atribuídos a ele, e o parâmetro `reviewer` é ignorado para ele. `GET /api/review-queue/indicators` devolve os contadores, que não dependem desses parâmetros: os da fila inteira para o `admin` e os do próprio analista para o `reviewer`. `GET /api/review-queue/reviewers`, só do `admin`, lista os analistas do filtro `reviewer` e da atribuição. Quem foi desativado com projeto ainda em análise vem com `active: false`: entra no filtro, não na atribuição.
+Search, filter and sorting apply before pagination. The analyst sees only the projects assigned to them, and the `reviewer` parameter is ignored for them. `GET /api/review-queue/indicators` returns the counters, which do not depend on these parameters: those of the whole queue for the `admin` and the analyst's own for the `reviewer`. `GET /api/review-queue/reviewers`, only for the `admin`, lists the analysts of the `reviewer` filter and of the assignment. Anyone deactivated with a project still under review comes with `active: false`: they appear in the filter, not in the assignment.
 
-Cada item traz `status` e `reviewedAt` (nulo em análise). Nos decididos, `deadline` e `deadlineStatus` vêm nulos. Os indicadores trazem também `approved` e `rejected`, os decididos de cada filtro.
+Each item returns `status` and `reviewedAt` (null while under review). In decided ones, `deadline` and `deadlineStatus` come as null. The indicators also return `approved` and `rejected`, the decided ones of each filter.
 
 ---
 
-## Painel do Projetista
+## Designer Dashboard
 
-`GET /api/dashboard/designer?period=` responde só ao papel `user`; `reviewer` e `admin` recebem 403. `period` aceita `LAST_30_DAYS` (padrão), `LAST_90_DAYS` e `CURRENT_YEAR`, contados no fuso de Recife com o dia de hoje incluído.
+`GET /api/dashboard/designer?period=` responds only to the `user` role; `reviewer` and `admin` receive 403. `period` accepts `LAST_30_DAYS` (default), `LAST_90_DAYS` and `CURRENT_YEAR`, counted in the Recife time zone with today included.
 
-| Bloco | Período | Regra |
+| Block | Period | Rule |
 | :--- | :--- | :--- |
-| `actionRequired` | não | todo `REJECTED`, com a contagem de apontamentos `BLOCKING` em `OPEN` (pode ser 0), depois `DRAFT` sem alteração há mais de 15 dias, do mais parado ao menos |
-| `underReview` | não | `UNDER_REVIEW` do prazo mais curto ao mais longo; `daysRemaining` negativo quando atrasado |
-| `indicators` | sim | lidos do histórico (`ProjectEvent`), porque o reenvio sobrescreve `submittedAt` |
-| `findingsRanking` | sim | apontamentos publicados, por etapa e item da norma, os 10 mais frequentes; o período vale pela data de criação do apontamento, não pela de publicação |
+| `actionRequired` | no | every `REJECTED`, with the count of `BLOCKING` findings in `OPEN` (may be 0), then `DRAFT` unchanged for more than 15 days, from the longest idle to the least |
+| `underReview` | no | `UNDER_REVIEW` from the shortest deadline to the longest; negative `daysRemaining` when overdue |
+| `indicators` | yes | read from the history (`ProjectEvent`), because resubmission overwrites `submittedAt` |
+| `findingsRanking` | yes | published findings, by step and standard item, the 10 most frequent; the period applies to the finding's creation date, not its publication date |
 
-- `submitted` conta projetos com evento `SUBMITTED` no período; `RESUBMITTED` não entra.
-- `firstReviewApprovalPercent` considera a primeira decisão de cada projeto que caiu no período: aprovado depois de um reenvio conta como reprovado na primeira análise. Nulo sem decisões no período.
-- `averageDaysToApproval` vai do primeiro `SUBMITTED` ao `APPROVED`, em dias corridos; nulo sem aprovações. Aprovação sem `SUBMITTED` no histórico fica fora da média. `approvedDemand` soma o último cálculo de todos os aprovados no período.
-- Cada item de `actionRequired` traz `version` (número do envio), `consumerUnits`, `rejectedAt` no reprovado e `pendingStage` no rascunho: a primeira etapa incompleta, na ordem unidades, cálculo atualizado e documentos; nula quando falta só enviar. Cada item de `underReview` traz `version`, e acima de 1 é reanálise.
-- "Sem alteração" do rascunho usa `Project.updatedAt`. Editar grupos, cargas ou documentos e calcular a demanda também atualizam a data (`Project.touch()`).
-- `hasSubmissions` diz se algum projeto do projetista já foi enviado (`submittedAt` preenchido), em qualquer data.
+- `submitted` counts projects with a `SUBMITTED` event in the period; `RESUBMITTED` is not included.
+- `firstReviewApprovalPercent` considers the first decision of each project that fell in the period: approved after a resubmission counts as rejected on first review. Null without decisions in the period.
+- `averageDaysToApproval` runs from the first `SUBMITTED` to `APPROVED`, in calendar days; null without approvals. An approval without `SUBMITTED` in the history is left out of the average. `approvedDemand` sums the last calculation of all projects approved in the period.
+- Each `actionRequired` item returns `version` (submission number), `consumerUnits`, `rejectedAt` on the rejected one and `pendingStage` on the draft: the first incomplete step, in the order units, up-to-date calculation and documents; null when all that is left is to submit. Each `underReview` item returns `version`, and above 1 it is a re-review.
+- A draft's "unchanged" uses `Project.updatedAt`. Editing groups, loads or documents and calculating the demand also update the date (`Project.touch()`).
+- `hasSubmissions` tells whether any of the designer's projects has ever been submitted (`submittedAt` filled in), on any date.
 
 ---
 
-## Painel do Administrador
+## Administrator Dashboard
 
-`GET /api/dashboard/admin` responde só ao papel `admin`; `user` e `reviewer` recebem 403. Os números são globais e não têm período.
+`GET /api/dashboard/admin` responds only to the `admin` role; `user` and `reviewer` receive 403. The numbers are global and have no period.
 
-| Bloco | Campos | Regra |
+| Block | Fields | Rule |
 | :--- | :--- | :--- |
-| `users` | `activeByRole`, `inactive`, `mustChangePassword`, `withoutAccess30Days` | `activeByRole` traz os três papéis, com 0 quando vazio. `withoutAccess30Days` conta só contas ativas sem login há mais de 30 dias ou nunca |
-| `projects` | `draft`, `awaitingSubmission`, `underReview`, `rejected` | Projetos de todos os projetistas; `underReview` conta só os enviados |
-| `queue` | `unassigned`, `dueIn3Days`, `overdue`, `byReviewer` | Prazo pela regra da fila (`Project.deadlineStatus`); `dueIn3Days` vai de hoje a 3 dias e exclui os atrasados |
+| `users` | `activeByRole`, `inactive`, `mustChangePassword`, `withoutAccess30Days` | `activeByRole` returns the three roles, with 0 when empty. `withoutAccess30Days` counts only active accounts without a login for more than 30 days or ever |
+| `projects` | `draft`, `awaitingSubmission`, `underReview`, `rejected` | Projects of all designers; `underReview` counts only the submitted ones |
+| `queue` | `unassigned`, `dueIn3Days`, `overdue`, `byReviewer` | Deadline by the queue rule (`Project.deadlineStatus`); `dueIn3Days` runs from today to 3 days and excludes the overdue ones |
 
-- `byReviewer` lista os analistas e administradores ativos, mesmo sem carga, e também quem foi desativado com projetos ainda atribuídos, com `active: false`.
-- Os atalhos do bloco `users` abrem `GET /api/users` com `mustChangePassword=true`, `active=false` ou `active=true&inactiveDays=30`. A tabela de projetos ativos usa `GET /api/projects?status=DRAFT&status=AWAITING_SUBMISSION&status=UNDER_REVIEW&status=REJECTED`, com `search` e `owner`.
+- `byReviewer` lists the active analysts and administrators, even without a load, and also anyone deactivated with projects still assigned, with `active: false`.
+- The shortcuts in the `users` block open `GET /api/users` with `mustChangePassword=true`, `active=false` or `active=true&inactiveDays=30`. The active projects table uses `GET /api/projects?status=DRAFT&status=AWAITING_SUBMISSION&status=UNDER_REVIEW&status=REJECTED`, with `search` and `owner`.
 
 ---
 
-## Painel do Analista
+## Analyst Dashboard
 
-> Implementado na #137 (AT01-US17). O front valida a resposta com `services/dashboard/schemas/review-dashboard.schema.ts`, e o Painel do analista e o do gestor mostram os indicadores no fim da coluna de acompanhamento. "Meus Pareceres" saiu em 20/11: os projetos decididos do analista vêm de `GET /api/review-queue` com `filter=APPROVED` ou `REJECTED`, e `GET /api/review-queue/mine` não é mais necessário.
+> Implemented in #137 (AT01-US17). The front end validates the response with `services/dashboard/schemas/review-dashboard.schema.ts`, and the analyst dashboard and the manager dashboard show the indicators at the end of the follow-up column. "Meus Pareceres" (My Written Opinions) was removed on 20 Nov: the analyst's decided projects come from `GET /api/review-queue` with `filter=APPROVED` or `REJECTED`, and `GET /api/review-queue/mine` is no longer needed.
 
-### Escopo por Papel
+### Scope by Role
 
-| Papel | Indicadores |
+| Role | Indicators |
 | :--- | :--- |
-| `reviewer` | Só os projetos atribuídos a ele, incluídos os que ele já decidiu |
-| `admin` | A equipe inteira |
+| `reviewer` | Only the projects assigned to them, including those they have already decided |
+| `admin` | The whole team |
 | `user` | 403 |
 
-A regra é a mesma da fila (#255): o analista não alcança projeto sem analista ou de outro analista. Todo projeto citado na resposta abre para quem pediu. O escopo segue a atribuição atual: o projeto reatribuído leva o histórico para o novo analista.
+The rule is the same as the queue's (#255): the analyst cannot reach a project without an analyst or belonging to another analyst. Every project cited in the response opens for whoever asked. The scope follows the current assignment: a reassigned project takes its history to the new analyst.
 
-### Indicadores
+### Indicators
 
-`GET /api/dashboard/review?period=` responde a `reviewer` e `admin`; o projetista recebe 403 do `SecurityConfig` e do service. `period` aceita `LAST_30_DAYS` (padrão), `LAST_90_DAYS` e `CURRENT_YEAR`, contados no fuso de Recife com o dia de hoje incluído, como no painel do projetista. Os eventos vêm do histórico (`ProjectEvent`), porque o reenvio sobrescreve `submittedAt`.
+`GET /api/dashboard/review?period=` responds to `reviewer` and `admin`; the designer receives 403 from `SecurityConfig` and from the service. `period` accepts `LAST_30_DAYS` (default), `LAST_90_DAYS` and `CURRENT_YEAR`, counted in the Recife time zone with today included, as in the designer dashboard. The events come from the history (`ProjectEvent`), because resubmission overwrites `submittedAt`.
 
-A resposta é `{ data: { ... } }`, sem paginação:
+The response is `{ data: { ... } }`, without pagination:
 
-| Campo | Período | Regra |
+| Field | Period | Rule |
 | :--- | :--- | :--- |
-| `totals.received` | sim | Projetos distintos com `SUBMITTED` ou `RESUBMITTED` no período |
-| `totals.approved`, `totals.rejected` | sim | Projetos distintos com `APPROVED` ou `REJECTED` no período |
-| `totals.underReview` | não | Projetos em `UNDER_REVIEW` hoje |
-| `averageReviewDays` | sim | Média, com 1 casa, dos dias corridos do envio ou reenvio até a decisão do mesmo ciclo, para cada decisão no período; nulo sem decisões. Decisão sem envio registrado fica de fora |
-| `averageCycleDays` | sim | Média, com 1 casa, do primeiro `SUBMITTED` ao `APPROVED`, para as aprovações no período; nulo sem aprovações |
-| `weekly[]` | sim | Uma entrada por semana que toca o período, da mais antiga à mais recente, inclusive as vazias. `weekStart` é a segunda-feira (`YYYY-MM-DD`), `received` conta os eventos `SUBMITTED` e `RESUBMITTED` da semana e `decided` os `APPROVED` e `REJECTED` |
-| `monthlyRejection[]` | sim | Uma entrada por mês que toca o período (`month` em `YYYY-MM`). `rejectionPercent` é reprovações sobre decisões do mês, de 0 a 100, com 1 casa; nulo no mês sem decisões. A primeira semana e o primeiro mês contam só os eventos a partir do início do período |
-| `deadlines.met`, `deadlines.overdue` | sim | Decisões no período tomadas até o prazo ou depois dele. Os dias usados somam, ciclo a ciclo, do envio à decisão; até 30 cumpre. A espera pela correção não conta, como no prazo da fila |
-| `findingsRanking[]` | sim | Apontamentos publicados, por etapa (`stage`) e item da norma (`standardItem`, nulo sem item), os 10 mais frequentes, com `total`. O período vale pela data de criação do apontamento. `projects[]` traz os projetos distintos que receberam o item, com `id`, `name` e `protocol`, em ordem de protocolo |
-| `municipalities[]` | sim | Os 5 municípios com mais projetos recebidos no período, com `municipality`, `state` e `total`; o empate sai pelo nome |
-| `repeatedRejections[]` | sim | Projetos com duas ou mais reprovações no histórico e a última delas no período, com `id`, `name`, `protocol` e `rejections` (sempre 2 ou mais), do maior número ao menor e depois por protocolo |
-| `alertsByCategory[]` | sim | Projetos recebidos no período por categoria da edificação (`RESIDENTIAL_MULTIFAMILY`, `NON_RESIDENTIAL`, `MIXED`), com `projects` e `alerts`, a soma dos alertas do cálculo da versão do último envio no período; projeto sem `ProjectVersion` (base anterior ao `ProjectVersionBackfill`) entra com 0 alertas. Só as categorias com projeto |
+| `totals.received` | yes | Distinct projects with `SUBMITTED` or `RESUBMITTED` in the period |
+| `totals.approved`, `totals.rejected` | yes | Distinct projects with `APPROVED` or `REJECTED` in the period |
+| `totals.underReview` | no | Projects in `UNDER_REVIEW` today |
+| `averageReviewDays` | yes | Average, with 1 decimal place, of the calendar days from submission or resubmission to the decision of the same cycle, for each decision in the period; null without decisions. A decision without a recorded submission is left out |
+| `averageCycleDays` | yes | Average, with 1 decimal place, from the first `SUBMITTED` to `APPROVED`, for the approvals in the period; null without approvals |
+| `weekly[]` | yes | One entry per week that touches the period, from the oldest to the most recent, including empty ones. `weekStart` is the Monday (`YYYY-MM-DD`), `received` counts the week's `SUBMITTED` and `RESUBMITTED` events and `decided` the `APPROVED` and `REJECTED` ones |
+| `monthlyRejection[]` | yes | One entry per month that touches the period (`month` as `YYYY-MM`). `rejectionPercent` is rejections over the month's decisions, from 0 to 100, with 1 decimal place; null in a month without decisions. The first week and the first month count only the events from the start of the period |
+| `deadlines.met`, `deadlines.overdue` | yes | Decisions in the period made within the deadline or after it. The days used add up, cycle by cycle, from submission to decision; up to 30 meets it. The wait for fixes does not count, as in the queue deadline |
+| `findingsRanking[]` | yes | Published findings, by step (`stage`) and standard item (`standardItem`, null without an item), the 10 most frequent, with `total`. The period applies to the finding's creation date. `projects[]` returns the distinct projects that received the item, with `id`, `name` and `protocol`, in protocol order |
+| `municipalities[]` | yes | The 5 municipalities with the most projects received in the period, with `municipality`, `state` and `total`; ties are broken by name |
+| `repeatedRejections[]` | yes | Projects with two or more rejections in the history and the last of them in the period, with `id`, `name`, `protocol` and `rejections` (always 2 or more), from the highest number to the lowest and then by protocol |
+| `alertsByCategory[]` | yes | Projects received in the period by building category (`RESIDENTIAL_MULTIFAMILY`, `NON_RESIDENTIAL`, `MIXED`), with `projects` and `alerts`, the sum of the warnings of the calculation of the version of the last submission in the period; a project without `ProjectVersion` (database older than `ProjectVersionBackfill`) counts with 0 warnings. Only the categories with a project |
 
-- `id` sai como string, como no resto da API.
-- Os números do `reviewer` e do `admin` usam as mesmas regras; muda só o conjunto de projetos.
-- Os totais contam projetos distintos e as semanas contam eventos: o projeto enviado e reenviado no período conta uma vez em `totals.received` e duas em `weekly[]`.
+- `id` is returned as a string, as in the rest of the API.
+- The `reviewer` and `admin` numbers use the same rules; only the set of projects changes.
+- The totals count distinct projects and the weeks count events: a project submitted and resubmitted in the period counts once in `totals.received` and twice in `weekly[]`.
 
-## Análise Técnica e Apontamentos
+## Technical Review and Findings
 
-O papel `reviewer` representa o analista, e o `admin` faz tudo o que ele faz. Um projeto `UNDER_REVIEW` tem um único analista responsável, definido pelo gestor, ou de volta a quem reprovou no reenvio: o analista não assume projeto sozinho. As rotas de escrita da análise são restritas a `reviewer` e `admin` pelo `SecurityConfig`.
+The `reviewer` role represents the analyst, and the `admin` does everything the analyst does. An `UNDER_REVIEW` project has a single responsible analyst, set by the manager, or returned to whoever rejected it on resubmission: the analyst does not take on a project on their own. The review write routes are restricted to `reviewer` and `admin` by `SecurityConfig`.
 
-| Método e caminho | Quem usa | Regra principal |
+| Method and path | Who uses it | Main rule |
 | :--- | :--- | :--- |
-| `POST /api/projects/{id}/review` | Analista atribuído | Abre a análise; responde 404 ao analista que não é o responsável e 403 ao `admin` que não é o responsável ou é o dono do projeto |
-| `GET /api/projects/{id}/findings` | Dono ou analista | Lista na ordem de criação; o dono não vê rascunhos |
-| `POST /api/projects/{id}/findings` | Analista atribuído | Cria um apontamento `DRAFT` no ciclo atual |
-| `PUT /api/projects/{id}/findings/{findingId}` | Analista atribuído | Altera só apontamento `DRAFT` |
-| `DELETE /api/projects/{id}/findings/{findingId}` | Analista atribuído | Exclui só apontamento `DRAFT` |
-| `POST /api/projects/{id}/decision` | Analista atribuído | Aprova ou reprova e publica os rascunhos como `OPEN` |
-| `POST /api/projects/{id}/findings/{findingId}/resolution` | Analista atribuído | Na reanálise, aceita ou reabre apontamento de ciclo anterior |
-| `GET /api/projects/{id}/documents/{documentId}/file` | Dono ou analista | Devolve o PDF; vale a mesma regra de leitura do projeto |
+| `POST /api/projects/{id}/review` | Assigned analyst | Opens the review; responds 404 to an analyst who is not the responsible one and 403 to an `admin` who is not the responsible one or is the project owner |
+| `GET /api/projects/{id}/findings` | Owner or analyst | Lists in creation order; the owner does not see drafts |
+| `POST /api/projects/{id}/findings` | Assigned analyst | Creates a `DRAFT` finding in the current cycle |
+| `PUT /api/projects/{id}/findings/{findingId}` | Assigned analyst | Changes only a `DRAFT` finding |
+| `DELETE /api/projects/{id}/findings/{findingId}` | Assigned analyst | Deletes only a `DRAFT` finding |
+| `POST /api/projects/{id}/decision` | Assigned analyst | Approves or rejects and publishes the drafts as `OPEN` |
+| `POST /api/projects/{id}/findings/{findingId}/resolution` | Assigned analyst | On re-review, accepts or reopens a finding from an earlier cycle |
+| `GET /api/projects/{id}/documents/{documentId}/file` | Owner or analyst | Returns the PDF; the same read rule as the project applies |
 
-### Distribuição
+### Distribution
 
-| Método e caminho | Quem usa | Regra principal |
+| Method and path | Who uses it | Main rule |
 | :--- | :--- | :--- |
-| `PUT /api/review-queue/assignment` | `admin` | Atribui ou reatribui vários projetos; responde 204 |
+| `PUT /api/review-queue/assignment` | `admin` | Assigns or reassigns several projects; responds 204 |
 
-- **Envio.** O projeto fica sem responsável na fila até o gestor atribuir.
-- **Reenvio.** Volta para quem reprovou. Se essa pessoa não puder mais analisar, fica sem responsável.
-- **Lote.** Tudo ou nada: `{ "projectIds": ["12", "15"], "reviewerId": "7" }`. Os apontamentos em rascunho passam para o novo analista; os publicados ficam com o autor. Repetir o analista atual não gera evento.
-- **Dono.** Ninguém recebe o próprio projeto: o lote responde 422.
+- **Submission.** The project stays without a responsible analyst in the queue until the manager assigns one.
+- **Resubmission.** It returns to whoever rejected it. If that person can no longer review, it stays without a responsible analyst.
+- **Batch.** All or nothing: `{ "projectIds": ["12", "15"], "reviewerId": "7" }`. Draft findings pass to the new analyst; published ones stay with the author. Repeating the current analyst generates no event.
+- **Owner.** No one receives their own project: the batch responds 422.
 
-Toda atribuição grava um evento `ASSIGNED`, com o gestor como autor, ou sem autor quando o reenvio volta a quem reprovou.
+Every assignment records an `ASSIGNED` event, with the manager as author, or without an author when the resubmission returns to whoever rejected it.
 
-### Contrato do Apontamento
+### Finding Contract
 
 ```json
 {
@@ -302,136 +303,136 @@ Toda atribuição grava um evento `ASSIGNED`, com o gestor como autor, ou sem au
 }
 ```
 
-- `severity`: `BLOCKING` ou `ADJUSTMENT`. `stage`: `PROJECT_DATA`, `CONSUMER_UNITS`, `CALCULATION` ou `DOCUMENTS`.
-- A referência é opcional e só vale na sua etapa: grupo em `CONSUMER_UNITS`, parcela do cálculo em `CALCULATION`, tipo de documento em `DOCUMENTS`. Referência fora da etapa responde 400.
-- A resposta acrescenta autor, data, ciclo (`version`) e `status`: `DRAFT`, `OPEN`, `FIXED`, `CONTESTED` ou `RESOLVED`.
+- `severity`: `BLOCKING` or `ADJUSTMENT`. `stage`: `PROJECT_DATA`, `CONSUMER_UNITS`, `CALCULATION` or `DOCUMENTS`.
+- The reference is optional and only valid in its step: group in `CONSUMER_UNITS`, demand component of the calculation in `CALCULATION`, document type in `DOCUMENTS`. A reference outside its step responds 400.
+- The response adds author, date, cycle (`version`) and `status`: `DRAFT`, `OPEN`, `FIXED`, `CONTESTED` or `RESOLVED`.
 
-### Decisão e Reanálise
+### Decision and Re-review
 
-`POST /decision` recebe `{"decision": "APPROVE" | "REJECT", "opinion": "..."}`, com parecer obrigatório de até 2.000 caracteres.
+`POST /decision` receives `{"decision": "APPROVE" | "REJECT", "opinion": "..."}`, with a required written opinion of up to 2,000 characters.
 
-- Qualquer decisão responde 422 enquanto houver resposta do projetista (`FIXED` ou `CONTESTED`) a avaliar: o analista aceita ou reabre antes.
-- `APPROVE` responde 422 se houver apontamento `BLOCKING` em `DRAFT` ou `OPEN`.
-- Ajuste não resolvido em projeto aprovado é ressalva: fica `OPEN`, sem status próprio, e o projetista não responde. O evento `APPROVED` e a notificação trazem o número de ressalvas.
-- `REJECT` responde 422 se não houver apontamento pendente: rascunho do ciclo atual ou apontamento reaberto.
-- A decisão grava `reviewedAt` e o parecer, e publica os rascunhos como `OPEN`.
-- A contagem de pendências da listagem do projetista ignora rascunhos e projetos aprovados.
-- `/resolution` recebe `{"resolution": "ACCEPT"}` para `RESOLVED` ou `{"resolution": "REOPEN"}` para `OPEN`, só para apontamentos de ciclos anteriores.
+- Any decision responds 422 while there is a designer response (`FIXED` or `CONTESTED`) to assess: the analyst accepts or reopens first.
+- `APPROVE` responds 422 if there is a `BLOCKING` finding in `DRAFT` or `OPEN`.
+- An unresolved adjustment on an approved project is a reservation: it stays `OPEN`, without a status of its own, and the designer does not respond. The `APPROVED` event and the notification include the number of reservations.
+- `REJECT` responds 422 if there is no pending finding: a draft of the current cycle or a reopened finding.
+- The decision saves `reviewedAt` and the written opinion, and publishes the drafts as `OPEN`.
+- The pending count in the designer's listing ignores drafts and approved projects.
+- `/resolution` receives `{"resolution": "ACCEPT"}` for `RESOLVED` or `{"resolution": "REOPEN"}` for `OPEN`, only for findings from earlier cycles.
 
-Projeto de outro dono ou inexistente responde 404; papel ou analista errado, 403; atribuição ou estado em conflito, 409; regra da decisão, 422.
+A project of another owner or nonexistent responds 404; wrong role or analyst, 403; conflicting assignment or state, 409; decision rule, 422.
 
-### Correção e Reenvio
+### Fixes and Resubmission
 
-O projeto `REJECTED` volta a ser editável pelo dono: dados, grupos, cálculo e documentos. Editar não muda a situação; o projeto segue `REJECTED` até o reenvio. Excluir continua só em `DRAFT`.
+A `REJECTED` project becomes editable by the owner again: data, groups, calculation and documents. Editing does not change the status; the project stays `REJECTED` until resubmission. Deletion remains only in `DRAFT`.
 
-| Método e caminho | Quem usa | Regra principal |
+| Method and path | Who uses it | Main rule |
 | :--- | :--- | :--- |
-| `PUT /api/projects/{id}/findings/{findingId}/response` | Dono | Marca o apontamento como `FIXED` ou `CONTESTED` |
-| `GET /api/projects/{id}/submission` | Dono ou analista | Checklist com `unansweredBlocking` e `requiresChangeSummary` |
-| `POST /api/projects/{id}/submission` | Dono | Envia ou reenvia; no reenvio, exige `{"changeSummary": "..."}` |
+| `PUT /api/projects/{id}/findings/{findingId}/response` | Owner | Marks the finding as `FIXED` or `CONTESTED` |
+| `GET /api/projects/{id}/submission` | Owner or analyst | Checklist with `unansweredBlocking` and `requiresChangeSummary` |
+| `POST /api/projects/{id}/submission` | Owner | Submits or resubmits; on resubmission, requires `{"changeSummary": "..."}` |
 
-- `/response` recebe `{"status": "FIXED" | "CONTESTED", "response": "..."}`, com até 2.000 caracteres. A justificativa é obrigatória em `CONTESTED`.
-- Responde-se a qualquer apontamento publicado e não aceito, inclusive o reaberto de ciclo anterior. A última resposta vale.
-- `unansweredBlocking` conta os apontamentos `BLOCKING` em `OPEN`; com algum, `canSubmit` é `false` e o reenvio responde 422.
-- O reenvio recalcula a demanda, grava o `changeSummary`, incrementa o `reviewCycle`, limpa o parecer e mantém o analista. O projeto entra na fila como reanálise.
-- O detalhe do projeto expõe `reviewCycle` (a versão), `reviewOpinion` e `changeSummary`.
+- `/response` receives `{"status": "FIXED" | "CONTESTED", "response": "..."}`, with up to 2,000 characters. The justification is required for `CONTESTED`.
+- Any published and not accepted finding can be answered, including one reopened from an earlier cycle. The last response counts.
+- `unansweredBlocking` counts the `BLOCKING` findings in `OPEN`; with any, `canSubmit` is `false` and resubmission responds 422.
+- Resubmission recalculates the demand, saves the `changeSummary`, increments the `reviewCycle`, clears the written opinion and keeps the analyst. The project enters the queue as a re-review.
+- The project details expose `reviewCycle` (the version), `reviewOpinion` and `changeSummary`.
 
-Projeto fora de `REJECTED` responde 409 no `/response`; apontamento em rascunho ou aceito, também 409.
+A project outside `REJECTED` responds 409 on `/response`; a draft or accepted finding, also 409.
 
-### Prazos e Validade
+### Deadlines and Validity
 
-Regras da US15, em `Project` (dias corridos no calendário de Recife):
+Rules of US15, in `Project` (calendar days in the Recife calendar):
 
-- **Prazo de análise:** 30 dias a partir do envio. A reprovação suspende o prazo; o reenvio retoma a contagem com os dias que restavam. Reprovado no 12º dia e reenviado 10 dias depois, o projeto volta à fila com 18 dias restantes e 10 dias suspensos.
-- O reenvio grava `reviewClockStartedAt`, o envio recuado dos dias já usados, e soma a espera em `suspendedReviewDays`, a coluna por trás de `suspendedDays`. Ordenação e filtro `DUE_SOON` da fila usam esse início; linha anterior à US15, com a coluna nula, conta do `submittedAt`.
-- Reprovado com o prazo já estourado volta à fila atrasado (`daysRemaining` negativo).
-- O evento `RESUBMITTED` registra no histórico os dias suspensos e os restantes: *"Versão 2 reenviada para análise. Prazo suspenso por 10 dias; restam 18 dias."*
-- **Validade da aprovação:** 36 meses a partir da aprovação (DIS-NOR-053, item 6.27.6). `approvalValidUntil` é o último dia válido; no dia seguinte a varredura diária passa o projeto a `EXPIRED` e grava o evento `EXPIRED` (*"Validade da aprovação encerrada em dd/mm/aaaa."*), sem autor.
-- `EXPIRED` mantém tudo o que a aprovação congelou: versões, memorial, ressalvas e a regra de troca de papel do projetista tratam o projeto como aprovado.
-- O `CHECK` de `project.status` e de `project_event.type` é reescrito a cada subida pelo `EnumCheckConstraints`, então o `ddl-auto=update` aceita `EXPIRED` em banco já populado.
+- **Review deadline:** 30 days from submission. Rejection suspends the deadline; resubmission resumes the count with the days that remained. Rejected on the 12th day and resubmitted 10 days later, the project returns to the queue with 18 days remaining and 10 days suspended.
+- Resubmission saves `reviewClockStartedAt`, the submission moved back by the days already used, and adds the wait to `suspendedReviewDays`, the column behind `suspendedDays`. The queue's sorting and `DUE_SOON` filter use this start; a row from before US15, with a null column, counts from `submittedAt`.
+- A project rejected with the deadline already passed returns to the queue overdue (negative `daysRemaining`).
+- The `RESUBMITTED` event records the suspended and remaining days in the history: *"Versão 2 reenviada para análise. Prazo suspenso por 10 dias; restam 18 dias."* (Version 2 resubmitted for review. Deadline suspended for 10 days; 18 days remain.)
+- **Approval validity:** 36 months from approval (DIS-NOR-053, item 6.27.6). `approvalValidUntil` is the last valid day; on the following day the daily scan moves the project to `EXPIRED` and records the `EXPIRED` event (*"Validade da aprovação encerrada em dd/mm/aaaa."* (Approval validity ended on dd/mm/yyyy.)), without an author.
+- `EXPIRED` keeps everything that approval froze: versions, memorial, reservations and the designer's role change rule treat the project as approved.
+- The `CHECK` of `project.status` and of `project_event.type` is rewritten on every startup by `EnumCheckConstraints`, so `ddl-auto=update` accepts `EXPIRED` in an already populated database.
 
 ---
 
-### Versões e Verificação do Memorial
+### Memorial Versions and Verification
 
-Cada envio grava uma versão imutável (`ProjectVersion`): número (o ciclo de análise), data, autor, resumo das alterações (vazio na primeira versão), o cálculo, uma cópia dos documentos e o memorial em PDF emitido naquele momento.
+Each submission saves an immutable version (`ProjectVersion`): number (the review cycle), date, author, change summary (empty in the first version), the calculation, a copy of the documents and the PDF memorial issued at that moment.
 
-| Rota | Acesso | O que faz |
+| Route | Access | What it does |
 | :--- | :--- | :--- |
-| `GET /api/projects/{id}/memorial` | Dono, analista, admin | Projeto enviado: devolve o PDF gravado na última versão, sem regerar. Rascunho ou projeto em correção: prévia com a marca "Prévia" e sem código de verificação |
-| `GET /api/projects/{id}/versions` | Dono, analista, admin | Versões, da primeira à última, com demanda, documentos, SHA-256 e código. `approvalMemorial` traz o SHA-256, o código e a data do memorial da aprovação com ressalvas, ou `null` |
-| `GET /api/projects/{id}/versions/{number}/memorial` | Dono, analista, admin | PDF gravado na versão |
-| `GET /api/projects/{id}/versions/{number}/approval-memorial` | Dono, analista, admin | PDF do memorial da aprovação com ressalvas da versão. Versão sem ele responde 404 |
-| `GET /api/projects/{id}/versions/{number}/documents/{type}/file` | Dono, analista, admin | PDF do documento como foi enviado na versão |
-| `GET /api/projects/{id}/versions/compare?from=&to=` | Dono, analista, admin | Grupos `included`, `removed` e `changed`, dados da edificação em `building` e a demanda de cada versão. `from` maior que `to` responde 400 |
-| `GET /api/memorial-verifications/{code}` | Analista, admin | Confere o código do rodapé do memorial ou da aba Autenticidade da planilha. `project` (id em texto, nome, projetista, município e situação) vem só para quem pode abrir o projeto |
-| `POST /api/memorial-verifications` | Analista, admin | Recebe o PDF ou o XLSX (`multipart`, campo `file`) e confere se é idêntico ao emitido; no PDF, valida também a assinatura |
+| `GET /api/projects/{id}/memorial` | Owner, analyst, admin | Submitted project: returns the PDF saved in the last version, without regenerating it. Draft or project being fixed: preview with the "Prévia" (Preview) mark and without a verification code |
+| `GET /api/projects/{id}/versions` | Owner, analyst, admin | Versions, from first to last, with demand, documents, SHA-256 and code. `approvalMemorial` returns the SHA-256, the code and the date of the memorial of approval with reservations, or `null` |
+| `GET /api/projects/{id}/versions/{number}/memorial` | Owner, analyst, admin | PDF saved in the version |
+| `GET /api/projects/{id}/versions/{number}/approval-memorial` | Owner, analyst, admin | PDF of the version's memorial of approval with reservations. A version without it responds 404 |
+| `GET /api/projects/{id}/versions/{number}/documents/{type}/file` | Owner, analyst, admin | PDF of the document as it was submitted in the version |
+| `GET /api/projects/{id}/versions/compare?from=&to=` | Owner, analyst, admin | `included`, `removed` and `changed` groups, building data in `building` and the demand of each version. `from` greater than `to` responds 400 |
+| `GET /api/memorial-verifications/{code}` | Analyst, admin | Checks the code in the footer of the memorial or in the "Autenticidade" sheet of the spreadsheet. `project` (id as text, name, designer, municipality and status) comes only for those who can open the project |
+| `POST /api/memorial-verifications` | Analyst, admin | Receives the PDF or the XLSX (`multipart`, field `file`) and checks whether it is identical to the issued one; for the PDF, also validates the signature |
 
-- Aprovação com ressalvas emite um segundo memorial da versão (`ApprovalMemorial`), com a seção "Ressalvas" (data da aprovação, analista e ajustes), SHA-256 e código próprios. É a única renderização depois do envio: o PDF é refeito na aprovação com o código de renderização vigente, a partir do cálculo da versão e dos grupos do projeto, congelados desde o envio, e fica gravado como o do envio. O memorial do envio continua em `/versions/{number}/memorial`; `/memorial` do projeto aprovado devolve o da aprovação, e a verificação confirma os dois.
-- O `ProjectVersionGuard` instala, na inicialização, gatilhos que recusam `UPDATE` e `DELETE` nas tabelas de versão, na `approval_memorial` e na `issued_document`, inclusive por SQL direto. Só o reset dos cenários e a exclusão de rascunho (que leva as planilhas registradas dele) passam, com `ampere.version_cleanup` ligado na própria transação. Quem tem acesso de dono ao banco ainda pode remover os gatilhos.
-- Regerar mudaria os bytes (o PDF leva a data de criação) e quebraria a verificação, por isso o PDF de uma versão só é lido, nunca refeito.
-- O rodapé traz protocolo, versão, data do envio, o código de verificação e um QR code com o link da verificação (`FRONT_URL`). Os metadados do arquivo trazem título, projetista, protocolo, versão e normas aplicadas.
-- O memorial emitido é assinado no padrão PAdES com o certificado do AMPERE, depois de carimbado o código. O certificado é autoassinado: o Adobe mostra o documento como assinado pelo AMPERE, com identidade desconhecida. Detalhes, chave e geração do PKCS12 em [`assinatura-documentos.md`](../../docs/tecnico/assinatura-documentos.md).
-- O SHA-256 do PDF assinado fica na versão e no registro de documentos emitidos (`IssuedDocument`). O código (`XXXX-XXXX-XXXX-XXXX`) vem do SHA-256 de uma primeira renderização sem ele, pois o código impresso não pode entrar no próprio hash.
-- A planilha de cálculo também entra no registro, a cada download, com código próprio na aba Autenticidade e no rodapé de impressão.
-- A verificação responde `200` com `verified` verdadeiro, `documentType`, protocolo, versão, data do envio, `issuedAt` e `approvedAt` no memorial da aprovação com ressalvas (nulo nos demais), ou `verified` falso e só `signature` preenchido. No PDF enviado, `signature` diz se a assinatura é `VALID`, `INVALID`, `UNTRUSTED` (certificado fora da configuração) ou `ABSENT` (memorial anterior à assinatura, que continua verificável pelo hash de `project_version` ou `approval_memorial`). A confiança vem do certificado atual e de `SIGNING_TRUSTED_FINGERPRINTS`, nunca do banco: o PDF com linha em `issued_document` sempre exige `VALID`. A assinatura é lida dos bytes do arquivo, sem abrir o PDF nem descomprimir nada, e mais de um `/ByteRange` responde `INVALID` sem conferir nenhuma assinatura: um arquivo hostil custa uma leitura linear e no máximo uma conferência de CMS. Um arquivo com qualquer byte alterado não confirma, e isso inclui o PDF salvo de novo por um leitor ou por "imprimir como PDF".
-- `GET /api/projects/{id}/calculation.xlsx` aceita 10 downloads por minuto por usuário autenticado, porque cada download registra uma linha em `issued_document`. Acima disso, responde `429` com `Retry-After` e não registra nada.
-- O `POST` aceita 20 envios por minuto por usuário autenticado, contados depois da leitura do token e antes da leitura do arquivo. Acima disso, responde `429` com `Retry-After`. O contador fica em memória, por instância.
-- Pelo código, `verified` confirma o documento, não o arquivo em mãos: um arquivo alterado mantém o código impresso. Só o envio do arquivo atesta a integridade.
-- Cada alteração da comparação traz `field`, com o caminho (`quantity`, `items[MOTORS:Elevador].power`, pois cada item é identificado pela categoria e pela descrição, e renomear um item conta como troca), `label` em português, os valores crus em `from` e `to` e os valores de tela em `fromLabel` e `toLabel`.
-- Na inicialização, projeto em análise ou aprovado sem versão recebe uma, com a data e o número do último envio, pois seus dados não mudaram desde então. Projeto reprovado antes das versões não recebe: seus dados podem já ter mudado, e o próximo reenvio grava a versão desse ciclo, sem as anteriores.
-- Depois de atualizar um banco com os dados de demonstração, `SEED_RESET_SCENARIOS=true` recria os cenários com o histórico completo de versões.
+- Approval with reservations issues a second memorial for the version (`ApprovalMemorial`), with the "Ressalvas" (Reservations) section (approval date, analyst and adjustments), with its own SHA-256 and code. It is the only rendering after submission: the PDF is rebuilt at approval with the current rendering code, from the version's calculation and the project's groups, frozen since submission, and is saved like the submission one. The submission memorial remains at `/versions/{number}/memorial`; `/memorial` of the approved project returns the approval one, and verification confirms both.
+- `ProjectVersionGuard` installs, at startup, triggers that refuse `UPDATE` and `DELETE` on the version tables, on `approval_memorial` and on `issued_document`, including by direct SQL. Only the scenario reset and draft deletion (which takes its recorded spreadsheets with it) get through, with `ampere.version_cleanup` turned on in their own transaction. Anyone with owner access to the database can still remove the triggers.
+- Regenerating would change the bytes (the PDF carries the creation date) and would break verification, so a version's PDF is only read, never rebuilt.
+- The footer carries protocol, version, submission date, the verification code and a QR code with the verification link (`FRONT_URL`). The file metadata carries title, designer, protocol, version and applied standards.
+- The issued memorial is signed in the PAdES standard with the AMPERE certificate, after the code is stamped. The certificate is self-signed: Adobe shows the document as signed by AMPERE, with unknown identity. Details, key and PKCS12 generation in [`assinatura-documentos.md`](../../docs/tecnico/assinatura-documentos.md).
+- The SHA-256 of the signed PDF is kept in the version and in the record of issued documents (`IssuedDocument`). The code (`XXXX-XXXX-XXXX-XXXX`) comes from the SHA-256 of a first rendering without it, since the printed code cannot be part of its own hash.
+- The calculation spreadsheet also goes into the record, on each download, with its own code in the "Autenticidade" sheet and in the print footer.
+- Verification responds `200` with `verified` true, `documentType`, protocol, version, submission date, `issuedAt` and `approvedAt` on the memorial of approval with reservations (null on the others), or `verified` false and only `signature` filled in. For an uploaded PDF, `signature` says whether the signature is `VALID`, `INVALID`, `UNTRUSTED` (certificate outside the configuration) or `ABSENT` (memorial older than signing, which remains verifiable by the hash in `project_version` or `approval_memorial`). Trust comes from the current certificate and from `SIGNING_TRUSTED_FINGERPRINTS`, never from the database: a PDF with a row in `issued_document` always requires `VALID`. The signature is read from the file bytes, without opening the PDF or decompressing anything, and more than one `/ByteRange` responds `INVALID` without checking any signature: a hostile file costs one linear read and at most one CMS check. A file with any byte changed does not confirm, and this includes a PDF saved again by a reader or by "imprimir como PDF" (print to PDF).
+- `GET /api/projects/{id}/calculation.xlsx` accepts 10 downloads per minute per authenticated user, because each download records a row in `issued_document`. Above that, it responds `429` with `Retry-After` and records nothing.
+- The `POST` accepts 20 uploads per minute per authenticated user, counted after the token is read and before the file is read. Above that, it responds `429` with `Retry-After`. The counter is kept in memory, per instance.
+- By code, `verified` confirms the document, not the file in hand: a changed file keeps the printed code. Only uploading the file attests integrity.
+- Each change in the comparison returns `field`, with the path (`quantity`, `items[MOTORS:Elevador].power`, since each item is identified by category and description, and renaming an item counts as a replacement), `label` in Portuguese, the raw values in `from` and `to` and the display values in `fromLabel` and `toLabel`.
+- At startup, a project under review or approved without a version receives one, with the date and number of the last submission, since its data has not changed since then. A project rejected before versions existed does not receive one: its data may already have changed, and the next resubmission saves the version of that cycle, without the earlier ones.
+- After updating a database with the demo data, `SEED_RESET_SCENARIOS=true` recreates the scenarios with the full version history.
 
 ---
 
-## Notificações
+## Notifications
 
-Central do sino do cabeçalho, para projetista, analista e gestor. Sem e-mail. Cada notificação guarda destinatário, tipo, protocolo, texto, link da tela e data de leitura. Os endpoints valem para qualquer usuário autenticado e só enxergam as notificações do próprio usuário.
+Center behind the bell in the header, for designer, analyst and manager. No email. Each notification stores recipient, type, protocol, text, screen link and read date. The endpoints apply to any authenticated user and only see the user's own notifications.
 
-| Método e caminho | Regra principal |
+| Method and path | Main rule |
 | :--- | :--- |
-| `GET /api/notifications` | Devolve `{ "unreadCount": 4, "items": [...] }`: as 50 mais recentes, da mais nova à mais antiga, e a contagem de todas as não lidas |
-| `POST /api/notifications/{id}/read` | Marca uma como lida e devolve a notificação; repetir mantém a primeira leitura. Notificação de outro usuário ou inexistente responde 404 |
-| `POST /api/notifications/read-all` | Marca todas como lidas; responde 204. Elas continuam na lista |
+| `GET /api/notifications` | Returns `{ "unreadCount": 4, "items": [...] }`: the 50 most recent, from newest to oldest, and the count of all unread ones |
+| `POST /api/notifications/{id}/read` | Marks one as read and returns the notification; repeating keeps the first read. Another user's or a nonexistent notification responds 404 |
+| `POST /api/notifications/read-all` | Marks all as read; responds 204. They remain in the list |
 
-| Evento | Tipo | Destinatário | Link |
+| Event | Type | Recipient | Link |
 | :--- | :--- | :--- | :--- |
-| Decisão de aprovar | `PROJECT_APPROVED` | Dono do projeto | `/projetos/{id}` |
-| Decisão de reprovar ("reprovado com N apontamentos") | `PROJECT_REJECTED` | Dono do projeto | `/projetos/{id}/apontamentos` |
-| Decisão de reprovar com apontamentos reabertos no ciclo ("N apontamentos reabertos") | `FINDING_REOPENED` | Dono do projeto | `/projetos/{id}/apontamentos` |
-| Reenvio de projeto reprovado | `PROJECT_RESUBMITTED` | Analista atribuído | `/projetos/{id}` |
-| Envio ou reenvio que deixa o projeto sem analista ("aguardando analista") | `PROJECT_UNASSIGNED` | Gestores ativos | `/projetos?status=UNDER_REVIEW&reviewer=none` |
-| Prazo de análise vence em até 3 dias (hoje inclusive) | `REVIEW_DEADLINE_NEAR` | Analista atribuído | `/projetos/{id}` |
-| Prazo de análise vencido | `REVIEW_OVERDUE` | Analista atribuído | `/projetos/{id}` |
-| Aprovação expira em até 30 dias (36 meses após a aprovação) | `APPROVAL_EXPIRING` | Dono do projeto | `/projetos/{id}` |
+| Approval decision | `PROJECT_APPROVED` | Project owner | `/projetos/{id}` |
+| Rejection decision ("reprovado com N apontamentos", rejected with N findings) | `PROJECT_REJECTED` | Project owner | `/projetos/{id}/apontamentos` |
+| Rejection decision with findings reopened in the cycle ("N apontamentos reabertos", N findings reopened) | `FINDING_REOPENED` | Project owner | `/projetos/{id}/apontamentos` |
+| Resubmission of a rejected project | `PROJECT_RESUBMITTED` | Assigned analyst | `/projetos/{id}` |
+| Submission or resubmission that leaves the project without an analyst ("aguardando analista", awaiting analyst) | `PROJECT_UNASSIGNED` | Active managers | `/projetos?status=UNDER_REVIEW&reviewer=none` |
+| Review deadline due within 3 days (today included) | `REVIEW_DEADLINE_NEAR` | Assigned analyst | `/projetos/{id}` |
+| Review deadline passed | `REVIEW_OVERDUE` | Assigned analyst | `/projetos/{id}` |
+| Approval expires within 30 days (36 months after approval) | `APPROVAL_EXPIRING` | Project owner | `/projetos/{id}` |
 
-- As cinco primeiras nascem na transação da operação que as causa (decisão ou envio). A reabertura só avisa na reprovação: antes disso o projetista não pode responder, e o analista ainda pode aceitar o apontamento. Sem destinatário (projeto sem dono, ou sem analista atribuído), nada é gerado.
-- As três últimas não têm ação do usuário: `NotificationScheduler` varre os projetos todo dia às 06:00 (horário de Recife) e a cada subida da API, para recuperar uma varredura perdida. A varredura primeiro expira as aprovações vencidas (`ApprovalExpiryService`) e depois gera os avisos, então projeto `EXPIRED` não recebe `APPROVAL_EXPIRING`. `NOTIFICATIONS_CRON` troca o horário e `-` desliga as duas. Cada aviso sai uma vez por projeto, tipo e ciclo de análise, então rodar a varredura de novo não repete nada. O prazo é o de `Project.reviewDeadline`, com a suspensão da US15.
-- `PROJECT_UNASSIGNED` sai uma vez por projeto, gestor e ciclo de análise. Quando o gestor atribui o projeto, o aviso fica lido para todos os gestores: continua no histórico, mas sem nada a fazer.
-- O contador some quando as notificações são lidas, mas elas continuam na lista.
+- The first five are created in the transaction of the operation that causes them (decision or submission). Reopening only notifies on rejection: before that the designer cannot respond, and the analyst can still accept the finding. Without a recipient (project without an owner, or without an assigned analyst), nothing is generated.
+- The last three have no user action: `NotificationScheduler` scans the projects every day at 06:00 (Recife time) and on every API startup, to recover a missed scan. The scan first expires the lapsed approvals (`ApprovalExpiryService`) and then generates the notices, so an `EXPIRED` project does not receive `APPROVAL_EXPIRING`. `NOTIFICATIONS_CRON` changes the time and `-` turns both off. Each notice goes out once per project, type and review cycle, so running the scan again repeats nothing. The deadline is that of `Project.reviewDeadline`, with the US15 suspension.
+- `PROJECT_UNASSIGNED` goes out once per project, manager and review cycle. When the manager assigns the project, the notice becomes read for all managers: it stays in the history, but with nothing to do.
+- The counter disappears when the notifications are read, but they remain in the list.
 
 ---
 
-## Variáveis de Ambiente
+## Environment Variables
 
-| Variável | Obrigatória | Padrão | Descrição |
+| Variable | Required | Default | Description |
 | :--- | :--- | :--- | :--- |
-| `DATABASE_URL` | Sim | `jdbc:postgresql://localhost:5432/ampere` | URL JDBC, com o prefixo `jdbc:`. Usuário e senha ficam em variáveis separadas |
-| `DATABASE_USER` | Sim | `ampere` | Usuário do banco |
-| `DATABASE_PASSWORD` | Sim | `ampere` | Senha do banco |
-| `SERVER_PORT` | Não | `8080` | Porta da API |
-| `JWT_SECRET` | Em produção | | Assina o token; mínimo de 32 caracteres. Sem ela o profile `prod` não sobe. Fora de produção, a API gera uma chave por execução |
-| `JWT_EXPIRATION` | Não | `8h` | Validade do token |
-| `CORS_ALLOWED_ORIGINS` | Não | vazio | Origens externas que podem chamar a API, separadas por vírgula. Aceita padrão: `https://ampere-virid.vercel.app,https://*-igrph.vercel.app`. Vazio: apenas a mesma origem |
-| `CORS_PREVIEW_ORIGINS` | Não | `https://ampere-*-igrph.vercel.app` | Deploy previews do front na Vercel, somados a `CORS_ALLOWED_ORIGINS`. O padrão cobre `ampere-<hash>-igrph.vercel.app` e `ampere-git-<branch>-igrph.vercel.app` |
-| `SIGNING_KEYSTORE` | Em produção | | PKCS12 do certificado do AMPERE em base64, que assina os memoriais. Sem ela o profile `prod` não sobe. Fora de produção, a API gera um certificado efêmero por execução e avisa no log |
-| `SIGNING_KEYSTORE_PASSWORD` | Com `SIGNING_KEYSTORE` | | Senha do PKCS12 |
-| `SIGNING_TRUSTED_FINGERPRINTS` | Não | vazio | SHA-256 dos certificados aposentados, separados por vírgula, aceitos com o atual na verificação do PDF. Aceita o formato do `openssl` (`AB:CD:...`). Valor que não é um SHA-256 impede a subida |
-| `FRONT_URL` | Em produção | `http://localhost:5173` | Origem do front, base do link de verificação e do QR code dos documentos. No profile `prod`, ausente, sem `https` ou apontando para `localhost`, a API não sobe. Em produção: `https://ampere-virid.vercel.app` |
-| `NOTIFICATIONS_CRON` | Não | `0 0 6 * * *` | Horário da varredura diária de prazos e validade das notificações (cron do Spring, fuso de Recife). `-` desliga, inclusive a varredura ao subir |
-| `DDL_AUTO` | Não | `update` | Alavanca de recuperação de schema. `create` apaga e recria o schema a cada inicialização; use uma vez e **remova a variável** |
+| `DATABASE_URL` | Yes | `jdbc:postgresql://localhost:5432/ampere` | JDBC URL, with the `jdbc:` prefix. User and password go in separate variables |
+| `DATABASE_USER` | Yes | `ampere` | Database user |
+| `DATABASE_PASSWORD` | Yes | `ampere` | Database password |
+| `SERVER_PORT` | No | `8080` | API port |
+| `JWT_SECRET` | In production | | Signs the token; minimum of 32 characters. Without it the `prod` profile does not start. Outside production, the API generates a key per run |
+| `JWT_EXPIRATION` | No | `8h` | Token validity |
+| `CORS_ALLOWED_ORIGINS` | No | empty | External origins that can call the API, comma-separated. Accepts a pattern: `https://ampere-virid.vercel.app,https://*-igrph.vercel.app`. Empty: same origin only |
+| `CORS_PREVIEW_ORIGINS` | No | `https://ampere-*-igrph.vercel.app` | Front-end deploy previews on Vercel, added to `CORS_ALLOWED_ORIGINS`. The default covers `ampere-<hash>-igrph.vercel.app` and `ampere-git-<branch>-igrph.vercel.app` |
+| `SIGNING_KEYSTORE` | In production | | PKCS12 of the AMPERE certificate in base64, which signs the memorials. Without it the `prod` profile does not start. Outside production, the API generates an ephemeral certificate per run and warns in the log |
+| `SIGNING_KEYSTORE_PASSWORD` | With `SIGNING_KEYSTORE` | | PKCS12 password |
+| `SIGNING_TRUSTED_FINGERPRINTS` | No | empty | SHA-256 of the retired certificates, comma-separated, accepted along with the current one in PDF verification. Accepts the `openssl` format (`AB:CD:...`). A value that is not a SHA-256 prevents startup |
+| `FRONT_URL` | In production | `http://localhost:5173` | Front-end origin, base of the verification link and of the documents' QR code. In the `prod` profile, if absent, without `https` or pointing to `localhost`, the API does not start. In production: `https://ampere-virid.vercel.app` |
+| `NOTIFICATIONS_CRON` | No | `0 0 6 * * *` | Time of the daily scan of deadlines and validity for notifications (Spring cron, Recife time zone). `-` turns it off, including the scan on startup |
+| `DDL_AUTO` | No | `update` | Schema recovery lever. `create` drops and recreates the schema on every startup; use it once and **remove the variable** |
 
-Gerar um segredo:
+Generate a secret:
 
 ```bash
 openssl rand -base64 48
@@ -439,37 +440,37 @@ openssl rand -base64 48
 
 ---
 
-## Estrutura de Camadas
+## Layer Structure
 
 ```
 src/main/java/br/com/ampere/
-├── controller/   → HTTP: validação de entrada, chama services
-├── service/      → regras de negócio e orquestração
-├── domain/       → classes de domínio (entidades persistidas)
-├── repository/   → acesso ao banco (Spring Data)
-├── dto/          → entrada e saída da API
-├── error/        → exceções de domínio e tradução para HTTP
-└── config/       → configuração e bootstrap
+├── controller/   → HTTP: input validation, calls services
+├── service/      → business rules and orchestration
+├── domain/       → domain classes (persisted entities)
+├── repository/   → database access (Spring Data)
+├── dto/          → API input and output
+├── error/        → domain exceptions and translation to HTTP
+└── config/       → configuration and bootstrap
 ```
 
-Cada fatia (projetos, grupos, cálculo, envio, análise e tabelas normativas) cobre as quatro camadas: domínio, persistência, serviço e controller.
+Each slice (projects, groups, calculation, submission, review and normative tables) covers the four layers: domain, persistence, service and controller.
 
-São **nove** classes de domínio persistidas, acima do mínimo de três da disciplina: `Project`, `BuildingType` (abstrata, com `ResidentialMultifamily`, `NonResidential` e `Mixed`), `ConsumerUnitGroup` (abstrata, com `ResidentialGroup`, `LoadGroup` e `EvChargingGroup`), `Calculation`, `NormativeTable`, `ProjectDocument`, `Standard`, `Finding` e `User`. Cada subclasse de `BuildingType` sobrescreve `demandRules()`, que define a norma aplicável de cada projeto.
-
----
-
-## Limitações
-
-- Sem migrations versionadas: o Hibernate cria o schema a partir das entidades. Schema defasado e recuperação: [Quando travar](../../docs/tecnico/convencoes-back.md#quando-travar)
-- As rotas que ainda não possuem regra explícita aceitam qualquer usuário autenticado
+There are **nine** persisted domain classes, above the course minimum of three: `Project`, `BuildingType` (abstract, with `ResidentialMultifamily`, `NonResidential` and `Mixed`), `ConsumerUnitGroup` (abstract, with `ResidentialGroup`, `LoadGroup` and `EvChargingGroup`), `Calculation`, `NormativeTable`, `ProjectDocument`, `Standard`, `Finding` and `User`. Each subclass of `BuildingType` overrides `demandRules()`, which defines the standard applicable to each project.
 
 ---
 
-## Documentação
+## Limitations
 
-| Documento | Conteúdo |
+- No versioned migrations: Hibernate creates the schema from the entities. Outdated schema and recovery: [When to Lock](../../docs/tecnico/convencoes-back.md#when-to-lock)
+- Routes that do not yet have an explicit rule accept any authenticated user
+
+---
+
+## Documentation
+
+| Document | Content |
 | :--- | :--- |
-| [Convenções](../../docs/tecnico/convencoes-back.md) | nomenclatura, pacotes, o que cada camada pode importar, Lombok, diagnóstico |
+| [Conventions](../../docs/tecnico/convencoes-back.md) | naming, packages, what each layer can import, Lombok, diagnostics |
 
-Documentação técnica: [`docs/tecnico/README.md`](../../docs/tecnico/README.md)
-README central: [`README.md`](../../README.md)
+Technical documentation: [`docs/tecnico/README.md`](../../docs/tecnico/README.md)
+Central README: [`README.md`](../../README.md)
