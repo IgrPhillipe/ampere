@@ -56,7 +56,7 @@ Temporary route with select, tabs, switch, checkbox and popover, plus the real
 flow of login → `AppShell` → user dropdown → mobile sheet → logout.
 Checked: opening and closing, `aria-checked` / `data-active` / `role="menu"`,
 tab panel switching, select label, sheet backdrop and the token
-switch in dark mode.
+change in dark mode.
 
 ## Pending
 

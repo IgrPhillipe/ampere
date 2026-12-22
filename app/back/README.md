@@ -87,13 +87,13 @@ statuses in Portuguese, numbers in pt-BR and dates in Recife time.
 | `novo@ampere.com` | `user` | Diego Novato, temporary password: changes it at first login |
 | `inativo@ampere.com` | `user` | Deactivated account |
 | `admin@ampere.com` | `admin` | |
-| `conferente@ampere.com` | `admin` | Publishes the tables that the admin enters |
+| `conferente@ampere.com` | `admin` | Publishes the tables that the admin registers |
 | `revisor@ampere.com` | `reviewer` | |
 | `analista@ampere.com` | `reviewer` | Ana Analista |
 
 `DemoScenarioSeeder` creates, by protocol, the projects for each case in the system: drafts, review, rejections, approvals and normative table revisions. Each scenario is added only if the protocol is free, with consistent dates and deadlines relative to the moment of the seed. A seed project created before the protocol history existed gets the events of its own story on the next startup, without a reset. `ampere.seed.reset-scenarios=true` (or `SEED_RESET_SCENARIOS=true`) deletes and recreates only the seed projects, with new dates. The scenarios are in [`docs/produto/dados-de-demonstracao.md`](../../docs/produto/dados-de-demonstracao.md). In production, `SPRING_PROFILES_ACTIVE=prod,demo` turns on both seeds and keeps `JWT_SECRET` required; in that case the seed never changes a project it did not create.
 
-The verifier (`conferente`) exists for the double reading of the normative tables: whoever enters a table does not publish it. The `revisor` account is the analyst; in an old database, where it was `admin`, `DataSeeder` moves it to `reviewer`.
+The verifier (`conferente`) exists for the double reading of the normative tables: whoever registers a table does not publish it. The `revisor` account is the analyst; in an old database, where it was `admin`, `DataSeeder` moves it to `reviewer`.
 
 ```bash
 curl -s -X POST http://localhost:8080/api/auth/login \
@@ -101,7 +101,7 @@ curl -s -X POST http://localhost:8080/api/auth/login \
   -d '{"email":"user@ampere.com","password":"senha@123"}'
 ```
 
-User management (`/api/users/**`, except `/api/users/me`), bulk assignment (`/api/review-queue/assignment`), the list of analysts for assignment (`/api/review-queue/reviewers`) and the administrator dashboard (`/api/dashboard/admin`) require the `admin` role; the normative tables (`/api/normative-tables/**`) and the rest of the queue (`/api/review-queue/**`) accept `reviewer` and `admin`. In the tables, whoever enters a revision does not publish it, and only whoever entered it changes the draft; deleting it is for whoever entered it or for the `admin`. The paths name the resource, never the role: the restriction lives in `SecurityConfig`.
+User management (`/api/users/**`, except `/api/users/me`), bulk assignment (`/api/review-queue/assignment`), the list of analysts for assignment (`/api/review-queue/reviewers`) and the administrator dashboard (`/api/dashboard/admin`) require the `admin` role; the normative tables (`/api/normative-tables/**`) and the rest of the queue (`/api/review-queue/**`) accept `reviewer` and `admin`. In the tables, whoever registers a revision does not publish it, and only whoever registered it changes the draft; deleting it is for whoever registered it or for the `admin`. The paths name the resource, never the role: the restriction lives in `SecurityConfig`.
 
 ### Registration and Profile
 
@@ -217,7 +217,7 @@ Each item returns `status` and `reviewedAt` (null while under review). In decide
 | `projects` | `draft`, `awaitingSubmission`, `underReview`, `rejected` | Projects of all designers; `underReview` counts only the submitted ones |
 | `queue` | `unassigned`, `dueIn3Days`, `overdue`, `byReviewer` | Deadline by the queue rule (`Project.deadlineStatus`); `dueIn3Days` runs from today to 3 days and excludes the overdue ones |
 
-- `byReviewer` lists the active analysts and administrators, even without a load, and also anyone deactivated with projects still assigned, with `active: false`.
+- `byReviewer` lists the active analysts and administrators, even with no assigned projects, and also anyone deactivated with projects still assigned, with `active: false`.
 - The shortcuts in the `users` block open `GET /api/users` with `mustChangePassword=true`, `active=false` or `active=true&inactiveDays=30`. The active projects table uses `GET /api/projects?status=DRAFT&status=AWAITING_SUBMISSION&status=UNDER_REVIEW&status=REJECTED`, with `search` and `owner`.
 
 ---
@@ -263,7 +263,7 @@ The response is `{ data: { ... } }`, without pagination:
 
 ## Technical Review and Findings
 
-The `reviewer` role represents the analyst, and the `admin` does everything the analyst does. An `UNDER_REVIEW` project has a single responsible analyst, set by the manager, or returned to whoever rejected it on resubmission: the analyst does not take on a project on their own. The review write routes are restricted to `reviewer` and `admin` by `SecurityConfig`.
+The `reviewer` role represents the analyst, and the `admin` does everything the analyst does. An `UNDER_REVIEW` project has a single responsible analyst, set by the manager, or, on resubmission, returned to whoever rejected it: the analyst does not take on a project on their own. The review write routes are restricted to `reviewer` and `admin` by `SecurityConfig`.
 
 | Method and path | Who uses it | Main rule |
 | :--- | :--- | :--- |
