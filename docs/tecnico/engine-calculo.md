@@ -1,144 +1,144 @@
-# Motor de Cálculo: Entradas e Saídas
+# Calculation Engine: Inputs and Outputs
 
-Especificação dos parâmetros recebidos e das saídas produzidas pelo sistema, derivada da DIS-NOR-053 REV 06, da DIS-NOR-030 REV 07 e do protótipo LO-FI.
+Specification of the parameters received and the outputs produced by the system, derived from DIS-NOR-053 REV 06, DIS-NOR-030 REV 07 and the LO-FI prototype.
 
-A metodologia completa, as tabelas paramétricas, as divergências entre as normas e o procedimento de verificação estão em [`fontes-normativas.md`](fontes-normativas.md).
+The complete methodology, the parametric tables, the divergences between the standards and the verification procedure are in [`fontes-normativas.md`](fontes-normativas.md).
 
-**Fontes primárias:**
+**Primary sources:**
 
-- **DIS-NOR-053 REV 06**: Edificações com Múltiplas Unidades Consumidoras até 34,5 kV. Neoenergia, 09/09/2025. Estrutura do cálculo e método da área útil no Anexo I, p. 106.
-- **DIS-NOR-030 REV 07**: Tensão Secundária a Edificações Individuais. Neoenergia, 17/04/2026. Método da carga instalada no item 6.27, p. 47.
+- **DIS-NOR-053 REV 06**: "Edificações com Múltiplas Unidades Consumidoras até 34,5 kV" (Buildings with Multiple Consumer Units up to 34.5 kV). Neoenergia, 2025-09-09. Structure of the calculation and usable floor area method in Annex I, p. 106.
+- **DIS-NOR-030 REV 07**: "Tensão Secundária a Edificações Individuais" (Secondary Voltage to Individual Buildings). Neoenergia, 2026-04-17. Installed load method in item 6.27, p. 47.
 
-Ambas indicadas pela Neoenergia.
+Both indicated by Neoenergia.
 
 ---
 
-## Estrutura do Cálculo
+## Structure of the Calculation
 
-**Todas as demandas são expressas em kVA.** Não há conversão final de kW para kVA: cada parcela já sai em kVA, com os fatores de potência que a DIS-NOR-030 define por parcela.
+**All demands are expressed in kVA.** There is no final conversion from kW to kVA: each demand component already comes out in kVA, with the power factors that DIS-NOR-030 defines per component.
 
 ```
 Ded = Drf + Ds + Dc + Dve   [kVA]
 ```
 
-| Componente | Definição                                       | Método                                       |
+| Component  | Definition                                      | Method                                       |
 | :--------- | :---------------------------------------------- | :------------------------------------------- |
-| **Drf**    | Demanda dos apartamentos residenciais           | Área útil, DIS-NOR-053, Anexo I              |
-| **Ds**     | Demanda do condomínio (áreas comuns e serviços) | Carga instalada, DIS-NOR-030, item 6.27      |
-| **Dc**     | Demanda das cargas comerciais                   | Carga instalada, DIS-NOR-030, item 6.27      |
-| **Dve**    | Demanda dos carregadores de veículos elétricos  | Fator de demanda do item 6.26 da DIS-NOR-053 |
+| **Drf**    | Demand of the residential apartments            | Usable floor area, DIS-NOR-053, Annex I      |
+| **Ds**     | Condominium demand (common areas and services)  | Installed load, DIS-NOR-030, item 6.27       |
+| **Dc**     | Demand of the commercial loads                  | Installed load, DIS-NOR-030, item 6.27       |
+| **Dve**    | Demand of the electric vehicle chargers         | Demand factor of item 6.26 of DIS-NOR-053    |
 
-A norma usa três notações para a mesma grandeza, e o motor reconhece as três ao conferir contra os exemplos: `Ded` na metodologia (Anexo I, p. 106), `Dte` no agrupamento de torres ou blocos (Anexo I, item 9) e `Df = (Dr × Fr) + Ds` nos exemplos resolvidos, que tratam do caso sem cargas comerciais nem recarga. O nome canônico no sistema é `Ded`.
+The standard uses three notations for the same quantity, and the engine recognizes all three when checking against the examples: `Ded` in the methodology (Annex I, p. 106), `Dte` in the grouping of towers or blocks (Annex I, item 9) and `Df = (Dr × Fr) + Ds` in the worked examples, which cover the case with no commercial loads or charging. The canonical name in the system is `Ded`.
 
-> **Fonte:** DIS-NOR-053 REV 06, Anexo I, p. 106; DIS-NOR-030 REV 07, item 6.27, p. 47
+> **Source:** DIS-NOR-053 REV 06, Annex I, p. 106; DIS-NOR-030 REV 07, item 6.27, p. 47
 
 ---
 
-## Entradas
+## Inputs
 
-### 1. Parâmetros Normativos: Área Administrativa
+### 1. Normative Parameters: Administrative Area
 
-**Os valores das tabelas normativas não são extraídos de PDF nem embutidos no código. São cadastrados manualmente em uma área administrativa do sistema.**
+**The values of the normative tables are not extracted from PDF or embedded in the code. They are entered manually in an administrative area of the system.**
 
-A extração automática de texto de PDF não é confiável para transcrever valor: perde índices de fórmula, embaralha colunas de tabela e falha em silêncio, devolvendo número plausível e errado. Nenhuma revisão de norma entra no sistema por esse caminho.
+Automatic text extraction from PDF is not reliable for transcribing values: it loses formula subscripts, scrambles table columns and fails silently, returning a plausible and wrong number. No standard revision enters the system this way.
 
-Cada tabela é cadastrada com:
+Each table is registered with:
 
-| Campo                             | Descrição                                                      |
+| Field                             | Description                                                    |
 | :-------------------------------- | :------------------------------------------------------------- |
-| Norma e revisão                   | Ex.: DIS-NOR-053, REV 06                                       |
-| Data de aprovação da revisão      | Do cabeçalho da própria norma                                  |
-| Identificação da tabela           | Ex.: Quadro 35, Tabela 14                                      |
-| Item e página de origem           | Página **impressa no rodapé da norma**, não a do leitor de PDF |
-| Linhas da tabela                  | Faixa ou chave, e o valor correspondente                       |
-| Responsável e data do cadastro    | Autor e data da digitação                                      |
-| Responsável e data da conferência | Segunda leitura independente, obrigatória                      |
-| Situação                          | Aguardando Revisão, Vigente ou Substituída                             |
+| Standard and revision             | E.g.: DIS-NOR-053, REV 06                                      |
+| Revision approval date            | From the header of the standard itself                         |
+| Table identification              | E.g.: Quadro 35, Tabela 14                                     |
+| Source item and page              | Page **printed in the footer of the standard**, not the PDF reader's |
+| Table rows                        | Range or key, and the corresponding value                      |
+| Registrant and registration date  | Author and date of typing                                      |
+| Verifier and verification date    | Independent second reading, mandatory                          |
+| Status                            | "Aguardando Revisão" (Awaiting Review), "Vigente" (In Force) or "Substituída" (Superseded) |
 
-Regras da área administrativa:
+Rules of the administrative area:
 
-- **Dupla leitura obrigatória.** Uma revisão só sai de rascunho após conferência por pessoa diferente de quem cadastrou.
-- **Só quem cadastrou altera o rascunho.** Quem confere lê o que foi digitado e aprova a versão que leu; o que mudar depois volta para a conferência. Excluir o rascunho é de quem cadastrou ou do gestor, para que um rascunho abandonado não trave a tabela.
-- **Uma revisão pendente por tabela.** Outra revisão da mesma tabela só entra depois que a pendente for aprovada ou excluída. O banco garante a regra também para dois cadastros no mesmo instante.
-- **Os cinco exemplos do Anexo I são o portão de publicação.** Antes de publicar uma revisão, o sistema executa os cinco exemplos resolvidos da norma com os parâmetros recém-cadastrados. Se algum deixar de fechar, a revisão não é publicada, o que barra erro de digitação nos parâmetros.
-- **Revisão publicada não é editada.** Norma nova gera revisão nova, e a anterior passa a substituída. Cálculo antigo continua apontando para a revisão sob a qual foi feito.
-- **Uma linha por tabela na listagem.** A linha mostra a revisão vigente ou, se a tabela nunca foi publicada, a aguardando revisão. Quando a vigente tem um rascunho aguardando aprovação, a linha ganha o selo "Revisão Pendente". O clique na linha ou no card abre a revisão que a linha mostra; só a ação "Revisar" ou "Editar" e a barra de atenção levam ao rascunho. As substituídas saem da listagem e ficam no histórico.
-- **Filtro e busca por tabela.** Uma tabela entra quando uma mesma revisão dela tem a situação filtrada e o termo buscado. A linha mostra a primeira dessas revisões nesta ordem: vigente, aguardando revisão, substituída mais recente. No filtro "Substituída", a linha mostra a revisão antiga como ela era, sem o selo de pendência.
-- **Histórico das revisões.** A tabela lista as revisões do mesmo código, as aguardando revisão primeiro e as publicadas da mais recente à mais antiga, com quem cadastrou, quem aprovou e a vigência: "10/07/2026 a 15/11/2026" na substituída, da aprovação dela à da revisão seguinte, e "Desde 15/11/2026" na vigente. Qualquer revisão abre na própria tela pelo botão "Abrir", em leitura; só o rascunho abre editável para quem o cadastrou. O comparativo mostra as linhas de duas delas: incluídas, removidas e alteradas.
+- **Mandatory double reading.** A revision only leaves draft after verification by a person other than the one who registered it.
+- **Only the registrant changes the draft.** The verifier reads what was typed and approves the version they read; anything changed afterwards goes back to verification. Deleting the draft is up to the registrant or the manager, so that an abandoned draft does not lock the table.
+- **One pending revision per table.** Another revision of the same table only enters after the pending one is approved or deleted. The database also guarantees the rule for two registrations at the same instant.
+- **The five examples of Annex I are the publication gate.** Before publishing a revision, the system runs the five worked examples of the standard with the newly registered parameters. If any stops adding up, the revision is not published, which blocks typing errors in the parameters.
+- **A published revision is not edited.** A new standard creates a new revision, and the previous one becomes superseded. An old calculation keeps pointing to the revision under which it was made.
+- **One row per table in the listing.** The row shows the revision in force or, if the table was never published, the one awaiting review. When the revision in force has a draft awaiting approval, the row gets the "Revisão Pendente" (Pending Revision) badge. Clicking the row or the card opens the revision the row shows; only the "Revisar" (Review) or "Editar" (Edit) action and the attention bar lead to the draft. Superseded revisions leave the listing and stay in the history.
+- **Filter and search by table.** A table is included when a single revision of it has the filtered status and the searched term. The row shows the first of those revisions in this order: in force, awaiting review, most recent superseded. In the "Substituída" filter, the row shows the old revision as it was, without the pending badge.
+- **Revision history.** The table lists the revisions of the same code, those awaiting review first and the published ones from newest to oldest, with who registered, who approved and the validity period: "10/07/2026 a 15/11/2026" (from the first date to the second) on the superseded one, from its approval to that of the next revision, and "Desde 15/11/2026" (Since that date) on the one in force. Any revision opens on its own screen through the "Abrir" (Open) button, read-only; only the draft opens as editable for whoever registered it. The comparison shows the rows of two of them: added, removed and changed.
 
-Tabelas a cadastrar:
+Tables to register:
 
-| Tabela           | Norma | Conteúdo                                               |
+| Table            | Standard | Content                                             |
 | :--------------- | :---- | :----------------------------------------------------- |
-| Quadro 35        | 053   | Demanda do apartamento por faixa de área útil          |
-| Quadro 36        | 053   | Fator de coincidência por número de apartamentos       |
-| Quadro 37        | 053   | Fator de segurança por faixa de demanda residencial    |
-| Quadro 33        | 053   | Fator de demanda do agrupamento de estações de recarga |
-| Tabelas 1 e 2    | 053   | Mínimo por tensão, ramal de entrada e proteção         |
-| Tabelas 6 e 22   | 030   | Fator de demanda de iluminação e tomadas               |
-| Tabelas 7, 8 e 9 | 030   | Fator de demanda de aquecimento, lavagem e cocção      |
-| Tabelas 11 e 12  | 030   | Potência e fator de demanda de condicionadores de ar   |
-| Tabela 13        | 030   | Fator de demanda de estações de recarga individuais    |
-| Tabela 14        | 030   | Fator de demanda de motores                            |
-| Tabela 15        | 030   | Fator de demanda de equipamentos especiais             |
-| Tabela 16        | 030   | Fator de demanda de bombas e hidromassagem             |
-| Tabela 18        | 030   | Conversão de potência de motor monofásico em CV/HP para kW e kVA |
-| Tabela 19        | 030   | Conversão de potência de motor trifásico em CV/HP para kW e kVA  |
+| Quadro 35        | 053   | Apartment demand by usable floor area range            |
+| Quadro 36        | 053   | Coincidence factor by number of apartments             |
+| Quadro 37        | 053   | Safety factor by residential demand range              |
+| Quadro 33        | 053   | Demand factor of the grouping of charging stations     |
+| Tabelas 1 and 2  | 053   | Minimum by voltage, service drop and protection        |
+| Tabelas 6 and 22 | 030   | Demand factor for lighting and outlets                 |
+| Tabelas 7, 8 and 9 | 030 | Demand factor for heating, washing and cooking         |
+| Tabelas 11 and 12 | 030  | Power and demand factor of air conditioners            |
+| Tabela 13        | 030   | Demand factor of individual charging stations          |
+| Tabela 14        | 030   | Demand factor of motors                                |
+| Tabela 15        | 030   | Demand factor of special equipment                     |
+| Tabela 16        | 030   | Demand factor of pumps and hydromassage                |
+| Tabela 18        | 030   | Conversion of single-phase motor power in CV/HP to kW and kVA |
+| Tabela 19        | 030   | Conversion of three-phase motor power in CV/HP to kW and kVA  |
 
-> A DIS-NOR-053 teve sete revisões em menos de quatro anos, e a DIS-NOR-030 passou da REV 06 para a REV 07 em cinco meses. As duas revisam de forma independente, e **cada cálculo registra as duas revisões aplicadas**.
+> DIS-NOR-053 had seven revisions in less than four years, and DIS-NOR-030 went from REV 06 to REV 07 in five months. The two are revised independently, and **each calculation records both revisions applied**.
 
 ---
 
-### 2. Identificação e Classificação da Edificação
+### 2. Building Identification and Classification
 
-**Dados administrativos**
+**Administrative data**
 
-| Parâmetro            | Observação                           |
+| Parameter            | Note                                 |
 | :------------------- | :----------------------------------- |
-| Nome do projeto      | Livre                                |
-| Endereço e município | Define a jurisdição da distribuidora |
-| Nº do protocolo      | Gerado pelo sistema                  |
+| Project name         | Free text                            |
+| Address and municipality | Defines the utility's jurisdiction |
+| Protocol number      | Generated by the system              |
 
-**Parâmetros técnicos.** Determinam o método e as tabelas aplicáveis. O sistema deriva a regra; o projetista não escolhe a tabela.
+**Technical parameters.** They determine the applicable method and tables. The system derives the rule; the designer does not choose the table.
 
-| Parâmetro                  | Motivo                                                           | Fonte                          |
+| Parameter                  | Reason                                                           | Source                         |
 | :------------------------- | :--------------------------------------------------------------- | :----------------------------- |
-| **Tipo de edificação**     | Define o método de cálculo aplicável                             | DIS-NOR-053, itens 6.22 a 6.25 |
-| **Tensão de fornecimento** | Determina o valor mínimo normativo que pode sobrepor o resultado | DIS-NOR-053, Anexo I, item 8   |
-| **Tipo de ligação**        | Monofásico ou trifásico                                          | DIS-NOR-030, itens 6.27 e 6.28 |
-| **Padrão de entrada**      | Medição coletiva agrupada ou individual por unidade              | DIS-NOR-053, item 6.17         |
-| **Nº de pavimentos**       | Caracterização do porte, usada nas validações                    |                                |
+| **Building type**          | Defines the applicable calculation method                        | DIS-NOR-053, items 6.22 to 6.25 |
+| **Supply voltage**         | Determines the normative minimum value that may override the result | DIS-NOR-053, Annex I, item 8 |
+| **Connection type**        | Single-phase or three-phase                                      | DIS-NOR-030, items 6.27 and 6.28 |
+| **Service entrance standard** | Grouped collective metering or individual per unit            | DIS-NOR-053, item 6.17         |
+| **Number of floors**       | Characterization of size, used in the validations                |                                |
 
-**Tipos de edificação e métodos correspondentes:**
+**Building types and corresponding methods:**
 
-| Tipo                                              | Método aplicado                                                                                                     | Item da 053     |
+| Type                                              | Method applied                                                                                                      | 053 item        |
 | :------------------------------------------------ | :------------------------------------------------------------------------------------------------------------------ | :-------------- |
-| Residencial coletivo                              | Área útil para as unidades; carga instalada para os serviços do condomínio                                          | 6.22.1 e 6.22.4 |
-| Não residencial (comercial, industrial)           | Carga instalada, no total e por unidade                                                                             | 6.23.1          |
-| Misto (residencial + comercial)                   | Cada parte pelo método próprio, somadas                                                                             | 6.24.1          |
-| Smart / Studio / Home Studio acima de 15 unidades | Área útil com fator de coincidência fixo de **90%**, independente do número de unidades. Carga instalada é opcional | **6.25.1**      |
-| Com carregador veicular                           | Demanda da área útil somada à da estação de recarga, com o fator de coincidência do item 6.26                       | 6.22.2          |
+| Multi-family residential                          | Usable floor area for the units; installed load for the condominium services                                        | 6.22.1 and 6.22.4 |
+| Non-residential (commercial, industrial)          | Installed load, in total and per unit                                                                               | 6.23.1          |
+| Mixed (residential + commercial)                  | Each part by its own method, added together                                                                         | 6.24.1          |
+| Smart / Studio / Home Studio above 15 units       | Usable floor area with a fixed coincidence factor of **90%**, regardless of the number of units. Installed load is optional | **6.25.1** |
+| With vehicle charger                              | Usable floor area demand added to that of the charging station, with the coincidence factor of item 6.26            | 6.22.2          |
 
-> Além da demanda da edificação, o **item 6.22.3** exige um segundo cálculo: a demanda individual de cada apartamento pelo método da carga instalada, usada para definir a categoria de fornecimento da unidade. São dois cálculos distintos sobre o mesmo prédio.
+> Besides the building demand, **item 6.22.3** requires a second calculation: the individual demand of each apartment by the installed load method, used to define the unit's supply category. These are two distinct calculations on the same building.
 
 ---
 
-### 3. Grupos Residenciais: Método da Área Útil (para Calcular Drf)
+### 3. Residential Groups: Usable Floor Area Method (to Calculate Drf)
 
-Dados inseridos por **grupo de unidades**, que reúne unidades de mesma área. A importação por planilha `.xlsx` é alternativa ao preenchimento manual.
+Data entered per **group of units**, which gathers units of the same area. Import through an `.xlsx` spreadsheet is an alternative to manual entry.
 
-| Parâmetro                           | Motivo                                                     | Fonte                                   |
+| Parameter                           | Reason                                                     | Source                                  |
 | :---------------------------------- | :--------------------------------------------------------- | :-------------------------------------- |
-| **Nome do grupo**                   | Ex.: "Apartamento tipo A"                                  |                                         |
-| **Área útil (m²)**                  | Determina a demanda unitária pelo Quadro 35                | DIS-NOR-053, Anexo I, Quadro 35, p. 107 |
-| **Quantidade de unidades do grupo** | Multiplica a demanda unitária                              | DIS-NOR-053, Anexo I, itens 1.3 e 2     |
-| **Tipo de unidade** (Smart/Studio?) | Acima de 15 unidades, força o fator de coincidência de 90% | DIS-NOR-053, item 6.25.1                |
-| **Ligação da unidade**              | Monofásica ou trifásica, de cada apartamento               | DIS-NOR-030, itens 6.27 e 6.28.1        |
-| **Carga instalada por unidade**     | Monofásico: carga total declarada                          | DIS-NOR-030, item 6.28.1                |
-| **Cargas da unidade**               | Trifásico: cargas por parcela (a a i); a carga instalada é a soma | DIS-NOR-030, item 6.27           |
-| **Cômodos e corredores**            | Trifásico: um ponto de luz de 100 W em cada, mínimo de iluminação | DIS-NOR-030, itens 6.26.1.1 e 6.27.1.1 |
+| **Group name**                      | E.g.: "Apartamento tipo A"                                 |                                         |
+| **Usable floor area (m²)**          | Determines the unit demand through Quadro 35               | DIS-NOR-053, Annex I, Quadro 35, p. 107 |
+| **Number of units in the group**    | Multiplies the unit demand                                 | DIS-NOR-053, Annex I, items 1.3 and 2   |
+| **Unit type** (Smart/Studio?)       | Above 15 units, forces the coincidence factor of 90%       | DIS-NOR-053, item 6.25.1                |
+| **Unit connection**                 | Single-phase or three-phase, for each apartment            | DIS-NOR-030, items 6.27 and 6.28.1      |
+| **Installed load per unit**         | Single-phase: total declared load                          | DIS-NOR-030, item 6.28.1                |
+| **Unit loads**                      | Three-phase: loads by demand component (a to i); the installed load is the sum | DIS-NOR-030, item 6.27 |
+| **Rooms and corridors**             | Three-phase: one 100 W light point in each, lighting minimum | DIS-NOR-030, items 6.26.1.1 and 6.27.1.1 |
 
-Sequência aplicada, na ordem do Anexo I:
+Sequence applied, in the order of Annex I:
 
 ```
 D   = Demanda(1) × NºAptos(1) + … + Demanda(n) × NºAptos(n)
@@ -146,250 +146,250 @@ Dtr = D × Fc
 Drf = Dr × Fr
 ```
 
-Pontos que afetam a implementação:
+Points that affect the implementation:
 
-- **`Fc` é da edificação inteira, não do grupo** (Anexo I, item 3). O agrupamento por área útil serve apenas para obter a demanda unitária de cada tipo. O fator de coincidência vem do total de apartamentos residenciais do prédio.
-- **A ligação da unidade não é a da edificação.** Um prédio pode ter apartamentos monofásicos e trifásicos. A ligação do prédio (seção 2) continua definindo a entrada: corrente projetada e Tabelas 1 e 2.
-- **`Fr` é recomendado, não fixo** (Anexo I, item 5). O Quadro 37 traz o valor recomendado por faixa de `Dr`, e a norma admite fator maior "desde que apresentada uma justificativa". É saída derivada por padrão e **entrada opcional acompanhada de justificativa**, registrada no memorial.
+- **`Fc` belongs to the whole building, not to the group** (Annex I, item 3). Grouping by usable floor area only serves to obtain the unit demand of each type. The coincidence factor comes from the total number of residential apartments in the building.
+- **The unit connection is not the building connection.** A building may have single-phase and three-phase apartments. The building connection (section 2) still defines the service entrance: projected current and Tabelas 1 and 2.
+- **`Fr` is recommended, not fixed** (Annex I, item 5). Quadro 37 gives the recommended value by `Dr` range, and the standard admits a higher factor "desde que apresentada uma justificativa" (provided that a justification is presented). It is a derived output by default and an **optional input accompanied by a justification**, recorded in the memorial.
 
-Para empreendimentos com **mais de uma torre ou bloco**, vale o Anexo I, item 9: as cargas são agrupadas antes dos fatores, e o fator de coincidência sai do somatório dos apartamentos alimentados pelo mesmo transformador ou quadro geral, não bloco a bloco.
+For developments with **more than one tower or block**, Annex I, item 9 applies: the loads are grouped before the factors, and the coincidence factor comes from the sum of the apartments fed by the same transformer or main panel, not block by block.
 
-#### Demanda Individual do Apartamento (Dind)
+#### Individual Apartment Demand (Dind)
 
-O item 6.22.3 da DIS-NOR-053 pede a demanda de cada apartamento pelo método da carga instalada, para definir a categoria de fornecimento da unidade. O motor a calcula na etapa `Dind`, depois de `Ded` e fora da soma da edificação.
+Item 6.22.3 of DIS-NOR-053 asks for the demand of each apartment by the installed load method, to define the unit's supply category. The engine calculates it in the `Dind` step, after `Ded` and outside the building sum.
 
-| Ligação     | Demanda individual                                                        | Fonte                    |
+| Connection  | Individual demand                                                         | Source                   |
 | :---------- | :------------------------------------------------------------------------ | :----------------------- |
-| Monofásica  | A própria carga instalada (kW): a categoria sai da carga instalada         | DIS-NOR-030, item 6.28.1 |
-| Trifásica   | `D = a + b + … + i` sobre as cargas de uma unidade, motores pela Tabela 19 | DIS-NOR-030, item 6.27   |
+| Single-phase | The installed load itself (kW): the category comes from the installed load | DIS-NOR-030, item 6.28.1 |
+| Three-phase | `D = a + b + … + i` over the loads of one unit, motors by Tabela 19       | DIS-NOR-030, item 6.27   |
 
-- O valor da etapa é a maior demanda individual entre os apartamentos trifásicos, em kVA; o monofásico aparece só com a carga instalada, em kW. Os detalhes trazem cada grupo e as parcelas do trifásico.
-- **Limite da baixa tensão:** unidade com carga instalada acima de **75 kW** não é atendida em tensão secundária (DIS-NOR-030, item 6.2.1). O grupo fica em Revisar e bloqueia o cálculo; a verificação `LOW_VOLTAGE_LIMIT` registra a maior carga por unidade.
-- Apartamento trifásico em edificação de ligação monofásica gera o alerta `UNIT_CONNECTION`: a entrada do prédio não alimenta a unidade trifásica.
-- **Carga mínima de iluminação e tomadas** (DIS-NOR-030, item 6.26.1.1, aplicado pelo 6.27.1.1, que remete por engano ao 6.25.7): no apartamento trifásico, cada item da parcela `a` diz se é iluminação ou tomadas. A iluminação declarada cobre 100 W por cômodo ou corredor; as tomadas cobrem o Total I + II da Tabela 5 pela área útil. Abaixo de um dos mínimos, o grupo fica em Revisar e bloqueia o cálculo. A demanda da parcela `a` não muda: continua a Tabela 6 sobre o total.
-- A **DIS-NOR-030, Exemplo 3** (p. 52 a 55) chega a 25,90 kVA. O motor dá 26,58 kVA para as mesmas cargas: o exemplo põe o forno na parcela d, usa fator de potência 1,00 em d (o item 6.27.4 pede 0,92) e arredonda a e g para cima.
-- **Carga instalada dos motores:** potência absorvida em kW da Tabela 19 (trifásico) ou 18 (monofásico), a mesma linha que dá o kVA da parcela `g`, e não a conversão da placa (1 CV = 0,7355 kW). A carga do apartamento, o limite de 75 kW, a validação dos grupos e o cálculo usam o mesmo valor.
-- **Carga instalada dos condicionadores:** declarados em BTU/h, os condicionadores entram com o W da Tabela 11 na carga instalada e com o VA na parcela `f`. Em kW, vale o dado do fabricante (nota 1 da Tabela 11), com fator de potência 1,00 na parcela `f`.
-- O mesmo Exemplo 3 soma 36,10 kW de carga instalada, e o motor também: 2 condicionadores de 14.000 BTU/h lidos na linha de 15.000 (2 × 1.900 W na carga, 2 × 2.100 VA na parcela `f`) e 2 motores de 1 cv (2 × 1.050 W).
+- The step value is the highest individual demand among the three-phase apartments, in kVA; the single-phase one appears only with the installed load, in kW. The details show each group and the demand components of the three-phase one.
+- **Low-voltage limit:** a unit with installed load above **75 kW** is not served in secondary voltage (DIS-NOR-030, item 6.2.1). The group goes to "Revisar" (Review) and blocks the calculation; the `LOW_VOLTAGE_LIMIT` check records the highest load per unit.
+- A three-phase apartment in a building with a single-phase connection raises the `UNIT_CONNECTION` alert: the building entrance does not feed the three-phase unit.
+- **Minimum lighting and outlet load** (DIS-NOR-030, item 6.26.1.1, applied through 6.27.1.1, which mistakenly refers to 6.25.7): in a three-phase apartment, each item of component `a` states whether it is lighting or outlets. The declared lighting covers 100 W per room or corridor; the outlets cover Total I + II of Tabela 5 by usable floor area. Below either minimum, the group goes to "Revisar" and blocks the calculation. The demand of component `a` does not change: it is still Tabela 6 over the total.
+- **DIS-NOR-030, Example 3** (p. 52 to 55) reaches 25.90 kVA. The engine gives 26.58 kVA for the same loads: the example puts the oven in component d, uses a power factor of 1.00 in d (item 6.27.4 asks for 0.92) and rounds a and g up.
+- **Installed load of motors:** absorbed power in kW from Tabela 19 (three-phase) or 18 (single-phase), the same row that gives the kVA of component `g`, and not the nameplate conversion (1 CV = 0.7355 kW). The apartment load, the 75 kW limit, the group validation and the calculation use the same value.
+- **Installed load of air conditioners:** declared in BTU/h, air conditioners enter the installed load with the W of Tabela 11 and component `f` with the VA. In kW, the manufacturer's figure applies (note 1 of Tabela 11), with a power factor of 1.00 in component `f`.
+- The same Example 3 adds up to 36.10 kW of installed load, and so does the engine: 2 air conditioners of 14,000 BTU/h read on the 15,000 row (2 × 1,900 W in the load, 2 × 2,100 VA in component `f`) and 2 motors of 1 cv (2 × 1,050 W).
 
 ---
 
-### 4. Áreas de Serviço e Cargas Comerciais: Método da Carga Instalada (Ds e Dc)
+### 4. Service Areas and Commercial Loads: Installed Load Method (Ds and Dc)
 
-A DIS-NOR-053 remete à DIS-NOR-030 para este cálculo. A fórmula da DIS-NOR-030 REV 07, item 6.27, p. 47, tem **nove parcelas**:
+DIS-NOR-053 refers to DIS-NOR-030 for this calculation. The formula of DIS-NOR-030 REV 07, item 6.27, p. 47, has **nine demand components**:
 
 ```
 D = a + b + c + d + e + f + g + h + i   [kVA]
 ```
 
-| Parcela | Categoria de carga                                    | Fator de demanda                                               | Fator de potência                                                                           |
+| Component | Load category                                       | Demand factor                                                  | Power factor                                                                                |
 | :------ | :---------------------------------------------------- | :------------------------------------------------------------- | :------------------------------------------------------------------------------------------ |
-| **a**   | Iluminação e tomadas                                  | Tabela 6 (residencial, sobre o total); Tabela 22 (demais ocupações) | Residencial trifásico 1,00 (6.27.1.1); demais: tomadas 1,00; fluorescente, néon ou vapor de sódio 0,95; fluorescente compacta e LED 0,80 |
-| **b**   | Chuveiros, torneiras, aquecedores de passagem, ferros | Tabela 7; 1,00 em vestiários                                   | 1,00                                                                                        |
-| **c**   | Aquecedor central ou de acumulação                    | Tabela 8                                                       | 1,00                                                                                        |
-| **d**   | Secadora, lava-roupas, lava-louças, micro-ondas       | Tabela 9                                                       | **0,92** ou conforme fabricante                                                             |
-| **e**   | Fornos e fogões elétricos                             | Tabela 9                                                       | 1,00                                                                                        |
-| **f**   | Condicionadores de ar                                 | Tabela 12; potência por aparelho na Tabela 11                  | capacidade em BTU/h pela Tabela 11: VA na demanda, W na carga instalada; potência do fabricante em kW, fator de potência 1,00; unidade central: fator de demanda 1,00 |
-| **g**   | Motores e máquinas de solda a motor                   | Tabela 14                                                      | potência de placa em CV/HP convertida pela **Tabela 19** (trifásico) ou **18** (monofásico), em kVA para a demanda e em kW para a carga instalada |
-| **h**   | Equipamentos especiais                                | Tabela 15: maior 1,00, demais **0,60**                         | conforme placa                                                                              |
-| **i**   | Bombas e hidromassagem                                | Tabela 16: 1 → 1,00; 2 → 0,56; 3 → 0,47; acima de 3 → 0,39     | 1,00                                                                                        |
+| **a**   | Lighting and outlets                                  | Tabela 6 (residential, over the total); Tabela 22 (other occupancies) | Three-phase residential 1.00 (6.27.1.1); others: outlets 1.00; fluorescent, neon or sodium vapor 0.95; compact fluorescent and LED 0.80 |
+| **b**   | Showers, faucets, instantaneous water heaters, irons  | Tabela 7; 1.00 in locker rooms                                 | 1.00                                                                                        |
+| **c**   | Central or storage water heater                       | Tabela 8                                                       | 1.00                                                                                        |
+| **d**   | Clothes dryer, washing machine, dishwasher, microwave | Tabela 9                                                       | **0.92** or per manufacturer                                                                |
+| **e**   | Electric ovens and stoves                             | Tabela 9                                                       | 1.00                                                                                        |
+| **f**   | Air conditioners                                      | Tabela 12; power per appliance in Tabela 11                    | capacity in BTU/h through Tabela 11: VA in the demand, W in the installed load; manufacturer's power in kW, power factor 1.00; central unit: demand factor 1.00 |
+| **g**   | Motors and motor-driven welding machines              | Tabela 14                                                      | nameplate power in CV/HP converted by **Tabela 19** (three-phase) or **18** (single-phase), in kVA for the demand and in kW for the installed load |
+| **h**   | Special equipment                                     | Tabela 15: largest 1.00, others **0.60**                       | per nameplate                                                                               |
+| **i**   | Pumps and hydromassage                                | Tabela 16: 1 → 1.00; 2 → 0.56; 3 → 0.47; above 3 → 0.39        | 1.00                                                                                        |
 
-> **Fonte:** DIS-NOR-030 REV 07, itens 6.27.1 a 6.27.9, p. 47 a 50
+> **Source:** DIS-NOR-030 REV 07, items 6.27.1 to 6.27.9, p. 47 to 50
 
-O sistema aceita entradas para **todas as nove parcelas** presentes na edificação, não apenas iluminação, TUG, motores e equipamentos especiais.
+The system accepts inputs for **all nine demand components** present in the building, not only lighting, general-purpose outlets, motors and special equipment.
 
-**A tecnologia da lâmpada é entrada obrigatória** quando a ocupação não é residencial: ela define o fator de potência da parcela `a`, e a diferença entre 0,95 e 0,80 é material no resultado.
+**The lamp technology is a mandatory input** when the occupancy is not residential: it defines the power factor of component `a`, and the difference between 0.95 and 0.80 is material in the result.
 
-**Motores acima de 5 CV e equipamentos especiais** (raios-X, solda a transformador, fornos de indução, eletrólise) geram alerta de validação em tempo real: o sistema solicita o dado adicional necessário em vez de expor um campo para cada caso no formulário principal.
+**Motors above 5 CV and special equipment** (X-ray, transformer welding, induction furnaces, electrolysis) raise a real-time validation alert: the system asks for the additional data needed instead of exposing a field for each case in the main form.
 
-#### Regras Específicas para Motores (Parcela g): Tabela 14
+#### Specific Rules for Motors (Component g): Tabela 14
 
-| Regra                              | Descrição                                                                                                                          |
+| Rule                               | Description                                                                                                                        |
 | :--------------------------------- | :--------------------------------------------------------------------------------------------------------------------------------- |
-| **Motor maior → fator 1,00**       | O motor de maior potência entra com fator de demanda 1,00                                                                          |
-| **Demais motores → fator 0,50**    | Todos os outros entram com 0,50                                                                                                    |
-| **Motores de potência igual**      | Havendo dois ou mais de mesma potência, apenas **um** conta como o maior; os demais vão para o grupo de 0,50                       |
-| **Partida simultânea obrigatória** | Motores que precisam partir simultaneamente por determinação do processo têm as potências **somadas** e contam como um único motor |
-| **Conversão de potência**          | CV ou HP de placa convertidos pela **Tabela 19** (trifásico) ou **18** (monofásico), não por cálculo próprio: kVA na demanda, kW na carga instalada |
-| **Fora da tabela**                 | Motor acima da última linha, ou tabela de motores não publicada, deixa o grupo em Revisar e bloqueia o cálculo                  |
+| **Largest motor → factor 1.00**    | The motor with the highest power enters with a demand factor of 1.00                                                               |
+| **Other motors → factor 0.50**     | All the others enter with 0.50                                                                                                     |
+| **Motors of equal power**          | With two or more of the same power, only **one** counts as the largest; the others go to the 0.50 group                            |
+| **Mandatory simultaneous start**   | Motors that must start simultaneously as required by the process have their powers **added** and count as a single motor           |
+| **Power conversion**               | Nameplate CV or HP converted by **Tabela 19** (three-phase) or **18** (single-phase), not by an own calculation: kVA in the demand, kW in the installed load |
+| **Outside the table**              | A motor above the last row, or an unpublished motor table, leaves the group in "Revisar" and blocks the calculation                |
 
 ---
 
-### 5. Recarga de Veículos Elétricos (para Calcular Dve)
+### 5. Electric Vehicle Charging (to Calculate Dve)
 
-| Parâmetro                              | Motivo                                                         | Fonte                                |
+| Parameter                              | Reason                                                         | Source                               |
 | :------------------------------------- | :------------------------------------------------------------- | :----------------------------------- |
-| **Quantidade de pontos de recarga**    | Determina o fator de demanda do agrupamento                    | DIS-NOR-053, item 6.26.1, Quadro 33  |
-| **Potência por ponto (kW)**            | Deve ser a potência da placa do fabricante da estação          | DIS-NOR-030, item 6.26.4.1           |
-| **Tipo de posto**                      | Individualizado por unidade ou coletivo                        | DIS-NOR-030, item 6.27.10            |
-| **Estação incorporada ao veículo?**    | Única hipótese em que vale o valor padrão                      | DIS-NOR-030, item 6.26.4.1, nota     |
-| **Sistema de gerenciamento de carga?** | Altera a demanda de corte usada no dimensionamento da proteção | DIS-NOR-053, itens 6.26.3 e 6.26.3.1 |
+| **Number of charging points**          | Determines the demand factor of the grouping                   | DIS-NOR-053, item 6.26.1, Quadro 33  |
+| **Power per point (kW)**               | Must be the power on the station manufacturer's nameplate      | DIS-NOR-030, item 6.26.4.1           |
+| **Station arrangement**                | Individual per unit or collective                              | DIS-NOR-030, item 6.27.10            |
+| **Station built into the vehicle?**    | The only case in which the default value applies               | DIS-NOR-030, item 6.26.4.1, note     |
+| **Load management system?**            | Changes the cut-off demand used in sizing the protection       | DIS-NOR-053, items 6.26.3 and 6.26.3.1 |
 
-> **Valor padrão de 3,3 kW:** **DIS-NOR-030, item 6.26.4.1.** Aplica-se **exclusivamente** à estação de recarga incorporada ao veículo cuja potência não seja informada. Não é valor padrão para estação fixa sem potência declarada.
+> **Default value of 3.3 kW:** **DIS-NOR-030, item 6.26.4.1.** It applies **exclusively** to a charging station built into the vehicle whose power is not stated. It is not a default value for a fixed station with no declared power.
 
-**Tabela de fator de demanda aplicável.** As duas normas trazem tabelas diferentes, e a 053 resolve a escolha no Anexo I, item 13: independentemente da potência da estação e de ela estar ou não na medição individual, o `Dve` do quadro geral e do transformador usa o fator do item 6.26 da 053.
+**Applicable demand factor table.** The two standards bring different tables, and 053 settles the choice in Annex I, item 13: regardless of the station's power and of whether or not it is on individual metering, the `Dve` of the main panel and the transformer uses the factor of item 6.26 of 053.
 
-| Objeto do cálculo                                                         | Tabela                     |
+| Object of the calculation                                                 | Table                      |
 | :------------------------------------------------------------------------ | :------------------------- |
-| `Dve` do agrupamento: quadro geral, transformador, demanda da edificação  | **Quadro 33, DIS-NOR-053** |
-| Demanda individual de uma UC pelo método da carga instalada (parcela `j`) | **Tabela 13, DIS-NOR-030** |
+| `Dve` of the grouping: main panel, transformer, building demand           | **Quadro 33, DIS-NOR-053** |
+| Individual demand of a consumer unit by the installed load method (component `j`) | **Tabela 13, DIS-NOR-030** |
 
-> **Parcela `j`.** A DIS-NOR-030 define a fórmula com nove parcelas (`a` a `i`) e, no item 6.27.10, uma décima parcela `j` para estação de recarga, que não entra no somatório. Na 053 a recarga é termo próprio (`Dve`), e o motor trata `j` fora da soma das nove. Somar as duas conta a recarga duas vezes.
+> **Component `j`.** DIS-NOR-030 defines the formula with nine demand components (`a` to `i`) and, in item 6.27.10, a tenth component `j` for a charging station, which is not part of the sum. In 053 charging is a term of its own (`Dve`), and the engine treats `j` outside the sum of the nine. Adding both counts charging twice.
 
 ---
 
-### 6. Documentos para Envio
+### 6. Documents to Submit
 
-Checklist obrigatório que bloqueia o envio enquanto incompleto, conforme o item 6.27.7.1 da DIS-NOR-053.
+Mandatory checklist that blocks submission while incomplete, per item 6.27.7.1 of DIS-NOR-053.
 
-| Documento                                                           | Formato              |
+| Document                                                            | Format               |
 | :------------------------------------------------------------------ | :------------------- |
-| Documento de responsabilidade técnica (ART/TRT/RRT)                 | Upload, PDF          |
-| Diagrama unifilar                                                   | Upload, PDF          |
-| Planta de situação                                                  | Upload               |
-| Planta da entrada de serviço                                        | Upload               |
-| Termo de responsabilidade pelo aterramento (demanda acima de 1 MVA) | Upload, condicional  |
+| Technical responsibility document (ART/TRT/RRT)                     | Upload, PDF          |
+| Single-line diagram                                                 | Upload, PDF          |
+| Site location plan                                                  | Upload               |
+| Service entrance plan                                               | Upload               |
+| Statement of responsibility for grounding (demand above 1 MVA)      | Upload, conditional  |
 
 ---
 
-## Saídas
+## Outputs
 
-### Resultados do Cálculo
+### Calculation Results
 
-O cálculo é exibido passo a passo, com a fórmula aplicada e a referência normativa de cada linha. **Todas as demandas em kVA.**
+The calculation is shown step by step, with the formula applied and the normative reference of each line. **All demands in kVA.**
 
-| Saída                        | Definição                                                           | Fonte                                        |
+| Output                       | Definition                                                          | Source                                       |
 | :--------------------------- | :------------------------------------------------------------------ | :------------------------------------------- |
-| **Drf**                      | Demanda residencial após fator de coincidência e fator de segurança | DIS-NOR-053, Anexo I                         |
-| **Ds**                       | Demanda das áreas comuns e serviços do condomínio                   | DIS-NOR-030, item 6.27                       |
-| **Dc**                       | Demanda das cargas comerciais, quando aplicável                     | DIS-NOR-030, item 6.27                       |
-| **Dve**                      | Demanda dos carregadores de veículos elétricos, quando aplicável    | DIS-NOR-053, item 6.26.1                     |
-| **Ded calculada**            | Soma direta dos componentes                                         | DIS-NOR-053, Anexo I, p. 106                 |
-| **Ded mínima**               | Valor mínimo normativo por tensão de fornecimento                   | DIS-NOR-053, Anexo I, item 8                 |
-| **Ded final**                | O maior entre calculada e mínima; o valor que prevalece             | DIS-NOR-053, Anexo I, item 8                 |
-| **Categoria de agrupamento** | Padrão de entrada, proteção geral e seção do ramal                  | Tabela 1 (220/127 V) ou Tabela 2 (380/220 V) |
+| **Drf**                      | Residential demand after the coincidence factor and safety factor   | DIS-NOR-053, Annex I                         |
+| **Ds**                       | Demand of the condominium's common areas and services               | DIS-NOR-030, item 6.27                       |
+| **Dc**                       | Demand of the commercial loads, when applicable                     | DIS-NOR-030, item 6.27                       |
+| **Dve**                      | Demand of the electric vehicle chargers, when applicable            | DIS-NOR-053, item 6.26.1                     |
+| **Calculated Ded**           | Direct sum of the components                                        | DIS-NOR-053, Annex I, p. 106                 |
+| **Minimum Ded**              | Normative minimum value by supply voltage                           | DIS-NOR-053, Annex I, item 8                 |
+| **Final Ded**                | The higher of calculated and minimum; the value that prevails       | DIS-NOR-053, Annex I, item 8                 |
+| **Grouping category**        | Service entrance standard, main breaker and service drop cross-section | Tabela 1 (220/127 V) or Tabela 2 (380/220 V) |
 
-### Validações Normativas
+### Normative Validations
 
-Verificações executadas pelo motor e reportadas junto com o resultado:
+Checks run by the engine and reported with the result:
 
-| Validação                           | Regra                                                                                                                                   | Fonte                      |
+| Validation                          | Rule                                                                                                                                    | Source                     |
 | :---------------------------------- | :-------------------------------------------------------------------------------------------------------------------------------------- | :------------------------- |
-| Mínimo por tensão                   | `Ded final` nunca abaixo do mínimo da tensão declarada                                                                                  | 053, Anexo I, item 8       |
-| Limite do transformador             | Com recarga na medição de serviço ou em medição adicional exclusiva, `Ds + Dve` não pode passar de **50% da potência do transformador** | 053, item 6.26.2           |
-| Estudo de rede                      | Potência da estação somada às demais cargas da unidade acima de **20 kW** exige estudo da rede de distribuição                          | 030, item 6.26.4.2         |
-| Justificativa do fator de segurança | `Fr` acima do recomendado no Quadro 37 exige justificativa anexada                                                                      | 053, Anexo I, item 5       |
-| Faixa de porte                      | Até 50 kVA admite projeto simplificado; acima disso, projeto completo                                                                   | 053, itens 6.27.1 e 6.27.3 |
+| Minimum by voltage                  | `Final Ded` never below the minimum of the declared voltage                                                                             | 053, Annex I, item 8       |
+| Transformer limit                   | With charging on the service meter or on an exclusive additional meter, `Ds + Dve` cannot exceed **50% of the transformer's power rating** | 053, item 6.26.2        |
+| Network study                       | Station power added to the unit's other loads above **20 kW** requires a study of the distribution network                              | 030, item 6.26.4.2         |
+| Safety factor justification         | `Fr` above the recommended value in Quadro 37 requires an attached justification                                                        | 053, Annex I, item 5       |
+| Size range                          | Up to 50 kVA admits a simplified project; above that, a full project                                                                    | 053, items 6.27.1 and 6.27.3 |
 
-### Documentos Gerados
+### Generated Documents
 
-| Documento                     | Descrição                                                                                                                                                                            |
+| Document                      | Description                                                                                                                                                                          |
 | :---------------------------- | :----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Memorial descritivo (PDF)** | Gerado no formato exigido pelo item 6.27.7.1: identificação do projeto, unidades consumidoras, memória de cálculo, demanda prevista, potência total instalada e responsável técnico  |
-| **Planilha de UCs (.xlsx)**   | Exportação dos grupos com os fatores aplicados pelo sistema                                                                                                                          |
+| **Descriptive memorial (PDF)** | Generated in the format required by item 6.27.7.1: project identification, consumer units, calculation record, expected demand, total installed power and technical lead              |
+| **Consumer unit spreadsheet (.xlsx)** | Export of the groups with the factors applied by the system                                                                                                                  |
 
-### Rastreabilidade: Registro por Cálculo
+### Traceability: Record per Calculation
 
-A DIS-NOR-053 teve sete revisões em menos de quatro anos, e a DIS-NOR-030 revisa em ritmo próprio. Dois cálculos idênticos feitos sob revisões diferentes podem produzir resultados diferentes. Cada execução do motor gera um registro persistido.
+DIS-NOR-053 had seven revisions in less than four years, and DIS-NOR-030 is revised at its own pace. Two identical calculations made under different revisions may produce different results. Each engine run generates a persisted record.
 
-Nomes em inglês, conforme a convenção de código do projeto ([`../../app/back/README.md`](../../app/back/README.md)); o texto de tela permanece em português.
+Names in English, per the project's code convention ([`../../app/back/README.md`](../../app/back/README.md)); the screen text stays in Portuguese.
 
-| Campo                                             | Descrição                                                                              |
+| Field                                             | Description                                                                            |
 | :------------------------------------------------ | :------------------------------------------------------------------------------------- |
-| `calculationId`                                   | Identificador único do cálculo                                                         |
-| `calculatedAt`                                    | Timestamp da execução                                                                  |
-| `mainStandard` / `mainStandardRevision`           | Ex.: DIS-NOR-053, REV 06                                                               |
-| `secondaryStandard` / `secondaryStandardRevision` | Ex.: DIS-NOR-030, REV 07                                                               |
-| `buildingType`                                    | Tipo declarado pelo projetista                                                         |
-| `supplyVoltage`                                   | Tensão de fornecimento informada                                                       |
-| `inputSnapshot`                                   | Cópia dos valores inseridos no momento do cálculo                                      |
-| `appliedRules`                                    | Itens da norma usados em cada etapa                                                    |
-| `appliedTables`                                   | Tabelas usadas, com a revisão de cada uma                                              |
-| `residentialDemand`                               | `Dr`, antes do fator de segurança                                                      |
-| `coincidenceFactor`                               | `Fc` aplicado e o nº de unidades que o determinou                                      |
-| `safetyFactor`                                    | `Fr` aplicado, a faixa que o determinou e a justificativa, quando acima do recomendado |
+| `calculationId`                                   | Unique identifier of the calculation                                                   |
+| `calculatedAt`                                    | Timestamp of the run                                                                   |
+| `mainStandard` / `mainStandardRevision`           | E.g.: DIS-NOR-053, REV 06                                                              |
+| `secondaryStandard` / `secondaryStandardRevision` | E.g.: DIS-NOR-030, REV 07                                                              |
+| `buildingType`                                    | Type declared by the designer                                                          |
+| `supplyVoltage`                                   | Supply voltage entered                                                                 |
+| `inputSnapshot`                                   | Copy of the values entered at the time of the calculation                              |
+| `appliedRules`                                    | Items of the standard used in each step                                                |
+| `appliedTables`                                   | Tables used, with the revision of each                                                 |
+| `residentialDemand`                               | `Dr`, before the safety factor                                                         |
+| `coincidenceFactor`                               | `Fc` applied and the number of units that determined it                                |
+| `safetyFactor`                                    | `Fr` applied, the range that determined it and the justification, when above the recommended value |
 | `residentialDemandFinal`                          | `Drf`                                                                                  |
 | `serviceDemand`                                   | `Ds`                                                                                   |
 | `commercialDemand`                                | `Dc`                                                                                   |
 | `evChargingDemand`                                | `Dve`                                                                                  |
-| `calculatedTotalDemand`                           | `Ded` calculada                                                                        |
-| `minimumTotalDemand`                              | Mínimo normativo por tensão                                                            |
-| `finalTotalDemand`                                | `Ded` final                                                                            |
-| `minimumApplied`                                  | Booleano: indica se o mínimo normativo sobrepôs o cálculo                              |
-| `validationWarnings`                              | Validações normativas disparadas                                                       |
+| `calculatedTotalDemand`                           | Calculated `Ded`                                                                       |
+| `minimumTotalDemand`                              | Normative minimum by voltage                                                           |
+| `finalTotalDemand`                                | Final `Ded`                                                                            |
+| `minimumApplied`                                  | Boolean: indicates whether the normative minimum overrode the calculation              |
+| `validationWarnings`                              | Normative validations triggered                                                        |
 
-### Saídas do Fluxo de Acompanhamento
+### Outputs of the Tracking Flow
 
-| Saída                          | Visível para          | Descrição                                                                                         |
+| Output                         | Visible to            | Description                                                                                       |
 | :----------------------------- | :-------------------- | :------------------------------------------------------------------------------------------------ |
-| Status do projeto              | Projetista            | Rascunho, Aguardando Envio, Em Análise, Reprovado, Aprovado                                       |
-| Nº de UCs                      | Projetista e analista | Porte do projeto na listagem                                                                      |
-| Demanda na listagem (kVA)      | Projetista e analista | Resultado final visível sem abrir o projeto                                                       |
-| Alertas de pré-validação       | Analista              | Inconsistências detectadas antes da análise manual                                                |
-| **Apontamentos de reprovação** | Projetista            | Vinculados à etapa exata do cálculo; o projetista corrige o ponto apontado sem refazer o projeto  |
+| Project status                 | Designer              | "Rascunho" (Draft), "Aguardando Envio" (Awaiting Submission), "Em Análise" (Under Review), "Reprovado" (Rejected), "Aprovado" (Approved) |
+| Number of consumer units       | Designer and analyst  | Project size in the listing                                                                       |
+| Demand in the listing (kVA)    | Designer and analyst  | Final result visible without opening the project                                                  |
+| Pre-validation alerts          | Analyst               | Inconsistencies detected before manual review                                                     |
+| **Rejection findings**         | Designer              | Linked to the exact calculation step; the designer fixes the point raised without redoing the project |
 
 ---
 
-## Critérios Adotados na Implementação
+## Criteria Adopted in the Implementation
 
-Pontos em que as normas são omissas e o motor da US04 adotou um critério. Cada um aparece na memória de cálculo, para permitir contestação por quem confere.
+Points on which the standards are silent and for which the US04 engine adopted a criterion. Each one appears in the calculation record, so that whoever verifies it can contest it.
 
-| # | Critério | Justificativa |
+| # | Criterion | Justification |
 | :-- | :--- | :--- |
-| 1 | A demanda considerada é o teto da faixa das Tabelas 1 e 2 (Anexo II, p. 123) em que a calculada se enquadra; é o "mínimo por tensão". Acima da última faixa (300 kVA), o cálculo sai sem entrada de serviço e com alerta | Mesmo procedimento dos Exemplos 1 e 2: 32,37 kVA passa a 46 kVA, 196,73 kVA passa a 229 kVA |
-| 2 | Corrente projetada sobre a demanda calculada: `kVA × 1000 / (√3 × V linha)` no trifásico e `/ V fase` no monofásico. As Tabelas 1 e 2 são de entrada trifásica: a ligação monofásica recebe alerta para conferir a entrada pela DIS-NOR-030, item 6.28 | As normas não trazem fórmula; sobre o teto da faixa, a corrente ultrapassaria o disjuntor da própria faixa |
-| 3 | Os fatores de cada parcela valem sobre o grupo inteiro: itens × quantidade do grupo | Um grupo de 8 lojas iguais tem 8 vezes os aparelhos de uma |
-| 4 | Na parcela `a`, todo item informa se é iluminação (e com quais lâmpadas) ou tomadas de uso geral; sem isso o grupo fica com "Falta Dado" | A Tabela 22 separa as duas cargas e o fator de potência vem da lâmpada: supor tomada subdimensionaria a iluminação |
-| 5 | Área comum usa a linha "Administração de edifícios de uso coletivo" da Tabela 22 (1,00 iluminação, 0,50 tomadas); carga comercial usa "Bancos, lojas e semelhantes" (1,00) | O Exemplo 1 usa a primeira; o Exemplo 2 usa "Auditórios" (1,00) para a mesma área comum. O resultado final do Exemplo 2 não muda |
-| 6 | Motor com potência ausente da Tabela 18/19 entra pela linha seguinte, e a memória indica qual | Nunca subdimensiona |
-| 7 | Bombas declaradas em CV ou HP obtêm o kVA e a carga instalada da tabela de motores; em kW, fator de potência 1,00 e a carga declarada | O item 6.27.9 dá fator de potência 1,00; a potência de placa costuma vir em CV |
-| 8 | Recarga: kW = kVA (fator de potência 1,00) | O Quadro 33 se aplica à potência das estações |
-| 9 | O limite de 50 % do transformador (053, 6.26.2) não é verificado | O projeto não informa a potência do transformador |
-| 10 | O estudo de rede (030, 6.26.4.2) é verificado sobre a potência total de recarga | Sem o dado de carga por unidade, é a leitura conservadora |
-| 11 | Cada parcela é arredondada em duas casas antes da soma | A soma exibida fecha com os números mostrados |
-| 12 | Motor declarado em kW é lido na linha da potência convertida em CV, e a carga instalada é a absorvida dessa linha | kW e kVA saem da mesma linha da Tabela 18/19 |
-| 13 | Condicionador em BTU/h fora da Tabela 11 entra pela linha seguinte, e a memória indica qual; acima de 60.000 BTU/h, o grupo fica em Revisar. BTU/h só vale para a parcela `f` | O Exemplo 3 lê 14.000 BTU/h na linha de 15.000 |
-| 14 | O mínimo de tomadas da Tabela 5 (030, 6.26.1.1) é lido pela área útil do grupo, não pela área construída | O grupo só informa a área útil, que é a do Quadro 35; a mensagem diz "área útil" |
-| 15 | Acima de 250 m², ou sem a Tabela 5 nas revisões do projeto, o mínimo de tomadas não é conferido e não gera pendência; o de iluminação continua | Acima de 250 m² a norma manda declarar as tomadas e a tabela não tem linha. Um protocolo fixado antes da vigência da Tabela 5 não a recebe e não teria como resolver a pendência. No banco já semeado, o seed a põe em vigor desde a primeira verificação, e os protocolos existentes a recebem |
+| 1 | The demand considered is the top of the range of Tabelas 1 and 2 (Annex II, p. 123) in which the calculated one falls; it is the "minimum by voltage". Above the last range (300 kVA), the calculation comes out with no service entrance and with an alert | Same procedure as Examples 1 and 2: 32.37 kVA becomes 46 kVA, 196.73 kVA becomes 229 kVA |
+| 2 | Projected current over the calculated demand: `kVA × 1000 / (√3 × V linha)` for three-phase and `/ V fase` for single-phase. Tabelas 1 and 2 are for three-phase entrance: a single-phase connection gets an alert to check the entrance against DIS-NOR-030, item 6.28 | The standards give no formula; over the top of the range, the current would exceed the circuit breaker of the range itself |
+| 3 | The factors of each demand component apply to the whole group: items × group quantity | A group of 8 identical stores has 8 times the appliances of one |
+| 4 | In component `a`, every item states whether it is lighting (and with which lamps) or general-purpose outlets; without that the group stays at "Falta Dado" (Missing Data) | Tabela 22 separates the two loads and the power factor comes from the lamp: assuming outlet would undersize the lighting |
+| 5 | A common area uses the row "Administração de edifícios de uso coletivo" (administration of multi-occupancy buildings) of Tabela 22 (1.00 lighting, 0.50 outlets); commercial load uses "Bancos, lojas e semelhantes" (banks, stores and similar) (1.00) | Example 1 uses the former; Example 2 uses "Auditórios" (auditoriums) (1.00) for the same common area. The final result of Example 2 does not change |
+| 6 | A motor whose power is absent from Tabela 18/19 enters through the next row, and the calculation record states which | Never undersizes |
+| 7 | Pumps declared in CV or HP get the kVA and the installed load from the motor table; in kW, power factor 1.00 and the declared load | Item 6.27.9 gives a power factor of 1.00; the nameplate power usually comes in CV |
+| 8 | Charging: kW = kVA (power factor 1.00) | Quadro 33 applies to the power of the stations |
+| 9 | The 50% transformer limit (053, 6.26.2) is not checked | The project does not state the transformer's power rating |
+| 10 | The network study (030, 6.26.4.2) is checked against the total charging power | Without the load per unit, it is the conservative reading |
+| 11 | Each demand component is rounded to two decimal places before the sum | The displayed sum matches the numbers shown |
+| 12 | A motor declared in kW is read on the row of the power converted to CV, and the installed load is the absorbed power of that row | kW and kVA come from the same row of Tabela 18/19 |
+| 13 | An air conditioner in BTU/h not in Tabela 11 enters through the next row, and the calculation record states which; above 60,000 BTU/h, the group goes to "Revisar". BTU/h only applies to component `f` | Example 3 reads 14,000 BTU/h on the 15,000 row |
+| 14 | The outlet minimum of Tabela 5 (030, 6.26.1.1) is read by the group's usable floor area, not the built area | The group only states the usable floor area, which is that of Quadro 35; the message says "área útil" (usable floor area) |
+| 15 | Above 250 m², or without Tabela 5 in the project's revisions, the outlet minimum is not checked and raises no pending issue; the lighting one still applies | Above 250 m² the standard requires the outlets to be declared and the table has no row. A protocol fixed before Tabela 5 came into force does not get it and would have no way to resolve the pending issue. In the already seeded database, the seed puts it in force since the first verification, and the existing protocols get it |
 
-## Divergências entre as Normas e Critério Adotado
+## Divergences between the Standards and Criterion Adopted
 
-| Divergência                                                               | Regra aplicada                                                                       | Efeito                                                                                                                                                                    |
+| Divergence                                                                | Rule applied                                                                         | Effect                                                                                                                                                                    |
 | :------------------------------------------------------------------------ | :----------------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Fator de demanda de recarga: Quadro 33 da 053 contra Tabela 13 da 030     | Quadro 33 para o agrupamento, Tabela 13 para a unidade individual (Anexo I, item 13) | Nenhum: as tabelas medem objetos diferentes                                                                                                                               |
-| Fator de potência de tomadas: 1,00 na 030 contra 0,80 no Exemplo 1 da 053 | Vale a 030, que o Anexo I, item 7.2, manda usar                                      | O motor não reproduz a parcela `a` do Exemplo 1 na casa dos centavos: 4,50 contra 4,69 kVA. O resultado final daquele exemplo não muda, porque o mínimo por tensão prevalece |
-| Parcela `j` definida fora do somatório das nove, na 030                   | Tratada como `Dve`, fora da soma                                                     | Nenhum, desde que não seja somada duas vezes                                                                                                                              |
+| Charging demand factor: Quadro 33 of 053 against Tabela 13 of 030         | Quadro 33 for the grouping, Tabela 13 for the individual unit (Annex I, item 13)     | None: the tables measure different things                                                                                                                                 |
+| Power factor of outlets: 1.00 in 030 against 0.80 in Example 1 of 053     | 030 applies, which Annex I, item 7.2, says to use                                    | The engine does not reproduce component `a` of Example 1 to the cent: 4.50 against 4.69 kVA. The final result of that example does not change, because the minimum by voltage prevails |
+| Component `j` defined outside the sum of the nine, in 030                 | Treated as `Dve`, outside the sum                                                    | None, as long as it is not added twice                                                                                                                                    |
 
-Detalhamento e evidência em [`fontes-normativas.md`](fontes-normativas.md).
+Details and evidence in [`fontes-normativas.md`](fontes-normativas.md).
 
 ---
 
-## Vigência das Revisões no Protocolo
+## Validity of Revisions in the Protocol
 
-Antes do primeiro envio, o cálculo usa as tabelas publicadas. O snapshot grava em `normativeTableIds` o ID de cada tabela consultada. Se uma delas for substituída, o cálculo fica desatualizado e `changedTables` lista as tabelas que mudaram. Publicar uma tabela que o cálculo não usou não muda nada. Vale para rascunho, reprovado e aguardando envio; o envio recalcula o projeto aguardando envio cujo cálculo ficou desatualizado.
+Before the first submission, the calculation uses the published tables. The snapshot stores in `normativeTableIds` the ID of each table consulted. If one of them is superseded, the calculation becomes outdated and `changedTables` lists the tables that changed. Publishing a table the calculation did not use changes nothing. This applies to draft, rejected and awaiting submission; submission recalculates a project awaiting submission whose calculation became outdated.
 
-Depois do primeiro envio, as revisões ficam fixadas pela versão 1 do protocolo (`ProjectVersion`), e não por `Project.submittedAt`, que muda a cada reenvio:
+After the first submission, the revisions are fixed by version 1 of the protocol (`ProjectVersion`), and not by `Project.submittedAt`, which changes on each resubmission:
 
-- tabela que o cálculo da versão 1 usou: a mesma revisão, pelo ID gravado, inclusive `SUPERSEDED`;
-- tabela usada pela primeira vez num reenvio: a revisão vigente na data da versão 1, com `verifiedAt <= data < supersededAt`. A revisão atual não tem fim de vigência.
+- a table that the version 1 calculation used: the same revision, by the stored ID, including `SUPERSEDED`;
+- a table used for the first time in a resubmission: the revision in force on the date of version 1, with `verifiedAt <= data < supersededAt`. The current revision has no end of validity.
 
-Projeto enviado antes de existirem as versões não tem versão 1. Nele, a data de fixação é `submittedAt`, que acompanha o último reenvio, no cálculo (`revisionsFixedAt`), no memorial e no detalhe (`standardsFixedAt`). A regra é permanente para esse legado e vale para os três juntos, para que a data mostrada seja a que fixou as revisões.
+A project submitted before versions existed has no version 1. For it, the fixing date is `submittedAt`, which follows the last resubmission, in the calculation (`revisionsFixedAt`), in the memorial and in the detail (`standardsFixedAt`). The rule is permanent for this legacy and applies to all three together, so that the date shown is the one that fixed the revisions.
 
-Fixar pelo ID cobre a publicação que cai entre o cálculo e o envio. `revisionsFixedAt`, no retorno do cálculo, traz a data da versão 1. O memorial em PDF mostra essa data, e na tela ela aparece em "Ver Detalhes" do cabeçalho do projeto ("Revisões fixadas no primeiro envio, em dd/mm/aaaa") e na norma, como "fixada em dd/mm/aaaa". Mudança nos dados do projeto continua exigindo recálculo.
+Fixing by ID covers a publication that falls between the calculation and the submission. `revisionsFixedAt`, in the calculation response, carries the date of version 1. The PDF memorial shows this date, and on screen it appears in "Ver Detalhes" (View Details) in the project header ("Revisões fixadas no primeiro envio, em dd/mm/aaaa", revisions fixed at first submission, on dd/mm/yyyy) and on the standard, as "fixada em dd/mm/aaaa" (fixed on dd/mm/yyyy). A change to the project data still requires recalculation.
 
-No detalhe do projeto (`GET /projects/{id}`), `standards` traz as normas aplicáveis vigentes antes do primeiro envio. Depois dele, traz o par de normas e revisões gravado no cálculo da versão 1, e `standardsFixedAt`, a data dessa versão. `standardsFixedAt` é nulo antes do primeiro envio. Enquanto a versão 1 não está gravada, `standards` segue com as normas vigentes e `standardsFixedAt` usa `submittedAt`; no legado sem versão 1, isso vale sempre. A consulta lê só a data e o par de normas, sem carregar o cálculo nem o snapshot.
+In the project detail (`GET /projects/{id}`), `standards` carries the applicable standards in force before the first submission. After it, it carries the pair of standards and revisions stored in the version 1 calculation, and `standardsFixedAt`, the date of that version. `standardsFixedAt` is null before the first submission. While version 1 is not stored, `standards` keeps the standards in force and `standardsFixedAt` uses `submittedAt`; for legacy projects without version 1, this always applies. The query reads only the date and the pair of standards, without loading the calculation or the snapshot.
 
-O memorial em PDF usa o mesmo par (`ProjectDemandContexts.fixedStandards`) no título, no carimbo "Norma aplicada", nos metadados e em "Normas Aplicadas". O cálculo de um reenvio continua gravando a revisão vigente em `mainStandardRevision`, mas o memorial da versão 2 em diante imprime a revisão fixada na versão 1. Antes da versão 1 estar gravada, o PDF usa o par gravado no cálculo. A tabela "Tabelas normativas consultadas" mostra a revisão que o cálculo gravou para cada tabela, lida da norma no momento do cálculo.
+The PDF memorial uses the same pair (`ProjectDemandContexts.fixedStandards`) in the title, in the "Norma aplicada" (Standard applied) stamp, in the metadata and in "Normas Aplicadas" (Applied Standards). The calculation of a resubmission still stores the revision in force in `mainStandardRevision`, but the memorial from version 2 onwards prints the revision fixed in version 1. Before version 1 is stored, the PDF uses the pair stored in the calculation. The "Tabelas normativas consultadas" (Normative tables consulted) table shows the revision that the calculation stored for each table, read from the standard at the time of the calculation.
 
-Na subida, `NormativeTableValidityMigration` preenche o `supersededAt` das revisões antigas com a próxima publicação do mesmo código. A operação é idempotente. Sem publicação posterior conhecida, o fim fica em branco e a revisão substituída não é escolhida. Cálculo antigo sem `normativeTableIds` é comparado pelas referências gravadas e pela data de publicação das tabelas atuais.
+On startup, `NormativeTableValidityMigration` fills in the `supersededAt` of old revisions with the next publication of the same code. The operation is idempotent. With no known later publication, the end is left blank and the superseded revision is not chosen. An old calculation without `normativeTableIds` is compared by the stored references and by the publication date of the current tables.
 
-A revisão da norma inteira (pendência 34) continua fora deste escopo.
+The revision of the whole standard (open item 34) remains out of this scope.
 
-## Tabela Bibliográfica
+## Bibliographic Table
 
-| #   | Documento                                                                 | Emissor                                          | Revisão / Data      | Trecho relevante                                                                                                                             |
+| #   | Document                                                                  | Issuer                                           | Revision / Date     | Relevant passage                                                                                                                             |
 | :-- | :------------------------------------------------------------------------ | :----------------------------------------------- | :------------------ | :------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1   | DIS-NOR-053: Edificações com Múltiplas Unidades Consumidoras até 34,5 kV  | Neoenergia (Coelba, Pernambuco, Cosern, Elektro) | REV 06, 09/09/2025  | Metodologia e exemplos: Anexo I, p. 106 a 133. Tipos de edificação: 6.22 a 6.25. Recarga veicular: 6.26. Projeto elétrico e documentação: 6.27 |
-| 2   | DIS-NOR-030: Tensão Secundária a Edificações Individuais                  | Neoenergia Pernambuco                            | REV 07, 17/04/2026  | Carga instalada: item 6.27, p. 47 a 50. Recarga veicular: 6.26.4. Tabelas de fator de demanda: 6, 7, 8, 9, 11 a 16, 18 e 22                  |
-| 3   | Processo de submissão de projetos                                         | Neoenergia Pernambuco                            | Vigente             | Documentos exigidos, prazo de análise e validade da aprovação; ver [`../negocio/processo-submissao.md`](../negocio/processo-submissao.md)     |
-| 4   | REN nº 1.000/2021, arts. 554 e 555                                        | ANEEL                                            | 2021                | Recarga de veículos de terceiros e vedação de injeção na rede. Referenciada na **DIS-NOR-030**, itens 6.26.4.3 e 6.26.4.4                    |
+| 1   | DIS-NOR-053: "Edificações com Múltiplas Unidades Consumidoras até 34,5 kV" | Neoenergia (Coelba, Pernambuco, Cosern, Elektro) | REV 06, 2025-09-09 | Methodology and examples: Annex I, p. 106 to 133. Building types: 6.22 to 6.25. Vehicle charging: 6.26. Electrical project and documentation: 6.27 |
+| 2   | DIS-NOR-030: "Tensão Secundária a Edificações Individuais"                | Neoenergia Pernambuco                            | REV 07, 2026-04-17  | Installed load: item 6.27, p. 47 to 50. Vehicle charging: 6.26.4. Demand factor tables: 6, 7, 8, 9, 11 to 16, 18 and 22                      |
+| 3   | Project submission process                                                | Neoenergia Pernambuco                            | In force            | Required documents, review deadline and approval validity; see [`../negocio/processo-submissao.md`](../negocio/processo-submissao.md)         |
+| 4   | REN nº 1.000/2021, arts. 554 and 555                                      | ANEEL                                            | 2021                | Charging of third-party vehicles and prohibition of injection into the grid. Referenced in **DIS-NOR-030**, items 6.26.4.3 and 6.26.4.4       |
