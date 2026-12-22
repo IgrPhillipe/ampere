@@ -1,1090 +1,1090 @@
-# Documento de Histórias de Usuário (User Stories)
+# User Stories Document
 
-> **Sistema de Gestão e Análise de Projetos Elétricos**  
-> Especificação detalhada de requisitos, regras de negócio e critérios de aceitação (BDD) para o fluxo de submissão, cálculo normativo e auditoria técnica.
-
----
-
-## Tabela de Conteúdos
-
-1. [Visão Geral e Matriz de Rastreabilidade](#visão-geral-e-matriz-de-rastreabilidade)
-2. [US01: Acompanhamento de Projetos e Status](#us01-acompanhamento-de-projetos-e-status)
-3. [US02: Configuração Inicial dos Parâmetros da Edificação](#us02-configuração-inicial-dos-parâmetros-da-edificação)
-4. [US03: Cadastro e Validação em Tempo Real de Unidades Consumidoras](#us03-cadastro-e-validação-em-tempo-real-de-unidades-consumidoras)
-5. [US04: Conferência do Cálculo Passo a Passo da Demanda](#us04-conferência-do-cálculo-passo-a-passo-da-demanda)
-6. [US05: Geração de Memorial e Envio do Projeto](#us05-geração-de-memorial-e-envio-do-projeto)
-7. [US06: Fila de Análise Técnica Priorizada](#us06-fila-de-análise-técnica-priorizada)
-8. [US07: Auditoria de Memória e Registro Pontual de Apontamentos](#us07-auditoria-de-memória-e-registro-pontual-de-apontamentos)
-9. [US08: Linha do Tempo e Histórico do Protocolo](#us08-linha-do-tempo-e-histórico-do-protocolo)
-10. [US09: Correção de Apontamentos e Reenvio com Versionamento](#us09-correção-de-apontamentos-e-reenvio-com-versionamento)
-11. [US10: Cadastro e Perfil do Projetista](#us10-cadastro-e-perfil-do-projetista)
-12. [US11: Gestão de Usuários](#us11-gestão-de-usuários)
-13. [US12: Detalhe do Projeto e Histórico de Tratamento](#us12-detalhe-do-projeto-e-histórico-de-tratamento)
-14. [US13: Versão Congelada do Envio](#us13-versão-congelada-do-envio)
-15. [US14: Notificações no Sistema](#us14-notificações-no-sistema)
-16. [US15: Prazos de Análise e Validade da Aprovação](#us15-prazos-de-análise-e-validade-da-aprovação)
-17. [US16: Painel do Projetista](#us16-painel-do-projetista)
-18. [US17: Painel do Analista](#us17-painel-do-analista)
-19. [US18: Filtros e Ordenação das Listagens](#us18-filtros-e-ordenação-das-listagens)
-20. [US19: Exportação em Planilha](#us19-exportação-em-planilha)
-21. [US20: Exclusão de Projeto em Rascunho](#us20-exclusão-de-projeto-em-rascunho)
-22. [US23: Distribuição da Fila de Análise](#us23-distribuição-da-fila-de-análise)
-23. [US24: Painel do Administrador](#us24-painel-do-administrador)
+> **Electrical Project Management and Review System**  
+> Detailed specification of requirements, business rules and acceptance criteria (BDD) for the flow of submission, normative calculation and technical audit.
 
 ---
 
-## Visão Geral e Matriz de Rastreabilidade
+## Table of Contents
 
-| ID | Título da História | Persona / Papel | Prioridade | Sprint |
+1. [Overview and Traceability Matrix](#overview-and-traceability-matrix)
+2. [US01: Project and Status Tracking](#us01-project-and-status-tracking)
+3. [US02: Initial Setup of Building Parameters](#us02-initial-setup-of-building-parameters)
+4. [US03: Real-Time Registration and Validation of Consumer Units](#us03-real-time-registration-and-validation-of-consumer-units)
+5. [US04: Step-by-Step Check of the Demand Calculation](#us04-step-by-step-check-of-the-demand-calculation)
+6. [US05: Memorial Generation and Project Submission](#us05-memorial-generation-and-project-submission)
+7. [US06: Prioritized Technical Review Queue](#us06-prioritized-technical-review-queue)
+8. [US07: Calculation Record Audit and Specific Findings](#us07-calculation-record-audit-and-specific-findings)
+9. [US08: Protocol Timeline and History](#us08-protocol-timeline-and-history)
+10. [US09: Fixing Findings and Versioned Resubmission](#us09-fixing-findings-and-versioned-resubmission)
+11. [US10: Designer Registration and Profile](#us10-designer-registration-and-profile)
+12. [US11: User Management](#us11-user-management)
+13. [US12: Project Details and Processing History](#us12-project-details-and-processing-history)
+14. [US13: Frozen Version of the Submission](#us13-frozen-version-of-the-submission)
+15. [US14: In-App Notifications](#us14-in-app-notifications)
+16. [US15: Review Deadlines and Approval Validity](#us15-review-deadlines-and-approval-validity)
+17. [US16: Designer Dashboard](#us16-designer-dashboard)
+18. [US17: Analyst Dashboard](#us17-analyst-dashboard)
+19. [US18: Listing Filters and Sorting](#us18-listing-filters-and-sorting)
+20. [US19: Spreadsheet Export](#us19-spreadsheet-export)
+21. [US20: Draft Project Deletion](#us20-draft-project-deletion)
+22. [US23: Review Queue Distribution](#us23-review-queue-distribution)
+23. [US24: Administrator Dashboard](#us24-administrator-dashboard)
+
+---
+
+## Overview and Traceability Matrix
+
+| ID | Story Title | Persona / Role | Priority | Sprint |
 | :--- | :--- | :--- | :---: | :---: |
-| **US01** | [Acompanhamento de Projetos e Status](#us01-acompanhamento-de-projetos-e-status) | Projetista Externo | `Alta` | `Sprint 1` |
-| **US02** | [Configuração Inicial dos Parâmetros da Edificação](#us02-configuração-inicial-dos-parâmetros-da-edificação) | Projetista Externo | `Alta` | `Sprint 1` |
-| **US03** | [Cadastro e Validação em Tempo Real de Unidades Consumidoras](#us03-cadastro-e-validação-em-tempo-real-de-unidades-consumidoras) | Projetista Externo | `Alta` | `Sprint 2` |
-| **US04** | [Conferência do Cálculo Passo a Passo da Demanda](#us04-conferência-do-cálculo-passo-a-passo-da-demanda) | Projetista Externo | `Alta` | `Sprint 2` |
-| **US05** | [Geração de Memorial e Envio do Projeto](#us05-geração-de-memorial-e-envio-do-projeto) | Projetista Externo | `Alta` | `Sprint 3` |
-| **US06** | [Fila de Análise Técnica Priorizada](#us06-fila-de-análise-técnica-priorizada) | Analista da Concessionária | `Alta` | `Sprint 3` |
-| **US07** | [Auditoria de Memória e Registro Pontual de Apontamentos](#us07-auditoria-de-memória-e-registro-pontual-de-apontamentos) | Analista da Concessionária | `Alta` | `Sprint 4` |
-| **US08** | [Linha do Tempo e Histórico do Protocolo](#us08-linha-do-tempo-e-histórico-do-protocolo) | Analista da Concessionária | `Média` | `Sprint 6` |
-| **US09** | [Correção de Apontamentos e Reenvio com Versionamento](#us09-correção-de-apontamentos-e-reenvio-com-versionamento) | Projetista Externo | `Alta` | `Sprint 5` |
-| **US10** | [Cadastro e Perfil do Projetista](#us10-cadastro-e-perfil-do-projetista) | Projetista Externo | `Média` | `Sprint 6` |
-| **US11** | [Gestão de Usuários](#us11-gestão-de-usuários) | Administrador da Neoenergia | `Média` | `Sprint 6` |
-| **US12** | [Detalhe do Projeto e Histórico de Tratamento](#us12-detalhe-do-projeto-e-histórico-de-tratamento) | Projetista Externo | `Alta` | `Sprint 6` |
-| **US13** | [Versão Congelada do Envio](#us13-versão-congelada-do-envio) | Analista da Concessionária | `Média` | `Sprint 8` |
-| **US14** | [Notificações no Sistema](#us14-notificações-no-sistema) | Projetista e Analista | `Média` | `Sprint 8` |
-| **US15** | [Prazos de Análise e Validade da Aprovação](#us15-prazos-de-análise-e-validade-da-aprovação) | Analista da Concessionária | `Média` | `Sprint 9` |
-| **US16** | [Painel do Projetista](#us16-painel-do-projetista) | Projetista Externo | `Média` | `Sprint 7` |
-| **US17** | [Painel do Analista](#us17-painel-do-analista) | Analista da Concessionária | `Média` | `Sprint 9` |
-| **US18** | [Filtros e Ordenação das Listagens](#us18-filtros-e-ordenação-das-listagens) | Projetista e Analista | `Alta` | `Sprint 5` |
-| **US19** | [Exportação em Planilha](#us19-exportação-em-planilha) | Projetista e Analista | `Baixa` | `Sprint 9` |
-| **US20** | [Exclusão de Projeto em Rascunho](#us20-exclusão-de-projeto-em-rascunho) | Projetista Externo | `Média` | `Sprint 4` |
-| **US23** | [Distribuição da Fila de Análise](#us23-distribuição-da-fila-de-análise) | Administrador da Neoenergia | `Média` | `Sprint 8` |
-| **US24** | [Painel do Administrador](#us24-painel-do-administrador) | Administrador da Neoenergia | `Média` | `Sprint 9` |
+| **US01** | [Project and Status Tracking](#us01-project-and-status-tracking) | External Designer | `High` | `Sprint 1` |
+| **US02** | [Initial Setup of Building Parameters](#us02-initial-setup-of-building-parameters) | External Designer | `High` | `Sprint 1` |
+| **US03** | [Real-Time Registration and Validation of Consumer Units](#us03-real-time-registration-and-validation-of-consumer-units) | External Designer | `High` | `Sprint 2` |
+| **US04** | [Step-by-Step Check of the Demand Calculation](#us04-step-by-step-check-of-the-demand-calculation) | External Designer | `High` | `Sprint 2` |
+| **US05** | [Memorial Generation and Project Submission](#us05-memorial-generation-and-project-submission) | External Designer | `High` | `Sprint 3` |
+| **US06** | [Prioritized Technical Review Queue](#us06-prioritized-technical-review-queue) | Utility Analyst | `High` | `Sprint 3` |
+| **US07** | [Calculation Record Audit and Specific Findings](#us07-calculation-record-audit-and-specific-findings) | Utility Analyst | `High` | `Sprint 4` |
+| **US08** | [Protocol Timeline and History](#us08-protocol-timeline-and-history) | Utility Analyst | `Medium` | `Sprint 6` |
+| **US09** | [Fixing Findings and Versioned Resubmission](#us09-fixing-findings-and-versioned-resubmission) | External Designer | `High` | `Sprint 5` |
+| **US10** | [Designer Registration and Profile](#us10-designer-registration-and-profile) | External Designer | `Medium` | `Sprint 6` |
+| **US11** | [User Management](#us11-user-management) | Neoenergia Administrator | `Medium` | `Sprint 6` |
+| **US12** | [Project Details and Processing History](#us12-project-details-and-processing-history) | External Designer | `High` | `Sprint 6` |
+| **US13** | [Frozen Version of the Submission](#us13-frozen-version-of-the-submission) | Utility Analyst | `Medium` | `Sprint 8` |
+| **US14** | [In-App Notifications](#us14-in-app-notifications) | Designer and Analyst | `Medium` | `Sprint 8` |
+| **US15** | [Review Deadlines and Approval Validity](#us15-review-deadlines-and-approval-validity) | Utility Analyst | `Medium` | `Sprint 9` |
+| **US16** | [Designer Dashboard](#us16-designer-dashboard) | External Designer | `Medium` | `Sprint 7` |
+| **US17** | [Analyst Dashboard](#us17-analyst-dashboard) | Utility Analyst | `Medium` | `Sprint 9` |
+| **US18** | [Listing Filters and Sorting](#us18-listing-filters-and-sorting) | Designer and Analyst | `High` | `Sprint 5` |
+| **US19** | [Spreadsheet Export](#us19-spreadsheet-export) | Designer and Analyst | `Low` | `Sprint 9` |
+| **US20** | [Draft Project Deletion](#us20-draft-project-deletion) | External Designer | `Medium` | `Sprint 4` |
+| **US23** | [Review Queue Distribution](#us23-review-queue-distribution) | Neoenergia Administrator | `Medium` | `Sprint 8` |
+| **US24** | [Administrator Dashboard](#us24-administrator-dashboard) | Neoenergia Administrator | `Medium` | `Sprint 9` |
 
 ---
 
-## US01: Acompanhamento de Projetos e Status
+## US01: Project and Status Tracking
 
-`US01` `Prioridade: Alta` `Sprint 1`
+`US01` `Priority: High` `Sprint 1`
 
-### Descrição
-Painel de gestão centralizada para acompanhamento, filtragem e consulta do status de tramitação dos projetos elétricos submetidos.
+### Description
+Centralized management dashboard to track, filter and consult the processing status of the submitted electrical projects.
 
 ### User Story
-> **Como** projetista externo,  
-> **Quero** acompanhar todos os meus projetos e o status de cada um em um painel centralizado,  
-> **Para que** eu saiba quais exigem ação sem depender de e-mail ou telefone.
+> **As an** external designer,  
+> **I want** to track all my projects and the status of each one in a central dashboard,  
+> **So that** I know exactly which ones require action without relying on email or phone.
 
-### Conversação (Regras de Negócio e Interface)
-A listagem deve apresentar:
-- Nome do projeto
-- Endereço
-- Quantidade de UCs
-- Demanda calculada
+### Conversation (Business Rules and Interface)
+The listing must show:
+- Project name
+- Address
+- Number of UCs (consumer units)
+- Calculated demand
 - Status
-- Data da última atualização
+- Date of the last update
 
-A barra superior deve contar com filtros por situação (**Todos**, **Rascunho**, **Aguardando envio**, **Em análise**, **Reprovado** e **Aprovado**) exibindo a contagem numérica de cada estado. Para projetos reprovados, deve haver o atalho direto `"Ver apontamentos"`.
+The top bar must have filters by status (**"Todos"** (all), **"Rascunho"** (draft), **"Aguardando envio"** (awaiting submission), **"Em análise"** (under review), **"Reprovado"** (rejected) and **"Aprovado"** (approved)) showing the numeric count of each state. Rejected projects must have the direct shortcut `"Ver apontamentos"` (view findings).
 
-### Confirmação (Critérios de Aceite - BDD)
+### Confirmation (Acceptance Criteria - BDD)
 
-#### Cenário 1 (Positivo): Visualizar Projetos com Apontamentos de Reprovação
-- **Dado** que o projetista está autenticado na tela "Meus Projetos"
-- **Quando** clica no filtro "Reprovado"
-- **Então** o sistema exibe apenas os projetos reprovados
-- **E** apresenta a quantidade de pendências de cada um com o link "Ver apontamentos".
+#### Scenario 1 (Positive): View Projects with Rejection Findings
+- **Given** the designer is authenticated on the "Meus Projetos" (my projects) screen
+- **When** they click the "Reprovado" filter
+- **Then** the system shows only the rejected projects
+- **And** presents the number of pending items of each one with the "Ver apontamentos" link.
 
-#### Cenário 2 (Negativo): Busca por Projeto Inexistente
-- **Dado** que o projetista está na tela "Meus Projetos"
-- **Quando** digita um nome ou protocolo inexistente no campo de busca
-- **Então** a tabela não retorna registros e exibe a mensagem *"Nenhum projeto encontrado para os critérios informados"*.
+#### Scenario 2 (Negative): Search for a Nonexistent Project
+- **Given** the designer is on the "Meus Projetos" screen
+- **When** they type a nonexistent name or protocol in the search field
+- **Then** the table returns no records and shows the message *"Nenhum projeto encontrado para os critérios informados"* (no project matches the criteria).
 
-### Checklist de Implementação
-- [ ] Filtrar projetos por status exibindo os contadores numéricos de cada situação
-- [ ] Exibir atalho "Ver apontamentos" para redirecionar projetos reprovados
-
----
-
-## US02: Configuração Inicial dos Parâmetros da Edificação
-
-`US02` `Prioridade: Alta` `Sprint 1`
-
-### Descrição
-Formulário de parametrização técnica e identificação predial para seleção e aplicação automatizada das normas vigentes da concessionária.
-
-### User Story
-> **Como** projetista externo,  
-> **Quero** informar os parâmetros da edificação uma única vez,  
-> **Para que** o próprio sistema determine automaticamente a norma e as tabelas aplicadas ao cálculo, eliminando divergências de interpretação.
-
-### Conversação (Regras de Negócio e Interface)
-O formulário recolhe dados de:
-- **Identificação:** nome, CEP, UF, município e endereço
-- **Parâmetros técnicos:** tipo de edificação, pavimentos, tensão, tipo de ligação e padrão de entrada
-
-O CEP é consultado no ViaCEP e preenche UF, município e logradouro com bairro; o projetista completa o número. O município vem da lista do IBGE gravada no sistema, com busca. Só entra endereço da área atendida pela Neoenergia Pernambuco: os 185 municípios de Pernambuco e Pedras de Fogo (PB). O CEP precisa estar na faixa da UF escolhida. Se o CEP não for encontrado ou o ViaCEP estiver fora do ar, o projetista escolhe UF e município na mão.
-
-O sistema bloqueia a seleção manual da norma e atribui automaticamente as normas aplicáveis a partir dos parâmetros informados. O método se divide entre duas normas da Neoenergia Pernambuco, revisadas de forma independente. O projeto registra as duas revisões aplicadas:
-
-- **DIS-NOR-053 REV 06**: estrutura do cálculo e método da área útil. O tipo de edificação define o método pelos itens 6.22 a 6.25.
-- **DIS-NOR-030 REV 07**: método da carga instalada, item 6.27.
-
-O tipo de ligação é monofásico ou trifásico: em Pernambuco e na área atendida da Paraíba não se usa ligação bifásica (validação com a cliente em 29/10).
-
-O sistema não importa planilhas: os dados são informados no próprio formulário.
-
-> Detalhamento do método e das tabelas em [`../tecnico/fontes-normativas.md`](../tecnico/fontes-normativas.md) e [`../tecnico/engine-calculo.md`](../tecnico/engine-calculo.md).
-
-### Confirmação (Critérios de Aceite - BDD)
-
-#### Cenário 1 (Positivo): Seleção Automática da Norma Regulamentadora
-- **Dado** que o projetista está na etapa "Dados da edificação"
-- **Quando** preenche os parâmetros técnicos selecionando tipo "Residencial multifamiliar", tensão "380/220 V" e padrão "Coletivo"
-- **Então** o sistema define e exibe automaticamente o campo "Norma aplicável: DIS-NOR-053 REV 06 e DIS-NOR-030 REV 07"
-- **E** habilita o botão "Avançar".
-
-#### Cenário 2 (Negativo): Avanço Bloqueado por Campos Obrigatórios Não Preenchidos
-- **Dado** que o projetista iniciou um novo projeto
-- **Quando** tenta avançar sem informar o "Tipo de edificação" ou "Padrão de entrada"
-- **Então** o avanço para a etapa 2 é bloqueado
-- **E** os campos obrigatórios vazios são destacados com mensagens de validação.
-
-### Checklist de Implementação
-- [ ] Definir norma aplicável automaticamente a partir dos parâmetros técnicos
-- [ ] Bloquear o avanço caso existam campos obrigatórios não preenchidos
-- [ ] Preencher o endereço pelo CEP e recusar endereço fora da área atendida
+### Implementation Checklist
+- [ ] Filter projects by status showing the numeric counters of each status
+- [ ] Show the "Ver apontamentos" shortcut to redirect rejected projects
 
 ---
 
-## US03: Cadastro e Validação em Tempo Real de Unidades Consumidoras
+## US02: Initial Setup of Building Parameters
 
-`US03` `Prioridade: Alta` `Sprint 2`
+`US02` `Priority: High` `Sprint 1`
 
-### Descrição
-Interface de agrupamento de cargas por tipologia com motor de validação assíncrono para captura preventiva de erros normativos.
+### Description
+Form for technical parameterization and building identification, for the automated selection and application of the utility's standards in force.
 
 ### User Story
-> **Como** projetista externo,  
-> **Quero** cadastrar as unidades consumidoras agrupadas por tipo e receber validações técnicas instantâneas,  
-> **Para que** eu possa corrigir inconsistências antes da submissão formal.
+> **As an** external designer,  
+> **I want** to enter the building parameters only once,  
+> **So that** the system itself automatically determines the standard and the tables applied to the calculation, eliminating differences in interpretation.
 
-### Conversação (Regras de Negócio e Interface)
-Permite adicionar UCs agrupadas (apartamentos, áreas comuns, recarga de veículo elétrico), informadas no próprio sistema, sem importação de planilha. O sistema aplica a tabela normativa respectiva a cada grupo (Tabela 3, Tabela 5, Tabela 6) e exibe um painel de validação em tempo real, bloqueando o avanço e sinalizando pendências críticas (ex.: motores acima de 5 CV sem fator de partida ou falta de indicação de gerenciamento de carga veicular).
+### Conversation (Business Rules and Interface)
+The form collects:
+- **Identification:** name, CEP (postal code), UF (state), municipality and address
+- **Technical parameters:** building type, floors, voltage, connection type and service entrance standard
 
-Ao salvar um grupo novo, o sistema abre o grupo para o projetista informar as cargas.
+The CEP is looked up in ViaCEP and fills in UF, municipality and street with neighborhood; the designer completes the number. The municipality comes from the IBGE list stored in the system, with search. Only addresses in the area served by Neoenergia Pernambuco are accepted: the 185 municipalities of Pernambuco and Pedras de Fogo (PB). The CEP must be within the range of the chosen UF. If the CEP is not found or ViaCEP is down, the designer chooses UF and municipality by hand.
 
-**Apartamentos** (validação com a cliente em 29/10):
-- Cada grupo de apartamentos tem a sua ligação, monofásica ou trifásica. Um edifício pode ter os dois tipos, e um bloco pode ter apartamentos com áreas úteis diferentes, um grupo para cada
-- Apartamento monofásico informa a carga instalada total. Apartamento trifásico detalha as cargas por tipo, como a área comum
-- O sistema calcula a demanda individual de cada apartamento pelo método da carga instalada (DIS-NOR-053, item 6.22.3) e recusa como baixa tensão a unidade acima de 75 kW
+The system blocks manual selection of the standard and automatically assigns the applicable standards from the parameters entered. The method is split between two Neoenergia Pernambuco standards, revised independently. The project records both revisions applied:
 
-### Confirmação (Critérios de Aceite - BDD)
+- **DIS-NOR-053 REV 06**: structure of the calculation and the usable floor area method. The building type defines the method through items 6.22 to 6.25.
+- **DIS-NOR-030 REV 07**: installed load method, item 6.27.
 
-#### Cenário 1 (Positivo): Cadastro de Grupos de UCs sem Inconsistências
-- **Dado** que o projetista está na etapa "Unidades consumidoras"
-- **Quando** adiciona os grupos de UCs com todas as cargas e fatores em conformidade
-- **Então** cada grupo da tabela recebe o status "Validado"
-- **E** o botão "Calcular demanda" fica ativo para prosseguir.
+The connection type is single-phase or three-phase: in Pernambuco and in the served area of Paraíba, two-phase connection is not used (validated with the client on 29 Oct).
 
-#### Cenário 2 (Negativo): Inconsistência Técnica ou Pendência Bloqueia o Cálculo
-- **Dado** que o projetista possui grupos com dados pendentes de validação técnica ou confirmação de potência
-- **Quando** visualiza o painel de validação em tempo real
-- **Então** os grupos recebem o status "Revisar" ou "Falta dado"
-- **E** o botão "Calcular demanda" permanece desabilitado até a regularização pelos atalhos de ação ("Corrigir agora" ou "Informar dado").
+The system does not import spreadsheets: the data is entered in the form itself.
 
-### Checklist de Implementação
-- [ ] Validar regras técnicas e normativas em tempo real durante o preenchimento
-- [ ] Bloquear o cálculo de demanda enquanto houver grupos com pendência ("Falta dado")
+> Details of the method and the tables in [`../tecnico/fontes-normativas.md`](../tecnico/fontes-normativas.md) and [`../tecnico/engine-calculo.md`](../tecnico/engine-calculo.md).
+
+### Confirmation (Acceptance Criteria - BDD)
+
+#### Scenario 1 (Positive): Automatic Selection of the Governing Standard
+- **Given** the designer is on the "Dados da edificação" (building data) step
+- **When** they fill in the technical parameters selecting type "Residencial multifamiliar" (multi-family residential), voltage "380/220 V" and standard "Coletivo" (collective)
+- **Then** the system defines and automatically shows the field "Norma aplicável: DIS-NOR-053 REV 06 e DIS-NOR-030 REV 07" (applicable standard: DIS-NOR-053 REV 06 and DIS-NOR-030 REV 07)
+- **And** enables the "Avançar" (next) button.
+
+#### Scenario 2 (Negative): Progress Blocked by Unfilled Required Fields
+- **Given** the designer has started a new project
+- **When** they try to move on without entering the "Tipo de edificação" (building type) or "Padrão de entrada" (service entrance standard)
+- **Then** moving to step 2 is blocked
+- **And** the empty required fields are highlighted with validation messages.
+
+### Implementation Checklist
+- [ ] Define the applicable standard automatically from the technical parameters
+- [ ] Block progress if there are unfilled required fields
+- [ ] Fill in the address from the CEP and refuse an address outside the served area
 
 ---
 
-## US04: Conferência do Cálculo Passo a Passo da Demanda
+## US03: Real-Time Registration and Validation of Consumer Units
 
-`US04` `Prioridade: Alta` `Sprint 2`
+`US03` `Priority: High` `Sprint 2`
 
-### Descrição
-Detalhamento transparente da memória de cálculo de demanda, exibindo fórmulas, critérios normativos aplicados e dimensionamento elétrico geral.
+### Description
+Interface for grouping loads by type, with an asynchronous validation engine to catch normative errors early.
 
 ### User Story
-> **Como** projetista externo,  
-> **Quero** visualizar a memória de cálculo de demanda detalhada passo a passo com a regra normativa usada,  
-> **Para que** eu possa auditar o dimensionamento e sustentá-lo tecnicamente.
+> **As an** external designer,  
+> **I want** to register the consumer units grouped by type and receive instant technical validations,  
+> **So that** I can fix inconsistencies before the formal submission.
 
-### Conversação (Regras de Negócio e Interface)
-A tela divide o cálculo em 6 etapas visíveis, na notação do Anexo I da DIS-NOR-053. Cada parcela é expressa em kVA, com o fator de potência definido pela DIS-NOR-030. Não há etapa de conversão:
-1. `Drf`: demanda das unidades residenciais (Quadros 35, 36 e 37)
-2. `Ds`: demanda das áreas comuns (DIS-NOR-030, item 6.27)
-3. `Dc`: demanda das cargas comerciais (DIS-NOR-030, item 6.27)
-4. `Dve`: demanda da recarga de veículos elétricos (Quadro 33)
-5. `Ded`: demanda total da edificação, com o mínimo por tensão (Tabelas 1 e 2)
-6. `Dind`: demanda individual dos apartamentos (DIS-NOR-053, item 6.22.3), fora da soma de `Ded`. Mostra a maior demanda trifásica em kVA; só com apartamentos monofásicos, a categoria sai da carga instalada (DIS-NOR-030, item 6.28.1)
+### Conversation (Business Rules and Interface)
+Allows adding grouped UCs (apartments, common areas, electric vehicle charging), entered in the system itself, without importing a spreadsheet. The system applies the respective normative table to each group (Tabela 3, Tabela 5, Tabela 6) and shows a real-time validation panel, blocking progress and flagging critical pending items (e.g., motors above 5 CV without a starting factor or with no indication of vehicle load management).
 
-Ao lado, exibe o painel de rastreabilidade técnica com:
-- Demanda calculada (kVA)
-- Mínimo por tensão (kVA)
-- Tensão de fornecimento
-- Corrente projetada (A)
-- Padrão de entrada
-- Proteção geral (disjuntor)
-- Seção do ramal de entrada
+When a new group is saved, the system opens the group for the designer to enter the loads.
 
-**Revisão da norma:** o protocolo usa as revisões das tabelas vigentes na data do primeiro envio, mesmo que uma tabela seja atualizada enquanto ele tramita; o reenvio recalcula com as mesmas revisões. No rascunho, uma revisão nova deixa o cálculo desatualizado, com aviso da tabela que mudou (validação com a cliente em 29/10).
+**Apartments** (validated with the client on 29 Oct):
+- Each apartment group has its own connection, single-phase or three-phase. A building can have both types, and a block can have apartments with different usable floor areas, one group for each
+- A single-phase apartment reports the total installed load. A three-phase apartment details the loads by type, like the common area
+- The system calculates the individual demand of each apartment by the installed load method (DIS-NOR-053, item 6.22.3) and refuses as low voltage a unit above 75 kW
 
-### Confirmação (Critérios de Aceite - BDD)
+### Confirmation (Acceptance Criteria - BDD)
 
-#### Cenário 1 (Positivo): Visualização Completa da Memória de Cálculo
-- **Dado** que todas as UCs foram validadas na etapa anterior
-- **Quando** o projetista acessa a etapa "Cálculo de demanda"
-- **Então** o sistema exibe o painel consolidado com a Demanda Total em kVA (ex.: 165,0 kVA) e as 6 etapas abertas com suas respectivas fórmulas
-- **E** habilita o botão "Gerar memorial".
+#### Scenario 1 (Positive): Registration of UC Groups with No Inconsistencies
+- **Given** the designer is on the "Unidades consumidoras" (consumer units) step
+- **When** they add the UC groups with all loads and factors compliant
+- **Then** each group in the table receives the status "Validado" (validated)
+- **And** the "Calcular demanda" (calculate demand) button becomes active to proceed.
 
-#### Cenário 2 (Positivo/Navegação): Retornar para Ajuste sem Perda de Dados
-- **Dado** que o projetista está conferindo o cálculo na etapa 3
-- **Quando** clica no botão "Voltar" para alterar a quantidade de UCs
-- **Então** o sistema retorna à etapa 2 mantendo os dados preenchidos anteriormente para edição.
+#### Scenario 2 (Negative): Technical Inconsistency or Pending Item Blocks the Calculation
+- **Given** the designer has groups with data pending technical validation or power confirmation
+- **When** they view the real-time validation panel
+- **Then** the groups receive the status "Revisar" (review) or "Falta dado" (missing data)
+- **And** the "Calcular demanda" button stays disabled until they are settled through the action shortcuts ("Corrigir agora" (fix now) or "Informar dado" (enter data)).
 
-### Checklist de Implementação
-- [x] Exibir memória de cálculo aberta em 6 etapas com fórmulas e referências normativas
-- [x] Apresentar dados de rastreabilidade elétrica (demanda, disjuntor e ramal)
+### Implementation Checklist
+- [ ] Validate technical and normative rules in real time while the form is filled in
+- [ ] Block the demand calculation while there are groups with a pending item ("Falta dado")
 
 ---
 
-## US05: Geração de Memorial e Envio do Projeto
+## US04: Step-by-Step Check of the Demand Calculation
 
-`US05` `Prioridade: Alta` `Sprint 3`
+`US04` `Priority: High` `Sprint 2`
 
-### Descrição
-Geração automatizada do memorial descritivo padronizado em formato concessionária acompanhado de checklist de conformidade documental pré-envio na etapa unificada de Memorial e Envio.
+### Description
+Transparent breakdown of the demand calculation record, showing formulas, the normative criteria applied and the overall electrical sizing.
 
 ### User Story
-> **Como** projetista externo,  
-> **Quero** gerar o memorial descritivo padronizado no formato da Neoenergia e validar o checklist documental,  
-> **Para que** a submissão ocorra sem risco de reprovação por documentação incompleta.
+> **As an** external designer,  
+> **I want** to view the demand calculation record in step-by-step detail with the normative rule used,  
+> **So that** I can audit the sizing and defend it technically.
 
-### Conversação (Regras de Negócio e Interface)
-O sistema compila e apresenta o preview do memorial descritivo em PDF na etapa unificada de Memorial e Envio, com opção de download em PDF. A exportação em planilha fica na [US19](#us19-exportação-em-planilha).  
-Apresenta a seção **"Checagem antes do envio"**, exigindo a confirmação dos dados, UCs, cálculo e o anexo obrigatório dos arquivos técnicos:
-- ART (Anotação de Responsabilidade Técnica)
-- Diagrama unifilar
-- Planta de situação
+### Conversation (Business Rules and Interface)
+The screen divides the calculation into 6 visible steps, in the notation of Annex I of DIS-NOR-053. Each demand component is expressed in kVA, with the power factor defined by DIS-NOR-030. There is no conversion step:
+1. `Drf`: demand of the residential units (Quadros 35, 36 and 37)
+2. `Ds`: demand of the common areas (DIS-NOR-030, item 6.27)
+3. `Dc`: demand of the commercial loads (DIS-NOR-030, item 6.27)
+4. `Dve`: demand of electric vehicle charging (Quadro 33)
+5. `Ded`: total building demand, with the minimum by voltage (Tabelas 1 and 2)
+6. `Dind`: individual demand of the apartments (DIS-NOR-053, item 6.22.3), outside the `Ded` sum. Shows the highest three-phase demand in kVA; with only single-phase apartments, the category comes from the installed load (DIS-NOR-030, item 6.28.1)
 
-Libera o botão de submissão após validação para concluir o protocolo do projeto.
+Beside it, it shows the technical traceability panel with:
+- Calculated demand (kVA)
+- Minimum by voltage (kVA)
+- Supply voltage
+- Design current (A)
+- Service entrance standard
+- Main breaker (circuit breaker)
+- Service drop cross-section
 
-### Confirmação (Critérios de Aceite - BDD)
+**Standard revision:** the protocol uses the table revisions in force on the date of the first submission, even if a table is updated while it is being processed; resubmission recalculates with the same revisions. In a draft, a new revision leaves the calculation outdated, with a notice of which table changed (validated with the client on 29 Oct).
 
-#### Cenário 1 (Positivo): Submissão Concluída com Checklist Completo
-- **Dado** que o memorial foi gerado e todos os itens do checklist (incluindo ART, diagrama unifilar e planta) estão checados/anexados
-- **Quando** o projetista clica em "Enviar para análise"
-- **Então** o projeto é submetido à fila da concessionária
-- **E** o status do projeto muda para "Em análise" na tela inicial.
+### Confirmation (Acceptance Criteria - BDD)
 
-#### Cenário 2 (Negativo): Envio Impedido por Pendência em Documento Técnico Obrigatório
-- **Dado** que o projetista está na etapa "Memorial e envio" e o "Diagrama unifilar (PDF)" ainda não foi anexado
-- **Quando** visualiza a lista de checagem antes do envio
-- **Então** o item exibe o ícone de alerta com o botão "anexar"
-- **E** o botão "Enviar para análise" permanece desabilitado.
+#### Scenario 1 (Positive): Full View of the Calculation Record
+- **Given** all UCs were validated in the previous step
+- **When** the designer opens the "Cálculo de demanda" (demand calculation) step
+- **Then** the system shows the consolidated panel with the Total Demand in kVA (e.g., 165.0 kVA) and the 6 steps open with their respective formulas
+- **And** enables the "Gerar memorial" (generate memorial) button.
 
-### Checklist de Implementação
-- [ ] Gerar pré-visualização do memorial descritivo em PDF padronizado
-- [ ] Bloquear envio do projeto até que todos os documentos obrigatórios estejam anexados
+#### Scenario 2 (Positive/Navigation): Go Back to Adjust without Losing Data
+- **Given** the designer is checking the calculation at step 3
+- **When** they click the "Voltar" (back) button to change the number of UCs
+- **Then** the system returns to step 2 keeping the previously filled data for editing.
+
+### Implementation Checklist
+- [x] Show the calculation record opened in 6 steps with formulas and normative references
+- [x] Present electrical traceability data (demand, circuit breaker and service drop)
 
 ---
 
-## US06: Fila de Análise Técnica Priorizada
+## US05: Memorial Generation and Project Submission
 
-`US06` `Prioridade: Alta` `Sprint 3`
+`US05` `Priority: High` `Sprint 3`
 
-### Descrição
-Painel de triagem técnica com métricas de produtividade, ordenação por SLA e sinalização dos alertas levantados pelo motor de pré-validação.
+### Description
+Automated generation of the standardized descriptive memorial in the utility's format, along with a pre-submission document compliance checklist on the combined Memorial and Submission step.
 
 ### User Story
-> **Como** analista da Neoenergia,  
-> **Quero** visualizar a fila de projetos ordenada por prazo de vencimento e pré-validada pelo sistema,  
-> **Para que** eu possa priorizar os atendimentos críticos e focar a análise no julgamento técnico humano.
+> **As an** external designer,  
+> **I want** to generate the standardized descriptive memorial in the Neoenergia format and validate the document checklist,  
+> **So that** the submission happens with no risk of rejection for incomplete documentation.
 
-### Conversação (Regras de Negócio e Interface)
-A tela exibe indicadores consolidados no topo:
-- Total de projetos na fila
-- Vencendo o prazo
-- Analisados no dia
-- Taxa de reprovação no mês
+### Conversation (Business Rules and Interface)
+The system compiles and presents the PDF preview of the descriptive memorial on the combined Memorial and Submission step, with a PDF download option. The spreadsheet export is in [US19](#us19-spreadsheet-export).  
+It shows the section **"Checagem antes do envio"** (check before submission), requiring confirmation of the data, UCs, calculation and the mandatory attachment of the technical files:
+- ART (Anotação de Responsabilidade Técnica, the technical responsibility record)
+- Single-line diagram
+- Site location plan
 
-A tabela traz a listagem ordenada pela urgência de prazo de atendimento (ex.: vence hoje, atrasado, dias restantes) e expõe badges com a quantidade de alertas normativos identificados previamente pelo sistema.
+It enables the submission button after validation to complete the project protocol.
 
-A fila do analista mostra só os projetos que o gestor atribuiu a ele, e os indicadores contam só esses projetos. O gestor vê a fila inteira ([US23](#us23-distribuição-da-fila-de-análise)).
+### Confirmation (Acceptance Criteria - BDD)
 
-### Confirmação (Critérios de Aceite - BDD)
+#### Scenario 1 (Positive): Submission Completed with a Full Checklist
+- **Given** the memorial was generated and all checklist items (including ART, single-line diagram and plan) are checked/attached
+- **When** the designer clicks "Enviar para análise" (submit for review)
+- **Then** the project is submitted to the utility's queue
+- **And** the project status changes to "Em análise" on the home screen.
 
-#### Cenário 1 (Positivo): Filtrar Projetos Prioritários com Prazo Crítico
-- **Dado** que o analista está autenticado na "Fila de análise"
-- **Quando** clica no filtro "Vencendo prazo"
-- **Então** a listagem exibe apenas projetos com status de SLA urgente ("vence hoje" ou "atrasado")
-- **E** exibe a indicação de alertas automáticos levantados pelo sistema.
+#### Scenario 2 (Negative): Submission Prevented by a Missing Mandatory Technical Document
+- **Given** the designer is on the "Memorial e envio" (memorial and submission) step and the "Diagrama unifilar (PDF)" (single-line diagram) has not been attached yet
+- **When** they view the check list before submission
+- **Then** the item shows the alert icon with the "anexar" (attach) button
+- **And** the "Enviar para análise" button stays disabled.
 
-#### Cenário 2 (Positivo/Acesso): Iniciar Análise de Projeto da Fila
-- **Dado** que o analista seleciona o projeto com protocolo "2026-0481"
-- **Quando** clica no botão "Analisar"
-- **Então** é redirecionado para o ambiente de conferência e apontamentos do projeto ([US07](#us07-auditoria-de-memória-e-registro-pontual-de-apontamentos)).
-
-### Checklist de Implementação
-- [ ] Ordenar fila de análise por urgência de prazo de atendimento
-- [ ] Exibir badges com a quantidade de alertas levantados pela pré-validação do sistema
+### Implementation Checklist
+- [ ] Generate a preview of the descriptive memorial as a standardized PDF
+- [ ] Block project submission until all mandatory documents are attached
 
 ---
 
-## US07: Auditoria de Memória e Registro Pontual de Apontamentos
+## US06: Prioritized Technical Review Queue
 
-`US07` `Prioridade: Alta` `Sprint 4`
+`US06` `Priority: High` `Sprint 3`
 
-### Descrição
-Ambiente de auditoria normativa da memória de cálculo com ferramenta de apontamentos granulares vinculados diretamente às etapas do projeto.
+### Description
+Technical triage dashboard with productivity metrics, sorting by SLA and flagging of the alerts raised by the pre-validation engine.
 
 ### User Story
-> **Como** analista da Neoenergia,  
-> **Quero** conferir a memória de cálculo pré-validada e registrar apontamentos vinculados diretamente à etapa do erro,  
-> **Para que** o projetista corrija apenas o item divergente sem necessitar de retrabalho total.
+> **As a** Neoenergia analyst,  
+> **I want** to view the project queue ordered by due date and pre-validated by the system,  
+> **So that** I can prioritize critical cases and focus the review on human technical judgment.
 
-### Conversação (Regras de Negócio e Interface)
-O analista visualiza os dados submetidos e, na Visão Geral, as conferências do envio: checklist, pendências das unidades e alertas da verificação automática. Em Unidades, no lugar do painel de validações do projetista, uma linha resume as pendências que o projeto enviado ainda tem.  
-É possível:
-- Aprovar diretamente o projeto
-- Abrir apontamentos categorizados como **"Bloqueante"** ou **"Ajuste"**, vinculados obrigatoriamente a uma etapa (ex.: Cargas especiais, Documentos).
+### Conversation (Business Rules and Interface)
+The screen shows consolidated indicators at the top:
+- Total projects in the queue
+- Nearing the deadline
+- Reviewed today
+- Rejection rate in the month
 
-Na reprovação, o sistema notifica o projetista dentro do próprio sistema ([US14](#us14-notificações-no-sistema)) e o direciona para a etapa apontada no seu painel.
+The table lists the projects ordered by the urgency of the service deadline (e.g., due today, overdue, days remaining) and shows badges with the number of normative alerts previously identified by the system.
 
-**Regras do apontamento:**
-- O projeto é atribuído ao analista pelo gestor ([US23](#us23-distribuição-da-fila-de-análise)). "Analisar" aparece só para o analista responsável. Outro analista não acessa o projeto; o gestor o vê em consulta, com "Em análise por" e o nome do responsável.
-- O apontamento nasce de um atalho ou do formulário da coluna. Os atalhos preenchem o formulário: "Virar Apontamento", num alerta da verificação automática, traz a etapa e o item da norma; o grupo aberto em Unidades traz o grupo; "Apontar Documento", em Documentos, traz o tipo do documento. O formulário fica recolhido atrás de "Novo Apontamento", começa na seção aberta, e trocar a seção limpa o grupo, a parcela ou o documento escolhido.
-- Cada apontamento registra a gravidade (**Bloqueante** ou **Ajuste**), a etapa (Dados da edificação, Unidades consumidoras com o grupo, Cálculo com a parcela, ou Documentos com o tipo), a descrição, o item da norma quando houver, o autor e a data.
-- Até a decisão, os apontamentos ficam em rascunho e podem ser editados ou excluídos pelo analista.
-- "Aprovar Projeto" só é liberado sem apontamento bloqueante aberto. "Reprovar com Apontamentos" exige ao menos um apontamento. As duas decisões pedem confirmação e registram o parecer.
-- Ajuste não impede o andamento: o projeto pode ser aprovado com ajustes pendentes, que viram ressalvas no parecer, na Visão Geral e no memorial. O projetista não responde ressalva (validação com a cliente em 29/10).
-- Os anexos do projeto abrem em um visualizador de PDF na aba "Documentos".
-- Na reanálise, os apontamentos da versão anterior aparecem com a resposta do projetista. O analista aceita a correção, que fecha o apontamento, ou o reabre.
-- Enquanto houver resposta do projetista a avaliar, nenhuma decisão é liberada: o analista aceita ou reabre cada apontamento respondido antes de aprovar ou reprovar.
+The analyst's queue shows only the projects the manager assigned to them, and the indicators count only those projects. The manager sees the whole queue ([US23](#us23-review-queue-distribution)).
 
-### Confirmação (Critérios de Aceite - BDD)
+### Confirmation (Acceptance Criteria - BDD)
 
-#### Cenário 1 (Positivo): Aprovação de Projeto Regular
-- **Dado** que o analista conferiu a memória de cálculo e os documentos anexos sem inconsistências
-- **Quando** clica no botão "Aprovar projeto" e confirma a decisão
-- **Então** o status do projeto é alterado para "Aprovado"
-- **E** o histórico da auditoria é registrado com sucesso.
+#### Scenario 1 (Positive): Filter Priority Projects with a Critical Deadline
+- **Given** the analyst is authenticated on the "Fila de análise" (review queue)
+- **When** they click the "Vencendo prazo" (nearing deadline) filter
+- **Then** the listing shows only projects with urgent SLA status ("vence hoje" (due today) or "atrasado" (overdue))
+- **And** shows the indication of automatic alerts raised by the system.
 
-#### Cenário 2 (Negativo/Fluxo de Reprovação): Reprovação com Apontamento Específico Vinculado
-- **Dado** que o analista identificou a ausência de comprovação do sistema de gerenciamento de recarga veicular
-- **Quando** cadastra o apontamento bloqueante vinculado à "Etapa 3: cargas especiais" e clica em "Reprovar com apontamentos"
-- **Então** o projeto tem o status alterado para "Reprovado" com o número de pendências registrado
-- **E** o projetista recebe o apontamento direcionado exclusivamente para a etapa vinculada no seu painel.
+#### Scenario 2 (Positive/Access): Start Reviewing a Project from the Queue
+- **Given** the analyst selects the project with protocol "2026-0481"
+- **When** they click the "Analisar" (review) button
+- **Then** they are redirected to the project's checking and findings workspace ([US07](#us07-calculation-record-audit-and-specific-findings)).
 
-#### Cenário 3 (Negativo): Aprovação Bloqueada por Apontamento Bloqueante Aberto
-- **Dado** que o analista registrou um apontamento bloqueante no projeto
-- **Quando** visualiza as ações do rodapé
-- **Então** só o botão "Reprovar com Apontamentos" fica disponível
-- **E** o rodapé indica que o apontamento bloqueante precisa ser resolvido ou excluído para aprovar.
-
-#### Cenário 4 (Positivo): Aprovação com Ressalvas
-- **Dado** que o analista registrou apenas apontamentos de ajuste no projeto
-- **Quando** clica em "Aprovar Projeto", confere as ressalvas listadas na confirmação e confirma a decisão
-- **Então** o projeto passa a "Aprovado" com os ajustes registrados como ressalvas
-- **E** as ressalvas aparecem no parecer, na Visão Geral e no memorial da aprovação, sem resposta do projetista.
-
-#### Cenário 5 (Positivo): Reanálise de Apontamento Corrigido
-- **Dado** que o projeto voltou à fila como "Reanálise" com a resposta do projetista a um apontamento
-- **Quando** o analista confere a correção e clica em "Aceitar Correção"
-- **Então** o apontamento passa a "Resolvido"
-- **E** deixa de contar como pendência para a aprovação.
-
-### Checklist de Implementação
-- [ ] Atribuir o projeto ao analista que inicia a análise
-- [ ] Registrar apontamentos categorizados e vinculados à etapa exata da divergência
-- [ ] Concluir decisão de aprovação ou reprovação pontual atualizando o status do projeto
-- [ ] Abrir os anexos do projeto em um visualizador de PDF
-- [ ] Aceitar ou reabrir os apontamentos respondidos na reanálise
+### Implementation Checklist
+- [ ] Sort the review queue by urgency of the service deadline
+- [ ] Show badges with the number of alerts raised by the system's pre-validation
 
 ---
 
-## US08: Linha do Tempo e Histórico do Protocolo
+## US07: Calculation Record Audit and Specific Findings
 
-`US08` `Prioridade: Média` `Sprint 6`
+`US07` `Priority: High` `Sprint 4`
 
-### Descrição
-Painel de rastreabilidade temporal e métricas de retrabalho com histórico cronológico de versões e movimentações do protocolo.
+### Description
+Normative audit workspace for the calculation record, with a tool for granular findings linked directly to the project steps.
 
 ### User Story
-> **Como** analista da Neoenergia,  
-> **Quero** consultar a linha do tempo e os indicadores de retrabalho do protocolo,  
-> **Para que** eu possa acompanhar o histórico de versões e pendências antes de emitir a decisão final.
+> **As a** Neoenergia analyst,  
+> **I want** to check the pre-validated calculation record and register findings linked directly to the step with the error,  
+> **So that** the designer fixes only the divergent item without having to redo everything.
 
-### Conversação (Regras de Negócio e Interface)
-A tela exibe a linha do tempo dos eventos cronológicos (versões, triagens automáticas, reprovações e reenvios) com opção de alternar a ordenação.  
-Na lateral, apresenta o card de ciclo de aprovação em dias e a tabela de métricas de retrabalho:
-- Versões submetidas
-- Ciclos de análise
-- Apontamentos resolvidos
-- Apontamentos em aberto
-- Etapas do cálculo refeitas
+### Conversation (Business Rules and Interface)
+The analyst views the submitted data and, in "Visão Geral" (overview), the submission checks: checklist, pending items of the units and alerts from the automatic verification. In "Unidades" (units), in place of the designer's validation panel, one line summarizes the pending items the submitted project still has.  
+It is possible to:
+- Approve the project directly
+- Open findings categorized as **"Bloqueante"** (blocking) or **"Ajuste"** (adjustment), necessarily linked to a step (e.g., "Cargas especiais" (special loads), "Documentos" (documents)).
 
-Preserva as ações de aprovação e reprovação no rodapé.
+On rejection, the system notifies the designer inside the system itself ([US14](#us14-in-app-notifications)) and directs them to the step pointed out on their dashboard.
 
-### Confirmação (Critérios de Aceite - BDD)
+**Finding rules:**
+- The project is assigned to the analyst by the manager ([US23](#us23-review-queue-distribution)). "Analisar" appears only for the responsible analyst. Another analyst cannot access the project; the manager sees it read-only, with "Em análise por" (under review by) and the name of the responsible analyst.
+- The finding is created from a shortcut or from the column form. The shortcuts fill in the form: "Virar Apontamento" (turn into finding), on an alert from the automatic verification, brings the step and the item of the standard; the group open in "Unidades" brings the group; "Apontar Documento" (flag document), in "Documentos", brings the document type. The form stays collapsed behind "Novo Apontamento" (new finding), starts in the open section, and changing the section clears the chosen group, demand component or document.
+- Each finding records the severity (**"Bloqueante"** or **"Ajuste"**), the step ("Dados da edificação", "Unidades consumidoras" with the group, "Cálculo" (calculation) with the demand component, or "Documentos" with the type), the description, the item of the standard when there is one, the author and the date.
+- Until the decision, findings stay as drafts and can be edited or deleted by the analyst.
+- "Aprovar Projeto" (approve project) is only enabled with no open blocking finding. "Reprovar com Apontamentos" (reject with findings) requires at least one finding. Both decisions ask for confirmation and record the written opinion.
+- An adjustment does not stop progress: the project can be approved with pending adjustments, which become reservations in the written opinion, in "Visão Geral" and in the memorial. The designer does not respond to a reservation (validated with the client on 29 Oct).
+- The project attachments open in a PDF viewer on the "Documentos" tab.
+- In the re-review, the findings of the previous version appear with the designer's response. The analyst accepts the fix, which closes the finding, or reopens it.
+- While there is a designer response to evaluate, no decision is enabled: the analyst accepts or reopens each answered finding before approving or rejecting.
 
-#### Cenário 1 (Positivo): Visualizar Linha do Tempo e Indicadores de Retrabalho
-- **Dado** que o analista está na tela de análise do projeto
-- **Quando** seleciona a aba "Histórico"
-- **Então** o sistema exibe os eventos cronológicos de tramitação do protocolo
-- **E** apresenta o painel com o ciclo em dias e as métricas de retrabalho consolidadas.
+### Confirmation (Acceptance Criteria - BDD)
 
-#### Cenário 2 (Positivo/Navegação): Inverter a Ordenação dos Marcos Temporais
-- **Dado** que o analista está visualizando a linha do tempo do protocolo
-- **Quando** clica no botão de ordenação "Mais recente primeiro"
-- **Então** a listagem inverte a ordem de exibição, listando os registros mais antigos no topo.
+#### Scenario 1 (Positive): Approval of a Compliant Project
+- **Given** the analyst checked the calculation record and the attached documents with no inconsistencies
+- **When** they click the "Aprovar projeto" button and confirm the decision
+- **Then** the project status changes to "Aprovado"
+- **And** the audit history is recorded successfully.
 
-### Checklist de Implementação
-- [ ] Exibir a linha do tempo cronológica com eventos, responsáveis e detalhamento dos marcos
-- [ ] Apresentar os indicadores de dias de ciclo de aprovação e contadores de retrabalho
+#### Scenario 2 (Negative/Rejection Flow): Rejection with a Specific Linked Finding
+- **Given** the analyst identified that there is no proof of the vehicle charging management system
+- **When** they register the blocking finding linked to "Etapa 3: cargas especiais" (step 3: special loads) and click "Reprovar com apontamentos"
+- **Then** the project status changes to "Reprovado" with the number of pending items recorded
+- **And** the designer receives the finding directed exclusively to the linked step on their dashboard.
+
+#### Scenario 3 (Negative): Approval Blocked by an Open Blocking Finding
+- **Given** the analyst registered a blocking finding on the project
+- **When** they view the footer actions
+- **Then** only the "Reprovar com Apontamentos" button is available
+- **And** the footer indicates that the blocking finding must be resolved or deleted in order to approve.
+
+#### Scenario 4 (Positive): Approval with Reservations
+- **Given** the analyst registered only adjustment findings on the project
+- **When** they click "Aprovar Projeto", check the reservations listed in the confirmation and confirm the decision
+- **Then** the project becomes "Aprovado" with the adjustments recorded as reservations
+- **And** the reservations appear in the written opinion, in "Visão Geral" and in the approval memorial, with no response from the designer.
+
+#### Scenario 5 (Positive): Re-review of a Fixed Finding
+- **Given** the project returned to the queue as "Reanálise" (re-review) with the designer's response to a finding
+- **When** the analyst checks the fix and clicks "Aceitar Correção" (accept fix)
+- **Then** the finding becomes "Resolvido" (resolved)
+- **And** no longer counts as a pending item for approval.
+
+### Implementation Checklist
+- [ ] Assign the project to the analyst who starts the review
+- [ ] Register findings categorized and linked to the exact step of the divergence
+- [ ] Complete the approval or specific rejection decision, updating the project status
+- [ ] Open the project attachments in a PDF viewer
+- [ ] Accept or reopen the answered findings in the re-review
 
 ---
 
-## US09: Correção de Apontamentos e Reenvio com Versionamento
+## US08: Protocol Timeline and History
 
-`US09` `Prioridade: Alta` `Sprint 5`
+`US08` `Priority: Medium` `Sprint 6`
 
-### Descrição
-Interface de correção pontual das pendências apontadas pela concessionária com controle automático de versionamento e reenvio do projeto sem perda dos dados já validados.
+### Description
+Dashboard of time traceability and rework metrics with a chronological history of the protocol's versions and movements.
 
 ### User Story
-> **Como** projetista externo,  
-> **Quero** acessar a lista de apontamentos da reprovação, corrigir apenas as etapas indicadas e reenviar uma nova versão do projeto,  
-> **Para que** eu não precise refazer o processo do zero.
+> **As a** Neoenergia analyst,  
+> **I want** to consult the protocol's timeline and rework indicators,  
+> **So that** I can follow the history of versions and pending items before issuing the final decision.
 
-### Conversação (Regras de Negócio e Interface)
-Ao clicar em "Corrigir" na tela inicial, o projetista abre o detalhe do projeto ([US12](#us12-detalhe-do-projeto-e-histórico-de-tratamento)). A coluna de apontamentos do detalhe mostra o parecer, o reenvio da nova versão (ex.: Versão 2) e os apontamentos classificados como:
-- **Bloqueante**
-- **Ajuste**
+### Conversation (Business Rules and Interface)
+The screen shows the timeline of chronological events (versions, automatic triages, rejections and resubmissions) with an option to switch the order.  
+On the side, it shows the approval cycle card in days and the table of rework metrics:
+- Submitted versions
+- Review cycles
+- Resolved findings
+- Open findings
+- Calculation steps redone
 
-Conta com atalhos que abrem a etapa exata onde ocorreu a divergência. O projetista faz os ajustes, registra uma justificativa com as alterações feitas e o sistema incrementa a versão do projeto. O botão de reenvio fica desabilitado enquanto houver apontamento bloqueante pendente de resolução.
+It keeps the approve and reject actions in the footer.
 
-**Regras da correção:**
-- O projeto reprovado volta a ser editável. A etapa apontada mostra um selo no grupo, na parcela ou no documento indicado.
-- Para cada apontamento, o projetista marca "Corrigido" com uma resposta curta, ou "Contestar" com uma justificativa, quando discorda do apontamento.
-- Ao salvar um grupo ou substituir um documento apontado, o sistema pergunta se o apontamento foi corrigido, com a resposta já preenchida.
-- Um apontamento bloqueante conta como tratado quando foi corrigido ou contestado.
-- O reenvio recalcula a demanda e devolve o projeto à fila marcado como "Reanálise".
+### Confirmation (Acceptance Criteria - BDD)
 
-### Confirmação (Critérios de Aceite - BDD)
+#### Scenario 1 (Positive): View the Timeline and Rework Indicators
+- **Given** the analyst is on the project review screen
+- **When** they select the "Histórico" (history) tab
+- **Then** the system shows the chronological events of the protocol's processing
+- **And** presents the panel with the cycle in days and the consolidated rework metrics.
 
-#### Cenário 1 (Positivo): Reenvio Bem-Sucedido de Nova Versão Corrigida
-- **Dado** que o projetista corrigiu todas as pendências bloqueantes e preencheu o resumo das alterações
-- **Quando** clica no botão "Reenviar projeto"
-- **Então** o sistema incrementa o contador de versão do projeto (ex.: Versão 2)
-- **E** atualiza o status na tela inicial para "Em análise", encaminhando o projeto de volta para a fila da concessionária.
+#### Scenario 2 (Positive/Navigation): Reverse the Order of the Time Milestones
+- **Given** the analyst is viewing the protocol's timeline
+- **When** they click the sort button "Mais recente primeiro" (newest first)
+- **Then** the listing reverses the display order, listing the oldest records at the top.
 
-#### Cenário 2 (Negativo): Tentativa de Reenvio com Pendência Bloqueante Aberta
-- **Dado** que o projetista está na tela de reenvio e possui ao menos um apontamento bloqueante não corrigido
-- **Quando** visualiza as opções de submissão
-- **Então** o botão "Reenviar projeto" permanece desabilitado
-- **E** o sistema exibe alerta indicando a obrigatoriedade de sanar todos os pontos bloqueantes antes de reenviar.
-
-#### Cenário 3 (Positivo/Alternativo): Contestação de Apontamento
-- **Dado** que o projetista discorda de um apontamento bloqueante
-- **Quando** clica em "Contestar" e registra a justificativa
-- **Então** o apontamento passa a "Contestado" e deixa de bloquear o reenvio
-- **E** a justificativa aparece para o analista na reanálise.
-
-### Checklist de Implementação
-- [ ] Listar todos os apontamentos da análise anterior com links para edição direta nas etapas vinculadas
-- [ ] Responder cada apontamento como corrigido ou contestado
-- [ ] Incrementar automaticamente o número da versão e bloquear o reenvio enquanto houver pendência bloqueante aberta
+### Implementation Checklist
+- [ ] Show the chronological timeline with events, people responsible and milestone details
+- [ ] Present the approval cycle day indicators and the rework counters
 
 ---
 
-## US10: Cadastro e Perfil do Projetista
+## US09: Fixing Findings and Versioned Resubmission
 
-`US10` `Prioridade: Média` `Sprint 6`
+`US09` `Priority: High` `Sprint 5`
 
-### Descrição
-Cadastro do projetista externo com os dados profissionais que identificam o responsável técnico no projeto, no carimbo e no memorial.
+### Description
+Interface for targeted fixing of the pending items raised by the utility, with automatic version control and project resubmission without losing the data already validated.
 
 ### User Story
-> **Como** projetista externo,  
-> **Quero** criar minha conta e manter meus dados profissionais no sistema,  
-> **Para que** meus projetos saiam identificados com o responsável técnico sem que eu precise digitar os dados a cada envio.
+> **As an** external designer,  
+> **I want** to access the list of findings from the rejection, fix only the indicated steps and resubmit a new version of the project,  
+> **So that** I do not have to redo the process from scratch.
 
-### Conversação (Regras de Negócio e Interface)
-A tela de login ganha o link "Criar Conta". O cadastro pede:
-- Nome completo, e-mail e senha
-- Número do CREA com a UF
-- Empresa (opcional) e telefone
+### Conversation (Business Rules and Interface)
+On clicking "Corrigir" (fix) on the home screen, the designer opens the project details ([US12](#us12-project-details-and-processing-history)). The findings column of the details shows the written opinion, the resubmission of the new version (e.g., "Versão 2" (version 2)) and the findings classified as:
+- **"Bloqueante"** (blocking)
+- **"Ajuste"** (adjustment)
 
-O e-mail é único no sistema e a senha segue a política mínima (8 caracteres, com letra e número). A conta criada recebe o papel de projetista; analistas são criados pelo administrador ([US11](#us11-gestão-de-usuários)).
+It has shortcuts that open the exact step where the divergence occurred. The designer makes the adjustments, records a justification with the changes made, and the system increments the project version. The resubmission button stays disabled while there is a blocking finding pending resolution.
 
-A página "Meu Perfil", no menu do usuário, permite editar os dados e trocar a senha. O nome e o CREA passam a preencher o campo "Responsável técnico" do carimbo do projeto e a identificação do memorial em PDF.
+**Fix rules:**
+- The rejected project becomes editable again. The step pointed out shows a badge on the indicated group, demand component or document.
+- For each finding, the designer marks "Corrigido" (fixed) with a short response, or "Contestar" (dispute) with a justification, when they disagree with the finding.
+- When saving a group or replacing a flagged document, the system asks whether the finding was fixed, with the response already filled in.
+- A blocking finding counts as handled when it was fixed or disputed.
+- Resubmission recalculates the demand and returns the project to the queue marked as "Reanálise" (re-review).
 
-### Confirmação (Critérios de Aceite - BDD)
+### Confirmation (Acceptance Criteria - BDD)
 
-#### Cenário 1 (Positivo): Cadastro Concluído e Responsável Técnico Preenchido
-- **Dado** que o projetista está na tela "Criar Conta"
-- **Quando** preenche nome, e-mail, senha e CREA válidos e clica em "Criar Conta"
-- **Então** o sistema cria a conta com o papel de projetista e abre "Meus Projetos"
-- **E** os projetos criados por ele exibem o nome e o CREA no campo "Responsável técnico".
+#### Scenario 1 (Positive): Successful Resubmission of a New Fixed Version
+- **Given** the designer fixed all blocking pending items and filled in the summary of changes
+- **When** they click the "Reenviar projeto" (resubmit project) button
+- **Then** the system increments the project's version counter (e.g., "Versão 2")
+- **And** updates the status on the home screen to "Em análise", sending the project back to the utility's queue.
 
-#### Cenário 2 (Negativo): E-mail Já Cadastrado
-- **Dado** que já existe uma conta com o e-mail informado
-- **Quando** o projetista tenta concluir o cadastro
-- **Então** o sistema não cria a conta
-- **E** exibe a mensagem *"Já existe uma conta com este e-mail."* no campo de e-mail.
+#### Scenario 2 (Negative): Attempt to Resubmit with an Open Blocking Pending Item
+- **Given** the designer is on the resubmission screen and has at least one unfixed blocking finding
+- **When** they view the submission options
+- **Then** the "Reenviar projeto" button stays disabled
+- **And** the system shows an alert stating that all blocking points must be solved before resubmitting.
 
-### Checklist de Implementação
-- [x] Criar conta de projetista com dados profissionais e política de senha
-- [x] Editar perfil e trocar senha
-- [x] Exibir o responsável técnico no carimbo e no memorial
+#### Scenario 3 (Positive/Alternative): Disputing a Finding
+- **Given** the designer disagrees with a blocking finding
+- **When** they click "Contestar" and record the justification
+- **Then** the finding becomes "Contestado" (disputed) and no longer blocks resubmission
+- **And** the justification appears to the analyst in the re-review.
+
+### Implementation Checklist
+- [ ] List all findings from the previous review with links for direct editing in the linked steps
+- [ ] Respond to each finding as fixed or disputed
+- [ ] Automatically increment the version number and block resubmission while there is an open blocking pending item
 
 ---
 
-## US11: Gestão de Usuários
+## US10: Designer Registration and Profile
 
-`US11` `Prioridade: Média` `Sprint 6`
+`US10` `Priority: Medium` `Sprint 6`
 
-### Descrição
-Área administrativa para criar analistas, desativar contas e redefinir senhas, sem depender de inserção manual no banco.
+### Description
+Registration of the external designer with the professional data that identifies the technical lead on the project, on the title block and on the memorial.
 
 ### User Story
-> **Como** administrador da Neoenergia,  
-> **Quero** gerenciar os usuários do sistema e seus papéis,  
-> **Para que** a equipe de análise tenha acesso controlado e contas indevidas possam ser bloqueadas.
+> **As an** external designer,  
+> **I want** to create my account and keep my professional data in the system,  
+> **So that** my projects are identified with the technical lead without my having to type the data on every submission.
 
-### Conversação (Regras de Negócio e Interface)
-A tela "Usuários", visível só para o administrador, lista nome, e-mail, papel, situação (Ativo ou Inativo) e último acesso, com busca e filtro por papel.
+### Conversation (Business Rules and Interface)
+The login screen gets the "Criar Conta" (create account) link. Registration asks for:
+- Full name, email and password
+- CREA number with the UF
+- Company (optional) and phone
 
-Ações disponíveis:
-- **Novo Usuário:** cria um analista com senha temporária, exibida uma única vez na tela.
-- **Desativar e Reativar:** a conta inativa não entra no sistema e a sessão aberta é encerrada no próximo acesso à API.
-- **Redefinir Senha:** gera uma senha temporária. No próximo login, o usuário é obrigado a trocá-la.
+The email is unique in the system and the password follows the minimum policy (8 characters, with a letter and a number). The created account receives the designer role; analysts are created by the administrator ([US11](#us11-user-management)).
 
-O sistema não envia e-mail: a senha temporária é repassada pelo administrador. Um administrador não pode desativar a própria conta.
+The "Meu Perfil" (my profile) page, in the user menu, allows editing the data and changing the password. The name and CREA now fill the "Responsável técnico" (technical lead) field of the project title block and the identification of the PDF memorial.
 
-### Confirmação (Critérios de Aceite - BDD)
+### Confirmation (Acceptance Criteria - BDD)
 
-#### Cenário 1 (Positivo): Criação de Analista com Senha Temporária
-- **Dado** que o administrador está na tela "Usuários"
-- **Quando** cria um usuário com o papel "Analista"
-- **Então** o sistema exibe a senha temporária uma única vez
-- **E** no primeiro login o analista é levado à troca obrigatória de senha.
+#### Scenario 1 (Positive): Registration Completed and Technical Lead Filled In
+- **Given** the designer is on the "Criar Conta" screen
+- **When** they fill in a valid name, email, password and CREA and click "Criar Conta"
+- **Then** the system creates the account with the designer role and opens "Meus Projetos" (my projects)
+- **And** the projects created by them show the name and CREA in the "Responsável técnico" field.
 
-#### Cenário 2 (Negativo): Acesso de Conta Desativada
-- **Dado** que o administrador desativou a conta de um projetista
-- **Quando** esse projetista tenta entrar no sistema
-- **Então** o login é recusado com a mensagem *"Conta desativada. Procure a Neoenergia."*
-- **E** nenhuma rota da API responde com o token anterior.
+#### Scenario 2 (Negative): Email Already Registered
+- **Given** an account with the email entered already exists
+- **When** the designer tries to complete the registration
+- **Then** the system does not create the account
+- **And** shows the message *"Já existe uma conta com este e-mail."* (an account with this email already exists) in the email field.
 
-### Checklist de Implementação
-- [ ] Listar, criar, desativar e reativar usuários
-- [ ] Redefinir senha com troca obrigatória no próximo login
-- [ ] Bloquear o acesso de contas inativas
+### Implementation Checklist
+- [x] Create a designer account with professional data and password policy
+- [x] Edit the profile and change the password
+- [x] Show the technical lead on the title block and on the memorial
 
 ---
 
-## US12: Detalhe do Projeto e Histórico de Tratamento
+## US11: User Management
 
-`US12` `Prioridade: Alta` `Sprint 6`
+`US11` `Priority: Medium` `Sprint 6`
 
-### Descrição
-Página única do projeto, aberta a partir da listagem ou da fila de análise, com o resumo, o conteúdo e o histórico de tratamento. Cada parte do projeto é uma seção da mesma página: quem pode editar edita ali, os demais consultam.
+### Description
+Administrative area to create analysts, deactivate accounts and reset passwords, without relying on manual insertion in the database.
 
 ### User Story
-> **Como** projetista externo,  
-> **Quero** abrir qualquer projeto da minha listagem e ver o resumo e o histórico de tratamento,  
-> **Para que** eu entenda em que ponto o projeto está e o que aconteceu com ele sem alternar entre telas.
+> **As a** Neoenergia administrator,  
+> **I want** to manage the system's users and their roles,  
+> **So that** the review team has controlled access and improper accounts can be blocked.
 
-### Conversação (Regras de Negócio e Interface)
-"Ver Projeto", "Continuar" e "Corrigir" em "Meus Projetos" e "Analisar" na fila abrem o projeto em `/projetos/$id`. Projetista, analista e admin veem a mesma página; só as ações mudam por perfil e situação:
-- Cabeçalho: uma faixa de 2 a 5 células, que muda por papel e situação, e "Ver Detalhes" para o resto. Abaixo dela, a trilha com a seção aberta, o nome, a situação e o endereço
-  - Rascunho e aguardando envio (2): protocolo, com a última movimentação, e normas aplicadas
-  - Reprovado (3): protocolo, com a data da devolução e, para o projetista, a versão em correção; apontamentos em aberto; normas aplicadas
-  - Em análise, projetista (4): protocolo, com a data do envio; prazo de retorno; normas aplicadas; analista
-  - Em análise, analista (4 ou 5): protocolo, com a data do recebimento; prazo de retorno; normas aplicadas; apontamentos; e o analista responsável para quem não é ele, como o gestor
-  - Aprovado e vencido (4): protocolo, com a data da aprovação; validade; normas aplicadas; demanda aprovada
-  - Para quem analisa, a faixa termina com os apontamentos da análise, bloqueantes e pendentes, em qualquer situação: reprovado com 4 células, aprovado com 5
-  - "Ver Detalhes": responsável técnico, unidades, demanda, data de envio ou recebimento, dias corridos e suspensos, prazo suspenso do reprovado, analista, última movimentação e a data em que as revisões foram fixadas, sem repetir o que a faixa já mostra
-  - Ações ao lado do nome, como links de texto: "Enviar para Análise" (dono, rascunho, habilitado com a checagem completa), "Reenviar Projeto" (dono, reprovado), "Excluir Projeto" no rascunho ([US20](#us20-exclusão-de-projeto-em-rascunho)) e "Atribuir Analista" ou "Trocar Analista" para o gestor em projeto em análise
-- Seções: Visão Geral, Dados da Edificação (`/dados`), Unidades Consumidoras (`/unidades`), Cálculo de Demanda (`/calculo`), Memorial (`/memorial`), Documentos (`/documentos`) e Histórico (`/historico`). Cada seção indica se está concluída, desatualizada ou com apontamentos; num projeto enviado, todas aparecem concluídas
-- Visão Geral: parecer, um cartão por seção com o que ela tem e o que falta, apontamentos para responder e reenvio quando reprovado ([US09](#us09-correção-de-apontamentos-e-reenvio-com-versionamento)), próximos passos quando em análise
-- Seções editáveis em rascunho ou reprovado, pelo dono ou pelo admin no projeto dele; nos demais casos, só leitura. O admin que consulta o projeto de outro não vê os rodapés de etapa nem o recálculo
-- O cálculo roda só quando o projetista pede ("Calcular Demanda" ou "Recalcular"). Se os dados mudarem depois do último cálculo, a seção avisa que ele está desatualizado
-- Apontamentos de uma seção aparecem no topo dela e são respondidos ali (Corrigido ou Contestar). Um apontamento reaberto pelo analista aparece como "Reaberto", com a resposta anterior
-- Analista: a mesma página, com a coluna de apontamentos ao lado das seções e a decisão no rodapé. No Histórico, a coluna desce para baixo da linha do tempo. `/fila-de-analise/$id` redireciona para `/projetos/$id`
-  - As etapas diferem das do projetista: Visão Geral traz as conferências do envio; Dados mostra os valores como texto, sem formulário; Unidades abre nos grupos, sem o painel de validações, com uma linha das pendências que o projeto enviado ainda tem; Cálculo começa pela verificação automática, seguida da decomposição, do dimensionamento e da composição das cargas; Memorial sai sem a checagem antes do envio; Documentos lista os anexos acima do visualizador. Os rodapés de etapa, o aviso de recálculo e os apontamentos no topo das seções são do projetista e não aparecem, nem para o gestor em consulta
-  - Coluna: a lista vem primeiro, com "Nesta Seção" e "Outras Seções", esta recolhida. O formulário fica recolhido atrás de "Novo Apontamento", no fim da lista, e começa na seção aberta, mostrada num chip "Vinculado a" com "Alterar" e o botão de remover o vínculo. "Virar Apontamento", o grupo aberto em Unidades e "Apontar Documento" preenchem o novo apontamento
-  - Ações na linha: "Editar" e "Excluir" no rascunho; "Aceitar" ou "Aceitar Correção" e "Reabrir" no que o projetista respondeu. Depois de cada ação, o foco fica na linha, ou passa ao próximo item quando ela some, e a coluna anuncia o resultado
-  - Na Visão Geral, a triagem automática é o campo de conclusão, no topo da coluna
+### Conversation (Business Rules and Interface)
+The "Usuários" (users) screen, visible only to the administrator, lists name, email, role, status ("Ativo" (active) or "Inativo" (inactive)) and last access, with search and filter by role.
 
-Enquanto o projeto está em análise, a faixa do cabeçalho mostra a data do envio e, abaixo dela, um aviso diz que os dados ficam bloqueados até o parecer.
+Available actions:
+- **"Novo Usuário"** (new user): creates an analyst with a temporary password, shown only once on the screen.
+- **"Desativar" (deactivate) and "Reativar" (reactivate):** an inactive account cannot sign in to the system, and the open session is ended on the next access to the API.
+- **"Redefinir Senha"** (reset password): generates a temporary password. On the next login, the user is required to change it.
 
-### Confirmação (Critérios de Aceite - BDD)
+The system does not send email: the temporary password is passed on by the administrator. An administrator cannot deactivate their own account.
 
-#### Cenário 1 (Positivo): Consulta do Histórico de um Projeto Reprovado
-- **Dado** que o projetista está em "Meus Projetos"
-- **Quando** clica na linha do projeto "Condomínio Vila Nova", reprovado com 3 apontamentos
-- **Então** a página do projeto exibe o cabeçalho com a situação "Reprovado" e a versão 1
-- **E** a Visão Geral mostra o parecer, os 3 apontamentos e o reenvio.
+### Confirmation (Acceptance Criteria - BDD)
 
-#### Cenário 2 (Negativo): Tentativa de Edição de Projeto Enviado
-- **Dado** que o projeto está "Em análise"
-- **Quando** o projetista abre a seção "Unidades Consumidoras"
-- **Então** os grupos aparecem só para leitura, sem "Adicionar Grupo" nem edição
-- **E** o topo indica a data do envio.
+#### Scenario 1 (Positive): Creating an Analyst with a Temporary Password
+- **Given** the administrator is on the "Usuários" screen
+- **When** they create a user with the role "Analista" (analyst)
+- **Then** the system shows the temporary password only once
+- **And** on the first login the analyst is taken to the mandatory password change.
 
-### Checklist de Implementação
-- [ ] Abrir o projeto em `/projetos/$id` a partir da listagem e da fila, com o cabeçalho e as seções
-- [ ] Exibir as ações conforme o perfil e a situação do projeto
-- [ ] Seções editáveis só para quem pode editar; só leitura para os demais
-- [ ] Coluna de apontamentos e decisão do analista na mesma página
+#### Scenario 2 (Negative): Access by a Deactivated Account
+- **Given** the administrator deactivated a designer's account
+- **When** that designer tries to sign in to the system
+- **Then** the login is refused with the message *"Conta desativada. Procure a Neoenergia."* (account deactivated; contact Neoenergia)
+- **And** no API route responds to the previous token.
+
+### Implementation Checklist
+- [ ] List, create, deactivate and reactivate users
+- [ ] Reset the password with a mandatory change on the next login
+- [ ] Block access for inactive accounts
 
 ---
 
-## US13: Versão Congelada do Envio
+## US12: Project Details and Processing History
 
-`US13` `Prioridade: Média` `Sprint 8`
+`US12` `Priority: High` `Sprint 6`
 
-### Descrição
-Registro imutável de cada envio, com o memorial, o cálculo e os documentos da versão, como evidência da análise.
+### Description
+Single project page, opened from the listing or the review queue, with the summary, the content and the processing history. Each part of the project is a section of the same page: whoever can edit does it there, the others consult.
 
 ### User Story
-> **Como** analista da Neoenergia,  
-> **Quero** que cada envio fique registrado exatamente como foi submetido,  
-> **Para que** a minha análise e o parecer se refiram a uma versão que não muda depois.
+> **As an** external designer,  
+> **I want** to open any project in my listing and see the summary and the processing history,  
+> **So that** I understand where the project stands and what has happened to it without switching between screens.
 
-### Conversação (Regras de Negócio e Interface)
-No envio e em cada reenvio, o sistema grava a versão do projeto com:
-- Número da versão, data e autor do envio
-- O memorial em PDF gerado naquele momento, com o protocolo, a versão e a data impressos no rodapé
-- O cálculo usado e os documentos anexados
-- O resumo das alterações informado no reenvio ([US09](#us09-correção-de-apontamentos-e-reenvio-com-versionamento))
+### Conversation (Business Rules and Interface)
+"Ver Projeto" (view project), "Continuar" (continue) and "Corrigir" (fix) in "Meus Projetos" (my projects) and "Analisar" (review) in the queue open the project at `/projetos/$id`. Designer, analyst and admin see the same page; only the actions change by role and status:
+- Header: a strip of 2 to 5 cells, which changes by role and status, and "Ver Detalhes" (view details) for the rest. Below it, the breadcrumb with the open section, the name, the status and the address
+  - Draft and awaiting submission (2): protocol, with the last activity, and applied standards
+  - Rejected (3): protocol, with the date it was returned and, for the designer, the version being fixed; open findings; applied standards
+  - Under review, designer (4): protocol, with the submission date; response deadline; applied standards; analyst
+  - Under review, analyst (4 or 5): protocol, with the date received; response deadline; applied standards; findings; and the responsible analyst for those who are not that analyst, such as the manager
+  - Approved and expired (4): protocol, with the approval date; validity; applied standards; approved demand
+  - For those who review, the strip ends with the findings of the review, blocking and pending, in any status: rejected with 4 cells, approved with 5
+  - "Ver Detalhes": technical lead, units, demand, date submitted or received, elapsed and suspended days, suspended deadline of a rejected project, analyst, last activity and the date the revisions were fixed, without repeating what the strip already shows
+  - Actions next to the name, as text links: "Enviar para Análise" (submit for review) (owner, draft, enabled with the check complete), "Reenviar Projeto" (resubmit project) (owner, rejected), "Excluir Projeto" (delete project) on a draft ([US20](#us20-draft-project-deletion)) and "Atribuir Analista" (assign analyst) or "Trocar Analista" (change analyst) for the manager on a project under review
+- Sections: "Visão Geral" (overview), "Dados da Edificação" (building data) (`/dados`), "Unidades Consumidoras" (consumer units) (`/unidades`), "Cálculo de Demanda" (demand calculation) (`/calculo`), Memorial (`/memorial`), "Documentos" (documents) (`/documentos`) and "Histórico" (history) (`/historico`). Each section indicates whether it is complete, outdated or has findings; in a submitted project, all appear complete
+- "Visão Geral": written opinion, one card per section with what it has and what is missing, findings to respond to and resubmission when rejected ([US09](#us09-fixing-findings-and-versioned-resubmission)), next steps when under review
+- Sections editable in draft or rejected, by the owner or by the admin on their own project; otherwise, read-only. An admin who consults another person's project does not see the step footers or the recalculation
+- The calculation runs only when the designer asks ("Calcular Demanda" (calculate demand) or "Recalcular" (recalculate)). If the data changes after the last calculation, the section warns that it is outdated
+- A section's findings appear at the top of it and are answered there ("Corrigido" (fixed) or "Contestar" (dispute)). A finding reopened by the analyst appears as "Reaberto" (reopened), with the previous response
+- Analyst: the same page, with the findings column beside the sections and the decision in the footer. In "Histórico", the column moves below the timeline. `/fila-de-analise/$id` redirects to `/projetos/$id`
+  - The steps differ from the designer's: "Visão Geral" brings the submission checks; "Dados" (data) shows the values as text, without a form; "Unidades" (units) opens on the groups, without the validation panel, with one line of the pending items the submitted project still has; "Cálculo" (calculation) starts with the automatic verification, followed by the breakdown, the sizing and the load composition; Memorial comes without the check before submission; "Documentos" lists the attachments above the viewer. The step footers, the recalculation notice and the findings at the top of the sections belong to the designer and do not appear, not even for a manager consulting
+  - Column: the list comes first, with "Nesta Seção" (in this section) and "Outras Seções" (other sections), the latter collapsed. The form stays collapsed behind "Novo Apontamento" (new finding), at the end of the list, and starts in the open section, shown in a "Vinculado a" (linked to) chip with "Alterar" (change) and the button to remove the link. "Virar Apontamento" (turn into finding), the group open in "Unidades" and "Apontar Documento" (flag document) fill in the new finding
+  - Actions on the row: "Editar" (edit) and "Excluir" (delete) on a draft; "Aceitar" (accept) or "Aceitar Correção" (accept fix) and "Reabrir" (reopen) on what the designer answered. After each action, focus stays on the row, or moves to the next item when the row disappears, and the column announces the result
+  - In "Visão Geral", the automatic triage is the conclusion field, at the top of the column
 
-O memorial oficial é o do envio: o download de um projeto enviado devolve sempre o PDF gravado na versão. Enquanto o projeto está em rascunho ou em correção, o memorial sai marcado como "Prévia".
+While the project is under review, the header strip shows the submission date and, below it, a notice says that the data stays locked until the written opinion.
 
-O memorial da versão não é regerado: alterações feitas depois da reprovação entram apenas na versão seguinte. A lista de versões e o comparativo entre duas versões saíram da aba "Histórico" ([US08](#us08-linha-do-tempo-e-histórico-do-protocolo)) em 20/11. As versões continuam gravadas, e cada memorial segue verificável pelo código.
+### Confirmation (Acceptance Criteria - BDD)
 
-**Autenticidade do memorial e da planilha:**
-- O PDF leva nos metadados o título, o projetista, o protocolo, a versão e as normas aplicadas.
-- No envio, o sistema imprime no rodapé um código de verificação e um QR code com o link da verificação, assina o PDF com o certificado do AMPERE (PAdES) e grava o SHA-256 do arquivo assinado. A aprovação com ressalvas emite um segundo memorial, assinado da mesma forma.
-- A planilha de cálculo em XLSX leva a aba "Autenticidade", com protocolo, versão, data, autor, código e link. Cada download gera uma cópia com código próprio e grava o SHA-256 dela. A planilha não tem assinatura criptográfica.
-- A página interna "Verificar Autenticidade", restrita a analistas e administradores, recebe o código ou o arquivo (PDF ou XLSX) e informa se ele corresponde a um documento registrado, com o tipo, o protocolo, a versão e as datas. No PDF, a assinatura também precisa estar íntegra e ser de um certificado confiável. Qualquer alteração no arquivo muda o hash, e a verificação falha. O projetista que abre o QR code volta ao painel com o aviso de que a verificação é feita pela Neoenergia.
+#### Scenario 1 (Positive): Consulting the History of a Rejected Project
+- **Given** the designer is in "Meus Projetos"
+- **When** they click the row of the project "Condomínio Vila Nova", rejected with 3 findings
+- **Then** the project page shows the header with status "Reprovado" (rejected) and version 1
+- **And** "Visão Geral" shows the written opinion, the 3 findings and the resubmission.
 
-### Confirmação (Critérios de Aceite - BDD)
+#### Scenario 2 (Negative): Attempt to Edit a Submitted Project
+- **Given** the project is "Em análise" (under review)
+- **When** the designer opens the "Unidades Consumidoras" section
+- **Then** the groups appear read-only, without "Adicionar Grupo" (add group) or editing
+- **And** the top shows the submission date.
 
-#### Cenário 1 (Positivo): Memorial da Versão Preservado Após Correção
-- **Dado** que o projeto foi reprovado na versão 1 e o projetista alterou um grupo de UCs
-- **Quando** o analista baixa o memorial da versão 1 na aba "Histórico"
-- **Então** o PDF mostra os grupos e a demanda exatamente como foram enviados
-- **E** o rodapé identifica o protocolo, a versão 1 e a data do envio.
-
-#### Cenário 2 (Negativo): Memorial Alterado Fora do Sistema
-- **Dado** que o memorial da versão 1 foi editado depois do download
-- **Quando** o arquivo é enviado em "Verificar Autenticidade"
-- **Então** o sistema informa que o documento não corresponde a nenhuma versão registrada
-- **E** o código impresso no rodapé continua levando à versão original.
-
-### Checklist de Implementação
-- [ ] Gravar a versão com memorial, cálculo e documentos a cada envio
-- [ ] Baixar o memorial de qualquer versão
-- [ ] Gravar o hash e os metadados do memorial e imprimir o código de verificação
-- [ ] Verificar a autenticidade do memorial pelo código ou pelo arquivo
+### Implementation Checklist
+- [ ] Open the project at `/projetos/$id` from the listing and the queue, with the header and the sections
+- [ ] Show the actions according to the role and the project status
+- [ ] Sections editable only for those who can edit; read-only for everyone else
+- [ ] Findings column and analyst decision on the same page
 
 ---
 
-## US14: Notificações no Sistema
+## US13: Frozen Version of the Submission
 
-`US14` `Prioridade: Média` `Sprint 8`
+`US13` `Priority: Medium` `Sprint 8`
 
-### Descrição
-Central de notificações no sino do cabeçalho para os dois perfis, sem envio de e-mail.
+### Description
+Immutable record of each submission, with the memorial, the calculation and the documents of the version, as evidence of the review.
 
 ### User Story
-> **Como** usuário do sistema, projetista, analista ou gestor,  
-> **Quero** ser avisado dentro do sistema quando um projeto meu muda de situação,  
-> **Para que** eu aja no momento certo sem precisar conferir cada projeto.
+> **As a** Neoenergia analyst,  
+> **I want** each submission to be recorded exactly as it was submitted,  
+> **So that** my review and the written opinion refer to a version that does not change afterwards.
 
-### Conversação (Regras de Negócio e Interface)
-O sino do cabeçalho exibe o número de notificações não lidas e abre o painel de notificações (protótipos "Painel · Notificações" de cada perfil).
+### Conversation (Business Rules and Interface)
+On submission and on each resubmission, the system stores the project version with:
+- Version number, date and author of the submission
+- The PDF memorial generated at that moment, with the protocol, the version and the date printed in the footer
+- The calculation used and the attached documents
+- The summary of changes entered on resubmission ([US09](#us09-fixing-findings-and-versioned-resubmission))
 
-Eventos notificados:
-- **Projetista:** projeto aprovado, projeto reprovado com o número de apontamentos, apontamento reaberto na reanálise e aprovação perto de expirar ([US15](#us15-prazos-de-análise-e-validade-da-aprovação))
-- **Analista:** projeto atribuído reenviado, prazo de análise vencendo em até 3 dias e prazo vencido
-- **Gestor:** projeto enviado ou reenviado que ficou sem analista, "Projeto 2026-1002 aguardando analista", com link para a fila filtrada em "Não Atribuído" ([US23](#us23-distribuição-da-fila-de-análise)). Ao atribuir o projeto, o aviso fica lido para todos os gestores
+The official memorial is that of the submission: downloading a submitted project always returns the PDF stored in the version. While the project is a draft or being fixed, the memorial is marked as "Prévia" (preview).
 
-Cada notificação mostra o protocolo, o texto, a data relativa e leva à tela do projeto, ou à fila no caso do gestor. Clicar marca como lida, e o painel tem "Marcar Todas como Lidas". O sistema não envia e-mail.
+The version's memorial is not regenerated: changes made after the rejection go only into the next version. The list of versions and the comparison between two versions were removed from the "Histórico" (history) tab ([US08](#us08-protocol-timeline-and-history)) on 20 Nov. The versions are still stored, and each memorial remains verifiable by its code.
 
-### Confirmação (Critérios de Aceite - BDD)
+**Authenticity of the memorial and the spreadsheet:**
+- The PDF carries in its metadata the title, the designer, the protocol, the version and the applied standards.
+- On submission, the system prints in the footer a verification code and a QR code with the verification link, signs the PDF with the AMPERE certificate (PAdES) and stores the SHA-256 of the signed file. Approval with reservations issues a second memorial, signed the same way.
+- The XLSX calculation spreadsheet has the "Autenticidade" (authenticity) sheet, with protocol, version, date, author, code and link. Each download generates a copy with its own code and stores its SHA-256. The spreadsheet has no cryptographic signature.
+- The internal page "Verificar Autenticidade" (verify authenticity), restricted to analysts and administrators, takes the code or the file (PDF or XLSX) and reports whether it matches a registered document, with the type, the protocol, the version and the dates. For a PDF, the signature must also be intact and come from a trusted certificate. Any change to the file changes the hash, and verification fails. A designer who opens the QR code is taken back to the dashboard with the notice that verification is done by Neoenergia.
 
-#### Cenário 1 (Positivo): Projetista Avisado da Reprovação
-- **Dado** que o analista reprovou o projeto "2026-1004" com 3 apontamentos
-- **Quando** o projetista entra no sistema
-- **Então** o sino exibe 1 notificação não lida
-- **E** a notificação "Projeto 2026-1004 reprovado com 3 apontamentos" abre os apontamentos do projeto.
+### Confirmation (Acceptance Criteria - BDD)
 
-#### Cenário 2 (Positivo): Leitura das Notificações
-- **Dado** que o analista tem 4 notificações não lidas
-- **Quando** clica em "Marcar Todas como Lidas"
-- **Então** o contador do sino desaparece
-- **E** as notificações continuam listadas no painel como lidas.
+#### Scenario 1 (Positive): Version Memorial Preserved After a Fix
+- **Given** the project was rejected on version 1 and the designer changed a UC group
+- **When** the analyst downloads the version 1 memorial on the "Histórico" tab
+- **Then** the PDF shows the groups and the demand exactly as they were submitted
+- **And** the footer identifies the protocol, version 1 and the submission date.
 
-### Checklist de Implementação
-- [ ] Gerar notificações nos eventos de cada perfil
-- [ ] Exibir o contador de não lidas e o painel no sino do cabeçalho
-- [ ] Marcar notificações como lidas
+#### Scenario 2 (Negative): Memorial Altered Outside the System
+- **Given** the version 1 memorial was edited after download
+- **When** the file is uploaded in "Verificar Autenticidade"
+- **Then** the system reports that the document does not match any registered version
+- **And** the code printed in the footer still leads to the original version.
+
+### Implementation Checklist
+- [ ] Store the version with memorial, calculation and documents on each submission
+- [ ] Download the memorial of any version
+- [ ] Store the memorial hash and metadata and print the verification code
+- [ ] Verify the memorial's authenticity by the code or by the file
 
 ---
 
-## US15: Prazos de Análise e Validade da Aprovação
+## US14: In-App Notifications
 
-`US15` `Prioridade: Média` `Sprint 9`
+`US14` `Priority: Medium` `Sprint 8`
 
-### Descrição
-Controle do prazo de 30 dias da análise, suspenso enquanto o projeto aguarda o projetista, e da validade de 36 meses da aprovação.
+### Description
+Notification center on the header bell for both roles, without sending email.
 
 ### User Story
-> **Como** analista da Neoenergia,  
-> **Quero** que o prazo de análise e a validade da aprovação sigam as regras do processo,  
-> **Para que** a fila mostre prazos reais e projetos aprovados há mais de 36 meses não sejam usados como válidos.
+> **As a** system user, designer, analyst or manager,  
+> **I want** to be told inside the system when a project of mine changes status,  
+> **So that** I act at the right time without having to check each project.
 
-### Conversação (Regras de Negócio e Interface)
-Regras do processo de submissão da Neoenergia PE:
-- **Prazo de análise:** 30 dias a partir do envio, suspenso enquanto o projeto está reprovado aguardando correção. No reenvio, a contagem retoma com os dias que restavam.
-- **Validade da aprovação:** 36 meses a partir da aprovação (DIS-NOR-053, item 6.27.6). Vencido o prazo, o projeto passa à situação "Expirado".
+### Conversation (Business Rules and Interface)
+The header bell shows the number of unread notifications and opens the notification panel (prototypes "Painel · Notificações" (dashboard, notifications) of each role).
 
-A fila ([US06](#us06-fila-de-análise-técnica-priorizada)) e o painel do projeto exibem os dias corridos, os dias suspensos e o prazo final. O projetista vê a data de validade do projeto aprovado e é avisado 30 dias antes do vencimento ([US14](#us14-notificações-no-sistema)).
+Notified events:
+- **Designer:** project approved, project rejected with the number of findings, finding reopened in the re-review and approval about to expire ([US15](#us15-review-deadlines-and-approval-validity))
+- **Analyst:** assigned project resubmitted, review deadline due within 3 days and deadline overdue
+- **Manager:** project submitted or resubmitted that was left without an analyst, "Projeto 2026-1002 aguardando analista" (project 2026-1002 awaiting an analyst), with a link to the queue filtered by "Não Atribuído" (unassigned) ([US23](#us23-review-queue-distribution)). When the project is assigned, the notice is marked as read for all managers
 
-### Confirmação (Critérios de Aceite - BDD)
+Each notification shows the protocol, the text and the relative date, and leads to the project screen, or to the queue in the manager's case. Clicking marks it as read, and the panel has "Marcar Todas como Lidas" (mark all as read). The system does not send email.
 
-#### Cenário 1 (Positivo): Prazo Suspenso Durante a Correção
-- **Dado** que o projeto foi reprovado no 12º dia de análise
-- **Quando** o projetista reenvia a versão corrigida 10 dias depois
-- **Então** o projeto volta à fila com 18 dias restantes
-- **E** o histórico registra 10 dias de prazo suspenso.
+### Confirmation (Acceptance Criteria - BDD)
 
-#### Cenário 2 (Negativo): Aprovação Expirada
-- **Dado** que um projeto foi aprovado há mais de 36 meses
-- **Quando** o projetista o visualiza em "Meus Projetos"
-- **Então** a situação exibida é "Expirado"
-- **E** o painel do projeto informa a data em que a validade terminou.
+#### Scenario 1 (Positive): Designer Told of the Rejection
+- **Given** the analyst rejected project "2026-1004" with 3 findings
+- **When** the designer signs in to the system
+- **Then** the bell shows 1 unread notification
+- **And** the notification "Projeto 2026-1004 reprovado com 3 apontamentos" (project 2026-1004 rejected with 3 findings) opens the project's findings.
 
-### Checklist de Implementação
-- [ ] Suspender e retomar o prazo de análise na reprovação e no reenvio
-- [ ] Expirar a aprovação após 36 meses
-- [ ] Exibir prazo restante, dias suspensos e validade
+#### Scenario 2 (Positive): Reading the Notifications
+- **Given** the analyst has 4 unread notifications
+- **When** they click "Marcar Todas como Lidas"
+- **Then** the bell counter disappears
+- **And** the notifications remain listed in the panel as read.
+
+### Implementation Checklist
+- [ ] Generate notifications on each role's events
+- [ ] Show the unread counter and the panel on the header bell
+- [ ] Mark notifications as read
 
 ---
 
-## US16: Painel do Projetista
+## US15: Review Deadlines and Approval Validity
 
-`US16` `Prioridade: Média` `Sprint 7`
+`US15` `Priority: Medium` `Sprint 9`
 
-### Descrição
-Painel inicial do projetista com o que exige ação e os indicadores de qualidade dos seus envios.
+### Description
+Control of the 30-day review deadline, suspended while the project waits for the designer, and of the 36-month validity of the approval.
 
 ### User Story
-> **Como** projetista externo,  
-> **Quero** ver em um painel o que exige minha ação e como meus projetos têm se saído na análise,  
-> **Para que** eu priorize o trabalho e reduza as reprovações nos próximos envios.
+> **As a** Neoenergia analyst,  
+> **I want** the review deadline and the approval validity to follow the process rules,  
+> **So that** the queue shows real deadlines and projects approved more than 36 months ago are not used as valid.
 
-### Conversação (Regras de Negócio e Interface)
-O item "Painel" entra no menu do projetista e passa a ser a tela inicial após o login. O painel exibe:
-- **Exige ação:** projetos reprovados, com o número de bloqueantes em aberto, e rascunhos sem movimentação há mais de 15 dias, cada um com o atalho para a etapa
-- **Em análise:** projetos na fila com os dias restantes do prazo
-- **Indicadores do período:** projetos enviados, taxa de aprovação na primeira análise, tempo médio até a aprovação e demanda total aprovada
-- **Apontamentos mais recebidos:** ranking por etapa e item da norma, com a quantidade
+### Conversation (Business Rules and Interface)
+Rules of the Neoenergia PE submission process:
+- **Review deadline:** 30 days from submission, suspended while the project is rejected and waiting for a fix. On resubmission, the count resumes with the days that remained.
+- **Approval validity:** 36 months from approval (DIS-NOR-053, item 6.27.6). Once the period ends, the project moves to the "Expirado" (expired) status.
 
-O período é selecionável entre últimos 30 dias, últimos 90 dias e ano corrente.
+The queue ([US06](#us06-prioritized-technical-review-queue)) and the project dashboard show the elapsed days, the suspended days and the final deadline. The designer sees the validity date of the approved project and is warned 30 days before expiry ([US14](#us14-in-app-notifications)).
 
-### Confirmação (Critérios de Aceite - BDD)
+### Confirmation (Acceptance Criteria - BDD)
 
-#### Cenário 1 (Positivo): Projeto que Exige Ação
-- **Dado** que o projetista tem um projeto reprovado com 2 apontamentos bloqueantes em aberto
-- **Quando** abre o "Painel"
-- **Então** o projeto aparece em "Exige ação" com o número de bloqueantes
-- **E** o atalho "Ver Apontamentos" abre a correção do projeto.
+#### Scenario 1 (Positive): Deadline Suspended During the Fix
+- **Given** the project was rejected on the 12th day of review
+- **When** the designer resubmits the fixed version 10 days later
+- **Then** the project returns to the queue with 18 days remaining
+- **And** the history records 10 days of suspended deadline.
 
-#### Cenário 2 (Negativo): Projetista sem Projetos Enviados
-- **Dado** que o projetista ainda não enviou nenhum projeto
-- **Quando** abre o "Painel"
-- **Então** os indicadores exibem a mensagem *"Os indicadores aparecem depois do primeiro envio."*
-- **E** o painel oferece o atalho "Novo Projeto".
+#### Scenario 2 (Negative): Expired Approval
+- **Given** a project was approved more than 36 months ago
+- **When** the designer views it in "Meus Projetos" (my projects)
+- **Then** the status shown is "Expirado"
+- **And** the project dashboard states the date on which the validity ended.
 
-### Checklist de Implementação
-- [ ] Listar os projetos que exigem ação e os que estão em análise
-- [ ] Calcular os indicadores do período selecionado
-- [ ] Exibir o ranking dos apontamentos mais recebidos
+### Implementation Checklist
+- [ ] Suspend and resume the review deadline on rejection and resubmission
+- [ ] Expire the approval after 36 months
+- [ ] Show the remaining time, suspended days and validity
 
 ---
 
-## US17: Painel do Analista
+## US16: Designer Dashboard
 
-`US17` `Prioridade: Média` `Sprint 9`
+`US16` `Priority: Medium` `Sprint 7`
 
-### Descrição
-Painel de indicadores da equipe de análise e histórico dos pareceres de cada analista.
+### Description
+The designer's home dashboard with what requires action and the quality indicators of their submissions.
 
 ### User Story
-> **Como** analista da Neoenergia,  
-> **Quero** acompanhar os indicadores da análise e os erros mais frequentes nos projetos recebidos,  
-> **Para que** a equipe dimensione a demanda e oriente os projetistas sobre as falhas recorrentes.
+> **As an** external designer,  
+> **I want** to see on a dashboard what requires my action and how my projects have fared in review,  
+> **So that** I prioritize the work and reduce rejections in future submissions.
 
-### Conversação (Regras de Negócio e Interface)
-O "Painel" do analista e "Projetos" substituem a Fila de Análise, os Indicadores e Meus Pareceres do protótipo H7 (20/11). "Projetos" lista os projetos atribuídos a ele, em análise e já decididos. O Painel segue o layout dos outros painéis: na faixa, em análise, vencendo o prazo, analisados hoje e reprovação no mês; no acompanhamento, os próximos do prazo e o total por situação; em "Exige Ação", os atrasados ou que vencem hoje, com "Analisar".
+### Conversation (Business Rules and Interface)
+The "Painel" (dashboard) item enters the designer's menu and becomes the home screen after login. The dashboard shows:
+- **"Exige ação"** (requires action): rejected projects, with the number of open blocking findings, and drafts with no activity for more than 15 days, each with the shortcut to the step
+- **"Em análise"** (under review): projects in the queue with the days left on the deadline
+- **Period indicators:** projects submitted, approval rate on the first review, average time to approval and total approved demand
+- **Most received findings:** ranking by step and item of the standard, with the count
 
-O seletor de período ("Últimos 30 dias", "Últimos 90 dias" e "Ano corrente") fica no topo do Painel do analista e do gestor e vale só para os indicadores: a faixa e o "Exige Ação" mostram sempre o dia de hoje. Depois do que já está no acompanhamento, entram os indicadores do período:
-- Projetos recebidos, aprovados e reprovados no período
-- Projetos recebidos e decididos por semana
-- **Apontamentos mais frequentes** por etapa e item da norma
-- Tempo médio de análise e de ciclo completo até a aprovação, com os prazos cumpridos e vencidos
-- Taxa de reprovação por mês
-- Alertas por categoria da edificação (residencial, não residencial e misto)
-- Municípios com mais projetos
-- Projetos com mais de uma reprovação
+The period can be chosen among the last 30 days, last 90 days and current year.
 
-Os projetos em análise por analista ficam só na "Carga por Analista" do gestor. Se os indicadores não carregarem, só essa parte mostra o erro com "Tentar Novamente"; o restante do Painel continua.
+### Confirmation (Acceptance Criteria - BDD)
 
-Em "Projetos", os filtros "Aprovados" e "Reprovados" listam os projetos decididos pelo analista, com a decisão e a data, da decisão mais recente para a mais antiga, com os filtros da [US18](#us18-filtros-e-ordenação-das-listagens).
+#### Scenario 1 (Positive): Project that Requires Action
+- **Given** the designer has a rejected project with 2 open blocking findings
+- **When** they open the "Painel"
+- **Then** the project appears in "Exige ação" with the number of blocking findings
+- **And** the "Ver Apontamentos" (view findings) shortcut opens the project fix.
 
-**Escopo por papel** (validação com a cliente em 20/11):
-- Para o analista, os indicadores, o ranking de apontamentos e as listas contam só os projetos atribuídos a ele, como a fila ([US23](#us23-distribuição-da-fila-de-análise)). O gestor vê os números da equipe toda
-- Os projetos listados pelo ranking abrem para o analista só se estiverem atribuídos a ele
-- Os projetos decididos em "Projetos" são os que continuam atribuídos ao analista. O projeto reatribuído ou redistribuído depois da decisão sai da lista de quem o tinha
+#### Scenario 2 (Negative): Designer with No Submitted Projects
+- **Given** the designer has not submitted any project yet
+- **When** they open the "Painel"
+- **Then** the indicators show the message *"Os indicadores aparecem depois do primeiro envio."* (the indicators appear after the first submission)
+- **And** the dashboard offers the "Novo Projeto" (new project) shortcut.
 
-### Confirmação (Critérios de Aceite - BDD)
-
-#### Cenário 1 (Positivo): Consulta dos Apontamentos Mais Frequentes
-- **Dado** que o analista está no "Painel" com o período "Últimos 90 dias"
-- **Quando** visualiza o ranking de apontamentos
-- **Então** o sistema lista as etapas e os itens da norma ordenados pela quantidade de apontamentos
-- **E** clicar em um item lista os projetos que receberam esse apontamento.
-
-#### Cenário 2 (Positivo): Histórico de Pareceres
-- **Dado** que o analista decidiu 12 projetos no mês
-- **Quando** abre "Projetos" e filtra por "Reprovados"
-- **Então** a lista exibe apenas os projetos que ele reprovou, com o número de apontamentos
-- **E** cada linha abre a análise do projeto em modo de consulta.
-
-### Checklist de Implementação
-- [x] Calcular os indicadores da equipe no período selecionado
-- [x] Exibir o ranking dos apontamentos mais frequentes
-- [ ] Listar os projetos decididos pelo analista em "Projetos"
+### Implementation Checklist
+- [ ] List the projects that require action and those under review
+- [ ] Calculate the indicators of the selected period
+- [ ] Show the ranking of the most received findings
 
 ---
 
-## US18: Filtros e Ordenação das Listagens
+## US17: Analyst Dashboard
 
-`US18` `Prioridade: Alta` `Sprint 5`
+`US17` `Priority: Medium` `Sprint 9`
 
-### Descrição
-Filtros combináveis e ordenação por coluna em "Meus Projetos" e na "Fila de Análise", preservados na URL.
+### Description
+Dashboard of the review team's indicators and history of each analyst's written opinions.
 
 ### User Story
-> **Como** projetista ou analista,  
-> **Quero** filtrar e ordenar as listagens pelos critérios que importam no meu trabalho,  
-> **Para que** eu encontre rapidamente os projetos que preciso tratar.
+> **As a** Neoenergia analyst,  
+> **I want** to follow the review indicators and the most frequent errors in the projects received,  
+> **So that** the team sizes the demand and guides designers on recurring failures.
 
-### Conversação (Regras de Negócio e Interface)
-**Meus Projetos** passa a ter, além da situação e da busca por nome ou protocolo:
-- Ordenação por nome, demanda, data de criação e última atualização, crescente e decrescente, pelo cabeçalho da coluna
-- Filtros por UF, município, período de criação e situação dos apontamentos em aberto (bloqueante, qualquer ou nenhum)
+### Conversation (Business Rules and Interface)
+The analyst's "Painel" (dashboard) and "Projetos" (projects) replace the Review Queue, the Indicators and My Written Opinions of prototype H7 (20 Nov). "Projetos" lists the projects assigned to them, under review and already decided. The "Painel" follows the layout of the other dashboards: in the strip, under review, nearing the deadline, reviewed today and rejection in the month; in the follow-up column, those close to the deadline and the total by status; in "Exige Ação" (requires action), those overdue or due today, with "Analisar" (review).
 
-**Fila de Análise** passa a ter, além dos filtros "Vencendo prazo", "Acima de 50 kVA" e "Reanálise" e da ordenação por prazo:
-- Ordenação por data de recebimento, demanda e número de alertas
-- Filtros por analista responsável, UF e município
+The period selector ("Últimos 30 dias" (last 30 days), "Últimos 90 dias" (last 90 days) and "Ano corrente" (current year)) sits at the top of the analyst's and manager's "Painel" and applies only to the indicators: the strip and "Exige Ação" always show today. After what is already in the follow-up column come the period indicators:
+- Projects received, approved and rejected in the period
+- Projects received and decided per week
+- **Most frequent findings** by step and item of the standard
+- Average review time and full cycle time to approval, with deadlines met and missed
+- Rejection rate per month
+- Alerts by building category (residential, non-residential and mixed)
+- Municipalities with the most projects
+- Projects with more than one rejection
 
-UF, município e apontamentos aceitam vários valores; as opções de município são todos os municípios atendidos, com busca. Os filtros se combinam, ficam na URL e aparecem como etiquetas removíveis acima da tabela, com o botão "Limpar Filtros". A ordenação padrão continua sendo a última atualização em "Meus Projetos" e o prazo na fila.
+The projects under review per analyst appear only in the manager's "Carga por Analista" (load per analyst). If the indicators do not load, only that part shows the error with "Tentar Novamente" (try again); the rest of the "Painel" keeps working.
 
-### Confirmação (Critérios de Aceite - BDD)
+In "Projetos", the "Aprovados" (approved) and "Reprovados" (rejected) filters list the projects decided by the analyst, with the decision and the date, from the most recent decision to the oldest, with the filters of [US18](#us18-listing-filters-and-sorting).
 
-#### Cenário 1 (Positivo): Filtros Combinados com Ordenação
-- **Dado** que o analista está na "Fila de Análise"
-- **Quando** filtra o município "Recife", marca "Reanálise" e ordena por demanda decrescente
-- **Então** a tabela exibe só as reanálises de Recife, da maior para a menor demanda
-- **E** a URL guarda os filtros e a ordenação ao recarregar a página.
+**Scope by role** (validated with the client on 20 Nov):
+- For the analyst, the indicators, the finding ranking and the lists count only the projects assigned to them, like the queue ([US23](#us23-review-queue-distribution)). The manager sees the numbers of the whole team
+- The projects listed by the ranking open for the analyst only if they are assigned to them
+- The decided projects in "Projetos" are those still assigned to the analyst. A project reassigned or redistributed after the decision leaves the list of whoever had it
 
-#### Cenário 2 (Negativo): Combinação sem Resultado
-- **Dado** que o projetista filtrou um município sem projetos no período escolhido
-- **Quando** a listagem é atualizada
-- **Então** a tabela exibe *"Nenhum projeto encontrado para os critérios informados"*
-- **E** oferece o botão "Limpar Filtros".
+### Confirmation (Acceptance Criteria - BDD)
 
-### Checklist de Implementação
-- [ ] Ordenar "Meus Projetos" por coluna nos dois sentidos
-- [ ] Filtrar "Meus Projetos" por UF, município, período e apontamentos em aberto
-- [ ] Ordenar e filtrar a fila pelos critérios novos
-- [ ] Exibir os filtros ativos como etiquetas removíveis
+#### Scenario 1 (Positive): Consulting the Most Frequent Findings
+- **Given** the analyst is on the "Painel" with the period "Últimos 90 dias"
+- **When** they view the finding ranking
+- **Then** the system lists the steps and the items of the standard ordered by the number of findings
+- **And** clicking an item lists the projects that received that finding.
+
+#### Scenario 2 (Positive): History of Written Opinions
+- **Given** the analyst decided 12 projects in the month
+- **When** they open "Projetos" and filter by "Reprovados"
+- **Then** the list shows only the projects they rejected, with the number of findings
+- **And** each row opens the project review in read-only mode.
+
+### Implementation Checklist
+- [x] Calculate the team indicators in the selected period
+- [x] Show the ranking of the most frequent findings
+- [ ] List the projects decided by the analyst in "Projetos"
 
 ---
 
-## US19: Exportação em Planilha
+## US18: Listing Filters and Sorting
 
-`US19` `Prioridade: Baixa` `Sprint 9`
+`US18` `Priority: High` `Sprint 5`
 
-### Descrição
-Exportação do cálculo de demanda e das listagens em planilha, para uso fora do sistema. O sistema não importa planilhas.
+### Description
+Combinable filters and column sorting in "Meus Projetos" (my projects) and in the "Fila de Análise" (review queue), preserved in the URL.
 
 ### User Story
-> **Como** projetista ou analista,  
-> **Quero** exportar o cálculo e as listagens em planilha,  
-> **Para que** eu possa arquivar, conferir ou reaproveitar os dados em outras ferramentas.
+> **As a** designer or analyst,  
+> **I want** to filter and sort the listings by the criteria that matter in my work,  
+> **So that** I can quickly find the projects I need to handle.
 
-### Conversação (Regras de Negócio e Interface)
-- **Cálculo de demanda:** o botão "Exportar Planilha", ao lado do download do memorial, gera um `.xlsx` com uma aba de identificação, uma de grupos de UCs e uma com cada etapa do cálculo, a fórmula, os detalhes, o item da norma e o valor. As abas de resultado, verificações e tabelas aplicadas repetem o restante da tela de cálculo.
-- **Listagens:** "Meus Projetos" e a "Fila de Análise" exportam em `.csv` as linhas que estão filtradas na tela, com as colunas e as situações em português.
+### Conversation (Business Rules and Interface)
+**"Meus Projetos"** now has, besides status and search by name or protocol:
+- Sorting by name, demand, creation date and last update, ascending and descending, through the column header
+- Filters by UF, municipality, creation period and status of the open findings (blocking, any or none)
 
-Números saem no formato brasileiro, com vírgula decimal, datas no horário de Recife, e o nome do arquivo leva o protocolo ou a data da exportação.
+**"Fila de Análise"** now has, besides the "Vencendo prazo" (nearing deadline), "Acima de 50 kVA" (above 50 kVA) and "Reanálise" (re-review) filters and sorting by deadline:
+- Sorting by date received, demand and number of alerts
+- Filters by responsible analyst, UF and municipality
 
-### Confirmação (Critérios de Aceite - BDD)
+UF, municipality and findings accept several values; the municipality options are all the served municipalities, with search. The filters combine, stay in the URL and appear as removable tags above the table, with the "Limpar Filtros" (clear filters) button. The default sorting is still the last update in "Meus Projetos" and the deadline in the queue.
 
-#### Cenário 1 (Positivo): Exportação do Cálculo
-- **Dado** que o projeto tem um cálculo de demanda realizado
-- **Quando** o projetista clica em "Exportar Planilha"
-- **Então** o sistema baixa o arquivo `2026-1008-calculo.xlsx`
-- **E** a planilha traz as mesmas etapas e valores da tela de cálculo.
+### Confirmation (Acceptance Criteria - BDD)
 
-#### Cenário 2 (Negativo): Exportação sem Cálculo
-- **Dado** que o projeto ainda não tem cálculo
-- **Quando** o projetista visualiza a etapa de memorial
-- **Então** o botão "Exportar Planilha" fica desabilitado
-- **E** a dica informa que é preciso calcular a demanda antes.
+#### Scenario 1 (Positive): Combined Filters with Sorting
+- **Given** the analyst is on the "Fila de Análise"
+- **When** they filter the municipality "Recife", check "Reanálise" and sort by descending demand
+- **Then** the table shows only the re-reviews from Recife, from the highest to the lowest demand
+- **And** the URL keeps the filters and the sorting when the page is reloaded.
 
-#### Cenário 3 (Negativo): Exportação com Cálculo Desatualizado
-- **Dado** que os dados do projeto mudaram depois do último cálculo
-- **Quando** o projetista tenta exportar a planilha
-- **Então** o sistema recusa a exportação, como faz com o memorial
-- **E** informa que é preciso recalcular a demanda.
+#### Scenario 2 (Negative): Combination with No Results
+- **Given** the designer filtered a municipality with no projects in the chosen period
+- **When** the listing is updated
+- **Then** the table shows *"Nenhum projeto encontrado para os critérios informados"* (no project matches the criteria)
+- **And** offers the "Limpar Filtros" button.
 
-### Checklist de Implementação
-- [ ] Exportar o cálculo de demanda em `.xlsx`
-- [ ] Exportar as listagens filtradas em `.csv`
+### Implementation Checklist
+- [ ] Sort "Meus Projetos" by column in both directions
+- [ ] Filter "Meus Projetos" by UF, municipality, period and open findings
+- [ ] Sort and filter the queue by the new criteria
+- [ ] Show the active filters as removable tags
 
 ---
 
-## US20: Exclusão de Projeto em Rascunho
+## US19: Spreadsheet Export
 
-`US20` `Prioridade: Média` `Sprint 4`
+`US19` `Priority: Low` `Sprint 9`
 
-### Descrição
-Exclusão de projetos ainda não enviados, com confirmação, a partir da listagem e do painel do projeto.
+### Description
+Export of the demand calculation and the listings as a spreadsheet, for use outside the system. The system does not import spreadsheets.
 
 ### User Story
-> **Como** projetista externo,  
-> **Quero** excluir projetos em rascunho que não vou mais enviar,  
-> **Para que** minha listagem mostre apenas o que está em andamento.
+> **As a** designer or analyst,  
+> **I want** to export the calculation and the listings as a spreadsheet,  
+> **So that** I can archive, check or reuse the data in other tools.
 
-### Conversação (Regras de Negócio e Interface)
-A ação "Excluir Projeto" aparece no menu de ações da linha e no painel do projeto ([US12](#us12-detalhe-do-projeto-e-histórico-de-tratamento)), apenas para projetos em rascunho. A confirmação exibe o nome e o protocolo do projeto e avisa que grupos, cálculos e documentos serão removidos.
+### Conversation (Business Rules and Interface)
+- **Demand calculation:** the "Exportar Planilha" (export spreadsheet) button, beside the memorial download, generates an `.xlsx` with an identification sheet, a UC groups sheet and one for each calculation step, the formula, the details, the item of the standard and the value. The result, checks and applied tables sheets repeat the rest of the calculation screen.
+- **Listings:** "Meus Projetos" (my projects) and the "Fila de Análise" (review queue) export to `.csv` the rows that are filtered on the screen, with the columns and statuses in Portuguese.
 
-Projetos enviados, reprovados ou aprovados não podem ser excluídos: o protocolo faz parte do histórico da concessionária. A exclusão de um grupo de UCs passa a pedir a mesma confirmação.
+Numbers come out in the Brazilian format, with a decimal comma, dates in Recife time, and the file name carries the protocol or the export date.
 
-### Confirmação (Critérios de Aceite - BDD)
+### Confirmation (Acceptance Criteria - BDD)
 
-#### Cenário 1 (Positivo): Exclusão Confirmada
-- **Dado** que o projetista tem o rascunho "Residencial Monte Verde"
-- **Quando** clica em "Excluir Projeto" e confirma no diálogo
-- **Então** o projeto deixa de aparecer em "Meus Projetos"
-- **E** o contador de "Rascunho" diminui em 1.
+#### Scenario 1 (Positive): Exporting the Calculation
+- **Given** the project has a demand calculation done
+- **When** the designer clicks "Exportar Planilha"
+- **Then** the system downloads the file `2026-1008-calculo.xlsx`
+- **And** the spreadsheet has the same steps and values as the calculation screen.
 
-#### Cenário 2 (Negativo): Projeto Enviado não Pode ser Excluído
-- **Dado** que o projeto está "Em análise"
-- **Quando** o projetista abre o menu de ações da linha
-- **Então** a opção "Excluir Projeto" não é exibida
-- **E** a API recusa a exclusão com a mensagem *"Só é possível excluir um projeto em rascunho."*
+#### Scenario 2 (Negative): Export without a Calculation
+- **Given** the project has no calculation yet
+- **When** the designer views the memorial step
+- **Then** the "Exportar Planilha" button is disabled
+- **And** the tooltip says the demand must be calculated first.
 
-### Checklist de Implementação
-- [ ] Excluir rascunho com confirmação na listagem e no painel do projeto
-- [ ] Pedir confirmação na exclusão de grupo de UCs
+#### Scenario 3 (Negative): Export with an Outdated Calculation
+- **Given** the project data changed after the last calculation
+- **When** the designer tries to export the spreadsheet
+- **Then** the system refuses the export, as it does with the memorial
+- **And** says the demand must be recalculated.
+
+### Implementation Checklist
+- [ ] Export the demand calculation as `.xlsx`
+- [ ] Export the filtered listings as `.csv`
 
 ---
 
-## US23: Distribuição da Fila de Análise
+## US20: Draft Project Deletion
 
-`US23` `Prioridade: Média` `Sprint 8`
+`US20` `Priority: Medium` `Sprint 4`
 
-### Descrição
-Distribuição dos projetos enviados entre os analistas pelo gestor, projeto a projeto.
+### Description
+Deletion of projects not yet submitted, with confirmation, from the listing and from the project dashboard.
 
 ### User Story
-> **Como** gestor da Neoenergia (`admin`),  
-> **Quero** atribuir cada projeto a um analista,  
-> **Para que** a carga da análise fique equilibrada.
+> **As an** external designer,  
+> **I want** to delete draft projects that I will no longer submit,  
+> **So that** my listing shows only what is in progress.
 
-### Conversação (Regras de Negócio e Interface)
-O gestor escolhe o analista no cabeçalho do projeto em análise, em "Atribuir Analista" ou "Trocar Analista". A seleção em lote na fila saiu em 20/11. O gestor acha os projetos sem analista em "Projetos", com a situação "Em análise" e o analista "Sem analista". Na reatribuição, os apontamentos em rascunho passam para o novo analista; os publicados ficam com o autor original.
+### Conversation (Business Rules and Interface)
+The "Excluir Projeto" (delete project) action appears in the row's action menu and on the project dashboard ([US12](#us12-project-details-and-processing-history)), only for draft projects. The confirmation shows the project's name and protocol and warns that groups, calculations and documents will be removed.
 
-Quando o gestor cria o projeto em nome de um projetista, pode escolher o analista no campo opcional "Analista". O analista recebe o projeto no envio e não vê o rascunho antes disso. Sem essa escolha, o projeto fica "Não Atribuído" no envio até o gestor atribuir. Na reanálise, o projeto volta para o analista que reprovou, se ele ainda puder analisar; senão, fica "Não Atribuído". Quando o projeto fica "Não Atribuído", os gestores ativos recebem uma notificação ([US14](#us14-notificações-no-sistema)).
+Submitted, rejected or approved projects cannot be deleted: the protocol is part of the utility's history. Deleting a UC group now asks for the same confirmation.
 
-A regra por município (cada município com um analista fixo) saiu em 20/11: foi proposta do time, não pedido da cliente, e o gestor é quem distribui.
+### Confirmation (Acceptance Criteria - BDD)
 
-**Atribuição só pelo gestor** (validação com a cliente em 29/10):
-- "Projetos" mostra ao gestor a coluna "Analista", com "Sem analista" no projeto em análise que ninguém tem
-- O analista não assume projeto sozinho: "Analisar" aparece só para o responsável ([US07](#us07-auditoria-de-memória-e-registro-pontual-de-apontamentos))
-- O papel `admin` aparece como "Gestor" na interface
-- O filtro "Analista" de "Projetos" também lista, como "(Inativo)", o analista desativado que ainda tem projetos em análise, para o gestor reatribuí-los. Ele não aparece em "Atribuir Analista"
+#### Scenario 1 (Positive): Confirmed Deletion
+- **Given** the designer has the draft "Residencial Monte Verde"
+- **When** they click "Excluir Projeto" and confirm in the dialog
+- **Then** the project no longer appears in "Meus Projetos" (my projects)
+- **And** the "Rascunho" (draft) counter decreases by 1.
 
-**Analista vê só os projetos atribuídos** (validação com a cliente em 20/11):
-- A fila, a exportação e o projeto ficam restritos aos projetos atribuídos ao analista, incluindo os que ele já decidiu
-- A fila é só do analista; o gestor acompanha os projetos em "Projetos" e a fila no Painel
-- Projeto sem analista ou de outro analista não abre para o analista; o reatribuído sai do alcance de quem o tinha
-- Ao abrir um projeto fora do seu alcance, o analista vê "Projeto não encontrado" e volta para a fila
-- As notificações do analista sobre o projeto que ele perdeu passam a levar à fila, na reatribuição pelo gestor e na redistribuição do reenvio
+#### Scenario 2 (Negative): A Submitted Project Cannot be Deleted
+- **Given** the project is "Em análise" (under review)
+- **When** the designer opens the row's action menu
+- **Then** the "Excluir Projeto" option is not shown
+- **And** the API refuses the deletion with the message *"Só é possível excluir um projeto em rascunho."* (only a draft project can be deleted)
 
-### Confirmação (Critérios de Aceite - BDD)
-
-#### Cenário 1 (Positivo): Atribuição pelo Gestor
-- **Dado** que o projetista enviou um projeto
-- **Quando** o gestor o atribui à analista Ana no cabeçalho do projeto
-- **Então** o projeto passa a "Em análise por" Ana
-- **E** o histórico do protocolo registra a atribuição pelo gestor.
-
-#### Cenário 2 (Negativo): Reatribuição para Analista Inativo
-- **Dado** que o gestor abriu "Trocar Analista" num projeto em análise
-- **Quando** tenta atribuí-lo a um analista desativado
-- **Então** o sistema recusa com a mensagem *"Analista inativo."*
-- **E** o projeto mantém o analista anterior.
-
-### Checklist de Implementação
-- [ ] Atribuir e reatribuir analista em lote na fila
-- [ ] Deixar o projeto "Não Atribuído" no envio e devolver a reanálise a quem reprovou
-- [ ] Notificar os gestores quando o projeto fica "Não Atribuído"
+### Implementation Checklist
+- [ ] Delete a draft with confirmation in the listing and on the project dashboard
+- [ ] Ask for confirmation when deleting a UC group
 
 ---
 
-## US24: Painel do Administrador
+## US23: Review Queue Distribution
 
-`US24` `Prioridade: Média` `Sprint 9`
+`US23` `Priority: Medium` `Sprint 8`
 
-### Descrição
-Painel inicial do administrador com o estado dos usuários, da fila e os indicadores da análise. É a entrada do suporte: acesso perdido, senha e conta desativada.
+### Description
+Distribution of submitted projects among the analysts by the manager, project by project.
 
 ### User Story
-> **Como** administrador da Neoenergia,  
-> **Quero** um painel com o estado dos usuários, dos projetos e da fila,  
-> **Para que** eu resolva problemas de acesso e acompanhe a operação sem depender das listagens principais.
+> **As a** Neoenergia manager (`admin`),  
+> **I want** to assign each project to an analyst,  
+> **So that** the review load stays balanced.
 
-### Conversação (Regras de Negócio e Interface)
-O item "Painel" entra no menu do administrador e passa a ser a tela inicial após o login. Desde 21/11, os painéis dos três papéis têm o mesmo layout: a faixa verde com quatro números, uma coluna de acompanhamento e a coluna "Exige Ação". A listagem dos projetos fica em "Projetos". No painel do gestor:
-- **Faixa:** projetos em análise, sem analista, com prazo até 3 dias e atrasados
-- **Acompanhamento:** carga por analista ([US23](#us23-distribuição-da-fila-de-análise)) e os usuários ativos por papel e inativos, cada número abrindo a tela "Usuários" ([US11](#us11-gestão-de-usuários)) com o filtro aplicado. Abaixo, os indicadores da equipe no período escolhido no topo do Painel, os mesmos do analista ([US17](#us17-painel-do-analista))
-- **Exige Ação:** projetos sem analista, análises atrasadas, trocas de senha pendentes e contas sem acesso há mais de 30 dias, cada item com o atalho para a lista filtrada; o que está zerado não aparece
+### Conversation (Business Rules and Interface)
+The manager chooses the analyst in the header of the project under review, in "Atribuir Analista" (assign analyst) or "Trocar Analista" (change analyst). Batch selection in the queue was removed on 20 Nov. The manager finds the projects without an analyst in "Projetos" (projects), with status "Em análise" (under review) and analyst "Sem analista" (no analyst). On reassignment, draft findings pass to the new analyst; published ones stay with the original author.
 
-### Confirmação (Critérios de Aceite - BDD)
+When the manager creates the project on behalf of a designer, they can choose the analyst in the optional "Analista" (analyst) field. The analyst receives the project on submission and does not see the draft before that. Without that choice, the project is "Não Atribuído" (unassigned) on submission until the manager assigns it. In the re-review, the project returns to the analyst who rejected it, if that analyst can still review; otherwise, it is "Não Atribuído". When the project is "Não Atribuído", the active managers receive a notification ([US14](#us14-in-app-notifications)).
 
-#### Cenário 1 (Positivo): Usuário com Troca de Senha Pendente
-- **Dado** que o administrador está no "Painel"
-- **Quando** clica em "Troca de senha pendente"
-- **Então** a tela "Usuários" lista só os usuários que ainda não trocaram a senha temporária
-- **E** cada linha oferece "Redefinir Senha".
+The rule by municipality (each municipality with a fixed analyst) was removed on 20 Nov: it was a proposal from the team, not a request from the client, and the manager is the one who distributes.
 
-#### Cenário 2 (Negativo): Acesso de Outro Papel
-- **Dado** que um projetista está autenticado
-- **Quando** abre o endereço do painel do administrador
-- **Então** o sistema leva à tela inicial do projetista
-- **E** a API responde 403 aos indicadores do administrador.
+**Assignment only by the manager** (validated with the client on 29 Oct):
+- "Projetos" shows the manager the "Analista" column, with "Sem analista" on a project under review that nobody has
+- The analyst does not take a project on their own: "Analisar" (review) appears only for the responsible analyst ([US07](#us07-calculation-record-audit-and-specific-findings))
+- The `admin` role appears as "Gestor" (manager) in the interface
+- The "Analista" filter of "Projetos" also lists, as "(Inativo)" (inactive), a deactivated analyst who still has projects under review, so the manager can reassign them. That analyst does not appear in "Atribuir Analista"
 
-### Checklist de Implementação
-- [ ] Calcular os contadores de usuários, projetos e fila
-- [ ] Abrir a tela "Usuários" com o filtro de cada contador
-- [ ] Mostrar os indicadores da análise da equipe
+**The analyst sees only assigned projects** (validated with the client on 20 Nov):
+- The queue, the export and the project are restricted to the projects assigned to the analyst, including those they have already decided
+- The queue is the analyst's only; the manager follows the projects in "Projetos" and the queue in the "Painel" (dashboard)
+- A project without an analyst or belonging to another analyst does not open for the analyst; a reassigned one leaves the reach of whoever had it
+- On opening a project outside their reach, the analyst sees "Projeto não encontrado" (project not found) and returns to the queue
+- The analyst's notifications about a project they lost now lead to the queue, on reassignment by the manager and on redistribution at resubmission
+
+### Confirmation (Acceptance Criteria - BDD)
+
+#### Scenario 1 (Positive): Assignment by the Manager
+- **Given** the designer submitted a project
+- **When** the manager assigns it to the analyst Ana in the project header
+- **Then** the project becomes "Em análise por" (under review by) Ana
+- **And** the protocol history records the assignment by the manager.
+
+#### Scenario 2 (Negative): Reassignment to an Inactive Analyst
+- **Given** the manager opened "Trocar Analista" on a project under review
+- **When** they try to assign it to a deactivated analyst
+- **Then** the system refuses with the message *"Analista inativo."* (inactive analyst)
+- **And** the project keeps the previous analyst.
+
+### Implementation Checklist
+- [ ] Assign and reassign an analyst in batch in the queue
+- [ ] Leave the project "Não Atribuído" on submission and return the re-review to whoever rejected it
+- [ ] Notify the managers when the project is "Não Atribuído"
+
+---
+
+## US24: Administrator Dashboard
+
+`US24` `Priority: Medium` `Sprint 9`
+
+### Description
+The administrator's home dashboard with the state of the users and the queue, and the review indicators. It is the support entry point: lost access, password and deactivated account.
+
+### User Story
+> **As a** Neoenergia administrator,  
+> **I want** a dashboard with the state of the users, the projects and the queue,  
+> **So that** I solve access problems and follow the operation without depending on the main listings.
+
+### Conversation (Business Rules and Interface)
+The "Painel" (dashboard) item enters the administrator's menu and becomes the home screen after login. Since 21 Nov, the dashboards of the three roles have the same layout: the green strip with four numbers, a follow-up column and the "Exige Ação" (requires action) column. The project listing is in "Projetos" (projects). On the manager's dashboard:
+- **Strip:** projects under review, without an analyst, with a deadline of up to 3 days and overdue
+- **Follow-up:** load per analyst ([US23](#us23-review-queue-distribution)) and the active users by role and the inactive ones, each number opening the "Usuários" (users) screen ([US11](#us11-user-management)) with the filter applied. Below, the team indicators for the period chosen at the top of the "Painel", the same as the analyst's ([US17](#us17-analyst-dashboard))
+- **"Exige Ação":** projects without an analyst, overdue reviews, pending password changes and accounts with no access for more than 30 days, each item with the shortcut to the filtered list; whatever is at zero does not appear
+
+### Confirmation (Acceptance Criteria - BDD)
+
+#### Scenario 1 (Positive): User with a Pending Password Change
+- **Given** the administrator is on the "Painel"
+- **When** they click "Troca de senha pendente" (pending password change)
+- **Then** the "Usuários" screen lists only the users who have not yet changed the temporary password
+- **And** each row offers "Redefinir Senha" (reset password).
+
+#### Scenario 2 (Negative): Access by Another Role
+- **Given** a designer is authenticated
+- **When** they open the address of the administrator dashboard
+- **Then** the system takes them to the designer's home screen
+- **And** the API responds 403 to the administrator indicators.
+
+### Implementation Checklist
+- [ ] Calculate the user, project and queue counters
+- [ ] Open the "Usuários" screen with the filter of each counter
+- [ ] Show the team's review indicators
