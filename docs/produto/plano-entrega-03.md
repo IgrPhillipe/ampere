@@ -1,476 +1,476 @@
-# Plano da Entrega 03: Sprints 2, 3 e 4
+# Delivery 03 Plan: Sprints 2, 3 and 4
 
-> **Prazo:** segunda-feira, 19/10/2026. **Histórias:** US03, US04, US05 e US06, duas por sprint.
-> A entrega exige no mínimo 2. Com as quatro, a US07, a US08 e a US09 ficam para a Entrega 04 ([`plano-entrega-04.md`](plano-entrega-04.md)).
-> Critérios completos em [`../cronograma-poo.md`](../cronograma-poo.md). Issues das Sprints 2 e 3 no [milestone Entrega 03](https://github.com/IgrPhillipe/ampere/milestone/2), #53 a #68.
+> **Deadline:** Monday, 2026-10-19. **Stories:** US03, US04, US05 and US06, two per sprint.
+> The delivery requires at least 2. With all four, US07, US08 and US09 move to Delivery 04 ([`plano-entrega-04.md`](plano-entrega-04.md)).
+> Full criteria in [`../cronograma-poo.md`](../cronograma-poo.md). Issues of Sprints 2 and 3 in the [Entrega 03 milestone](https://github.com/IgrPhillipe/ampere/milestone/2) ("Delivery 03"), #53 to #68.
 
-| Sprint | Período | Foco |
+| Sprint | Period | Focus |
 | :--- | :--- | :--- |
-| Sprint 2 | 20/09 a 26/09 | US03 e US04 |
-| Sprint 3 | 27/09 a 03/10 | US05 e US06. Inclui a semana de provas e termina no Status Report 1 |
-| Sprint 4 | 04/10 a 18/10 | README, screencasts e ajustes da Entrega 03. Estendida pelos feriados; issues em [`plano-entrega-04.md`](plano-entrega-04.md) |
+| Sprint 2 | 20 Sep to 26 Sep | US03 and US04 |
+| Sprint 3 | 27 Sep to 3 Oct | US05 and US06. Includes exam week and ends at Status Report 1 |
+| Sprint 4 | 4 Oct to 18 Oct | README, screencasts and Delivery 03 adjustments. Extended because of the holidays; issues in [`plano-entrega-04.md`](plano-entrega-04.md) |
 
-| Data | Entrega | Responsável |
+| Date | Delivery | Owner |
 | :--- | :--- | :--- |
-| Sáb 26/09 | Projetos 3, Sprint 2: GitHub e Google Sites atualizados | Sites: André |
-| Sáb 03/10 | Projetos 3, Status Report 1: roteiro e slides | Jean e Kellwen |
-| Seg 19/10 | POO, Entrega 03 | README e screencasts: Will; código: Afonso, Gabriel, Igor e Lucas |
+| Sat 26 Sep | Projetos 3, Sprint 2: GitHub and Google Sites updated | Sites: André |
+| Sat 3 Oct | Projetos 3, Status Report 1: script and slides | Jean and Kellwen |
+| Mon 19 Oct | OOP, Delivery 03 | README and screencasts: Will; code: Afonso, Gabriel, Igor and Lucas |
 
 ---
 
-## Organização das Issues
+## Issue Organization
 
-O padrão é o mesmo da Sprint 1: uma issue por história, que funciona como épico, e duas tarefas por história, uma de **Backend** e uma de **Frontend**. Todas ficam no milestone **Entrega 03**. As labels novas são `Sprint 2`, `Sprint 3`, `US03`, `US04`, `US05` e `US06`.
+The pattern is the same as in Sprint 1: one issue per story, which works as an epic, and two tasks per story, one **Backend** and one **Frontend**. All of them are in the **Entrega 03** milestone. The new labels are `Sprint 2`, `Sprint 3`, `US03`, `US04`, `US05` and `US06`.
 
-**São 4 tarefas de código por sprint**, abertas sem responsável. Cada pessoa se atribui ao assumir a tarefa.
+**There are 4 code tasks per sprint**, opened with no assignee. Each person assigns themselves when taking the task.
 
-**Back e front andam em paralelo.** O contrato de cada endpoint está escrito na própria issue. O front é desenvolvido sobre handlers MSW com esse contrato. Na integração, o handler é removido, como na Sprint 1.
+**Back end and front end run in parallel.** The contract of each endpoint is written in the issue itself. The front end is developed on top of MSW handlers with that contract. At integration, the handler is removed, as in Sprint 1.
 
-As issues de Gestão não dependem de código.
+The Management issues do not depend on code.
 
 ---
 
-# Gestão
+# Management
 
-## `AT08-INFRA: Abrir as GitHub Issues da Entrega 03 [Gestão]`
+## `AT08-INFRA: Open the GitHub Issues for Delivery 03 [Gestão]`
 `Sprint 2`, `Gestão`
 
-Criar o milestone Entrega 03, as labels `Sprint 2`, `Sprint 3`, `US03`, `US04`, `US05` e `US06` e as issues das Sprints 2 e 3. Prazo: sábado, 26/09.
+Create the Entrega 03 milestone, the labels `Sprint 2`, `Sprint 3`, `US03`, `US04`, `US05` and `US06` and the issues of Sprints 2 and 3. Deadline: Saturday, 26 Sep.
 
-## `AT09-INFRA: Status Report 1 (roteiro e slides) [Gestão]`
+## `AT09-INFRA: Status Report 1 (script and slides) [Gestão]`
 `Sprint 3`, `Gestão`
 
-Apresentação de sábado, 03/10. A semana anterior é de provas. A meta é concluir no fim de semana de 26 e 27/09.
+Presentation on Saturday, 3 Oct. The week before is exam week. The goal is to finish on the weekend of 26 and 27 Sep.
 
-## `AT10-INFRA: Atualizar o Google Sites com a Sprint 2 [Gestão]`
+## `AT10-INFRA: Update Google Sites with Sprint 2 [Gestão]`
 `Sprint 2`, `Gestão`
 
-Entregável de Projetos 3 do sábado, 26/09.
+Projetos 3 deliverable for Saturday, 26 Sep.
 
-## `AT11-INFRA: Alinhar US03 e US04 às normas [Gestão]`
+## `AT11-INFRA: Align US03 and US04 with the standards [Gestão]`
 `Sprint 2`, `Gestão`
 
-O texto das duas histórias foi escrito antes da pesquisa normativa, o mesmo caso do `AT04-INFRA` da Sprint 1. O código segue o [`engine-calculo.md`](../tecnico/engine-calculo.md). Esta correção não bloqueia nenhuma tarefa.
+The text of the two stories was written before the normative research, the same case as `AT04-INFRA` of Sprint 1. The code follows [`engine-calculo.md`](../tecnico/engine-calculo.md). This correction does not block any task.
 
-- [ ] US03: trocar "Tabela 3, Tabela 5, Tabela 6" por Quadro 35 (DIS-NOR-053) para residencial, Tabelas 6 a 18 (DIS-NOR-030) para áreas comuns e comercial, e Quadro 33 (DIS-NOR-053) para recarga
-- [x] US04: a etapa "Conversão para kVA" não existe, porque cada parcela já é expressa em kVA. As etapas passam a ser `Drf`, `Ds`, `Dc`, `Dve` e `Ded` final com o mínimo por tensão
+- [ ] US03: replace "Tabela 3, Tabela 5, Tabela 6" (Table 3, Table 5, Table 6) with Quadro 35 (DIS-NOR-053) for residential, Tabelas 6 to 18 (DIS-NOR-030) for common and commercial areas, and Quadro 33 (DIS-NOR-053) for charging
+- [x] US04: the "Conversão para kVA" (Conversion to kVA) step does not exist, because each demand component is already expressed in kVA. The steps become `Drf`, `Ds`, `Dc`, `Dve` and the final `Ded` with the minimum by voltage
 
-## `AT12-INFRA: Seção "Entrega 03" no README com os POST-IT [Gestão]`
+## `AT12-INFRA: "Delivery 03" section in the README with the POST-ITs [Gestão]`
 `Sprint 4`, `Gestão`
 
-- [ ] POST-IT da US03, US04, US05 e US06 na seção "Entrega 03"
-- [ ] Print das GitHub Issues
-- [x] Tabela de Entregas: marcar a Entrega 02 como "Finalizada"
+- [ ] US03, US04, US05 and US06 POST-ITs in the "Delivery 03" section
+- [ ] GitHub Issues screenshot
+- [x] Deliveries table: mark Delivery 02 as "Completed"
 
-## `AT13-INFRA: Screencast do sistema rodando [Gestão]`
+## `AT13-INFRA: Screencast of the system running [Gestão]`
 `Sprint 4`, `Gestão`
 
-Vídeo no YouTube, com áudio ou legenda. Roteiro:
-1. Como projetista, adicionar um grupo, ver a pendência dele bloquear o "Calcular demanda" e resolvê-la pelo painel (US03).
-2. Corrigir o grupo e abrir o cálculo passo a passo (US04).
-3. Gerar o memorial, anexar os documentos e enviar para análise (US05).
-4. Como analista, abrir a fila, filtrar "Vencendo prazo" e clicar em "Analisar" (US06).
+Video on YouTube, with audio or captions. Script:
+1. As designer, add a group, see its pending item block "Calcular demanda" (Calculate Demand) and resolve it through the panel (US03).
+2. Fix the group and open the step-by-step calculation (US04).
+3. Generate the memorial, attach the documents and submit for review (US05).
+4. As analyst, open the queue, filter "Vencendo prazo" (Nearing Deadline) and click "Analisar" (Review) (US06).
 
-## `AT14-INFRA: Screencast da explicação do código [Gestão]`
+## `AT14-INFRA: Code walkthrough screencast [Gestão]`
 `Sprint 4`, `Gestão`
 
-Vídeo no YouTube explicando o código. O eixo é a hierarquia `ConsumerUnitGroup`, com `validate()` e `demand()` sobrescritos em cada tipo de grupo, e o motor de cálculo somando os grupos sem nenhum `if` por tipo. Também entra o status do SLA calculado a partir da data de envio, na US06.
+Video on YouTube explaining the code. The focus is the `ConsumerUnitGroup` hierarchy, with `validate()` and `demand()` overridden in each group type, and the calculation engine adding up the groups with no `if` by type. It also covers the SLA status calculated from the submission date, in US06.
 
 ---
 
-# US03: Cadastro e Validação em Tempo Real de Unidades Consumidoras
+# US03: Real-Time Registration and Validation of Consumer Units
 
 `Sprint 2`, `US03`
 
-## Descrição
+## Description
 
-Interface de agrupamento de cargas por tipologia, com validação em tempo real para capturar erros normativos antes da submissão.
+Interface for grouping loads by type, with real-time validation to catch normative errors before submission.
 
 ## User Story
 
-**Como** projetista externo,
-**Quero** cadastrar as unidades consumidoras agrupadas por tipo e receber validações técnicas instantâneas,
-**Para que** eu possa corrigir inconsistências antes da submissão formal.
+**As an** external designer,
+**I want** to register the consumer units grouped by type and receive instant technical validations,
+**So that** I can fix inconsistencies before the formal submission.
 
-## Conversação
+## Conversation
 
-O projetista adiciona grupos de UCs de três tipos: apartamentos, áreas comuns ou cargas comerciais, e recarga de veículo elétrico. Cada grupo recebe um status: Validado, Revisar ou Falta dado. Pendências críticas travam o cálculo, por exemplo motor acima de 5 CV sem dado de partida ou recarga sem indicação de gerenciamento de carga.
+The designer adds groups of UCs (consumer units) of three types: apartments, common areas or commercial loads, and electric vehicle charging. Each group receives a status: "Validado" (Validated), "Revisar" (Needs Checking) or "Falta dado" (Missing Data). Critical pending items lock the calculation, for example a motor above 5 CV with no starting data, or charging with no indication of load management.
 
-## Critérios de Aceite (BDD)
+## Acceptance Criteria (BDD)
 
-**Cenário 1 (Positivo): Grupos cadastrados sem inconsistências**
-- **Dado** que o projetista está na etapa "Unidades consumidoras"
-- **Quando** cadastra os grupos com todas as cargas e fatores em conformidade
-- **Então** a tabela mostra o status "Validado" em cada grupo de UCs
-- **E** o botão "Calcular demanda" fica ativo
+**Scenario 1 (Positive): Groups registered with no inconsistencies**
+- **Given** that the designer is on the "Unidades consumidoras" (Consumer Units) step
+- **When** they register the groups with all loads and factors compliant
+- **Then** the table shows the "Validado" status on each UC group
+- **And** the "Calcular demanda" button becomes enabled
 
-**Cenário 2 (Negativo): Pendência bloqueia o cálculo**
-- **Dado** que o projetista tem grupos com dados pendentes
-- **Quando** visualiza o painel de validação
-- **Então** os grupos recebem o status "Revisar" ou "Falta dado"
-- **E** "Calcular demanda" fica desabilitado até a correção pelos atalhos "Corrigir agora" ou "Informar dado"
+**Scenario 2 (Negative): A pending item blocks the calculation**
+- **Given** that the designer has groups with pending data
+- **When** they view the validation panel
+- **Then** the groups receive the "Revisar" or "Falta dado" status
+- **And** "Calcular demanda" stays disabled until the correction through the "Corrigir agora" (Fix Now) or "Informar dado" (Provide Data) shortcuts
 
-## Recorte
+## Scope cut
 
-- **Sem importação `.xlsx`.** O Cenário 1 passa a ser atendido pelo cadastro manual; o ajuste do texto da história está na #68.
-- **Adicionar grupo é a linha do H3a**, dentro da tabela: nome, tipo de uso, quantidade e carga. Os dados específicos de cada tipo (área útil, cargas, potência por ponto, gerenciamento de carga) ficam em um `Sheet`, que não existe no protótipo. O nome do grupo e os atalhos do painel abrem esse `Sheet`.
-- **Carimbo e coluna FATOR como no protótipo, com placeholder:** o responsável técnico mostra um traço até a ART da US05, e o FATOR mostra "AUTO" até o cálculo da US04.
-- **As regras de validação ficam só no back.** O front consulta o status e não repete as regras no Zod.
-- **Uma torre só.** O agrupamento de torres (Anexo I, item 9) fica fora.
+- **No `.xlsx` import.** Scenario 1 is now met by manual registration; the adjustment to the story text is in #68.
+- **Adding a group is the H3a row**, inside the table: name, use type, quantity and load. The data specific to each type (usable floor area, loads, power per point, load management) is in a `Sheet`, which does not exist in the prototype. The group name and the panel shortcuts open this `Sheet`.
+- **Title block and FATOR (factor) column as in the prototype, with a placeholder:** the technical lead shows a dash until the ART of US05, and FATOR shows "AUTO" until the US04 calculation.
+- **The validation rules live only in the back end.** The front end queries the status and does not repeat the rules in Zod.
+- **Only one tower.** Tower grouping (Annex I, item 9) is left out.
 
-## Relação com o Requisito de POO
+## Relation to the OOP Requirement
 
-Os grupos formam uma hierarquia nova: `ConsumerUnitGroup` → `ResidentialGroup` / `LoadGroup` / `EvChargingGroup`. Cada tipo sobrescreve `validate()` com as suas regras. Na US04 a mesma hierarquia ganha o `demand()`.
+The groups form a new hierarchy: `ConsumerUnitGroup` → `ResidentialGroup` / `LoadGroup` / `EvChargingGroup`. Each type overrides `validate()` with its own rules. In US04 the same hierarchy gains `demand()`.
 
-## Tarefas
+## Tasks
 
-- [ ] Back-end dos grupos de unidades consumidoras
-- [ ] Tela "Unidades consumidoras"
+- [ ] Back end of the consumer unit groups
+- [ ] "Unidades consumidoras" screen
 
-## Protótipo (Hi-Fi)
+## Prototype (Hi-Fi)
 
-| Tela | Para quê |
+| Screen | What for |
 | :--- | :--- |
-| [H3: Unidades consumidoras](https://www.figma.com/design/tbMeH3sx9YwDVb6oz7bCBG/Prot%C3%B3tipo-HI-FI?node-id=2044-2) | tabela de grupos, status e painel de validação |
-| [H3a: Adicionar grupo](https://www.figma.com/design/tbMeH3sx9YwDVb6oz7bCBG/Prot%C3%B3tipo-HI-FI?node-id=2152-2) | a linha de adição dentro da tabela |
+| [H3: Consumer units](https://www.figma.com/design/tbMeH3sx9YwDVb6oz7bCBG/Prot%C3%B3tipo-HI-FI?node-id=2044-2) | group table, status and validation panel |
+| [H3a: Add group](https://www.figma.com/design/tbMeH3sx9YwDVb6oz7bCBG/Prot%C3%B3tipo-HI-FI?node-id=2152-2) | the add row inside the table |
 
 ---
 
-## `AT01-US03: Back-end dos grupos de unidades consumidoras [Backend]`
+## `AT01-US03: Back end of the consumer unit groups [Backend]`
 `Sprint 2`, `US03`, `Backend`
 
-O domínio dos grupos e a validação.
+The group domain and the validation.
 
-### Passos
+### Steps
 
-- [x] Classe abstrata `ConsumerUnitGroup`, relação N-1 com `Project`, mapeada com `@Inheritance`
-- [x] Subclasses `ResidentialGroup`, `LoadGroup` (com itens por parcela, de a até i, da 030) e `EvChargingGroup`, com os campos das seções 3 a 5 do [`engine-calculo.md`](../tecnico/engine-calculo.md)
-- [x] `validate()` sobrescrito em cada subclasse, devolvendo o status `VALIDATED`, `REVIEW` ou `MISSING_DATA` e as mensagens; as regras de cada parcela ficam no corpo da constante de `LoadCategory`
-- [x] CRUD em `/api/projects/{id}/groups`; grupo incompleto é salvo e volta com a pendência
-- [x] `GET /api/projects/{id}/groups/validation`, com `canCalculate`, pendências e totais da etapa
-- [x] Seed com os cinco grupos do H3 no projeto rascunho
-- [x] Testes de domínio, controller e integração
+- [x] Abstract class `ConsumerUnitGroup`, N-1 relationship with `Project`, mapped with `@Inheritance`
+- [x] Subclasses `ResidentialGroup`, `LoadGroup` (with items per demand component, from a to i, from 030) and `EvChargingGroup`, with the fields of sections 3 to 5 of [`engine-calculo.md`](../tecnico/engine-calculo.md)
+- [x] `validate()` overridden in each subclass, returning the status `VALIDATED`, `REVIEW` or `MISSING_DATA` and the messages; the rules of each demand component are in the body of the `LoadCategory` constant
+- [x] CRUD on `/api/projects/{id}/groups`; an incomplete group is saved and comes back with the pending item
+- [x] `GET /api/projects/{id}/groups/validation`, with `canCalculate`, pending items and step totals
+- [x] Seed with the five H3 groups in the draft project
+- [x] Domain, controller and integration tests
 
-### Relevância Além da História
+### Relevance Beyond the Story
 
-**Esta tarefa apresenta a segunda hierarquia de classes do projeto.** A regra "cada tipo de grupo tem a sua validação" vira despacho por tipo, e não uma cadeia de `if`.
+**This task introduces the second class hierarchy of the project.** The rule "each group type has its own validation" becomes dispatch by type, not a chain of `if`.
 
-### Notas
+### Notes
 
-- **Os grupos ficam em tabela própria, sem coluna nova em `project`.** Sem Flyway, coluna `NOT NULL` nova em tabela com dados quebra o ambiente (pendências 16 e 23)
-- Mensagens de validação em português, porque são texto de tela
+- **The groups are in their own table, with no new column in `project`.** Without Flyway, a new `NOT NULL` column on a table with data breaks the environment (pending items 16 and 23)
+- Validation messages in Portuguese, because they are screen text
 
-Parte da US03
+Part of US03
 
 ---
 
-## `AT02-US03: Tela "Unidades consumidoras" [Frontend]`
+## `AT02-US03: "Unidades consumidoras" screen [Frontend]`
 `Sprint 2`, `US03`, `Frontend`
 
-A etapa 2 do projeto, do service à interface.
+Step 2 of the project, from the service to the interface.
 
-### Passos
+### Steps
 
-- [x] Service `consumer-units` com endpoints, requests, query-keys, schema Zod e hooks, integrado direto à API (sem mocks do MSW)
-- [x] Carimbo, índice das etapas (extraído para `ProjectStepper`) e tabela de grupos como no H3, com a situação em caixa alta mono
-- [x] Linha "Adicionar grupo" do H3a dentro da tabela, com o rodapé trocando para os botões "Cancelar" e "Salvar grupo"
-- [x] Painel verde de validação, com os atalhos "Corrigir agora" e "Informar dado" abrindo o `Sheet` do grupo no campo da pendência
-- [x] "Calcular demanda" desabilitado enquanto `canCalculate` for falso
-- [x] O "Avançar" da tela Novo Projeto passa a levar para esta tela
+- [x] `consumer-units` service with endpoints, requests, query-keys, Zod schema and hooks, integrated directly with the API (no MSW mocks)
+- [x] Title block, step index (extracted into `ProjectStepper`) and group table as in H3, with the status in mono uppercase
+- [x] "Adicionar grupo" (Add Group) row of H3a inside the table, with the footer switching to the "Cancelar" (Cancel) and "Salvar grupo" (Save Group) buttons
+- [x] Green validation panel, with the "Corrigir agora" and "Informar dado" shortcuts opening the group `Sheet` at the field of the pending item
+- [x] "Calcular demanda" disabled while `canCalculate` is false
+- [x] The "Avançar" (Next) button of the "Novo Projeto" (New Project) screen now leads to this screen
 
-### Notas
+### Notes
 
-- O status de validação vem do back, depois de cada alteração. O front não repete as regras
+- The validation status comes from the back end, after each change. The front end does not repeat the rules
 
-Parte da US03
+Part of US03
 
 ---
 
-# US04: Conferência do Cálculo Passo a Passo da Demanda
+# US04: Step-by-Step Check of the Demand Calculation
 
 `Sprint 2`, `US04`
 
-## Descrição
+## Description
 
-Memória de cálculo de demanda detalhada, com as fórmulas, os critérios normativos aplicados e o dimensionamento elétrico geral.
+Detailed demand calculation record, with the formulas, the normative criteria applied and the general electrical sizing.
 
 ## User Story
 
-**Como** projetista externo,
-**Quero** visualizar a memória de cálculo de demanda detalhada passo a passo com a regra normativa usada,
-**Para que** eu possa auditar o dimensionamento e sustentá-lo tecnicamente.
+**As an** external designer,
+**I want** to view the demand calculation record in step-by-step detail with the normative rule used,
+**So that** I can audit the sizing and defend it technically.
 
-## Conversação
+## Conversation
 
-O cálculo aparece em etapas: `Drf` (residencial), `Ds` (áreas comuns), `Dc` (comercial), `Dve` (recarga) e `Ded` final com o mínimo por tensão. Cada etapa mostra a fórmula e o item da norma. Ao lado fica o painel de rastreabilidade: demanda total, corrente, padrão de entrada, disjuntor e seção do ramal.
+The calculation appears in steps: `Drf` (residential), `Ds` (common areas), `Dc` (commercial), `Dve` (charging) and the final `Ded` with the minimum by voltage. Each step shows the formula and the standard item. Beside it is the traceability panel: total demand, current, service entrance standard, circuit breaker and service drop cross-section.
 
-## Critérios de Aceite (BDD)
+## Acceptance Criteria (BDD)
 
-**Cenário 1 (Positivo): Visualização completa da memória de cálculo**
-- **Dado** que todas as UCs foram validadas na etapa anterior
-- **Quando** o projetista acessa a etapa "Cálculo de demanda"
-- **Então** o sistema exibe a demanda total em kVA e as etapas abertas com as suas fórmulas
-- **E** habilita o botão "Gerar memorial"
+**Scenario 1 (Positive): Complete view of the calculation record**
+- **Given** that all UCs were validated in the previous step
+- **When** the designer opens the "Cálculo de demanda" (Demand Calculation) step
+- **Then** the system displays the total demand in kVA and the steps expanded with their formulas
+- **And** enables the "Gerar memorial" (Generate Memorial) button
 
-**Cenário 2 (Navegação): Retornar para ajuste sem perda de dados**
-- **Dado** que o projetista está conferindo o cálculo
-- **Quando** clica em "Voltar"
-- **Então** o sistema retorna à etapa 2 com os dados preenchidos
+**Scenario 2 (Navigation): Go back to adjust without losing data**
+- **Given** that the designer is checking the calculation
+- **When** they click "Voltar" (Back)
+- **Then** the system returns to step 2 with the data filled in
 
-## Recorte
+## Scope cut
 
-- **As tabelas normativas são cadastradas em uma área administrativa**, "Normas e tabelas", restrita ao papel `admin`. Quem digita uma tabela não a publica, e tabela publicada não é editada. Em desenvolvimento, o seed publica as tabelas que o cálculo lê (pendência 31).
-- **Painel de rastreabilidade com os campos da metodologia**: demanda calculada, mínimo por tensão, tensão, corrente, padrão de entrada, proteção geral e ramal. O H4 mostrava demanda ativa em kW e fator de potência, que a metodologia não tem.
-- **Do H4 ficam a barra "Composição das cargas" e o aviso "Verificação automática concluída"**, com as cinco conferências normativas de cada cálculo.
-- **`Fr` só no valor recomendado** pelo Quadro 37. Fator acima do recomendado, com justificativa, fica fora.
-- **"Gerar memorial" fica habilitado, mas sem ação.** Gerar o memorial é a US05.
+- **The normative tables are registered in an admin area**, "Normas e tabelas" (Standards and Tables), restricted to the `admin` role. Whoever types a table does not publish it, and a published table is not edited. In development, the seed publishes the tables that the calculation reads (pending item 31).
+- **Traceability panel with the fields of the methodology**: calculated demand, minimum by voltage, voltage, current, service entrance standard, main breaker and service drop. H4 showed active demand in kW and power factor, which the methodology does not have.
+- **From H4, the "Composição das cargas" (Load Composition) bar and the "Verificação automática concluída" (Automatic Verification Completed) notice stay**, with the five normative checks of each calculation.
+- **`Fr` only at the value recommended** by Quadro 37. A factor above the recommended one, with justification, is left out.
+- **"Gerar memorial" is enabled, but has no action.** Generating the memorial is US05.
 
-## Relação com o Requisito de POO
+## Relation to the OOP Requirement
 
-O motor percorre os grupos e chama `demand()` sem saber de que tipo cada um é. Cada subclasse de `ConsumerUnitGroup` sabe qual norma e qual tabela usar.
+The engine goes through the groups and calls `demand()` without knowing which type each one is. Each `ConsumerUnitGroup` subclass knows which standard and which table to use.
 
-## Tarefas
+## Tasks
 
-- [x] Back-end do motor de cálculo
-- [x] Tela "Cálculo de demanda"
-- [x] Tela "Normas e tabelas"
+- [x] Back end of the calculation engine
+- [x] "Cálculo de demanda" screen
+- [x] "Normas e tabelas" screen
 
-## Protótipo (Hi-Fi)
+## Prototype (Hi-Fi)
 
-| Tela | Para quê |
+| Screen | What for |
 | :--- | :--- |
-| [H4: Cálculo de demanda](https://www.figma.com/design/tbMeH3sx9YwDVb6oz7bCBG/Prot%C3%B3tipo-HI-FI?node-id=2032-2) | as etapas, as fórmulas e o painel de rastreabilidade |
+| [H4: Demand calculation](https://www.figma.com/design/tbMeH3sx9YwDVb6oz7bCBG/Prot%C3%B3tipo-HI-FI?node-id=2032-2) | the steps, the formulas and the traceability panel |
 
 ---
 
-## `AT01-US04: Back-end do motor de cálculo [Backend]`
+## `AT01-US04: Back end of the calculation engine [Backend]`
 `Sprint 2`, `US04`, `Backend`
 
-As tabelas normativas, o cálculo e o registro de cada execução.
+The normative tables, the calculation and the record of each run.
 
-### Passos
+### Steps
 
-- [x] Entidade de tabela paramétrica com norma, revisão, identificação da tabela, item e página
-- [x] Área administrativa em `/api/admin/normative-tables`, só `admin`, com a publicação conferida por outra pessoa
-- [x] Seed dos Quadros 33, 35, 36 e 37 e das Tabelas 1 e 2 da DIS-NOR-053, e das Tabelas 6 a 19 e 22 da DIS-NOR-030
-- [x] `demand()` sobrescrito em cada subclasse de `ConsumerUnitGroup`
-- [x] `Fc` calculado sobre o total de apartamentos da edificação, e não por grupo
-- [x] `Ded` calculada, `Ded` mínima por tensão, `Ded` final e categoria (disjuntor e ramal)
-- [x] `POST /api/projects/{id}/calculation` persiste um `Calculation` com os campos de rastreabilidade do [`engine-calculo.md`](../tecnico/engine-calculo.md). Devolve 422 se algum grupo não estiver validado
-- [x] `GET` do último cálculo, com as etapas, as fórmulas e a referência normativa de cada linha
-- [ ] Os cinco exemplos resolvidos do Anexo I como testes de regressão: os Exemplos 1 e 2 passam; 3 a 5 estão na pendência 32
+- [x] Parametric table entity with standard, revision, table identification, item and page
+- [x] Admin area at `/api/admin/normative-tables`, `admin` only, with publication checked by another person
+- [x] Seed of Quadros 33, 35, 36 and 37 and of Tabelas 1 and 2 of DIS-NOR-053, and of Tabelas 6 to 19 and 22 of DIS-NOR-030
+- [x] `demand()` overridden in each `ConsumerUnitGroup` subclass
+- [x] `Fc` calculated over the total number of apartments in the building, not per group
+- [x] Calculated `Ded`, minimum `Ded` by voltage, final `Ded` and category (circuit breaker and service drop)
+- [x] `POST /api/projects/{id}/calculation` persists a `Calculation` with the traceability fields of [`engine-calculo.md`](../tecnico/engine-calculo.md). Returns 422 if any group is not validated
+- [x] `GET` of the last calculation, with the steps, the formulas and the normative reference of each line
+- [ ] The five solved examples of Annex I as regression tests: Examples 1 and 2 pass; 3 to 5 are in pending item 32
 
-### Relevância Além da História
+### Relevance Beyond the Story
 
-**Um valor de tabela digitado errado continua plausível.** Os cinco exemplos do Anexo I detectam esse tipo de erro. A tarefa só é concluída com os cinco passando.
+**A table value typed wrong still looks plausible.** The five examples of Annex I detect this kind of error. The task is only done with all five passing.
 
-### Notas
+### Notes
 
-- **Único ponto de contato com a US03:** o `demand()` vive nas subclasses de `ConsumerUnitGroup`. O responsável pela `AT01-US03` publica primeiro o esqueleto das classes (campos e assinaturas), em um PR pequeno no primeiro dia. Até lá, esta tarefa começa pelo seed das tabelas, que não tem dependências
-- Cada valor do seed é conferido contra o PDF por uma segunda pessoa, usando a página impressa no rodapé da norma
+- **Only point of contact with US03:** `demand()` lives in the `ConsumerUnitGroup` subclasses. The person responsible for `AT01-US03` first publishes the class skeleton (fields and signatures), in a small PR on the first day. Until then, this task starts with the table seed, which has no dependencies
+- Each seed value is checked against the PDF by a second person, using the page printed in the footer of the standard
 
-Parte da US04
+Part of US04
 
 ---
 
-## `AT02-US04: Tela "Cálculo de demanda" [Frontend]`
+## `AT02-US04: "Cálculo de demanda" screen [Frontend]`
 `Sprint 2`, `US04`, `Frontend`
 
-A etapa 3 do projeto, do service à interface.
+Step 3 of the project, from the service to the interface.
 
-### Passos
+### Steps
 
-- [x] Service `calculation` com hooks, integrado direto à API (sem mocks do MSW)
-- [x] Etapas abertas, cada uma com a fórmula e a referência normativa
-- [x] Painel de rastreabilidade com demanda total, corrente, padrão de entrada, disjuntor e ramal
-- [x] "Voltar" retorna à etapa 2 sem perder dados
-- [x] "Gerar memorial" habilitado, sem ação
-- [x] Colunas "UCs" e "Demanda" de volta na listagem de projetos (pendência 24)
-- [x] Tela "Normas e tabelas" para o `admin`, no lugar do item desabilitado do cabeçalho
+- [x] `calculation` service with hooks, integrated directly with the API (no MSW mocks)
+- [x] Expanded steps, each with the formula and the normative reference
+- [x] Traceability panel with total demand, current, service entrance standard, circuit breaker and service drop
+- [x] "Voltar" returns to step 2 without losing data
+- [x] "Gerar memorial" enabled, with no action
+- [x] "UCs" and "Demanda" (Demand) columns back in the project listing (pending item 24)
+- [x] "Normas e tabelas" screen for `admin`, in place of the disabled header item
 
-Parte da US04
+Part of US04
 
 ---
 
-# US05: Geração de Memorial e Envio do Projeto
+# US05: Memorial Generation and Project Submission
 
 `Sprint 3`, `US05`
 
-## Descrição
+## Description
 
-Geração do memorial descritivo no formato da Neoenergia, com checklist documental antes do envio.
+Generation of the descriptive memorial in the Neoenergia format, with a document checklist before submission.
 
 ## User Story
 
-**Como** projetista externo,
-**Quero** gerar o memorial descritivo padronizado no formato da Neoenergia e validar o checklist documental,
-**Para que** a submissão ocorra sem risco de reprovação por documentação incompleta.
+**As an** external designer,
+**I want** to generate the standardized descriptive memorial in the Neoenergia format and validate the document checklist,
+**So that** the submission happens with no risk of rejection for incomplete documentation.
 
-## Conversação
+## Conversation
 
-A etapa "Memorial e envio" mostra o preview do memorial em PDF, com download. A seção "Checagem antes do envio" exige três anexos: ART, diagrama unifilar e planta de situação. O botão de envio só é liberado com o checklist completo.
+The "Memorial e envio" (Memorial and Submission) step shows the preview of the memorial as a PDF, with download. The "Checagem antes do envio" (Check Before Submission) section requires three attachments: ART (technical responsibility record), single-line diagram and site plan. The submit button is only released with a complete checklist.
 
-## Critérios de Aceite (BDD)
+## Acceptance Criteria (BDD)
 
-**Cenário 1 (Positivo): Submissão concluída com checklist completo**
-- **Dado** que o memorial foi gerado e todos os documentos obrigatórios estão anexados
-- **Quando** o projetista clica em "Enviar para análise"
-- **Então** o projeto é submetido à fila da concessionária
-- **E** o status muda para "Em análise" na tela inicial
+**Scenario 1 (Positive): Submission completed with a complete checklist**
+- **Given** that the memorial was generated and all required documents are attached
+- **When** the designer clicks "Enviar para análise" (Submit for Review)
+- **Then** the project is submitted to the utility's queue
+- **And** the status changes to "Em análise" (Under Review) on the home screen
 
-**Cenário 2 (Negativo): Envio impedido por documento obrigatório pendente**
-- **Dado** que o "Diagrama unifilar (PDF)" ainda não foi anexado
-- **Quando** o projetista visualiza a checagem antes do envio
-- **Então** o item exibe o alerta com o botão "Anexar"
-- **E** "Enviar para análise" permanece desabilitado
+**Scenario 2 (Negative): Submission prevented by a missing required document**
+- **Given** that the "Diagrama unifilar (PDF)" (Single-line diagram) has not been attached yet
+- **When** the designer views the check before submission
+- **Then** the item displays the warning with the "Anexar" (Attach) button
+- **And** "Enviar para análise" remains disabled
 
-## Recorte
+## Scope cut
 
-- **Só a exportação em PDF.** A exportação em planilha fica fora, porque não aparece em nenhum cenário.
-- **Só os três anexos da história.** A planta da entrada de serviço e o termo de aterramento (acima de 1 MVA) ficam fora.
-- **Arquivos guardados no banco ou em disco local.** Storage externo fica para quando houver deploy.
+- **Only the PDF export.** The spreadsheet export is left out, because it does not appear in any scenario.
+- **Only the three attachments of the story.** The service entrance drawing and the grounding statement (above 1 MVA) are left out.
+- **Files stored in the database or on local disk.** External storage is left for when there is a deploy.
 
-## Tarefas
+## Tasks
 
-- [ ] Back-end do memorial e do envio
-- [ ] Tela "Memorial e envio"
+- [ ] Back end of the memorial and the submission
+- [ ] "Memorial e envio" screen
 
-## Protótipo (Hi-Fi)
+## Prototype (Hi-Fi)
 
-| Tela | Para quê |
+| Screen | What for |
 | :--- | :--- |
-| [H5: Memorial](https://www.figma.com/design/tbMeH3sx9YwDVb6oz7bCBG/Prot%C3%B3tipo-HI-FI?node-id=2045-2) | preview, download e checklist |
-| [H5b: Envio concluído](https://www.figma.com/design/tbMeH3sx9YwDVb6oz7bCBG/Prot%C3%B3tipo-HI-FI?node-id=2147-2) | a confirmação do envio |
+| [H5: Memorial](https://www.figma.com/design/tbMeH3sx9YwDVb6oz7bCBG/Prot%C3%B3tipo-HI-FI?node-id=2045-2) | preview, download and checklist |
+| [H5b: Submission complete](https://www.figma.com/design/tbMeH3sx9YwDVb6oz7bCBG/Prot%C3%B3tipo-HI-FI?node-id=2147-2) | the submission confirmation |
 
 ---
 
-## `AT01-US05: Back-end do memorial e do envio [Backend]`
+## `AT01-US05: Back end of the memorial and the submission [Backend]`
 `Sprint 3`, `US05`, `Backend`
 
-A geração do PDF, os anexos e a submissão.
+The PDF generation, the attachments and the submission.
 
-### Passos
+### Steps
 
-- [ ] `GET /api/projects/{id}/memorial` gera o PDF com identificação, UCs, memória de cálculo, demanda prevista e as revisões das normas aplicadas
-- [ ] Entidade `ProjectDocument` com o tipo (ART, diagrama unifilar, planta de situação), relação N-1 com `Project`
-- [ ] `POST` e `DELETE` em `/api/projects/{id}/documents`, aceitando só PDF
-- [ ] `GET /api/projects/{id}/submission` devolve o checklist e o `canSubmit`
-- [ ] `POST /api/projects/{id}/submit` muda o status para `UNDER_REVIEW` e grava o `submittedAt`. Devolve 422 se faltar documento
-- [ ] Testes do bloqueio de envio
+- [ ] `GET /api/projects/{id}/memorial` generates the PDF with identification, UCs, calculation record, expected demand and the revisions of the applied standards
+- [ ] `ProjectDocument` entity with the type (ART, single-line diagram, site plan), N-1 relationship with `Project`
+- [ ] `POST` and `DELETE` on `/api/projects/{id}/documents`, accepting only PDF
+- [ ] `GET /api/projects/{id}/submission` returns the checklist and `canSubmit`
+- [ ] `POST /api/projects/{id}/submit` changes the status to `UNDER_REVIEW` and writes `submittedAt`. Returns 422 if a document is missing
+- [ ] Tests of the submission block
 
-### Notas
+### Notes
 
-- O memorial lê o último cálculo da US04. Até a US04 ser integrada, o PDF é montado sobre um cálculo do seed
-- O `submittedAt` também é usado pela US06, no SLA. É coluna **nullable** em `project`, porque projeto em rascunho não tem data de envio (e por causa das pendências 16 e 23)
+- The memorial reads the last US04 calculation. Until US04 is integrated, the PDF is built on a calculation from the seed
+- `submittedAt` is also used by US06, in the SLA. It is a **nullable** column in `project`, because a draft project has no submission date (and because of pending items 16 and 23)
 
-Parte da US05
+Part of US05
 
 ---
 
-## `AT02-US05: Tela "Memorial e envio" [Frontend]`
+## `AT02-US05: "Memorial e envio" screen [Frontend]`
 `Sprint 3`, `US05`, `Frontend`
 
-A etapa 4 do projeto, do service à interface.
+Step 4 of the project, from the service to the interface.
 
-### Passos
+### Steps
 
-- [ ] Service `submission` com hooks e handlers MSW seguindo o contrato da `AT01-US05`
-- [ ] Preview do memorial em PDF, com botão de download
-- [ ] Checklist "Checagem antes do envio": item pendente mostra o alerta e o botão "Anexar"
-- [ ] Upload dos três documentos, aceitando só PDF
-- [ ] "Enviar para análise" desabilitado enquanto `canSubmit` for falso
-- [ ] Tela de envio concluído, voltando para a listagem com o status "Em análise"
-- [ ] O "Gerar memorial" da tela de cálculo passa a levar para esta tela
+- [ ] `submission` service with hooks and MSW handlers following the `AT01-US05` contract
+- [ ] Preview of the memorial as a PDF, with a download button
+- [ ] "Checagem antes do envio" checklist: a pending item shows the warning and the "Anexar" button
+- [ ] Upload of the three documents, accepting only PDF
+- [ ] "Enviar para análise" disabled while `canSubmit` is false
+- [ ] Submission complete screen, returning to the listing with the "Em análise" status
+- [ ] The "Gerar memorial" of the calculation screen now leads to this screen
 
-Parte da US05
+Part of US05
 
 ---
 
-# US06: Fila de Análise Técnica Priorizada
+# US06: Prioritized Technical Review Queue
 
 `Sprint 3`, `US06`
 
-## Descrição
+## Description
 
-Painel de triagem do analista, com indicadores, ordenação por prazo e os alertas levantados pela pré-validação.
+Analyst triage dashboard, with indicators, sorting by deadline and the warnings raised by pre-validation.
 
 ## User Story
 
-**Como** analista da Neoenergia,
-**Quero** visualizar a fila de projetos ordenada por prazo de vencimento e pré-validada pelo sistema,
-**Para que** eu possa priorizar os atendimentos críticos e focar a análise no julgamento técnico humano.
+**As a** Neoenergia analyst,
+**I want** to view the project queue ordered by due date and pre-validated by the system,
+**So that** I can prioritize critical cases and focus the review on human technical judgment.
 
-## Conversação
+## Conversation
 
-No topo ficam os indicadores: total na fila, vencendo o prazo, analisados no dia e taxa de reprovação no mês. A tabela é ordenada pela urgência do prazo (atrasado, vence hoje, dias restantes) e mostra um badge com a quantidade de alertas da pré-validação.
+The indicators are at the top: total in the queue, nearing the deadline, reviewed today and rejection rate this month. The table is sorted by deadline urgency (overdue, due today, days remaining) and shows a badge with the number of pre-validation warnings.
 
-## Critérios de Aceite (BDD)
+## Acceptance Criteria (BDD)
 
-**Cenário 1 (Positivo): Filtrar projetos com prazo crítico**
-- **Dado** que o analista está na "Fila de análise"
-- **Quando** clica no filtro "Vencendo prazo"
-- **Então** a listagem exibe só os projetos que vencem hoje ou estão atrasados
-- **E** exibe os alertas automáticos levantados pelo sistema
+**Scenario 1 (Positive): Filter projects with a critical deadline**
+- **Given** that the analyst is on the "Fila de análise" (Review Queue)
+- **When** they click the "Vencendo prazo" filter
+- **Then** the listing displays only the projects that are due today or overdue
+- **And** displays the automatic warnings raised by the system
 
-**Cenário 2 (Acesso): Iniciar análise de um projeto**
-- **Dado** que o analista seleciona um projeto da fila
-- **Quando** clica em "Analisar"
-- **Então** é redirecionado para a tela de análise do projeto (US07)
+**Scenario 2 (Access): Start reviewing a project**
+- **Given** that the analyst selects a project from the queue
+- **When** they click "Analisar"
+- **Then** they are redirected to the project review screen (US07)
 
-## Recorte
+## Scope cut
 
-- **O prazo é de 30 dias corridos a partir do envio**, conforme o [`processo-submissao.md`](../negocio/processo-submissao.md). A suspensão do prazo por falta de informação fica fora.
-- **O analista é o papel `ADMIN`** dos usuários de desenvolvimento, até a Q1c definir os papéis reais (pendência 13).
-- **"Analisar" leva a uma rota vazia.** A tela de análise é a US07, da Entrega 04.
+- **The deadline is 30 calendar days from submission**, according to [`processo-submissao.md`](../negocio/processo-submissao.md). Suspension of the deadline for lack of information is left out.
+- **The analyst is the `ADMIN` role** of the development users, until Q1c defines the real roles (pending item 13).
+- **"Analisar" leads to an empty route.** The review screen is US07, of Delivery 04.
 
-## Tarefas
+## Tasks
 
-- [ ] Back-end da fila de análise
-- [ ] Tela "Fila de análise"
+- [ ] Back end of the review queue
+- [ ] "Fila de análise" screen
 
-## Protótipo (Hi-Fi)
+## Prototype (Hi-Fi)
 
-| Tela | Para quê |
+| Screen | What for |
 | :--- | :--- |
-| [H6: Fila de análise](https://www.figma.com/design/tbMeH3sx9YwDVb6oz7bCBG/Prot%C3%B3tipo-HI-FI?node-id=2082-2) | indicadores, filtros, ordenação e badges |
+| [H6: Review queue](https://www.figma.com/design/tbMeH3sx9YwDVb6oz7bCBG/Prot%C3%B3tipo-HI-FI?node-id=2082-2) | indicators, filters, sorting and badges |
 
 ---
 
-## `AT01-US06: Back-end da fila de análise [Backend]`
+## `AT01-US06: Back end of the review queue [Backend]`
 `Sprint 3`, `US06`, `Backend`
 
-A listagem do analista, com os indicadores e o prazo.
+The analyst listing, with the indicators and the deadline.
 
-### Passos
+### Steps
 
-- [ ] `GET /api/review-queue` lista os projetos `UNDER_REVIEW`, ordenados pelo prazo, com filtro "Vencendo prazo" e paginação
-- [ ] Prazo e situação (atrasado, vence hoje, dias restantes) calculados a partir do `submittedAt`, não persistidos
-- [ ] Quantidade de alertas por projeto, vinda dos `validationWarnings` do cálculo da US04
-- [ ] Indicadores: total na fila, vencendo o prazo, analisados no dia e taxa de reprovação no mês
-- [ ] Endpoint restrito ao papel `ADMIN`
-- [ ] Seed de projetos em análise com datas de envio variadas: atrasado, vencendo hoje e no prazo
+- [ ] `GET /api/review-queue` lists the `UNDER_REVIEW` projects, sorted by deadline, with the "Vencendo prazo" filter and pagination
+- [ ] Deadline and status (overdue, due today, days remaining) calculated from `submittedAt`, not persisted
+- [ ] Number of warnings per project, coming from the `validationWarnings` of the US04 calculation
+- [ ] Indicators: total in the queue, nearing the deadline, reviewed today and rejection rate this month
+- [ ] Endpoint restricted to the `ADMIN` role
+- [ ] Seed of projects under review with varied submission dates: overdue, due today and on time
 
-### Notas
+### Notes
 
-- Esta tarefa não espera a US05: os projetos da fila vêm do seed. Se a coluna `submittedAt` ainda não existir, a primeira tarefa a precisar dela a cria (nullable), e a outra a reaproveita
-- Sem seed com datas variadas, o filtro "Vencendo prazo" não exibe resultados no screencast
+- This task does not wait for US05: the queue projects come from the seed. If the `submittedAt` column does not exist yet, the first task that needs it creates it (nullable), and the other reuses it
+- Without a seed with varied dates, the "Vencendo prazo" filter displays no results in the screencast
 
-Parte da US06
+Part of US06
 
 ---
 
-## `AT02-US06: Tela "Fila de análise" [Frontend]`
+## `AT02-US06: "Fila de análise" screen [Frontend]`
 `Sprint 3`, `US06`, `Frontend`
 
-A tela inicial do analista, do service à interface.
+The analyst's home screen, from the service to the interface.
 
-### Passos
+### Steps
 
-- [ ] Service `review-queue` com hooks e handlers MSW seguindo o contrato da `AT01-US06`
-- [ ] Cards de indicadores no topo
-- [ ] Tabela ordenada pelo prazo, com badge da situação e badge de alertas
-- [ ] Filtro "Vencendo prazo" na URL via nuqs
-- [ ] Botão "Analisar" levando à rota da análise do projeto
-- [ ] Após o login, o analista é direcionado à fila e o projetista a "Meus projetos"
+- [ ] `review-queue` service with hooks and MSW handlers following the `AT01-US06` contract
+- [ ] Indicator cards at the top
+- [ ] Table sorted by deadline, with a status badge and a warnings badge
+- [ ] "Vencendo prazo" filter in the URL via nuqs
+- [ ] "Analisar" button leading to the project review route
+- [ ] After login, the analyst is taken to the queue and the designer to "Meus projetos" (My Projects)
 
-Parte da US06
+Part of US06

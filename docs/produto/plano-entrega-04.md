@@ -18,7 +18,7 @@
 | Sprint 9 | 16 Nov to 22 Nov | Development. **Code freeze on 22 Nov** | Front end of US15, US17, US19 and US24. Adjustments to US03, US04, US05, US09 and the normative tables | Status Report 2 |
 | Sprint 10 | 23 Nov to 4 Dec | SR2 preparation | SR2 material and rehearsal, and AI report | Status Report 2 |
 
-**Pace:** with no class on 31 Oct, Sprints 6 and 7 receive part of SR2: 8 tasks in Sprint 6, 6 in 7, 6 in 8 and 4 in 9. With the adjustments opened on 31 Oct, Sprint 7 goes to 8 code tasks, Sprint 8 to 10 and Sprint 9 to 10.
+**Pace:** with no class on 31 Oct, Sprints 6 and 7 receive part of SR2: 8 tasks in Sprint 6, 6 in 7, 6 in 8 and 4 in 9. With the adjustments opened on 31 Oct, Sprint 7 rises to 8 code tasks, Sprint 8 to 10 tasks and Sprint 9 to 10 tasks.
 
 **Sprint 7:** whoever is not on the preparation develops SR2 in PRs. Merging into main runs until Wednesday, 4 Nov, before the review with the teaching assistant and the screencasts. A PR ready after that waits until 10 Nov, after the Delivery 04 grading.
 
