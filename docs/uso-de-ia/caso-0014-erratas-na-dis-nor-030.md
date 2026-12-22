@@ -1,28 +1,28 @@
-# Caso 0014: Referências Trocadas na Própria DIS-NOR-030
+# Case 0014: Wrong References in DIS-NOR-030 Itself
 
-Data: 21/11/2026. Fase: Desenvolvimento. Tipo: benefício.
+Date: 2026-11-21. Phase: Development. Type: benefit.
 
-## Atividade
+## Activity
 
-Segunda leitura da Tabela 5 e do item 6.26.1.1 da DIS-NOR-030 REV 07, na implementação da carga mínima de iluminação e tomadas do apartamento (#230).
+Second reading of Tabela 5 and of item 6.26.1.1 of DIS-NOR-030 REV 07, while implementing the apartment's minimum lighting and outlet load (#230).
 
-## O que a IA Fez
+## What the AI Did
 
-Conferiu a Tabela 5 valor a valor pela imagem da página 65/142, e não só pela extração de texto, que perde o sublinhado do "≤" e mostra "<". Na leitura dos itens que remetem à tabela, apontou duas referências trocadas na norma:
+It checked Tabela 5 value by value against the image of page 65/142, and not only against the text extraction, which loses the underline of "≤" and shows "<". While reading the items that refer to the table, it pointed out two wrong references in the standard:
 
-- O item 6.27.1.1 pede a carga mínima "conforme item 6.25.7". O 6.25.7 trata das proteções da estação de recarga. A carga mínima de iluminação e tomadas é a do 6.26.1.1.
-- O item 6.26.1.1 manda considerar as tomadas da cozinha "conforme indicado na Tabela 6". A Tabela 6 traz fatores de demanda. As tomadas de 600 W da cozinha estão na Tabela 5, que é a usada no Exemplo 3 da própria norma.
+- Item 6.27.1.1 asks for the minimum load "conforme item 6.25.7" (according to item 6.25.7). Item 6.25.7 deals with the protections of the charging station. The minimum lighting and outlet load is the one in 6.26.1.1.
+- Item 6.26.1.1 says to consider the kitchen outlets "conforme indicado na Tabela 6" (as indicated in Tabela 6). Tabela 6 brings demand factors. The 600 W kitchen outlets are in Tabela 5, which is the one used in Example 3 of the standard itself.
 
-## Resultado
+## Result
 
-Benefício. O motor aplica a regra que a norma pretende, e não a que o texto literal indica. As duas decisões ficaram registradas com a justificativa e a página, para quem revisar o memorial entender por que o sistema não segue a remissão literal.
+Benefit. The engine applies the rule the standard intends, not the one the literal text indicates. The two decisions were recorded with the justification and the page, so that whoever reviews the memorial understands why the system does not follow the literal cross-reference.
 
-O procedimento criado depois do caso 0010 (página impressa, dupla leitura, conferência pela imagem) funcionou: na #229, a mesma segunda leitura das Tabelas 11, 18 e 19 e do Exemplo 3 não encontrou divergência.
+The procedure created after case 0010 (printed page, double reading, check against the image) worked: in #229, the same second reading of Tabelas 11, 18 and 19 and of Example 3 found no divergence.
 
-## Evidência
+## Evidence
 
-Commit `93b4916c` registra a segunda leitura e as duas referências trocadas em [`../tecnico/fontes-normativas.md`](../tecnico/fontes-normativas.md). Commit `1e64a572` registra a segunda leitura sem divergência da #229.
+Commit `93b4916c` records the second reading and the two wrong references in [`../tecnico/fontes-normativas.md`](../tecnico/fontes-normativas.md). Commit `1e64a572` records the second reading of #229 with no divergence.
 
-## Aprendizado
+## Lesson
 
-A norma também erra. Quando uma remissão leva a um item sem relação com o assunto, conferir o exemplo resolvido da própria norma antes de seguir o texto literal, e registrar a decisão com a página.
+The standard also makes mistakes. When a cross-reference leads to an item unrelated to the subject, check the standard's own worked example before following the literal text, and record the decision with the page.

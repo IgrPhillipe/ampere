@@ -1,32 +1,32 @@
-# Caso 0016: Planos Escritos em Paralelo Divergiram
+# Case 0016: Plans Written in Parallel Diverged
 
-Data: 21/11/2026. Fase: Desenvolvimento. Tipo: inconsistência.
+Date: 2026-11-21. Phase: Development. Type: inconsistency.
 
-## Atividade
+## Activity
 
-Planejamento da #229 (carga dos motores pela Tabela 19) e da #230 (carga mínima do apartamento), em sessões separadas de IA. As duas issues precisam ler tabela normativa dentro da validação do grupo.
+Planning of #229 (motor load from Tabela 19) and of #230 (minimum apartment load), in separate AI sessions. Both issues need to read a normative table inside the group validation.
 
-## O que a IA Fez
+## What the AI Did
 
-Cada plano desenhou a mesma peça com nomes e formatos diferentes:
+Each plan designed the same piece with different names and shapes:
 
-| Peça | Plano da #229 | Plano da #230 |
+| Piece | #229 plan | #230 plan |
 | :--- | :--- | :--- |
-| Checar se a tabela existe | `isPublished` | `contains` |
-| Contexto da validação | `contextFor` em `DemandCalculationService` | `ProjectTables` |
-| Grupo validado | `ProjectGroups` | `ValidatedGroup` |
-| Assinatura da validação | `validate(DemandContext)` | `validate(NormativeTables)` |
+| Check whether the table exists | `isPublished` | `contains` |
+| Validation context | `contextFor` in `DemandCalculationService` | `ProjectTables` |
+| Validated group | `ProjectGroups` | `ValidatedGroup` |
+| Validation signature | `validate(DemandContext)` | `validate(NormativeTables)` |
 
-## Resultado
+## Result
 
-Limitação. Implementados como escritos, os dois planos criariam duas versões da mesma infraestrutura e um conflito de merge em vários arquivos do domínio.
+Limitation. Implemented as written, the two plans would create two versions of the same infrastructure and a merge conflict in several domain files.
 
-A divergência foi detectada na comparação entre os planos, antes do código. Os dois passaram a um contrato único: a #229 entra primeiro e é dona da parte comum (`validate(DemandContext)`, `NormativeTables.contains`, `ProjectDemandContexts`, `ValidatedGroup`); a #230 só acrescenta a regra do mínimo sobre ela.
+The divergence was detected by comparing the plans, before the code. Both moved to a single contract: #229 goes in first and owns the common part (`validate(DemandContext)`, `NormativeTables.contains`, `ProjectDemandContexts`, `ValidatedGroup`); #230 only adds the minimum rule on top of it.
 
-## Evidência
+## Evidence
 
-Commits `ac2fa870` (plano da #229) e `c1511e18` (plano da #230) alinham os dois ao contrato comum.
+Commits `ac2fa870` (#229 plan) and `c1511e18` (#230 plan) align both with the common contract.
 
-## Aprendizado
+## Lesson
 
-Cada sessão de IA só conhece o próprio contexto. Planos de issues que tocam as mesmas classes são comparados antes da implementação, e a parte comum ganha um dono.
+Each AI session only knows its own context. Plans for issues that touch the same classes are compared before implementation, and the common part gets an owner.

@@ -1,23 +1,23 @@
-# Caso 0013: Comando de Git sem Efeito
+# Case 0013: Git Command with No Effect
 
-Data: 21/11/2026. Fase: Desenvolvimento. Tipo: resposta incorreta.
+Date: 2026-11-21. Phase: Development. Type: incorrect answer.
 
-## Atividade
+## Activity
 
-Preparação da branch da AT03-US09 (issue #212) para o PR.
+Preparing the AT03-US09 (issue #212) branch for the PR.
 
-## O que a IA Fez
+## What the AI Did
 
-Sugeriu um `git rebase` para atualizar a branch.
+It suggested a `git rebase` to update the branch.
 
-## Resultado
+## Result
 
-Limitação. O rebase não alterava nada na branch. O comando não causou dano, mas não resolvia o que estava sendo feito.
+Limitation. The rebase changed nothing in the branch. The command caused no damage, but did not solve what was being done.
 
-## Evidência
+## Evidence
 
-Sem commit associado, porque o comando não alterava a branch. A tarefa foi entregue no PR #261.
+No associated commit, because the command did not change the branch. The task was delivered in PR #261.
 
-## Aprendizado
+## Lesson
 
-Mesmo sugestões simples são entendidas antes de executadas. Comando de Git que reescreve histórico só roda quando o integrante sabe o que ele vai mudar.
+Even simple suggestions must be understood before being executed. A Git command that rewrites history only runs when the team member knows what it is going to change.

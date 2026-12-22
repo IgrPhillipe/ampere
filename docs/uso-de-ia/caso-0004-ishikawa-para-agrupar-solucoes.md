@@ -1,25 +1,25 @@
-# Caso 0004: Categorias de Causa Usadas para Agrupar Soluções
+# Case 0004: Cause Categories Used to Group Solutions
 
-Data: 17/08/2026. Fase: Ideação. Tipo: erro de método.
+Date: 2026-08-17. Phase: Ideation. Type: method error.
 
-## Atividade
+## Activity
 
-Preparação do board de brainstorming, definindo como agrupar as ideias na etapa de convergência.
+Preparing the brainstorming board, defining how to group the ideas in the convergence step.
 
-## O que a IA Fez
+## What the AI Did
 
-Propôs agrupar as soluções pelas categorias do diagrama de Ishikawa (Machine, Methods e Materials) e montou três clusters com esses rótulos no board.
+It proposed grouping the solutions by the categories of the Ishikawa diagram (Machine, Methods and Materials) and built three clusters with these labels on the board.
 
-## Resultado
+## Result
 
-Erro de categoria. Ishikawa serve para classificar **causas** de um efeito indesejado. Reutilizar o mesmo eixo para classificar **soluções** não informa: quase toda proposta de automação cairia em *Methods*, e o agrupamento não separaria nada.
+Category error. Ishikawa serves to classify **causes** of an undesired effect. Reusing the same axis to classify **solutions** tells nothing: almost every automation proposal would fall under *Methods*, and the grouping would separate nothing.
 
-O agrupamento foi corrigido para **usuário atendido**: projetista externo, analista interno ou os dois. Esse eixo separa de fato as propostas e produz evidência para a questão 1, o maior bloqueio do projeto.
+The grouping was corrected to **user served**: external designer, internal analyst or both. This axis actually separates the proposals and produces evidence for question 1, the biggest blocker of the project.
 
-## Evidência
+## Evidence
 
-Commit `cd374ce` criou o board com clusters de Ishikawa. Commit `05456ad` trocou pelos clusters de usuário atendido.
+Commit `cd374ce` created the board with Ishikawa clusters. Commit `05456ad` replaced them with the user-served clusters.
 
-## Aprendizado
+## Lesson
 
-Ferramenta de análise tem escopo. Reaproveitar o eixo de uma técnica em outra fase parece econômico e costuma produzir classificação vazia. Antes de adotar um eixo, é preciso verificar se ele de fato separa os itens.
+An analysis tool has a scope. Reusing the axis of one technique in another phase seems economical and usually produces an empty classification. Before adopting an axis, it is necessary to verify that it actually separates the items.

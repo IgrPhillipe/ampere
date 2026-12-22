@@ -1,28 +1,28 @@
-# Caso 0006: Redação Misturou Norma Gratuita da Neoenergia com Norma Paga da ABNT
+# Case 0006: Wording Mixed Neoenergia's Free Standard with ABNT's Paid Standard
 
-Data: 17/08/2026. Fase: Ideação. Tipo: ambiguidade de redação.
+Date: 2026-08-17. Phase: Ideation. Type: ambiguous wording.
 
-## Atividade
+## Activity
 
-Redação do documento de fontes normativas e do documento de apoio à reunião.
+Writing the normative sources document and the meeting support document.
 
-## O que a IA Fez
+## What the AI Did
 
-Escreveu, em sequência, que a DIS-NOR-053 referencia 12 normas ABNT e que essas normas são vendidas e não têm API pública, sem separar visualmente as duas famílias de documento.
+It wrote, in sequence, that DIS-NOR-053 references 12 ABNT standards and that these standards are sold and have no public API, without visually separating the two families of documents.
 
-## Resultado
+## Result
 
-Ambiguidade. O texto era literalmente correto, mas permitia entender que as normas da Neoenergia eram as pagas, e que a distribuidora exigia um documento que não disponibiliza. São coisas distintas:
+Ambiguity. The text was literally correct, but it allowed the reading that the Neoenergia standards were the paid ones, and that the distributor required a document it does not make available. They are distinct things:
 
-- **DIS-NOR-xxx** pertencem à Neoenergia, são públicas e gratuitas no site dela
-- **ABNT NBR** pertencem a outra entidade, são vendidas, e por isso a Neoenergia não pode redistribuí-las
+- **DIS-NOR-xxx** belong to Neoenergia, are public and free on its website
+- **ABNT NBR** belong to another entity, are sold, and therefore Neoenergia cannot redistribute them
 
-A confusão só apareceu por pergunta de um leitor. Documento correto que induz leitura errada é defeito de documento.
+The confusion only surfaced through a reader's question. A correct document that leads to a wrong reading is a document defect.
 
-## Evidência
+## Evidence
 
-O leitor apontou a contradição entre "as 12 normas são vendidas" e "o método é autocontido entre duas normas gratuitas". Commit `5ad7cad` separou as famílias em tabela explícita.
+The reader pointed out the contradiction between "as 12 normas são vendidas" (the 12 standards are sold) and "o método é autocontido entre duas normas gratuitas" (the method is self-contained between two free standards). Commit `5ad7cad` separated the families into an explicit table.
 
-## Aprendizado
+## Lesson
 
-Correção literal não basta. Quando duas entidades diferentes aparecem no mesmo parágrafo com propriedades opostas, separá-las em estrutura (tabela, seção) em vez de confiar na ordem das frases.
+Literal correctness is not enough. When two different entities appear in the same paragraph with opposite properties, separate them structurally (table, section) instead of relying on the order of the sentences.

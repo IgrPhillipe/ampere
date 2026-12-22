@@ -1,29 +1,29 @@
-# Caso 0009: Mapeamento do Processo de Submissão por Fontes Públicas
+# Case 0009: Mapping the Submission Process from Public Sources
 
-Data: 17/08/2026. Fase: Imersão. Tipo: benefício.
+Date: 2026-08-17. Phase: Immersion. Type: benefit.
 
-## Atividade
+## Activity
 
-Mapeamento do ciclo de vida do projeto elétrico, da contratação ao retrabalho. Das sete etapas, cinco estavam sem base documental.
+Mapping of the electrical project life cycle, from hiring to rework. Of the seven steps, five had no documentary basis.
 
-## O que a IA Fez
+## What the AI Did
 
-Levantou nas páginas públicas da Neoenergia PE os canais de submissão, os documentos exigidos, o prazo de análise, a forma da devolutiva e a validade da aprovação.
+It gathered from Neoenergia PE's public pages the submission channels, the required documents, the review deadline, the form of the feedback and the validity of the approval.
 
-## Resultado
+## Result
 
-Benefício. Três etapas passaram de desconhecidas a confirmadas:
+Benefit. Three steps went from unknown to confirmed:
 
-- **Submissão**: portal para média tensão, grandes clientes e geração distribuída; e-mail para baixa tensão acima de 50 kW; exigência de carta de solicitação, ART, desenhos assinados e memorial descritivo com o cálculo de demanda
-- **Projeto**: a exigência de ART confirma que existe responsável técnico registrado por trás de cada projeto
-- **Retorno**: prazo de 30 dias, devolutiva com motivos e providências corretivas, validade de 36 meses
+- **Submission**: portal for medium voltage, large customers and distributed generation; email for low voltage above 50 kW; requirement of a request letter, ART (technical responsibility record), signed drawings and a descriptive memorial with the demand calculation
+- **Project**: the ART requirement confirms that there is a registered responsible technical professional behind each project
+- **Return**: 30-day deadline, feedback with reasons and corrective actions, 36-month validity
 
-O documento de apoio à reunião passou de duas para cinco etapas confirmadas, e várias perguntas planejadas deixaram de ser necessárias.
+The meeting support document went from two to five confirmed steps, and several planned questions were no longer necessary.
 
-## Evidência
+## Evidence
 
-[`tecnico/fontes-normativas.md`](../tecnico/fontes-normativas.md), seção do processo de submissão.
+[`tecnico/fontes-normativas.md`](../tecnico/fontes-normativas.md), section on the submission process.
 
-## Aprendizado
+## Lesson
 
-Processo de empresa regulada costuma ter parte pública, porque a regulação obriga a publicar prazo e critério. O site do cliente é varrido antes de montar a pauta de reunião.
+A regulated company's process usually has a public part, because regulation requires publishing deadlines and criteria. The client's website is swept before the meeting agenda is put together.

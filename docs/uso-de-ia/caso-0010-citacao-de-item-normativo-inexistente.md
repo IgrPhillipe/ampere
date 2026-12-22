@@ -1,41 +1,41 @@
-# Caso 0010: Citação de Item Normativo que Não Existe na Norma Citada
+# Case 0010: Citation of a Standard Item That Does Not Exist in the Cited Standard
 
-Data: 09/09/2026. Fase: Especificação. Tipo: alucinação.
+Date: 2026-09-09. Phase: Specification. Type: hallucination.
 
-## Atividade
+## Activity
 
-Redação da especificação de entradas e saídas do motor de cálculo, derivada da DIS-NOR-053 e da DIS-NOR-030.
+Writing the specification of the calculation engine's inputs and outputs, derived from DIS-NOR-053 and DIS-NOR-030.
 
-## O que a IA Fez
+## What the AI Did
 
-Atribuiu à **DIS-NOR-053** um bloco inteiro de itens que pertencem à **DIS-NOR-030**:
+It attributed to **DIS-NOR-053** a whole block of items that belong to **DIS-NOR-030**:
 
-| Regra | Citada como | Onde está de fato |
+| Rule | Cited as | Where it actually is |
 | :--- | :--- | :--- |
-| Potência de placa da estação de recarga e a nota dos 3,3 kW | 053, 6.26.4.1 | **030**, 6.26.4.1 |
-| Equipamentos especiais | 053, 6.26.3.2 | **030**, 6.26.3.2 |
-| REN nº 1.000/2021, arts. 554 e 555 | 053, 6.26.4.3 e 6.26.4.4 | **030**, 6.26.4.3 e 6.26.4.4 |
-| Fator de simultaneidade por quantidade de carregadores | 053, 6.26.4.2 | 053, 6.26.1, Quadro 33 |
-| Fator de coincidência fixo de 90% para Smart/Studio | 053, 6.22.1 | 053, 6.25.1 |
+| Charging station nameplate power and the 3.3 kW note | 053, 6.26.4.1 | **030**, 6.26.4.1 |
+| Special equipment | 053, 6.26.3.2 | **030**, 6.26.3.2 |
+| REN nº 1.000/2021, arts. 554 and 555 | 053, 6.26.4.3 and 6.26.4.4 | **030**, 6.26.4.3 and 6.26.4.4 |
+| Simultaneity factor by number of chargers | 053, 6.26.4.2 | 053, 6.26.1, Quadro 33 |
+| Fixed 90% coincidence factor for Smart/Studio | 053, 6.22.1 | 053, 6.25.1 |
 
-Na DIS-NOR-053 REV 06 **não existe item 6.26.4.1**: a seção 6.26 termina em 6.26.4, que trata de QDM adicional na garagem. A busca por "3,3 kW" no PDF inteiro da 053 não retorna nada.
+In DIS-NOR-053 REV 06 **there is no item 6.26.4.1**: section 6.26 ends at 6.26.4, which deals with an additional QDM in the garage. A search for "3,3 kW" in the whole 053 PDF returns nothing.
 
-Numa segunda versão do mesmo documento, a regra dos 3,3 kW apareceu com erro maior: como valor padrão para qualquer estação sem potência declarada. A norma restringe a nota a estação **incorporada ao veículo** cuja potência não seja informada.
+In a second version of the same document, the 3.3 kW rule appeared with a bigger error: as a default value for any station without a declared power. The standard restricts the note to a station **built into the vehicle** whose power is not stated.
 
-## Resultado
+## Result
 
-Limitação. As duas normas têm numeração de itens quase paralela: 6.26.3.2, 6.26.4.1 e 6.27 existem nas duas, com assuntos diferentes. O erro é invisível para quem lê o documento: a citação tem a forma certa, o conteúdo da regra está certo, e só a norma está trocada. Sobreviveu a duas revisões humanas.
+Limitation. The two standards have almost parallel item numbering: 6.26.3.2, 6.26.4.1 and 6.27 exist in both, with different subjects. The error is invisible to whoever reads the document: the citation has the right form, the content of the rule is right, and only the standard is swapped. It survived two human reviews.
 
-Dois fatores ajudaram o erro a passar. O primeiro: a extração de texto do PDF perde os índices das fórmulas (`Ded = Drf + Ds + Dc + Dve` sai como `𝐷 =𝐷 +𝐷 +𝐷 + 𝐷`), e parte do conteúdo foi reconstruída por inferência a partir do texto ao redor, e não lida diretamente. O segundo: ninguém tinha aberto os PDFs para conferir, e as citações eram repassadas de documento para documento.
+Two factors helped the error get through. The first: text extraction from the PDF loses the subscripts of the formulas (`Ded = Drf + Ds + Dc + Dve` comes out as `𝐷 =𝐷 +𝐷 +𝐷 + 𝐷`), and part of the content was reconstructed by inference from the surrounding text, not read directly. The second: nobody had opened the PDFs to check, and the citations were passed from document to document.
 
-O efeito prático seria concreto: memorial descritivo com referência normativa errada é o tipo de inconsistência que gera reprovação, o problema que o produto existe para eliminar.
+The practical effect would be concrete: a descriptive memorial with a wrong normative reference is the kind of inconsistency that causes rejection, the problem the product exists to eliminate.
 
-## Evidência
+## Evidence
 
-Verificação item a item feita em 09/09/2026 contra os PDFs da DIS-NOR-053 REV 06 e da DIS-NOR-030 REV 07, com hashes registrados em [`../tecnico/fontes-normativas.md`](../tecnico/fontes-normativas.md). A correspondência correta está na tabela de itens de recarga veicular do mesmo documento.
+Item-by-item verification done on 2026-09-09 against the PDFs of DIS-NOR-053 REV 06 and DIS-NOR-030 REV 07, with hashes recorded in [`../tecnico/fontes-normativas.md`](../tecnico/fontes-normativas.md). The correct correspondence is in the table of vehicle charging items of the same document.
 
-## Aprendizado
+## Lesson
 
-Citação normativa não se copia entre documentos, se confere na fonte. O documento de fontes normativas passou a exigir, para todo valor que entra no motor: item, tabela e página impressa no rodapé da norma; conferência de a qual das duas normas o item pertence; dupla leitura de todo número; e, como portão final, os cinco exemplos resolvidos do Anexo I precisam continuar fechando.
+A normative citation is not copied between documents, it is checked at the source. The normative sources document came to require, for every value that enters the engine: item, table and page printed in the footer of the standard; a check of which of the two standards the item belongs to; a double reading of every number; and, as the final gate, the five worked examples of Annex I must keep matching.
 
-Regra geral: quando a IA produz algo com a forma exata de uma referência verificável, a referência é verificável e deve ser conferida. A conferência custa minutos; sem ela, o erro fica invisível.
+General rule: when the AI produces something with the exact form of a verifiable reference, the reference is verifiable and must be checked. The check costs minutes; without it, the error stays invisible.

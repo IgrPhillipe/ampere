@@ -1,25 +1,25 @@
-# Caso 0001: Diagnóstico Invertido de Descompasso entre Cronogramas
+# Case 0001: Reversed Diagnosis of a Mismatch between Schedules
 
-Data: 17/08/2026. Fase: Ideação. Tipo: resposta incorreta.
+Date: 2026-08-17. Phase: Ideation. Type: incorrect answer.
 
-## Atividade
+## Activity
 
-Conferência de prazos entre a disciplina de POO e a de Projetos 3, durante a organização da documentação.
+Checking deadlines between the OOP course and Projetos 3, while organizing the documentation.
 
-## O que a IA Fez
+## What the AI Did
 
-Afirmou existir um descompasso de quase duas semanas: a Entrega 01 de POO seria 31/08 e o cronograma de Projetos 3 só previa histórias de usuário e protótipos até 12/09. Registrou o alerta em três arquivos e recomendou levar a decisão ao orientador.
+It stated that there was a mismatch of almost two weeks: OOP Delivery 01 would be 31 Aug and the Projetos 3 schedule only planned user stories and prototypes by 12 Sep. It recorded the warning in three files and recommended taking the decision to the advisor.
 
-## Resultado
+## Result
 
-Limitação. O descompasso não existe. O plano de ensino oficial coloca histórias de usuário e protótipos de baixa fidelidade na aula 4, em 29/08, o que encaixa com a Entrega 01 de POO em 31/08.
+Limitation. The mismatch does not exist. The official course syllabus places user stories and low-fidelity prototypes in class 4, on 29 Aug, which fits OOP Delivery 01 on 31 Aug.
 
-A comparação foi feita contra o board de cronograma do time, transcrito para `cronograma-projetos3.md`, e não contra o plano de ensino, que a IA não tinha em mãos. O erro real estava no board do time, atrasado em relação ao plano da disciplina. A IA apontou o problema no lugar errado e inverteu o lado fora de sincronia.
+The comparison was made against the team's schedule board, transcribed into `cronograma-projetos3.md`, and not against the course syllabus, which the AI did not have. The real error was in the team's board, behind the course syllabus. The AI pointed to the problem in the wrong place and reversed which side was out of sync.
 
-## Evidência
+## Evidence
 
-Commits `9b5b70e` e `ab34813` introduziram o alerta em `cronograma-poo.md`, `cronograma-projetos3.md` e `produto/questoes-em-aberto.md`. O plano de ensino, fornecido depois, mostrou o encaixe correto.
+Commits `9b5b70e` and `ab34813` introduced the warning in `cronograma-poo.md`, `cronograma-projetos3.md` and `produto/questoes-em-aberto.md`. The syllabus, provided later, showed the correct fit.
 
-## Aprendizado
+## Lesson
 
-Comparação entre fontes só vale quando as duas são oficiais. Transcrição de artefato interno não substitui documento da disciplina. Antes de afirmar conflito entre dois planos, é preciso verificar se ambos são fonte primária.
+A comparison between sources only counts when both are official. A transcription of an internal artifact does not replace a course document. Before stating a conflict between two plans, it is necessary to verify that both are primary sources.
