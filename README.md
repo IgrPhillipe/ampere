@@ -274,7 +274,7 @@ Criteria for each delivery: [`docs/cronograma-poo.md`](docs/cronograma-poo.md) (
 
 | Item | Description |
 | :--- | :--- |
-| **Delivered** | "Ver Projeto" (view project) and "Corrigir" open the single project page<br>Header with technical lead, version, open findings, units, demand and last activity<br>"Projeto enviado em" (project submitted on) banner with the date and protocol<br>Sections with their own URL, editable by the owner in draft or rejected and read-only for everyone else<br>"Histórico" section with the US08 timeline |
+| **Delivered** | "Ver Projeto" (view project) and "Corrigir" open the single project page<br>Header with responsible technical professional, version, open findings, units, demand and last activity<br>"Projeto enviado em" (project submitted on) banner with the date and protocol<br>Sections with their own URL, editable by the owner in draft or rejected and read-only for everyone else<br>"Histórico" section with the US08 timeline |
 | **Back-end** | [`ProjectService`](app/back/src/main/java/br/com/ampere/service/ProjectService.java), [`ProjectSummary`](app/back/src/main/java/br/com/ampere/service/ProjectSummary.java), [`ProjectController`](app/back/src/main/java/br/com/ampere/controller/ProjectController.java) |
 | **Front-end** | [`ProjectWorkspace`](app/front/src/features/projects/components/ProjectWorkspace/ProjectWorkspace.tsx), [`ProjectDetailHeader`](app/front/src/features/projects/components/ProjectDetailHeader/ProjectDetailHeader.tsx), [`ProjectOverviewPage`](app/front/src/features/projects/pages/ProjectOverviewPage) |
 | **Issues** | [#105](https://github.com/IgrPhillipe/ampere/issues/105), [#106](https://github.com/IgrPhillipe/ampere/issues/106), [#107](https://github.com/IgrPhillipe/ampere/issues/107) |
