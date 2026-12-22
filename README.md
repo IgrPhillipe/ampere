@@ -2,8 +2,6 @@
 
 Electrical demand calculator for multi-unit buildings with Neoenergia Pernambuco rules, step-by-step records and project review.
 
-[Demo](https://ampere-virid.vercel.app) · [API](https://ampere-4eyz.onrender.com/api)
-
 ## Features
 
 - Demand calculation under current Neoenergia Pernambuco rules
@@ -329,8 +327,6 @@ Criteria for each delivery: [`docs/cronograma-poo.md`](docs/cronograma-poo.md) (
 
 | Area | Link |
 | :--- | :--- |
-| Deploy (front-end) | [Vercel](https://ampere-virid.vercel.app) |
-| Deploy (API) | [Render](https://ampere-4eyz.onrender.com/api) |
 | Group site | [Google Sites](https://sites.google.com/cesar.school/ampere) |
 | Backlog | [GitHub Project](https://github.com/users/IgrPhillipe/projects/4) |
 | Issues | [GitHub Issues](https://github.com/IgrPhillipe/ampere/issues) |
