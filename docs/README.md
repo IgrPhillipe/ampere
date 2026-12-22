@@ -1,61 +1,61 @@
-# Índice da Pasta `docs/`
+# Index of the `docs/` Folder
 
-Documentação do projeto organizada por tema. Visão geral do produto e da equipe: [README da raiz](../README.md).
+Project documentation organized by topic. Overview of the product and the team: [root README](../README.md).
 
-## Estrutura
+## Structure
 
 ```
 docs/
-├── ciclo-projeto-eletrico.html   documento visual de apoio à reunião com o cliente
-├── negocio/      o desafio, a causa raiz, o mercado e o processo atual do cliente
-├── produto/      o que será construído: objetivos, ideação e questões em aberto
-├── tecnico/      norma, metodologia de cálculo, motor e design OOP
-└── uso-de-ia/    registro de uso de IA, para o relatório da aula 14
+├── ciclo-projeto-eletrico.html   visual support document for the meeting with the client
+├── negocio/      the challenge, the root cause, the market and the client's current process
+├── produto/      what will be built: objectives, ideation and open questions
+├── tecnico/      standard, calculation methodology, engine and OOP design
+└── uso-de-ia/    AI usage log, for the class 14 report
 ```
 
-## Documentos
+## Documents
 
-| Tema       | Arquivo | Conteúdo |
+| Topic      | File | Content |
 | :--------- | :------ | :------- |
-| Reunião    | [ciclo-projeto-eletrico.html](ciclo-projeto-eletrico.html) | Apoio visual à reunião com a Neoenergia: ciclo do projeto etapa a etapa e perguntas em aberto. Abrir no navegador |
-| Processo   | [processo.md](processo.md) | Três fases do projeto e rastreabilidade fase → documento |
-| Negócio    | [negocio/premissas-desafio.md](negocio/premissas-desafio.md) | Empresa, problema, impacto, stakeholders afetados e proposta de solução |
-| Negócio    | [negocio/analise-causa-raiz.md](negocio/analise-causa-raiz.md) | 5 Porquês e Diagrama de Ishikawa |
-| Negócio    | [negocio/processo-submissao.md](negocio/processo-submissao.md) | Fluxo atual de submissão, análise e retorno do projeto na Neoenergia |
-| Negócio    | [negocio/benchmarking.md](negocio/benchmarking.md) | Concessionárias e ferramentas de mercado, comparadas por 9 critérios |
-| Produto    | [produto/objetivos-projeto.md](produto/objetivos-projeto.md) | Objetivos do MVP |
-| Negócio    | [negocio/mapa-stakeholders.md](negocio/mapa-stakeholders.md) | Atores por proximidade com o problema e posição dentro ou fora da Neoenergia |
-| Produto    | [produto/ideacao.md](produto/ideacao.md) | Registro da Ideação Parte 1: brainstorming, riscos e proposta final |
-| Produto    | [produto/questoes-em-aberto.md](produto/questoes-em-aberto.md) | Registro único das questões de produto |
-| Produto    | [produto/dados-de-demonstracao.md](produto/dados-de-demonstracao.md) | Logins e projetos do seed de demonstração, com o que cada um mostra e como reiniciar |
-| Produto    | [produto/user-stories.md](produto/user-stories.md) | 20 histórias de usuário em BDD, com critérios de confirmação e cenários |
-| Técnico    | [tecnico/README.md](tecnico/README.md) | Motor de cálculo e requisitos de POO |
-| Técnico    | [tecnico/fontes-normativas.md](tecnico/fontes-normativas.md) | DIS-NOR-053, metodologia de cálculo, revisões e processo de submissão |
-| Produto    | [produto/matriz-esforco-impacto.md](produto/matriz-esforco-impacto.md) | Priorização das histórias e ordem de construção do MVP |
-| Produto    | [produto/plano-entrega-03.md](produto/plano-entrega-03.md) | Plano da Entrega 03: sprints, histórias e issues |
-| Produto    | [produto/plano-entrega-04.md](produto/plano-entrega-04.md) | Plano da Entrega 04 e do Status Report 2: sprints, histórias e issues |
-| Técnico    | [tecnico/engine-calculo.md](tecnico/engine-calculo.md) | Entradas, saídas, validações e rastreabilidade do motor de cálculo |
-| Técnico    | [tecnico/design-system-front.md](tecnico/design-system-front.md) | Design system do front-end inspirado na identidade visual da Neoenergia |
-| Técnico    | [tecnico/convencoes-back.md](tecnico/convencoes-back.md) | Padrões de código, arquitetura e receitas do back-end (Java e Spring Boot) |
-| Técnico    | [tecnico/convencoes-front.md](tecnico/convencoes-front.md) | Padrões de código, arquitetura e receitas do front-end (React e TypeScript) |
-| Cronograma | [cronograma-projetos3.md](cronograma-projetos3.md) | Aulas e entregáveis de Projetos 3 |
-| Cronograma | [cronograma-poo.md](cronograma-poo.md) | Entregas avaliadas de POO |
-| Gestão     | [pendencias.md](pendencias.md) | Backlog operacional: correções em boards, sites e configuração |
-| Gestão     | [uso-de-ia/](uso-de-ia/) | Registro de uso de IA, caso a caso |
+| Meeting    | [ciclo-projeto-eletrico.html](ciclo-projeto-eletrico.html) | Visual support for the meeting with Neoenergia: project cycle step by step and open questions. Open in the browser |
+| Process    | [processo.md](processo.md) | Three phases of the project and phase → document traceability |
+| Business   | [negocio/premissas-desafio.md](negocio/premissas-desafio.md) | Company, problem, impact, affected stakeholders and proposed solution |
+| Business   | [negocio/analise-causa-raiz.md](negocio/analise-causa-raiz.md) | 5 Whys and Ishikawa Diagram |
+| Business   | [negocio/processo-submissao.md](negocio/processo-submissao.md) | Current flow of project submission, review and return at Neoenergia |
+| Business   | [negocio/benchmarking.md](negocio/benchmarking.md) | Utilities and market tools, compared on 9 criteria |
+| Product    | [produto/objetivos-projeto.md](produto/objetivos-projeto.md) | MVP objectives |
+| Business   | [negocio/mapa-stakeholders.md](negocio/mapa-stakeholders.md) | Actors by proximity to the problem and position inside or outside Neoenergia |
+| Product    | [produto/ideacao.md](produto/ideacao.md) | Record of Ideation Part 1: brainstorming, risks and final proposal |
+| Product    | [produto/questoes-em-aberto.md](produto/questoes-em-aberto.md) | Single record of the product questions |
+| Product    | [produto/dados-de-demonstracao.md](produto/dados-de-demonstracao.md) | Logins and projects of the demo seed, with what each one shows and how to reset |
+| Product    | [produto/user-stories.md](produto/user-stories.md) | 20 user stories in BDD, with confirmation criteria and scenarios |
+| Technical  | [tecnico/README.md](tecnico/README.md) | Calculation engine and OOP requirements |
+| Technical  | [tecnico/fontes-normativas.md](tecnico/fontes-normativas.md) | DIS-NOR-053, calculation methodology, revisions and submission process |
+| Product    | [produto/matriz-esforco-impacto.md](produto/matriz-esforco-impacto.md) | Story prioritization and MVP build order |
+| Product    | [produto/plano-entrega-03.md](produto/plano-entrega-03.md) | Delivery 03 plan: sprints, stories and issues |
+| Product    | [produto/plano-entrega-04.md](produto/plano-entrega-04.md) | Plan for Delivery 04 and Status Report 2: sprints, stories and issues |
+| Technical  | [tecnico/engine-calculo.md](tecnico/engine-calculo.md) | Inputs, outputs, validations and traceability of the calculation engine |
+| Technical  | [tecnico/design-system-front.md](tecnico/design-system-front.md) | Front-end design system inspired by Neoenergia's visual identity |
+| Technical  | [tecnico/convencoes-back.md](tecnico/convencoes-back.md) | Code standards, architecture and recipes for the back-end (Java and Spring Boot) |
+| Technical  | [tecnico/convencoes-front.md](tecnico/convencoes-front.md) | Code standards, architecture and recipes for the front-end (React and TypeScript) |
+| Schedule   | [cronograma-projetos3.md](cronograma-projetos3.md) | Classes and deliverables of Projetos 3 (Projects 3) |
+| Schedule   | [cronograma-poo.md](cronograma-poo.md) | Graded OOP deliveries |
+| Management | [pendencias.md](pendencias.md) | Operational backlog: fixes to boards, sites and configuration |
+| Management | [uso-de-ia/](uso-de-ia/) | AI usage log, case by case |
 
-## Onde Cada Coisa Mora
+## Where Each Thing Lives
 
-Cada assunto é mantido em um único lugar:
+Each subject is maintained in a single place:
 
-| Assunto | Único lugar |
+| Subject | Single place |
 | :------ | :---------- |
-| Questões de produto e seu estado | [produto/questoes-em-aberto.md](produto/questoes-em-aberto.md) |
-| Histórias de usuário | [produto/user-stories.md](produto/user-stories.md) |
-| Pendências operacionais | [pendencias.md](pendencias.md) |
-| Norma, metodologia e revisões | [tecnico/fontes-normativas.md](tecnico/fontes-normativas.md) |
-| Design system do front-end | [tecnico/design-system-front.md](tecnico/design-system-front.md) |
-| Processo de submissão do cliente | [negocio/processo-submissao.md](negocio/processo-submissao.md) |
-| Aulas, datas e entregáveis | [cronograma-projetos3.md](cronograma-projetos3.md) e [cronograma-poo.md](cronograma-poo.md) |
-| Casos de uso de IA | [uso-de-ia/](uso-de-ia/) |
+| Product questions and their state | [produto/questoes-em-aberto.md](produto/questoes-em-aberto.md) |
+| User stories | [produto/user-stories.md](produto/user-stories.md) |
+| Operational pending items | [pendencias.md](pendencias.md) |
+| Standard, methodology and revisions | [tecnico/fontes-normativas.md](tecnico/fontes-normativas.md) |
+| Front-end design system | [tecnico/design-system-front.md](tecnico/design-system-front.md) |
+| Client's submission process | [negocio/processo-submissao.md](negocio/processo-submissao.md) |
+| Classes, dates and deliverables | [cronograma-projetos3.md](cronograma-projetos3.md) and [cronograma-poo.md](cronograma-poo.md) |
+| AI use cases | [uso-de-ia/](uso-de-ia/) |
 
-Os arquivos `.md` são a fonte dos fatos. O `.html` é derivado e serve para conduzir a reunião. Em conflito, vale o markdown. Uma alteração em um deles é replicada no outro na mesma leva.
+The `.md` files are the source of the facts. The `.html` is derived and serves to run the meeting. In a conflict, the markdown prevails. A change to one of them is replicated in the other in the same batch.

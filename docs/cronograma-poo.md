@@ -1,96 +1,96 @@
-# Cronograma e Entregas de POO 2026.2
+# OOP 2026.2 Schedule and Deliveries
 
-Marcos e entregas avaliadas da disciplina **Programação Orientada a Objetos**. As aulas e entregáveis de Projetos 3 estão em [`cronograma-projetos3.md`](cronograma-projetos3.md).
+Milestones and graded deliveries of the **Object-Oriented Programming** course. The classes and deliverables of Projetos 3 (Projects 3) are in [`cronograma-projetos3.md`](cronograma-projetos3.md).
 
 Professor: Maurício da Motta Braga (mmb2@cesar.school)
 
-## Marcos
+## Milestones
 
-| Marco        | Data          |
+| Milestone    | Date          |
 | :----------- | :------------ |
-| Kickoff      | 10/08 a 16/08 |
-| Entrega 01   | 31/08/2026    |
-| Entrega 02   | 21/09/2026    |
-| Entrega 03   | 19/10/2026    |
-| Entrega 04   | 09/11/2026    |
-| Apresentação | 09/11 a 13/11 |
+| Kickoff      | 10 Aug to 16 Aug |
+| Delivery 01  | 2026-08-31    |
+| Delivery 02  | 2026-09-21    |
+| Delivery 03  | 2026-10-19    |
+| Delivery 04  | 2026-11-09    |
+| Presentation | 9 Nov to 13 Nov |
 
 ---
 
-## Regras Gerais
+## General Rules
 
-- Aplicação web orientada a objetos em Java com Spring Boot, com no mínimo 3 classes de domínio persistidas. Todas as histórias leem ou escrevem no banco
-- Lombok e qualquer outro gerador de código boilerplate são proibidos
-- Commits de código no mínimo semanais, direto na main
-- O README precisa manter, em todas as entregas, nome, descrição, tecnologias, como rodar, equipe com e-mail e datas de entrada e saída, e uma seção por entrega com os links dos artefatos. Essas seções são pontuadas em todas as entregas
-- A correção usa o conteúdo do GitHub logo após o prazo de cada entrega. Os artefatos sobem ao longo das semanas, não no último dia
-- Reunião semanal com o monitor. Grupo que não valida o trabalho com o monitor antes da entrega assume o risco de não conformidades
-- Avaliação individual junto com a avaliação da unidade, com perguntas sobre Spring Boot, Java e o projeto do grupo
-
----
-
-## Kickoff: 10 a 16/08/2026
-
-- Definição da equipe, nome e descrição do produto (planilha no Classroom)
-- Repositório GitHub público criado
-- README com informações da equipe e do produto
+- Object-oriented web application in Java with Spring Boot, with at least 3 persisted domain classes. All stories read from or write to the database
+- Lombok and any other boilerplate code generator are forbidden
+- Code commits at least weekly, directly to main
+- The README must keep, in every delivery, name, description, technologies, how to run, team with email and join and leave dates, and one section per delivery with the links to the artifacts. These sections are scored in every delivery
+- Grading uses the content on GitHub right after each delivery deadline. Artifacts go up over the weeks, not on the last day
+- Weekly meeting with the teaching assistant. A group that does not validate the work with the teaching assistant before the delivery takes on the risk of nonconformities
+- Individual assessment along with the unit assessment, with questions about Spring Boot, Java and the group's project
 
 ---
 
-## Entrega 01: 31/08/2026
+## Kickoff: 2026-08-10 to 2026-08-16
 
-- Histórias de usuário (mínimo 7) em BDD, escrita em `.md` no GitHub: [`produto/user-stories.md`](produto/user-stories.md), 7 histórias
-  - Claras, concisas, completas com detalhes de negócio
-  - Cenários de validação com BDD
-- Protótipo Lo-Fi no Figma (mínimo 5 histórias), acessível pelo README
-- Screencast (YouTube, com áudio ou legenda) apresentando o protótipo Figma e cada história
+- Definition of the team, product name and description (spreadsheet in Classroom)
+- Public GitHub repository created
+- README with team and product information
 
 ---
 
-## Entrega 02: 21/09/2026
+## Delivery 01: 2026-08-31
 
-- Mínimo 2 histórias implementadas
-  - Descrição no formato POST-IT (visto em sala) dentro da seção "Entrega 02" do README
-- Commits semanais de código no main
-- GitHub Issues atualizado e usado em todas as semanas (print no README)
-- Screencast do sistema rodando com as histórias implementadas (YouTube, com áudio ou legenda)
-- Screencast da explicação do código Spring Boot (YouTube, com áudio ou legenda)
-
----
-
-## Entrega 03: 19/10/2026
-
-- +2 histórias implementadas
-  - Descrição POST-IT dentro da seção "Entrega 03" do README
-- Commits semanais de código no main
-- GitHub Issues atualizado (print no README)
-- Screencast do sistema com as novas histórias (YouTube)
-- Screencast de explicação do código das novas histórias (YouTube)
+- User stories (minimum 7) in BDD, written in `.md` on GitHub: [`produto/user-stories.md`](produto/user-stories.md), 7 stories
+  - Clear, concise, complete with business details
+  - Validation scenarios with BDD
+- Lo-Fi prototype in Figma (minimum 5 stories), accessible from the README
+- Screencast (YouTube, with audio or captions) presenting the Figma prototype and each story
 
 ---
 
-## Entrega 04: 09/11/2026
+## Delivery 02: 2026-09-21
 
-- Histórias restantes (mínimo 2)
-  - Descrição POST-IT dentro da seção "Entrega 04" do README
-- Commits semanais de código no main
-- GitHub Issues atualizado (print no README)
-- Screencast final do sistema (YouTube)
-- Screencast de explicação do código (YouTube)
+- Minimum of 2 stories implemented
+  - Description in POST-IT format (seen in class) inside the "Delivery 02" section of the README
+- Weekly code commits to main
+- GitHub Issues updated and used in every week (screenshot in the README)
+- Screencast of the system running with the implemented stories (YouTube, with audio or captions)
+- Screencast explaining the Spring Boot code (YouTube, with audio or captions)
 
 ---
 
-## Apresentação Final: 09/11 a 13/11/2026 (Dia da Aula)
+## Delivery 03: 2026-10-19
 
-Resumo de até **8 minutos** cobrindo:
+- +2 stories implemented
+  - POST-IT description inside the "Delivery 03" section of the README
+- Weekly code commits to main
+- GitHub Issues updated (screenshot in the README)
+- Screencast of the system with the new stories (YouTube)
+- Screencast explaining the code of the new stories (YouTube)
 
-- O problema que o produto resolve
-- A solução desenvolvida (características, histórias, diferencial)
-- Fluxo de trabalho (planejamento, requisitos, desenvolvimento, qualidade)
-- Ferramentas utilizadas (com links)
-- Lições aprendidas
-- Demonstração do produto (vídeo curto ou ao vivo)
+---
 
-Todos os membros da equipe devem estar presentes.
+## Delivery 04: 2026-11-09
+
+- Remaining stories (minimum 2)
+  - POST-IT description inside the "Delivery 04" section of the README
+- Weekly code commits to main
+- GitHub Issues updated (screenshot in the README)
+- Final screencast of the system (YouTube)
+- Screencast explaining the code (YouTube)
+
+---
+
+## Final Presentation: 2026-11-09 to 2026-11-13 (Class Day)
+
+Summary of up to **8 minutes** covering:
+
+- The problem the product solves
+- The solution developed (features, stories, differentiator)
+- Workflow (planning, requirements, development, quality)
+- Tools used (with links)
+- Lessons learned
+- Product demonstration (short video or live)
+
+All team members must be present.
 
 ---

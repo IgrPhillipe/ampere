@@ -1,77 +1,76 @@
-# Processo do Projeto
+# Project Process
 
-O trabalho é dividido em três fases: **Imersão**, **Ideação** e **Desenvolvimento do MVP**. Cada artefato da equipe pertence a uma delas.
+The work is divided into three phases: **Immersion**, **Ideation** and **MVP Development**. Each team artifact belongs to one of them.
 
-Fonte: [Google Sites do Grupo 4, página Processo](https://sites.google.com/cesar.school/ampere/processo)
-
----
-
-## Imersão
-
-Fase de entendimento do desafio: origens do problema e contexto em que ele está inserido.
-
-- **Definição e exploração do problema**: o que é o desafio e por que ele existe
-- **Análise de causa raiz (5 Porquês e Ishikawa)**: investigação sucessiva dos fatores que contribuem para o problema
-- **Benchmarking**: soluções, práticas e referências existentes aplicáveis ao projeto
-- **Definição dos objetivos do projeto**: o que o MVP precisa alcançar
-- **Mapa de stakeholders**: atores envolvidos, interesses, níveis de influência e relação com o problema
-- **Cronograma inicial**: organização e acompanhamento das atividades
-
-A Imersão fornece a base para as fases seguintes.
+Source: [Google Sites of Group 4, "Processo" (Process) page](https://sites.google.com/cesar.school/ampere/processo)
 
 ---
 
-## Ideação
+## Immersion
 
-Fase de geração e escolha das alternativas de solução.
+Phase of understanding the challenge: origins of the problem and the context it sits in.
 
-- **Brainstorming** de alternativas de solução
-- **Análise de riscos** de cada proposta levantada
-- **Definição da solução final** com justificativa
-- **Histórias de usuário** e **matriz esforço × impacto**
-- **Protótipos de baixa fidelidade** no Figma
-- **Definição de papéis e responsabilidades** da equipe
-- **Definição das tecnologias** utilizadas
-- **Revisão do cronograma**
+- **Problem definition and exploration**: what the challenge is and why it exists
+- **Root cause analysis (5 Whys and Ishikawa)**: successive investigation of the factors that contribute to the problem
+- **Benchmarking**: existing solutions, practices and references applicable to the project
+- **Definition of the project objectives**: what the MVP needs to achieve
+- **Stakeholder map**: actors involved, interests, levels of influence and relation to the problem
+- **Initial schedule**: organization and tracking of activities
 
----
-
-## Desenvolvimento do MVP
-
-Fase de construção da solução.
-
-- **Priorização das histórias de usuário**
-- **Construção em Sprints**, evoluindo o sistema gradualmente
-- **Registro do desenvolvimento no GitHub**
-- **Atualização da documentação** ao longo das entregas
+Immersion provides the basis for the following phases.
 
 ---
 
-## Rastreabilidade: Fase → Documento
+## Ideation
 
-A Imersão está concluída.
+Phase of generating and choosing the solution alternatives.
 
-| Fase | Atividade | Documento |
+- **Brainstorming** of solution alternatives
+- **Risk analysis** of each proposal raised
+- **Definition of the final solution** with justification
+- **User stories** and **effort × impact matrix**
+- **Low-fidelity prototypes** in Figma
+- **Definition of the team's roles and responsibilities**
+- **Definition of the technologies** used
+- **Schedule review**
+
+---
+
+## MVP Development
+
+Phase of building the solution.
+
+- **Prioritization of the user stories**
+- **Building in Sprints**, evolving the system gradually
+- **Recording the development on GitHub**
+- **Updating the documentation** over the deliveries
+
+---
+
+## Traceability: Phase → Document
+
+Immersion is complete.
+
+| Phase | Activity | Document |
 | :------------ | :---------------------------------- | :---------------------------------------------------------------------- |
-| Imersão | Definição e exploração do problema | [`negocio/premissas-desafio.md`](negocio/premissas-desafio.md) |
-| Imersão | Análise de causa raiz | [`negocio/analise-causa-raiz.md`](negocio/analise-causa-raiz.md) |
-| Imersão | Benchmarking | [`negocio/benchmarking.md`](negocio/benchmarking.md) |
-| Imersão | Processo atual do cliente | [`negocio/processo-submissao.md`](negocio/processo-submissao.md) |
-| Imersão | Objetivos do projeto | [`produto/objetivos-projeto.md`](produto/objetivos-projeto.md) |
-| Imersão | Mapa de stakeholders | [`negocio/mapa-stakeholders.md`](negocio/mapa-stakeholders.md) |
-| Imersão | Cronograma inicial | [`cronograma-projetos3.md`](cronograma-projetos3.md) |
-| Imersão | Fontes normativas | [`tecnico/fontes-normativas.md`](tecnico/fontes-normativas.md) |
-| Ideação | Brainstorming | [`produto/ideacao.md`](produto/ideacao.md) |
-| Ideação | Análise de riscos | [`produto/ideacao.md`](produto/ideacao.md) |
-| Ideação | Solução final com justificativa | [`produto/ideacao.md`](produto/ideacao.md) |
-| Ideação | Histórias de usuário (BDD) | [`produto/user-stories.md`](produto/user-stories.md) |
-| Ideação | Matriz esforço × impacto | [`produto/matriz-esforco-impacto.md`](produto/matriz-esforco-impacto.md) |
-| Ideação | Protótipos de baixa fidelidade | [Figma: Protótipo LO-FI](https://www.figma.com/design/gSwTyjY0iSzmDNAe4s6XeE/Prot%C3%B3tipo-LO-FI?node-id=18-4) |
-| Ideação | Papéis e responsabilidades | [`../README.md`](../README.md) (tabela Team and Roles) |
-| Ideação | Tecnologias | [`tecnico/README.md`](tecnico/README.md) |
-| Ideação | Revisão do cronograma | [`cronograma-projetos3.md`](cronograma-projetos3.md) |
-| Desenvolvimento | Priorização e Sprints | [`produto/plano-entrega-03.md`](produto/plano-entrega-03.md) |
-| Desenvolvimento | Motor de cálculo | [`tecnico/engine-calculo.md`](tecnico/engine-calculo.md) |
+| Immersion | Problem definition and exploration | [`negocio/premissas-desafio.md`](negocio/premissas-desafio.md) |
+| Immersion | Root cause analysis | [`negocio/analise-causa-raiz.md`](negocio/analise-causa-raiz.md) |
+| Immersion | Benchmarking | [`negocio/benchmarking.md`](negocio/benchmarking.md) |
+| Immersion | Client's current process | [`negocio/processo-submissao.md`](negocio/processo-submissao.md) |
+| Immersion | Project objectives | [`produto/objetivos-projeto.md`](produto/objetivos-projeto.md) |
+| Immersion | Stakeholder map | [`negocio/mapa-stakeholders.md`](negocio/mapa-stakeholders.md) |
+| Immersion | Initial schedule | [`cronograma-projetos3.md`](cronograma-projetos3.md) |
+| Immersion | Normative sources | [`tecnico/fontes-normativas.md`](tecnico/fontes-normativas.md) |
+| Ideation | Brainstorming | [`produto/ideacao.md`](produto/ideacao.md) |
+| Ideation | Risk analysis | [`produto/ideacao.md`](produto/ideacao.md) |
+| Ideation | Final solution with justification | [`produto/ideacao.md`](produto/ideacao.md) |
+| Ideation | User stories (BDD) | [`produto/user-stories.md`](produto/user-stories.md) |
+| Ideation | Effort × impact matrix | [`produto/matriz-esforco-impacto.md`](produto/matriz-esforco-impacto.md) |
+| Ideation | Low-fidelity prototypes | [Figma: LO-FI Prototype](https://www.figma.com/design/gSwTyjY0iSzmDNAe4s6XeE/Prot%C3%B3tipo-LO-FI?node-id=18-4) |
+| Ideation | Roles and responsibilities | [`../README.md`](../README.md) (Team and Roles table) |
+| Ideation | Technologies | [`tecnico/README.md`](tecnico/README.md) |
+| Ideation | Schedule review | [`cronograma-projetos3.md`](cronograma-projetos3.md) |
+| Development | Prioritization and Sprints | [`produto/plano-entrega-03.md`](produto/plano-entrega-03.md) |
+| Development | Calculation engine | [`tecnico/engine-calculo.md`](tecnico/engine-calculo.md) |
 
-Questões não respondidas que afetam Ideação e Desenvolvimento: [`produto/questoes-em-aberto.md`](produto/questoes-em-aberto.md).
-
+Unanswered questions that affect Ideation and Development: [`produto/questoes-em-aberto.md`](produto/questoes-em-aberto.md).
