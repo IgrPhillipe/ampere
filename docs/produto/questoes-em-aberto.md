@@ -1,71 +1,71 @@
-# Questões em Aberto
+# Open Questions
 
-Registro único das decisões que faltam para transformar os objetivos do projeto em requisitos construíveis. Nenhum outro documento registra estado de questão: os demais apenas referenciam pelo número.
+Single record of the decisions still missing to turn the project objectives into buildable requirements. No other document records question state: the others only refer to them by number.
 
-Os números são identificadores estáveis, não ordem. Questão nova recebe o próximo número livre. Questão respondida sai daqui e a decisão passa a viver no documento que a governa; o número não é reaproveitado.
+The numbers are stable identifiers, not order. A new question gets the next free number. An answered question leaves here and the decision then lives in the document that governs it; the number is not reused.
 
-Pendências operacionais, como correção de board ou publicação de página, ficam em [`../pendencias.md`](../pendencias.md).
+Operational pending items, such as fixing a board or publishing a page, are in [`../pendencias.md`](../pendencias.md).
 
-São 13 questões abertas: dez dependem do cliente e três dependem apenas do time. Prioridade: **10**, **1** e **9**, nessa ordem.
+There are 13 open questions: ten depend on the client and three depend only on the team. Priority: **10**, **1** and **9**, in that order.
 
-## Dependem do Cliente
+## Depend on the Client
 
-| # | Questão | Impacto |
+| # | Question | Impact |
 | :-- | :------ | :------ |
-| **1** | Quem usa o MVP e como trabalha hoje. Ver desdobramento abaixo | Define o produto. Entrada, saída, autenticação e fluxo mudam conforme a resposta |
-| **3** | Faixa de escopo do MVP: cobre só acima de 50 kVA? | Define o recorte. Abaixo de 50 kVA o problema já foi mitigado por simplificação de critérios |
-| **9** | Já existe sistema de submissão e análise, e o que ele faz. Ver desdobramento abaixo | Define se o produto é novo ou extensão do existente |
-| **10** | Os erros são de aplicação da regra ou de dado de entrada? Existe registro ou classificação das reprovações? | Decide se o produto funciona. Automatizar o cálculo elimina erro de regra e não elimina erro de entrada |
-| **13** | Como começa o processo e o projetista precisa ser credenciado? Quem contrata é quem elabora? | Define quem entra no sistema e se há cadastro prévio a modelar |
-| **14** | Em que formato o projeto é enviado, e existe formato obrigatório? | Define se o sistema recebe dados estruturados ou precisa extrair de documento |
-| **15** | Como a devolutiva volta e como funciona o reenvio: reinicia o processo ou tem fila própria? | Define se a ferramenta encurta o ciclo de retrabalho ou só o de primeira submissão |
-| **16** | O que acontece depois dos 36 meses de validade, se a obra não terminou? | Pode ser um caso de uso não mapeado e uma fonte de retrabalho |
-| **17** | Existe acervo de projetos anteriores? Um sistema novo precisaria importar? | Muda o esforço e abre a possibilidade de aprender com o histórico de reprovações |
-| **18** | Como equipe e projetistas acompanham as revisões da norma? Projeto em trânsito é avaliado por qual revisão? | Define como o sistema versiona regras e trata projeto submetido sob revisão anterior |
+| **1** | Who uses the MVP and how they work today. See the breakdown below | Defines the product. Input, output, authentication and flow change according to the answer |
+| **3** | MVP scope range: does it cover only above 50 kVA? | Defines the scope. Below 50 kVA the problem has already been mitigated by simplification of criteria |
+| **9** | Does a submission and review system already exist, and what does it do. See the breakdown below | Defines whether the product is new or an extension of the existing one |
+| **10** | Are the errors in applying the rule or in the input data? Is there a record or classification of the rejections? | Decides whether the product works. Automating the calculation eliminates rule errors and does not eliminate input errors |
+| **13** | How does the process start and does the designer need to be accredited? Is whoever hires the one who prepares it? | Defines who enters the system and whether there is a prior registration to model |
+| **14** | In what format is the project submitted, and is there a mandatory format? | Defines whether the system receives structured data or has to extract it from a document |
+| **15** | How does the response come back and how does resubmission work: does it restart the process or have its own queue? | Defines whether the tool shortens the rework cycle or only the first-submission one |
+| **16** | What happens after the 36 months of validity, if the construction has not finished? | May be an unmapped use case and a source of rework |
+| **17** | Is there an archive of previous projects? Would a new system need to import it? | Changes the effort and opens the possibility of learning from the rejection history |
+| **18** | How do the team and designers follow the revisions of the standard? By which revision is a project in transit assessed? | Defines how the system versions rules and handles a project submitted under a previous revision |
 
-### Desdobramento da Questão 1
+### Breakdown of Question 1
 
-| Sub | Questão |
+| Sub | Question |
 | :-- | :------ |
-| **1a** | Quem usa: projetista externo, equipe interna de análise, ou os dois com perfis distintos? O projetista é pessoa física ou empresa de engenharia? |
-| **1b** | Como cada um trabalha hoje? Em que o projetista calcula e com que material? O que a análise recebe, confere e devolve? |
-| **1c** | Pessoa de fora da Neoenergia pode acessar um sistema interno? |
+| **1a** | Who uses it: external designer, internal review team, or both with distinct profiles? Is the designer an individual or an engineering company? |
+| **1b** | How does each one work today? What does the designer calculate in and with what material? What does the review receive, check and return? |
+| **1c** | Can a person from outside Neoenergia access an internal system? |
 
-As funcionalidades de cada perfil não são pergunta para o cliente: derivam das histórias de usuário, na aula 4.
+The features of each profile are not a question for the client: they derive from the user stories, in class 4.
 
-### Desdobramento da Questão 9
+### Breakdown of Question 9
 
-| Sub | Questão |
+| Sub | Question |
 | :-- | :------ |
-| **9a** | Existe hoje um sistema por onde o projeto é submetido e acompanhado? Qual? |
-| **9b** | O analista apenas visualiza o projeto, ou tem dados, histórico, indicadores e metodologia de conferência? |
-| **9c** | A revisão acontece dentro do sistema ou fora dele? |
-| **9d** | Reprovação e re-submissão já são fluxo do sistema, ou são manuais? |
-| **9e** | Como o canal de e-mail dá conta do volume: há protocolo, triagem, fila? |
+| **9a** | Is there a system today through which the project is submitted and tracked? Which one? |
+| **9b** | Does the analyst only view the project, or do they have data, history, indicators and a checking methodology? |
+| **9c** | Does the review happen inside the system or outside it? |
+| **9d** | Are rejection and resubmission already a system flow, or are they manual? |
+| **9e** | How does the email channel cope with the volume: is there a protocol, triage, a queue? |
 
-## Dependem Apenas do Time
+## Depend Only on the Team
 
-| # | Questão | Quando |
+| # | Question | When |
 | :-- | :------ | :----- |
-| ~~**4**~~ | ~~Entrada e saída concretas do sistema: quais parâmetros entram e o que sai~~ | **Fechada em 29/08.** Entradas: dados da edificação (tipo, pavimentos, tensão, ligação, padrão de entrada), grupos de UCs com área útil e carga instalada, documentos de envio. Saídas: Ded em kVA, memória de cálculo passo a passo, memorial PDF, rastreabilidade normativa, apontamentos de reprovação. Ver [`engine-calculo.md`](../tecnico/engine-calculo.md) |
-| **5** | Métrica de sucesso | Aula 4, 29/08 |
-| **7** | Formato, facilitador e duração do brainstorming | Antes da aula 3 |
-| **8** | A restrição de POO entra antes ou depois da rodada divergente | Antes da aula 3 |
+| ~~**4**~~ | ~~Concrete inputs and outputs of the system: which parameters go in and what comes out~~ | **Closed on 29 Aug.** Inputs: building data (type, floors, voltage, connection, service entrance standard), groups of UCs (consumer units) with usable floor area and installed load, submission documents. Outputs: Ded in kVA, step-by-step calculation record, memorial PDF, normative traceability, rejection findings. See [`engine-calculo.md`](../tecnico/engine-calculo.md) |
+| **5** | Success metric | Class 4, 29 Aug |
+| **7** | Format, facilitator and duration of the brainstorming | Before class 3 |
+| **8** | Does the OOP constraint come in before or after the divergent round | Before class 3 |
 
-## Hipótese de Solução a Validar
+## Solution Hypothesis to Validate
 
-Sistema com área interna de revisão, onde o analista registra a conferência e monta a devolutiva de forma estruturada, e área externa de retorno, onde quem submeteu vê o apontamento e reenvia pelo mesmo lugar. Apresentada na reunião como hipótese do time, não como proposta fechada.
+A system with an internal review area, where the analyst records the check and builds the response in a structured way, and an external return area, where whoever submitted sees the finding and resubmits through the same place. Presented at the meeting as a team hypothesis, not as a closed proposal.
 
-## Perguntas para Enviar ao Cliente
+## Questions to Send to the Client
 
-A pauta formatada para conduzir a reunião está em [`../ciclo-projeto-eletrico.html`](../ciclo-projeto-eletrico.html), na ordem do ciclo:
+The formatted agenda for running the meeting is in [`../ciclo-projeto-eletrico.html`](../ciclo-projeto-eletrico.html), in cycle order:
 
-| Etapa do ciclo | Questões |
+| Cycle step | Questions |
 | :----------------------- | :---------------- |
-| 01 e 02, antes do projeto | 13, 1a |
-| 03, o cálculo             | 3 |
-| 04, a submissão           | 14, 1c, 9, 17 |
-| 05, a análise             | 1b |
-| 06, a decisão             | 10 |
-| 07, o retorno             | 15, 16 |
-| sobre a norma             | 18, 4 |
+| 01 and 02, before the project | 13, 1a |
+| 03, the calculation             | 3 |
+| 04, the submission           | 14, 1c, 9, 17 |
+| 05, the review             | 1b |
+| 06, the decision             | 10 |
+| 07, the return             | 15, 16 |
+| on the standard            | 18, 4 |

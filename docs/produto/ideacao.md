@@ -1,106 +1,106 @@
-# Ideação: Parte 1
+# Ideation: Part 1
 
-Registro do brainstorming de soluções, da análise de riscos e da escolha da proposta final.
+Record of the solution brainstorming, the risk analysis and the choice of the final proposal.
 
-- **Aula:** 3, 22/08/2026
-- **Fase:** Ideação ([`../processo.md`](../processo.md))
-- **Responsável:** Todos
-- **Entregável:** ideação no board e registro das três atividades no Google Sites
-- **Board:** [FigJam: Ideação Parte 1](https://www.figma.com/board/H7ZlU9nAbR72LiXVLUBmqo)
+- **Class:** 3, 2026-08-22
+- **Phase:** Ideation ([`../processo.md`](../processo.md))
+- **Owner:** Everyone
+- **Deliverable:** ideation on the board and record of the three activities on Google Sites
+- **Board:** [FigJam: Ideation Part 1](https://www.figma.com/board/H7ZlU9nAbR72LiXVLUBmqo)
 
-Nesta etapa, "solução" é conceito de produto, não funcionalidade. Funcionalidades derivam das histórias de usuário, na aula 4.
+At this stage, "solution" is a product concept, not a feature. Features derive from the user stories, in class 4.
 
-## Insumos da Imersão
+## Inputs from Immersion
 
-Disponíveis na zona de contexto do board durante a sessão:
+Available in the context area of the board during the session:
 
-- Causa raiz e causas mapeadas: [`analise-causa-raiz.md`](../negocio/analise-causa-raiz.md)
-- Lacunas do mercado: [`benchmarking.md`](../negocio/benchmarking.md)
-- Objetivo do MVP: [`objetivos-projeto.md`](objetivos-projeto.md)
-- Usuários candidatos: [`mapa-stakeholders.md`](../negocio/mapa-stakeholders.md)
-- Metodologia normativa de cálculo: [`fontes-normativas.md`](../tecnico/fontes-normativas.md)
+- Root cause and mapped causes: [`analise-causa-raiz.md`](../negocio/analise-causa-raiz.md)
+- Market gaps: [`benchmarking.md`](../negocio/benchmarking.md)
+- MVP objective: [`objetivos-projeto.md`](objetivos-projeto.md)
+- Candidate users: [`mapa-stakeholders.md`](../negocio/mapa-stakeholders.md)
+- Normative calculation methodology: [`fontes-normativas.md`](../tecnico/fontes-normativas.md)
 
-A solução escolhida precisa caber nos requisitos de POO: Java com Spring Boot, banco de dados, mínimo 3 classes de domínio persistidas e toda história lendo ou escrevendo no banco ([`app/back/README.md`](../../app/back/README.md)).
+The chosen solution has to fit the OOP requirements: Java with Spring Boot, database, at least 3 persisted domain classes and every story reading from or writing to the database ([`app/back/README.md`](../../app/back/README.md)).
 
-## Brainstorming de Possíveis Soluções
+## Brainstorming of Possible Solutions
 
-A rodada divergente foi agrupada em cinco conceitos de produto, mais um grupo transversal.
+The divergent round was grouped into five product concepts, plus one cross-cutting group.
 
-| Grupo | Ideias | Usuário atendido |
+| Group | Ideas | User served |
 | :--- | :--- | :--- |
-| **Calcula e guia o preenchimento** | Formulário passo a passo que calcula a demanda<br>Assistente que explica a norma durante o preenchimento<br>Fluxo no modelo da declaração de imposto de renda<br>Cada projeto salvo no banco | Projetista |
-| **Confere e aponta erro antes de enviar** | Compara o cálculo do projetista com o da norma<br>Tela que mostra onde deu erro<br>Alerta quando o valor fica abaixo do mínimo<br>Fila com priorização automática e diagnóstico por projeto<br>Cruzamento de resubmissões, mostrando o que mudou entre versões | Projetista e analista |
-| **Lado da análise interna** | Painel do analista com os projetos organizados<br>Projetista e analista no mesmo sistema<br>Login por perfil<br>Dashboard dos projetos mais reprovados<br>Sugestão de correção quando o cálculo está errado | Analista |
-| **Entrada automática de dados** | Leitura automática de PDF<br>Memorial descritivo gerado formatado<br>Upload dos documentos do projeto<br>Exportação do cálculo em PDF pronto para envio<br>Relatório final com os parâmetros usados | Projetista e analista |
-| **Histórico e rastreabilidade** | Cadastro do projetista com histórico de envios e cálculos<br>Comparação automática entre revisões da norma | Projetista e analista |
-| **Experiência do usuário** (transversal) | Filtros e busca rápida de projetos<br>Alerta de campos esquecidos<br>Área de comentários e notas<br>Exportação em múltiplos formatos | Os dois |
+| **Calculates and guides the filling in** | Step-by-step form that calculates the demand<br>Assistant that explains the standard while filling in<br>Flow modeled on the income tax return<br>Each project saved in the database | Designer |
+| **Checks and points out errors before submitting** | Compares the designer's calculation with the standard's<br>Screen that shows where the error happened<br>Alert when the value is below the minimum<br>Queue with automatic prioritization and a diagnosis per project<br>Cross-checking of resubmissions, showing what changed between versions | Designer and analyst |
+| **Internal review side** | Analyst panel with the projects organized<br>Designer and analyst in the same system<br>Login by profile<br>Dashboard of the most rejected projects<br>Suggested correction when the calculation is wrong | Analyst |
+| **Automatic data input** | Automatic PDF reading<br>Formatted descriptive memorial generation<br>Upload of the project documents<br>Export of the calculation as a PDF ready to submit<br>Final report with the parameters used | Designer and analyst |
+| **History and traceability** | Designer record with the history of submissions and calculations<br>Automatic comparison between revisions of the standard | Designer and analyst |
+| **User experience** (cross-cutting) | Filters and quick project search<br>Alert for forgotten fields<br>Comments and notes area<br>Export in multiple formats | Both |
 
-### Ideias Descartadas
+### Discarded Ideas
 
-| Ideia | Motivo |
+| Idea | Reason |
 | :--- | :--- |
-| App separado só para tirar dúvida sobre a norma, sem calcular | Não ataca o problema central, que é o cálculo |
-| Sistema que arquiva cálculos antigos como exemplo | Funcionalidade de apoio; não resolve o problema atual |
-| Ferramenta que só confere se os documentos estão completos | A checagem documental já existe hoje e não ataca a causa raiz |
-| Extensão de navegador para preencher o formulário da Neoenergia | Depende de o site da Neoenergia não mudar; risco alto de manutenção |
-| Integração direta com o sistema da Neoenergia para envio automático | Exige acesso e parceria que o time não tem |
-| Painel de estatísticas de reprovação por região | Serve à gestão; não ajuda o projetista a acertar o cálculo |
-| App mobile nativo além do sistema web | Fora do escopo do MVP |
+| Separate app only to answer questions about the standard, without calculating | Does not tackle the central problem, which is the calculation |
+| System that archives old calculations as examples | Support feature; does not solve the current problem |
+| Tool that only checks whether the documents are complete | The document check already exists today and does not tackle the root cause |
+| Browser extension to fill in the Neoenergia form | Depends on the Neoenergia website not changing; high maintenance risk |
+| Direct integration with the Neoenergia system for automatic submission | Requires access and a partnership the team does not have |
+| Panel of rejection statistics by region | Serves management; does not help the designer get the calculation right |
+| Native mobile app in addition to the web system | Outside the MVP scope |
 
-## Comparativo das Propostas
+## Comparison of the Proposals
 
-As cinco propostas saíram do agrupamento das ideias, e a sexta linha é a solução final. A cobertura é avaliada contra os dois blocos do [benchmarking](../negocio/benchmarking.md#a-lacuna-ninguém-junta-cálculo-e-processo):
+The five proposals came from grouping the ideas, and the sixth row is the final solution. Coverage is assessed against the two blocks of the [benchmarking](../negocio/benchmarking.md#the-gap-no-one-combines-calculation-and-process):
 
-- **Calcular**: calculadora automática, cálculo conforme a norma, resultado padronizado, validação antes do envio, apontar o erro, memória de cálculo
-- **Estar no processo**: integrada à submissão oficial e apoiando a análise interna
+- **Calculate**: automatic calculator, calculation per the standard, standardized result, validation before submission, pointing out the error, calculation record
+- **Be in the process**: integrated with the official submission and supporting the internal review
 
-Nenhuma referência do mercado cobre os dois. Esse é o critério que diferencia as propostas.
+No market reference covers both. This is the criterion that sets the proposals apart.
 
-| Proposta | Usuário | Bloco coberto | Dependência fora do controle do time |
+| Proposal | User | Block covered | Dependency outside the team's control |
 | :--- | :--- | :--- | :--- |
-| Calcula e guia o preenchimento | Projetista | **Calcular**: valida antes do envio, memória de cálculo e padroniza; não aponta o erro. Fora do processo de análise | Quem é o usuário do MVP e se ele acessa o sistema de fora (questões 1 e 1c) |
-| Confere e aponta erro antes de enviar | Projetista | **Calcular**, parcialmente: valida e aponta o erro, sem memória de cálculo nem documento padronizado. Fora do processo de análise | Mesmas questões 1 e 1c |
-| Lado da análise interna | Analista | **Estar no processo**: aponta o erro, memória de cálculo e padroniza, mas só depois do envio. Não impede o erro | Se já existe sistema de submissão para integrar (questão 9) |
-| Entrada automática de dados | Os dois | **Nenhum dos dois por inteiro**: acelera a entrada, mas a validação e a padronização dependem do formato de origem | Em que formato o projeto é enviado hoje (questão 14) |
-| Histórico e rastreabilidade | Os dois | **Nenhum dos dois**: registra e audita; não calcula, não valida e não aponta erro | Pouco: funciona com qualquer resposta sobre o usuário (questão 1) |
-| **Sistema único, com perfis** | Os dois, com perfis distintos | **Os dois blocos**: guia e valida antes do envio, mostra a memória de cálculo e exporta o resultado padronizado; e dá ao analista um painel para revisar e apontar o erro dentro do mesmo fluxo | Se o projetista externo pode acessar o mesmo sistema que o analista (questão 1c) e como funciona a revisão interna hoje (questão 9) |
+| Calculates and guides the filling in | Designer | **Calculate**: validates before submission, calculation record and standardizes; does not point out the error. Outside the review process | Who the MVP user is and whether they access the system from outside (questions 1 and 1c) |
+| Checks and points out errors before submitting | Designer | **Calculate**, partially: validates and points out the error, without a calculation record or standardized document. Outside the review process | Same questions 1 and 1c |
+| Internal review side | Analyst | **Be in the process**: points out the error, calculation record and standardizes, but only after submission. Does not prevent the error | Whether a submission system already exists to integrate with (question 9) |
+| Automatic data input | Both | **Neither of the two in full**: speeds up input, but validation and standardization depend on the source format | In what format the project is submitted today (question 14) |
+| History and traceability | Both | **Neither of the two**: records and audits; does not calculate, validate or point out errors | Little: works with any answer about the user (question 1) |
+| **Single system, with profiles** | Both, with distinct profiles | **Both blocks**: guides and validates before submission, shows the calculation record and exports the standardized result; and gives the analyst a panel to review and point out the error within the same flow | Whether the external designer can access the same system as the analyst (question 1c) and how the internal review works today (question 9) |
 
-**Perfis:** *projetista externo* é a pessoa ou empresa fora da Neoenergia que monta e envia o cálculo; *analista interno* é a equipe da Neoenergia que recebe e confere o projeto.
+**Profiles:** *external designer* is the person or company outside Neoenergia that prepares and submits the calculation; *internal analyst* is the Neoenergia team that receives and checks the project.
 
-### Riscos e Gargalos por Proposta
+### Risks and Bottlenecks by Proposal
 
-| Proposta | Principal risco |
+| Proposal | Main risk |
 | :--- | :--- |
-| Calcula e guia o preenchimento | Fluxo guiado longo demais gera abandono; modelar todas as combinações de regras e tabelas no formulário é o gargalo |
-| Confere e aponta erro antes de enviar | Sem memória de cálculo nem documento padronizado, o analista segue sem artefato estruturado para conferir |
-| Lado da análise interna | Não barra o erro antes do envio: o analista continua reanalisando o mesmo projeto várias vezes |
-| Entrada automática de dados | Variação de layout ou formato nos arquivos trava a importação e devolve o preenchimento manual |
-| Histórico e rastreabilidade | Baixo impacto no problema central: registra e audita, mas não impede o cálculo errado de ser submetido |
-| **Sistema único, com perfis** | Junta duas frentes em um só MVP e dobra o escopo; amarra as duas pontas à questão 1c |
+| Calculates and guides the filling in | A guided flow that is too long leads to abandonment; modeling every combination of rules and tables in the form is the bottleneck |
+| Checks and points out errors before submitting | Without a calculation record or standardized document, the analyst still has no structured artifact to check |
+| Internal review side | Does not stop the error before submission: the analyst keeps re-reviewing the same project several times |
+| Automatic data input | Variation in file layout or format blocks the import and brings back manual filling in |
+| History and traceability | Low impact on the central problem: records and audits, but does not prevent the wrong calculation from being submitted |
+| **Single system, with profiles** | Joins two fronts in a single MVP and doubles the scope; ties both ends to question 1c |
 
-Risco comum a todas, que por isso não as diferencia: a norma é revisada com frequência, sete vezes em menos de quatro anos ([`fontes-normativas.md`](../tecnico/fontes-normativas.md)).
+A risk common to all, which therefore does not set them apart: the standard is revised often, seven times in less than four years ([`fontes-normativas.md`](../tecnico/fontes-normativas.md)).
 
-## Proposta de Solução Final
+## Final Solution Proposal
 
-**Solução escolhida:** sistema único, com perfis. O projetista externo guia o preenchimento, calcula e exporta a demanda. O analista interno usa o mesmo sistema, com um painel para revisar e tratar o que foi submetido. Um único sistema atende os dois perfis.
+**Chosen solution:** single system, with profiles. The external designer is guided through the filling in, calculates and exports the demand. The internal analyst uses the same system, with a panel to review and handle what was submitted. A single system serves both profiles.
 
-**Justificativa:** cobre os dois lados da [lacuna do benchmarking](../negocio/benchmarking.md#a-lacuna-ninguém-junta-cálculo-e-processo). Calcula, valida e padroniza como a ferramenta do projetista, e vive dentro do processo de submissão e análise como o portal da concessionária. Ocupa a interseção que hoje não existe: os dois perfis usam o mesmo fluxo, do preenchimento até a revisão e a tratativa entre analista e projetista.
+**Rationale:** it covers both sides of the [benchmarking gap](../negocio/benchmarking.md#the-gap-no-one-combines-calculation-and-process). It calculates, validates and standardizes like the designer's tool, and lives inside the submission and review process like the utility's portal. It occupies the intersection that does not exist today: both profiles use the same flow, from filling in to review and the handling between analyst and designer.
 
-**Premissas assumidas:** todas dependem de resposta do cliente e estão amarradas ao registro de [`questões em aberto`](questoes-em-aberto.md).
+**Assumptions made:** all depend on an answer from the client and are tied to the record of [`open questions`](questoes-em-aberto.md).
 
-| # | Premissa | Impacto se for falsa | Questão |
+| # | Assumption | Impact if false | Question |
 | :- | :--- | :--- | :--- |
-| 1 | O projetista externo pode acessar o mesmo sistema que o analista interno | A solução escolhida. Sem isso, "sistema único" vira dois produtos separados e o argumento da interseção não se sustenta | 1c |
-| 2 | O MVP atende os dois perfis, projetista externo e analista interno | O painel de análise e os apontamentos vinculados à etapa do cálculo | 1a |
-| 3 | O recorte é a faixa acima de 50 kVA, onde a simplificação de critérios ainda não foi aplicada | O escopo. Abaixo de 50 kVA o problema já foi mitigado e o projeto simplificado é permitido pela norma (053, itens 6.27.1 e 6.27.3) | 3 |
-| 4 | Não existe sistema de submissão a integrar; o MVP é autônomo e o envio segue pelo canal oficial atual | O desenho de integração. Se existir sistema, o produto vira extensão dele, não ferramenta nova | 9 |
-| 5 | As reprovações são majoritariamente por aplicação errada da regra, não por dado de entrada errado | **O valor do produto.** Automatizar o cálculo elimina erro de regra e não elimina erro de entrada | 10 |
-| 6 | Os parâmetros normativos são cadastrados e versionados dentro do sistema, não extraídos de PDF nem fixados em código | Nada externo: é decisão técnica do time, registrada em [`fontes-normativas.md`](../tecnico/fontes-normativas.md) | Não se aplica |
+| 1 | The external designer can access the same system as the internal analyst | The chosen solution. Without this, "single system" becomes two separate products and the intersection argument does not hold | 1c |
+| 2 | The MVP serves both profiles, external designer and internal analyst | The review panel and the findings linked to the calculation step | 1a |
+| 3 | The scope is the range above 50 kVA, where the simplification of criteria has not yet been applied | The scope. Below 50 kVA the problem has already been mitigated and the simplified project is allowed by the standard (053, items 6.27.1 and 6.27.3) | 3 |
+| 4 | There is no submission system to integrate with; the MVP is standalone and submission goes through the current official channel | The integration design. If a system exists, the product becomes an extension of it, not a new tool | 9 |
+| 5 | Rejections are mostly due to wrong application of the rule, not to wrong input data | **The value of the product.** Automating the calculation eliminates rule errors and does not eliminate input errors | 10 |
+| 6 | The normative parameters are registered and versioned within the system, not extracted from PDF or hardcoded | Nothing external: it is a technical decision of the team, recorded in [`fontes-normativas.md`](../tecnico/fontes-normativas.md) | Not applicable |
 
-A premissa 5 é a mais perigosa e é a de maior prioridade no registro de questões. As premissas 1 e 4 são as que decidem se a solução escolhida continua sendo a certa.
+Assumption 5 is the most dangerous and has the highest priority in the question record. Assumptions 1 and 4 are the ones that decide whether the chosen solution remains the right one.
 
-**Características transversais:** o grupo *experiência do usuário* não é proposta concorrente e sim atributo do sistema único: filtros e busca rápida de projetos, alerta de campos esquecidos, área de comentários e notas, exportação em múltiplos formatos. Dois deles já são parte das propostas: o alerta de campos esquecidos é validação antes do envio, e a exportação é o resultado padronizado.
+**Cross-cutting characteristics:** the *user experience* group is not a competing proposal but an attribute of the single system: filters and quick project search, alert for forgotten fields, comments and notes area, export in multiple formats. Two of them are already part of the proposals: the alert for forgotten fields is validation before submission, and the export is the standardized result.
 
-## Desdobramentos Desta Etapa
+## Outcomes of This Stage
 
-As entradas e saídas concretas do sistema, derivadas da solução escolhida, estão em [`../tecnico/engine-calculo.md`](../tecnico/engine-calculo.md). A métrica de sucesso (questão 5) e a definição de quem usa o MVP (questão 1) seguem em aberto no registro de [`questões em aberto`](questoes-em-aberto.md).
+The concrete inputs and outputs of the system, derived from the chosen solution, are in [`../tecnico/engine-calculo.md`](../tecnico/engine-calculo.md). The success metric (question 5) and the definition of who uses the MVP (question 1) remain open in the record of [`open questions`](questoes-em-aberto.md).

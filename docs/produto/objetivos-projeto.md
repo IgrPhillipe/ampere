@@ -1,55 +1,55 @@
-# Objetivos do Projeto
+# Project Objectives
 
-Desenvolver um MVP capaz de automatizar e padronizar o cálculo de demanda elétrica, tornando esse processo mais simples, confiável e eficiente.
+Develop an MVP capable of automating and standardizing the electrical demand calculation, making this process simpler, more reliable and more efficient.
 
-- **Fase:** Imersão ([`../processo.md`](../processo.md))
-- **Responsável:** Jean Augusto
-- **Fonte:** [Google Sites: Desafio](https://sites.google.com/cesar.school/ampere/desafio)
-
----
-
-## Objetivo
-
-Desenvolver um **MVP capaz de automatizar e padronizar o cálculo de demanda elétrica**. A solução pretende:
-
-- **Centralizar** regras, critérios técnicos, fórmulas e tabelas
-- **Orientar o usuário** no preenchimento das informações
-- **Reduzir diferenças de interpretação** entre quem elabora e quem analisa o projeto
+- **Phase:** Immersion ([`../processo.md`](../processo.md))
+- **Owner:** Jean Augusto
+- **Source:** [Google Sites: Challenge](https://sites.google.com/cesar.school/ampere/desafio)
 
 ---
 
-## Resultados Esperados
+## Objective
 
-- Diminuir **erros, reprovações e retrabalho**
-- Tornar a análise dos projetos **mais ágil e consistente**
-- Melhorar a experiência tanto dos **clientes e projetistas** quanto das **equipes técnicas da Neoenergia Pernambuco**
-- Contribuir para um processo mais moderno, seguro e eficiente
+Develop an **MVP capable of automating and standardizing the electrical demand calculation**. The solution intends to:
 
----
-
-## Pontos de Análise do Problema
-
-- As principais **causas dos erros** nos cálculos de demanda
-- Os **pontos de maior dificuldade** no processo
-- A **falta de padronização** e os impactos das reprovações
-- Quais **etapas podem ser simplificadas ou automatizadas** para reduzir retrabalho, agilizar as análises e tornar o processo mais confiável
+- **Centralize** rules, technical criteria, formulas and tables
+- **Guide the user** in filling in the information
+- **Reduce differences of interpretation** between whoever prepares and whoever reviews the project
 
 ---
 
-## Encadeamento com a Descoberta
+## Expected Results
 
-O objetivo responde aos achados das outras análises da Imersão:
+- Reduce **errors, rejections and rework**
+- Make project review **faster and more consistent**
+- Improve the experience of both **clients and designers** and the **technical teams of Neoenergia Pernambuco**
+- Contribute to a more modern, safe and efficient process
 
-| Origem | Achado | Como o objetivo responde |
+---
+
+## Points of Problem Analysis
+
+- The main **causes of errors** in demand calculations
+- The **points of greatest difficulty** in the process
+- The **lack of standardization** and the impacts of rejections
+- Which **steps can be simplified or automated** to reduce rework, speed up reviews and make the process more reliable
+
+---
+
+## Link with Discovery
+
+The objective responds to the findings of the other Immersion analyses:
+
+| Source | Finding | How the objective responds |
 | :------------------------------------------------------------ | :--------------------------------------------------------------------------------------------------- | :------------------------------------------------------ |
-| [`analise-causa-raiz.md`](../negocio/analise-causa-raiz.md) | Causa raiz: ausência de sistema automatizado de cálculo conforme as normas da Neoenergia PE | "Automatizar e padronizar o cálculo"                     |
-| [`analise-causa-raiz.md`](../negocio/analise-causa-raiz.md) (Ishikawa)    | *Methods*: cálculo inteiramente manual; *Materials*: documentação normativa dispersa                  | "Centralizar regras, critérios técnicos, fórmulas e tabelas" |
-| [`benchmarking.md`](../negocio/benchmarking.md)                           | Nenhuma concessionária valida o cálculo antes do envio nem aponta onde está o erro                     | "Orientar o usuário no preenchimento"                    |
-| [`analise-causa-raiz.md`](../negocio/analise-causa-raiz.md) (Ishikawa)    | *Materials*: normas sujeitas a interpretações divergentes sem mecanismo de desambiguação               | "Reduzir diferenças de interpretação"                    |
-| [`premissas-desafio.md`](../negocio/premissas-desafio.md)                 | ~50 % dos ~1.400 projetos anuais são reprovados                                                        | "Diminuir erros, reprovações e retrabalho"               |
+| [`analise-causa-raiz.md`](../negocio/analise-causa-raiz.md) | Root cause: absence of an automated calculation system compliant with the Neoenergia PE standards | "Automate and standardize the calculation"               |
+| [`analise-causa-raiz.md`](../negocio/analise-causa-raiz.md) (Ishikawa)    | *Methods*: entirely manual calculation; *Materials*: scattered normative documentation                  | "Centralize rules, technical criteria, formulas and tables" |
+| [`benchmarking.md`](../negocio/benchmarking.md)                           | No utility validates the calculation before submission or points out where the error is                     | "Guide the user in filling in"                    |
+| [`analise-causa-raiz.md`](../negocio/analise-causa-raiz.md) (Ishikawa)    | *Materials*: standards subject to divergent interpretations with no disambiguation mechanism               | "Reduce differences of interpretation"                   |
+| [`premissas-desafio.md`](../negocio/premissas-desafio.md)                 | ~50% of the ~1,400 yearly projects are rejected                                                        | "Reduce errors, rejections and rework"               |
 
 ---
 
-## Limites Deste Documento
+## Limits of This Document
 
-Os objetivos estão definidos como **direção**, não como **especificação de construção**. As decisões que faltam para transformar os objetivos em requisitos estão registradas em [`../produto/questoes-em-aberto.md`](questoes-em-aberto.md): quem é o usuário final, qual documento normativo rege o cálculo, qual a faixa de escopo, quais são as entradas e saídas concretas e como medir o sucesso.
+The objectives are defined as **direction**, not as a **build specification**. The decisions still missing to turn the objectives into requirements are recorded in [`../produto/questoes-em-aberto.md`](questoes-em-aberto.md): who the end user is, which normative document governs the calculation, what the scope range is, what the concrete inputs and outputs are and how to measure success.

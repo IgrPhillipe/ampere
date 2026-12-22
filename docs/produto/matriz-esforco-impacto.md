@@ -1,43 +1,43 @@
-# Matriz Esforço × Impacto
+# Effort × Impact Matrix
 
-Priorização das sete histórias de usuário contra dois eixos: impacto no problema e dificuldade de implementação. Define a ordem de construção do MVP.
+Prioritization of the seven user stories against two axes: impact on the problem and implementation difficulty. It defines the build order of the MVP.
 
-- **Fase:** Ideação ([`../processo.md`](../processo.md))
-- **Board:** [FigJam: Matriz Impacto x Esforço](https://www.figma.com/board/f0pJpuS2qghO8PZTmgbaKB/Matriz-Impacto-x-Esfor%C3%A7o)
+- **Phase:** Ideation ([`../processo.md`](../processo.md))
+- **Board:** [FigJam: Impact x Effort Matrix](https://www.figma.com/board/f0pJpuS2qghO8PZTmgbaKB/Matriz-Impacto-x-Esfor%C3%A7o)
 
-## Quadrantes
+## Quadrants
 
-| Quadrante | Eixos | Leitura |
+| Quadrant | Axes | Reading |
 | :--- | :--- | :--- |
-| **Essencial** | Fácil, alto impacto | Retorno rápido |
-| **Estratégico** | Difícil, alto impacto | O ganho potencial justifica o esforço |
-| **Indiferente** | Fácil, baixo impacto | Avaliar se o impacto pode aumentar |
-| **Luxo** | Difícil, baixo impacto | Avaliar se é necessário |
+| **Essential** | Easy, high impact | Quick return |
+| **Strategic** | Hard, high impact | The potential gain justifies the effort |
+| **Indifferent** | Easy, low impact | Assess whether the impact can increase |
+| **Luxury** | Hard, low impact | Assess whether it is needed |
 
-## Posicionamento
+## Placement
 
-As sete histórias estão em [`user-stories.md`](user-stories.md).
+The seven stories are in [`user-stories.md`](user-stories.md).
 
-| Quadrante | História | Perfil |
+| Quadrant | Story | Profile |
 | :--- | :--- | :--- |
-| **Essencial** | US01: Acompanhamento de projetos e status | Projetista |
-| **Essencial** | US02: Configuração inicial dos parâmetros da edificação | Projetista |
-| **Essencial** | US06: Fila de análise técnica priorizada | Analista |
-| **Estratégico** | US03: Cadastro e validação em tempo real de UCs | Projetista |
-| **Estratégico** | US04: Conferência do cálculo passo a passo da demanda | Projetista |
-| **Estratégico** | US05: Geração de memorial e envio do projeto | Projetista |
-| **Estratégico** | US07: Auditoria de memória e registro de apontamentos | Analista |
+| **Essential** | US01: Project and status tracking | Designer |
+| **Essential** | US02: Initial setup of building parameters | Designer |
+| **Essential** | US06: Prioritized technical review queue | Analyst |
+| **Strategic** | US03: Real-time registration and validation of UCs (consumer units) | Designer |
+| **Strategic** | US04: Step-by-step check of the demand calculation | Designer |
+| **Strategic** | US05: Memorial generation and project submission | Designer |
+| **Strategic** | US07: Calculation record audit and logging of findings | Analyst |
 
-**Indiferente e Luxo estão vazios.** As histórias são derivadas da solução escolhida em [`ideacao.md`](ideacao.md), e as ideias que não a serviam já saíram na etapa de descarte do brainstorming. A matriz não separa o que entra do que sai. Ela define a ordem de construção do que já entrou.
+**Indifferent and Luxury are empty.** The stories are derived from the solution chosen in [`ideacao.md`](ideacao.md), and the ideas that did not serve it had already left in the discard step of the brainstorming. The matrix does not separate what goes in from what goes out. It defines the build order of what has already gone in.
 
-## Decisões da Matriz
+## Matrix Decisions
 
-O eixo de esforço concentra a dificuldade no motor de cálculo: US03, US04, US05 e US07 dependem das tabelas normativas, dos fatores por parcela e do registro de rastreabilidade ([`../tecnico/engine-calculo.md`](../tecnico/engine-calculo.md)). US01, US02 e US06 são cadastro, listagem e ordenação.
+The effort axis concentrates the difficulty in the calculation engine: US03, US04, US05 and US07 depend on the normative tables, the factors per demand component and the traceability record ([`../tecnico/engine-calculo.md`](../tecnico/engine-calculo.md)). US01, US02 and US06 are registration, listing and sorting.
 
-Ordem de construção decorrente:
+Resulting build order:
 
-| Sprint | Histórias | Razão |
+| Sprint | Stories | Reason |
 | :--- | :--- | :--- |
-| Primeiras | US01 e US02 | Abrem o fluxo do projetista e já leem e escrevem no banco, atendendo ao requisito de POO |
-| Seguintes | US03 e US04 | Núcleo do motor de cálculo, onde está o valor do produto |
-| Depois | US05, US06 e US07 | Fecham a saída documental e o lado da análise |
+| First | US01 and US02 | They open the designer's flow and already read from and write to the database, meeting the OOP requirement |
+| Next | US03 and US04 | Core of the calculation engine, where the value of the product is |
+| Later | US05, US06 and US07 | They close the document output and the review side |
