@@ -1,11 +1,11 @@
-<title>Ciclo do Projeto Elétrico</title>
+<title>Electrical Project Cycle</title>
 <!--
-  Documento visual de apoio à reunião com o cliente.
-  Publicado também como artefato em claude.ai; este arquivo é a cópia versionada.
+  Visual support document for the meeting with the client.
+  Also published as an artifact on claude.ai; this file is the versioned copy.
 
-  FONTE DE VERDADE dos fatos: os .md em docs/. Este HTML é derivado.
-  Ao alterar aqui, refletir no markdown correspondente (e vice-versa),
-  senão os dois divergem — já aconteceu uma vez com a lista de perguntas.
+  SOURCE OF TRUTH for the facts: the .md files in docs/. This HTML is derived.
+  When changing something here, mirror it in the corresponding markdown (and vice versa),
+  otherwise the two diverge — it already happened once with the list of questions.
 -->
 
 <style>
@@ -248,66 +248,66 @@
 <div class="sheet">
 
   <header class="titleblock">
-    <h1>Ciclo do Projeto Elétrico</h1>
-    <p class="lede">O caminho que um projeto de edificação com múltiplas unidades consumidoras percorre até ser aprovado ou reprovado pela Neoenergia PE. Documento de consulta para a reunião com o cliente: marca o que já sabemos, o que estamos supondo e o que precisamos perguntar.</p>
+    <h1>Electrical Project Cycle</h1>
+    <p class="lede">The path a project for a multi-unit building goes through until it is approved or rejected by Neoenergia PE. Reference document for the meeting with the client: it marks what we already know, what we are assuming and what we need to ask.</p>
     <dl class="meta">
-      <div><dt>Projeto</dt><dd>Cálculo de Demanda Elétrica</dd></div>
-      <div><dt>Equipe</dt><dd>Grupo 4</dd></div>
-      <div><dt>Disciplina</dt><dd>Projetos 3 · CESAR School</dd></div>
-      <div><dt>Fase</dt><dd>Ideação · Parte 1</dd></div>
-      <div><dt>Revisão</dt><dd>17/08/2026</dd></div>
+      <div><dt>Project</dt><dd>Electrical Demand Calculation</dd></div>
+      <div><dt>Team</dt><dd>Group 4</dd></div>
+      <div><dt>Course</dt><dd>Projetos 3 · CESAR School</dd></div>
+      <div><dt>Phase</dt><dd>Ideation · Part 1</dd></div>
+      <div><dt>Revision</dt><dd>2026-08-17</dd></div>
     </dl>
   </header>
 
   <section>
-    <h2>O problema</h2>
-    <p>Metade dos projetos elétricos de edificações com múltiplas unidades consumidoras que a Neoenergia Pernambuco recebe por ano é reprovada por erro no cálculo de demanda. As regras normativas são aplicadas à mão, envolvem muitas tabelas e parâmetros, e admitem interpretações divergentes.</p>
-    <p>Isso queima os dois lados do fluxo: o <strong>projetista</strong>, que refaz e reenvia, e a <strong>equipe interna de análise</strong>, que gasta o tempo encontrando a inconsistência e devolvendo o projeto.</p>
+    <h2>The problem</h2>
+    <p>Half of the electrical projects for multi-unit buildings that Neoenergia Pernambuco receives per year are rejected because of errors in the demand calculation. The normative rules are applied by hand, involve many tables and parameters, and admit divergent interpretations.</p>
+    <p>This hurts both sides of the flow: the <strong>designer</strong>, who redoes and resubmits, and the <strong>internal review team</strong>, which spends time finding the inconsistency and returning the project.</p>
     <div class="stats">
-      <div class="stat"><span class="n">~50%</span><span class="d">dos projetos desse tipo são reprovados</span></div>
-      <div class="stat good"><span class="n">5 de 7</span><span class="d">etapas do ciclo confirmadas por documento público</span></div>
-      <div class="stat flag"><span class="n">15</span><span class="d">perguntas para a reunião, agrupadas por etapa</span></div>
+      <div class="stat"><span class="n">~50%</span><span class="d">of the projects of this type are rejected</span></div>
+      <div class="stat good"><span class="n">5 of 7</span><span class="d">cycle steps confirmed by a public document</span></div>
+      <div class="stat flag"><span class="n">15</span><span class="d">questions for the meeting, grouped by step</span></div>
     </div>
   </section>
 
   <section>
-    <h2>As normas em jogo</h2>
-    <p>A Neoenergia publica as próprias normas técnicas, gratuitamente, na <a href="https://www.neoenergia.com/web/pernambuco/normas-tecnicas">página de normas técnicas da distribuidora</a>, sempre com a revisão vigente de cada uma. Duas valem para o nosso problema.</p>
+    <h2>The standards at play</h2>
+    <p>Neoenergia publishes its own technical standards, free of charge, on the <a href="https://www.neoenergia.com/web/pernambuco/normas-tecnicas">distributor's technical standards page</a>, always with the revision in force of each one. Two apply to our problem.</p>
 
     <div class="tablewrap">
       <table class="grid">
-        <thead><tr><th>Norma</th><th>Assunto</th><th>Papel no cálculo</th></tr></thead>
+        <thead><tr><th>Standard</th><th>Subject</th><th>Role in the calculation</th></tr></thead>
         <tbody>
           <tr>
             <td class="mono">DIS-NOR-053<br>REV 06</td>
-            <td>Edificações com múltiplas unidades consumidoras até 34,5 kV</td>
-            <td><strong>A principal.</strong> Metodologia completa no Anexo I, com cinco exemplos resolvidos</td>
+            <td>Multi-unit buildings up to 34.5 kV</td>
+            <td><strong>The main one.</strong> Complete methodology in Annex I, with five worked examples</td>
           </tr>
           <tr>
             <td class="mono">DIS-NOR-030<br>REV 07</td>
-            <td>Edificações individuais em tensão secundária</td>
-            <td>Complementar. Define o método da carga instalada, usado nas unidades individuais e na área de serviço do condomínio</td>
+            <td>Single buildings at secondary voltage</td>
+            <td>Complementary. Defines the installed load method, used in individual units and in the condominium service area</td>
           </tr>
         </tbody>
       </table>
     </div>
 
-    <p style="margin-top:22px;">O método de cálculo é <strong>autocontido entre essas duas normas gratuitas</strong>. A DIS-NOR-053 também cita normas da ABNT, mas somente para questões de instalação, como dimensionamento de condutor e aterramento. Nada do cálculo de demanda depende delas.</p>
+    <p style="margin-top:22px;">The calculation method is <strong>self-contained within these two free standards</strong>. DIS-NOR-053 also cites ABNT standards, but only for installation matters, such as conductor sizing and grounding. Nothing in the demand calculation depends on them.</p>
 
-    <p>O detalhamento das fórmulas, das tabelas e do ritmo de revisão está no <a href="#anexo">anexo, ao final deste documento</a>.</p>
+    <p>The formulas, the tables and the pace of revision are detailed in the <a href="#anexo">annex, at the end of this document</a>.</p>
   </section>
 
   <section>
-    <h2>O ciclo</h2>
+    <h2>The cycle</h2>
 
     <ul class="legend">
-      <li><span class="swatch sw-ok"></span>Confirmado por documento</li>
-      <li><span class="swatch sw-hyp"></span>Hipótese nossa, a validar</li>
+      <li><span class="swatch sw-ok"></span>Confirmed by document</li>
+      <li><span class="swatch sw-hyp"></span>Our hypothesis, to be validated</li>
     </ul>
 
     <figure>
       <div class="scroller">
-        <svg class="dg" viewBox="0 0 1100 510" role="img" aria-label="Fluxo em sete etapas do ciclo de vida de um projeto elétrico, da contratação ao retrabalho. Cinco etapas estão confirmadas por documento público: projeto, cálculo, submissão, decisão e retorno. Duas seguem como hipótese: a origem da contratação e o método interno de análise.">
+        <svg class="dg" viewBox="0 0 1100 510" role="img" aria-label="Seven-step flow of the life cycle of an electrical project, from hiring to rework. Five steps are confirmed by a public document: project, calculation, submission, decision and return. Two remain hypotheses: the origin of the hiring and the internal review method.">
           <defs>
             <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
               <path d="M 0 0 L 10 5 L 0 10 z" fill="currentColor" />
@@ -316,45 +316,45 @@
 
           <rect class="box b-hyp" x="40"  y="100" width="180" height="120" />
           <text class="num" x="56"  y="126">01</text>
-          <text class="ttl" x="56"  y="158">Origem</text>
-          <text class="sub" x="56"  y="180">quem contrata</text>
-          <text class="sub" x="56"  y="196">o projeto</text>
+          <text class="ttl" x="56"  y="158">Origin</text>
+          <text class="sub" x="56"  y="180">who hires</text>
+          <text class="sub" x="56"  y="196">the project</text>
 
           <rect class="box b-ok" x="320" y="100" width="180" height="120" />
           <text class="num" x="336" y="126">02</text>
-          <text class="ttl" x="336" y="158">Projeto</text>
-          <text class="sub" x="336" y="180">projetista com ART</text>
-          <text class="sub" x="336" y="196">elabora</text>
+          <text class="ttl" x="336" y="158">Project</text>
+          <text class="sub" x="336" y="180">designer with ART</text>
+          <text class="sub" x="336" y="196">prepares it</text>
 
           <rect class="box b-ok" x="600" y="100" width="180" height="120" />
           <text class="num" x="616" y="126">03</text>
-          <text class="ttl" x="616" y="158">Cálculo</text>
-          <text class="sub" x="616" y="180">demanda calculada</text>
-          <text class="sub" x="616" y="196">à mão</text>
+          <text class="ttl" x="616" y="158">Calculation</text>
+          <text class="sub" x="616" y="180">demand calculated</text>
+          <text class="sub" x="616" y="196">by hand</text>
 
           <rect class="box b-ok" x="880" y="100" width="180" height="120" />
           <text class="num" x="896" y="126">04</text>
-          <text class="ttl" x="896" y="158">Submissão</text>
-          <text class="sub" x="896" y="180">portal ou e-mail,</text>
-          <text class="sub" x="896" y="196">conforme o porte</text>
+          <text class="ttl" x="896" y="158">Submission</text>
+          <text class="sub" x="896" y="180">portal or email,</text>
+          <text class="sub" x="896" y="196">based on size</text>
 
           <rect class="box b-hyp" x="880" y="320" width="180" height="120" />
           <text class="num" x="896" y="346">05</text>
-          <text class="ttl" x="896" y="378">Análise</text>
-          <text class="sub" x="896" y="400">30 dias. Método</text>
-          <text class="sub" x="896" y="416">de conferência?</text>
+          <text class="ttl" x="896" y="378">Review</text>
+          <text class="sub" x="896" y="400">30 days. Checking</text>
+          <text class="sub" x="896" y="416">method?</text>
 
           <rect class="box b-ok" x="600" y="320" width="180" height="120" />
           <text class="num" x="616" y="346">06</text>
-          <text class="ttl" x="616" y="378">Decisão</text>
-          <text class="sub" x="616" y="400">metade é</text>
-          <text class="sub" x="616" y="416">reprovada</text>
+          <text class="ttl" x="616" y="378">Decision</text>
+          <text class="sub" x="616" y="400">half are</text>
+          <text class="sub" x="616" y="416">rejected</text>
 
           <rect class="box b-ok" x="320" y="320" width="180" height="120" />
           <text class="num" x="336" y="346">07</text>
-          <text class="ttl" x="336" y="378">Retorno</text>
-          <text class="sub" x="336" y="400">e-mail com motivo</text>
-          <text class="sub" x="336" y="416">e correções</text>
+          <text class="ttl" x="336" y="378">Return</text>
+          <text class="sub" x="336" y="400">email with reason</text>
+          <text class="sub" x="336" y="416">and corrections</text>
 
           <g class="head-ink">
             <line class="flow" x1="220" y1="160" x2="313" y2="160" marker-end="url(#ar)" />
@@ -366,41 +366,41 @@
             <line class="loop" x1="410" y1="320" x2="410" y2="227" marker-end="url(#ar)" />
           </g>
 
-          <text class="edge" x="266" y="150" text-anchor="middle">contrata</text>
-          <text class="edge" x="546" y="150" text-anchor="middle">elabora</text>
-          <text class="edge" x="826" y="150" text-anchor="middle">envia</text>
-          <text class="edge" x="982" y="272">recebe</text>
-          <text class="edge" x="833" y="370" text-anchor="middle">confere</text>
-          <text class="edge" x="553" y="370" text-anchor="middle">reprova</text>
-          <text class="edge" x="422" y="276">retrabalho</text>
+          <text class="edge" x="266" y="150" text-anchor="middle">hires</text>
+          <text class="edge" x="546" y="150" text-anchor="middle">prepares</text>
+          <text class="edge" x="826" y="150" text-anchor="middle">sends</text>
+          <text class="edge" x="982" y="272">receives</text>
+          <text class="edge" x="833" y="370" text-anchor="middle">checks</text>
+          <text class="edge" x="553" y="370" text-anchor="middle">rejects</text>
+          <text class="edge" x="422" y="276">rework</text>
 
           <g class="mk">
             <path d="M 620 88 L 620 76 L 760 76 L 760 88" />
             <path d="M 900 452 L 900 464 L 1040 464 L 1040 452" />
           </g>
-          <text class="tag" x="690" y="66"  text-anchor="middle">entrada possível do MVP</text>
-          <text class="tag" x="970" y="482" text-anchor="middle">entrada possível do MVP</text>
+          <text class="tag" x="690" y="66"  text-anchor="middle">possible MVP entry</text>
+          <text class="tag" x="970" y="482" text-anchor="middle">possible MVP entry</text>
         </svg>
       </div>
-      <figcaption>O erro nasce na etapa 03 e só é descoberto na 06, sem que nada entre as duas o verifique. Esse trecho é a oportunidade. As duas âncoras marcam onde a ferramenta poderia entrar, e a escolha entre elas é a questão 1.</figcaption>
+      <figcaption>The error originates in step 03 and is only discovered in step 06, with nothing between the two to verify it. That stretch is the opportunity. The two anchors mark where the tool could come in, and the choice between them is question 1.</figcaption>
     </figure>
   </section>
 
   <section>
-    <h2>Etapa a etapa</h2>
-    <p style="margin-bottom:26px;">Cada lacuna abaixo aponta as perguntas que a fecham. Elas estão listadas na íntegra na seção seguinte.</p>
+    <h2>Step by step</h2>
+    <p style="margin-bottom:26px;">Each gap below points to the questions that close it. They are listed in full in the next section.</p>
 
     <div class="stage">
       <div class="hd">
-        <span class="no">ETAPA 01</span>
-        <h3>Origem</h3>
-        <span class="chip c-hyp">Hipótese</span>
+        <span class="no">STEP 01</span>
+        <h3>Origin</h3>
+        <span class="chip c-hyp">Hypothesis</span>
       </div>
       <div class="body">
-        <p>Alguém contrata o projeto elétrico da edificação. O mapa de stakeholders lista incorporadoras, construtoras e proprietários como caixas separadas dos projetistas, o que sugere que quem paga e quem projeta raramente são a mesma pessoa. A submissão exige carta de solicitação assinada pelo "interessado", mas quem é esse interessado não está definido.</p>
-        <p class="src">Base: mapa-stakeholders.md · documentação pública de projeto particular</p>
+        <p>Someone hires the building's electrical project. The stakeholder map lists developers, construction companies and owners as boxes separate from the designers, which suggests that whoever pays and whoever designs are rarely the same person. Submission requires a request letter signed by the "interessado" (interested party), but who that interested party is has not been defined.</p>
+        <p class="src">Basis: mapa-stakeholders.md · public documentation on private projects</p>
         <div class="ask">
-          <span class="k">Falta saber</span>Quem contrata, se é a mesma pessoa que projeta, e se o contratante tem papel na correção quando o projeto é reprovado.
+          <span class="k">Still unknown</span>Who hires, whether it is the same person who designs, and whether the client has a role in the correction when the project is rejected.
           <div class="qref"><span class="qtag">Q13</span></div>
         </div>
       </div>
@@ -408,15 +408,15 @@
 
     <div class="stage">
       <div class="hd">
-        <span class="no">ETAPA 02</span>
-        <h3>Projeto</h3>
-        <span class="chip c-ok">Confirmado</span>
+        <span class="no">STEP 02</span>
+        <h3>Project</h3>
+        <span class="chip c-ok">Confirmed</span>
       </div>
       <div class="body">
-        <p>Um projetista elétrico elabora o projeto. A documentação de submissão exige explicitamente a <strong>ART do engenheiro</strong> descrevendo a atividade, além dos desenhos assinados e do memorial descritivo. Existe, portanto, um responsável técnico registrado por trás de cada projeto.</p>
-        <p class="src">Base: página pública de projeto particular da Neoenergia PE</p>
+        <p>An electrical designer prepares the project. The submission documentation explicitly requires the <strong>engineer's ART</strong> (technical responsibility record) describing the activity, in addition to the signed drawings and the descriptive memorial. There is, therefore, a registered technical lead behind every project.</p>
+        <p class="src">Basis: Neoenergia PE public private-project page</p>
         <div class="ask">
-          <span class="k">Falta saber</span>Se o usuário é pessoa física com registro próprio ou empresa de engenharia com vários projetos, e se a Neoenergia verifica esse registro antes de aceitar o envio.
+          <span class="k">Still unknown</span>Whether the user is an individual with their own registration or an engineering firm with several projects, and whether Neoenergia verifies that registration before accepting the submission.
           <div class="qref"><span class="qtag">Q1a</span><span class="qtag">Q13</span></div>
         </div>
       </div>
@@ -424,27 +424,27 @@
 
     <div class="stage">
       <div class="hd">
-        <span class="no">ETAPA 03</span>
-        <h3>Cálculo</h3>
-        <span class="chip c-ok">Confirmado</span>
+        <span class="no">STEP 03</span>
+        <h3>Calculation</h3>
+        <span class="chip c-ok">Confirmed</span>
       </div>
       <div class="body">
-        <p>A demanda é calculada inteiramente à mão, aplicando muitas tabelas e parâmetros que admitem interpretações divergentes. É aqui que o erro nasce. A metodologia está detalhada na DIS-NOR-053, com fórmulas, tabelas e cinco exemplos resolvidos. Os detalhes estão na última seção deste documento.</p>
-        <p class="src">Base: DIS-NOR-053 REV 06, Anexo I · premissas-desafio.md · analise-causa-raiz.md</p>
+        <p>Demand is calculated entirely by hand, applying many tables and parameters that admit divergent interpretations. This is where the error originates. The methodology is detailed in DIS-NOR-053, with formulas, tables and five worked examples. The details are in the last section of this document.</p>
+        <p class="src">Basis: DIS-NOR-053 REV 06, Annex I · premissas-desafio.md · analise-causa-raiz.md</p>
       </div>
     </div>
 
     <div class="stage">
       <div class="hd">
-        <span class="no">ETAPA 04</span>
-        <h3>Submissão</h3>
-        <span class="chip c-ok">Confirmado</span>
+        <span class="no">STEP 04</span>
+        <h3>Submission</h3>
+        <span class="chip c-ok">Confirmed</span>
       </div>
       <div class="body">
-        <p>O projeto chega por dois canais, conforme o porte: <strong>portal</strong> para média tensão, grandes clientes e geração distribuída, e <strong>e-mail</strong> para baixa tensão acima de 50 kW. Formulários simplificados são obrigatórios desde fevereiro de 2024. Exige-se carta de solicitação, ART, desenhos assinados e memorial descritivo com o cálculo de demanda.</p>
-        <p class="src">Base: páginas públicas de projeto particular e de projetistas da Neoenergia PE</p>
+        <p>The project arrives through two channels, depending on size: a <strong>portal</strong> for medium voltage, large customers and distributed generation, and <strong>email</strong> for low voltage above 50 kW. Simplified forms have been mandatory since February 2024. A request letter, ART, signed drawings and a descriptive memorial with the demand calculation are required.</p>
+        <p class="src">Basis: Neoenergia PE public pages on private projects and designers</p>
         <div class="ask">
-          <span class="k">Falta saber</span>Em que formato os arquivos chegam, como o canal de e-mail dá conta do volume, se o projetista externo tem conta no portal, e se existe base histórica que o novo sistema precisaria importar.
+          <span class="k">Still unknown</span>In what format the files arrive, how the email channel copes with the volume, whether the external designer has an account on the portal, and whether there is a historical database the new system would need to import.
           <div class="qref"><span class="qtag">Q14</span><span class="qtag">Q1c</span><span class="qtag">Q9</span><span class="qtag">Q17</span></div>
         </div>
       </div>
@@ -452,15 +452,15 @@
 
     <div class="stage">
       <div class="hd">
-        <span class="no">ETAPA 05</span>
-        <h3>Análise</h3>
-        <span class="chip c-hyp">Hipótese</span>
+        <span class="no">STEP 05</span>
+        <h3>Review</h3>
+        <span class="chip c-hyp">Hypothesis</span>
       </div>
       <div class="body">
-        <p>A análise tem prazo publicado de <strong>30 dias</strong>, suspensos se faltar informação solicitada. Mas como a equipe confere o cálculo continua desconhecido: refaz a conta por inteiro, usa planilha, segue um roteiro? É a lacuna mais relevante que restou.</p>
-        <p class="src">Base: prazo confirmado em fonte pública · método não é público</p>
+        <p>The review has a published deadline of <strong>30 days</strong>, suspended if requested information is missing. But how the team checks the calculation remains unknown: do they redo the whole computation, use a spreadsheet, follow a script? It is the most relevant gap left.</p>
+        <p class="src">Basis: deadline confirmed in a public source · method is not public</p>
         <div class="ask">
-          <span class="k">Falta saber</span>O método de conferência, se acontece dentro de um sistema ou fora dele, e se o analista tem dados, histórico e indicadores à mão ou apenas visualiza o projeto.
+          <span class="k">Still unknown</span>The checking method, whether it happens inside a system or outside it, and whether the analyst has data, history and indicators at hand or only views the project.
           <div class="qref"><span class="qtag">Q1b</span><span class="qtag">Q9</span></div>
         </div>
       </div>
@@ -468,15 +468,15 @@
 
     <div class="stage">
       <div class="hd">
-        <span class="no">ETAPA 06</span>
-        <h3>Decisão</h3>
-        <span class="chip c-ok">Confirmado</span>
+        <span class="no">STEP 06</span>
+        <h3>Decision</h3>
+        <span class="chip c-ok">Confirmed</span>
       </div>
       <div class="body">
-        <p>Cerca de metade dos projetos é reprovada. Uma tentativa anterior simplificou os critérios para demanda abaixo de 50 kVA e reduziu as reprovações nessa faixa; acima dela o problema persiste. A aprovação, quando sai, vale 36 meses.</p>
-        <p class="src">Base: premissas-desafio.md · validade confirmada em fonte pública</p>
+        <p>About half of the projects are rejected. A previous attempt simplified the criteria for demand below 50 kVA and reduced rejections in that range; above it the problem persists. Approval, when granted, is valid for 36 months.</p>
+        <p class="src">Basis: premissas-desafio.md · validity confirmed in a public source</p>
         <div class="ask">
-          <span class="k">Falta saber</span>Se os erros são de aplicação da regra ou de dado de entrada. Automatizar o cálculo mata o primeiro tipo de erro e não mata o segundo.
+          <span class="k">Still unknown</span>Whether the errors are in applying the rule or in the input data. Automating the calculation kills the first type of error and does not kill the second.
           <div class="qref"><span class="qtag">Q10</span></div>
         </div>
       </div>
@@ -484,15 +484,15 @@
 
     <div class="stage">
       <div class="hd">
-        <span class="no">ETAPA 07</span>
-        <h3>Retorno</h3>
-        <span class="chip c-ok">Confirmado</span>
+        <span class="no">STEP 07</span>
+        <h3>Return</h3>
+        <span class="chip c-ok">Confirmed</span>
       </div>
       <div class="body">
-        <p>Aqui a suposição inicial do time estava errada. Por regra publicada, a Neoenergia informa o resultado <strong>com as ressalvas, os motivos da reprovação e as providências corretivas necessárias</strong>, por e-mail ao endereço cadastrado. A re-submissão segue o mesmo processo, após correção.</p>
-        <p class="src">Base: página pública de projeto particular da Neoenergia PE</p>
+        <p>Here the team's initial assumption was wrong. By published rule, Neoenergia reports the result <strong>with the reservations, the reasons for rejection and the necessary corrective measures</strong>, by email to the registered address. Resubmission follows the same process, after correction.</p>
+        <p class="src">Basis: Neoenergia PE public private-project page</p>
         <div class="ask">
-          <span class="k">Falta saber</span>Se o reenvio volta para o fim da fila ou tem tratamento próprio, e o que acontece quando os 36 meses de validade expiram.
+          <span class="k">Still unknown</span>Whether the resubmission goes back to the end of the queue or gets its own handling, and what happens when the 36 months of validity expire.
           <div class="qref"><span class="qtag">Q15</span><span class="qtag">Q16</span></div>
         </div>
       </div>
@@ -500,153 +500,153 @@
   </section>
 
   <section>
-    <h2>Pauta da reunião</h2>
-    <p style="margin-bottom:30px;">Todas as perguntas em aberto, na ordem do ciclo. Em itálico, por que cada uma importa para a decisão de produto.</p>
+    <h2>Meeting agenda</h2>
+    <p style="margin-bottom:30px;">All open questions, in cycle order. In italics, why each one matters for the product decision.</p>
 
     <div class="block">
-      <div class="bh">Etapas 01 e 02 · antes do projeto chegar</div>
+      <div class="bh">Steps 01 and 02 · before the project arrives</div>
       <ul class="qs">
-        <li><span class="qid">Q13</span><strong>Como começa.</strong> Tenho um projeto pronto hoje. Para quem envio, com quem falo, do que preciso? Quem contrata o projeto é a mesma pessoa que o elabora? O projetista precisa ser credenciado, com CREA e ART verificados, ou qualquer pessoa pode enviar?
-          <span class="why">Define quem entra no sistema e se existe cadastro prévio a modelar.</span></li>
-        <li><span class="qid">Q1a</span><strong>Usuário do MVP.</strong> A ferramenta deve ser usada pelo projetista externo, antes de submeter, ou pela equipe interna de análise, durante a avaliação? Ou pelos dois, com perfis distintos? E o projetista é pessoa física com registro próprio ou empresa de engenharia com vários projetos?
-          <span class="why">É a decisão que define o produto. Entrada, saída, autenticação e fluxo mudam conforme a resposta.</span></li>
+        <li><span class="qid">Q13</span><strong>How it starts.</strong> I have a finished project today. Whom do I send it to, whom do I talk to, what do I need? Is the person who hires the project the same one who prepares it? Does the designer need to be accredited, with CREA and ART verified, or can anyone submit?
+          <span class="why">Defines who enters the system and whether there is a prior registration to model.</span></li>
+        <li><span class="qid">Q1a</span><strong>MVP user.</strong> Should the tool be used by the external designer, before submitting, or by the internal review team, during the assessment? Or by both, with distinct profiles? And is the designer an individual with their own registration or an engineering firm with several projects?
+          <span class="why">It is the decision that defines the product. Input, output, authentication and flow change according to the answer.</span></li>
       </ul>
     </div>
 
     <div class="block">
-      <div class="bh">Etapa 03 · o cálculo</div>
+      <div class="bh">Step 03 · the calculation</div>
       <ul class="qs">
-        <li><span class="qid">Q11</span><strong>Tipo de edificação em foco.</strong> A norma trata residencial, não residencial, misto e Smart/Studio com métodos diferentes. Qual desses tipos concentra o volume de projetos, e qual concentra as reprovações? O MVP deve cobrir todos ou focar em um?
-          <span class="why">Cada tipo é um método de cálculo distinto. Focar em um reduz o escopo do MVP sem perder o problema.</span></li>
-        <li><span class="qid">Q12</span><strong>Uma norma ou várias.</strong> A DIS-NOR-053 é a única norma aplicável a esses projetos, ou eles precisam atender outras em paralelo, como a DIS-NOR-030, o PRODIST ou NBRs? Em caso de conflito, qual prevalece?
-          <span class="why">Se forem várias, o motor precisa saber qual regra vence, e não só aplicar uma tabela.</span></li>
-        <li><span class="qid">Q3</span><strong>Faixa de atendimento.</strong> A simplificação de critérios abaixo de 50 kVA reduziu as reprovações nessa faixa. A ferramenta deve cobrir apenas a faixa acima, onde o problema persiste, ou todas?
-          <span class="why">Define o recorte do MVP.</span></li>
+        <li><span class="qid">Q11</span><strong>Building type in focus.</strong> The standard treats residential, non-residential, mixed and Smart/Studio with different methods. Which of these types concentrates the volume of projects, and which concentrates the rejections? Should the MVP cover all of them or focus on one?
+          <span class="why">Each type is a distinct calculation method. Focusing on one reduces the MVP scope without losing the problem.</span></li>
+        <li><span class="qid">Q12</span><strong>One standard or several.</strong> Is DIS-NOR-053 the only standard applicable to these projects, or do they need to comply with others in parallel, such as DIS-NOR-030, PRODIST or NBRs? In case of conflict, which one prevails?
+          <span class="why">If there are several, the engine needs to know which rule wins, and not only apply a table.</span></li>
+        <li><span class="qid">Q3</span><strong>Service range.</strong> The simplification of criteria below 50 kVA reduced rejections in that range. Should the tool cover only the range above, where the problem persists, or all of them?
+          <span class="why">Defines the MVP scope.</span></li>
       </ul>
     </div>
 
     <div class="block">
-      <div class="bh">Etapa 04 · a submissão</div>
+      <div class="bh">Step 04 · the submission</div>
       <ul class="qs">
-        <li><span class="qid">Q14</span><strong>Formato do que é enviado.</strong> O que chega hoje: PDF, DWG, planilha, formulário preenchido? Existe formato padrão obrigatório? A norma define o formato do memorial de cálculo, ou só o conteúdo?
-          <span class="why">Define se o sistema recebe dados estruturados ou precisa extrair de documento.</span></li>
-        <li><span class="qid">Q1c</span><strong>Acesso externo.</strong> Uma pessoa de fora da Neoenergia pode acessar um sistema de vocês, ou a ferramenta precisa ficar restrita ao ambiente interno?
-          <span class="why">Se a resposta for não, a proposta de self-service para o projetista morre antes de nascer.</span></li>
-        <li><span class="qid">Q9</span><strong>O sistema atual.</strong> Existe portal para todos os casos ou só para média tensão e geração distribuída? Como o canal de e-mail dá conta do volume: há protocolo, triagem, fila? O analista apenas visualiza o projeto, ou o sistema entrega a ele dados, histórico, indicadores e uma metodologia de conferência?
-          <span class="why">Se já existe sistema extensível, a solução pode ser um módulo dentro dele em vez de um produto novo.</span></li>
-        <li><span class="qid">Q17</span><strong>Base histórica.</strong> Existe acervo de projetos anteriores, aprovados e reprovados? Um sistema novo precisaria importar essa base, ou começaria vazio?
-          <span class="why">Muda drasticamente o esforço e abre a possibilidade de aprender com o histórico de reprovações.</span></li>
+        <li><span class="qid">Q14</span><strong>Format of what is submitted.</strong> What arrives today: PDF, DWG, spreadsheet, filled-in form? Is there a mandatory standard format? Does the standard define the format of the calculation memorial, or only its content?
+          <span class="why">Defines whether the system receives structured data or needs to extract it from a document.</span></li>
+        <li><span class="qid">Q1c</span><strong>External access.</strong> Can a person from outside Neoenergia access a system of yours, or does the tool need to stay restricted to the internal environment?
+          <span class="why">If the answer is no, the self-service proposal for the designer dies before it is born.</span></li>
+        <li><span class="qid">Q9</span><strong>The current system.</strong> Is there a portal for all cases or only for medium voltage and distributed generation? How does the email channel cope with the volume: is there a protocol, triage, a queue? Does the analyst only view the project, or does the system give them data, history, indicators and a checking methodology?
+          <span class="why">If there is already an extensible system, the solution can be a module inside it instead of a new product.</span></li>
+        <li><span class="qid">Q17</span><strong>Historical database.</strong> Is there an archive of previous projects, approved and rejected? Would a new system need to import that database, or would it start empty?
+          <span class="why">It changes the effort drastically and opens the possibility of learning from the rejection history.</span></li>
       </ul>
     </div>
 
     <div class="block">
-      <div class="bh">Etapa 05 · a análise</div>
+      <div class="bh">Step 05 · the review</div>
       <ul class="qs">
-        <li><span class="qid">Q1b</span><strong>Fluxo atual dos dois lados.</strong> Em que o projetista faz o cálculo hoje e com qual material em mãos? O que a equipe de análise recebe, o que confere, em que ordem, e como monta a devolutiva quando reprova?
-          <span class="why">Sem isso não há como escrever história de usuário nem desenhar tela.</span></li>
+        <li><span class="qid">Q1b</span><strong>Current flow on both sides.</strong> What does the designer use to do the calculation today, and with what material in hand? What does the review team receive, what does it check, in what order, and how does it put together the feedback when it rejects?
+          <span class="why">Without this there is no way to write a user story or draw a screen.</span></li>
       </ul>
     </div>
 
     <div class="block">
-      <div class="bh">Etapa 06 · a decisão</div>
+      <div class="bh">Step 06 · the decision</div>
       <ul class="qs">
-        <li><span class="qid">Q10</span><strong>Natureza dos erros.</strong> Entre os projetos reprovados, os equívocos são mais de <strong>aplicação da regra</strong> (método errado para o tipo de edificação, faixa errada na tabela, fator de coincidência ou de segurança incorreto, parcela esquecida) ou de <strong>dado de entrada</strong> (número de unidades, área útil, potência informados errado)? Existe registro ou classificação das reprovações?
-          <span class="why">Decide se o produto funciona. Automatizar o cálculo elimina erro de regra e não elimina erro de entrada: se o projetista digitar 14 unidades onde há 15, a ferramenta calcula certo em cima do dado errado.</span></li>
+        <li><span class="qid">Q10</span><strong>Nature of the errors.</strong> Among the rejected projects, are the mistakes more in <strong>applying the rule</strong> (wrong method for the building type, wrong range in the table, incorrect coincidence or safety factor, forgotten demand component) or in the <strong>input data</strong> (number of units, usable floor area, power entered wrong)? Is there a record or classification of the rejections?
+          <span class="why">It decides whether the product works. Automating the calculation eliminates rule errors and does not eliminate input errors: if the designer types 14 units where there are 15, the tool calculates correctly on top of the wrong data.</span></li>
       </ul>
     </div>
 
     <div class="block">
-      <div class="bh">Etapa 07 · o retorno</div>
+      <div class="bh">Step 07 · the return</div>
       <ul class="qs">
-        <li><span class="qid">Q15</span><strong>Devolutiva e reenvio.</strong> Como a análise volta ao projetista, na prática? O projeto corrigido reinicia o processo do zero, com novo prazo de 30 dias, ou existe fila separada para reenvio de correção? O projetista consegue acompanhar em que pé está?
-          <span class="why">Define se a ferramenta pode encurtar o ciclo de retrabalho ou só o de primeira submissão.</span></li>
-        <li><span class="qid">Q16</span><strong>Depois dos 36 meses.</strong> A aprovação vale 36 meses. O que acontece ao fim desse prazo se a obra não terminou? O projetista submete tudo de novo, pede prorrogação, ou o projeto simplesmente caduca?
-          <span class="why">Pode ser um caso de uso inteiro que ninguém mapeou, e um motivo de retrabalho invisível.</span></li>
+        <li><span class="qid">Q15</span><strong>Feedback and resubmission.</strong> How does the review get back to the designer, in practice? Does the corrected project restart the process from scratch, with a new 30-day deadline, or is there a separate queue for resubmitting corrections? Can the designer follow where it stands?
+          <span class="why">Defines whether the tool can shorten the rework cycle or only the first-submission one.</span></li>
+        <li><span class="qid">Q16</span><strong>After the 36 months.</strong> Approval is valid for 36 months. What happens at the end of that period if the construction has not finished? Does the designer submit everything again, ask for an extension, or does the project simply lapse?
+          <span class="why">It may be an entire use case nobody has mapped, and a source of invisible rework.</span></li>
       </ul>
     </div>
 
     <div class="block">
-      <div class="bh">Sobre a norma</div>
+      <div class="bh">About the standard</div>
       <ul class="qs">
-        <li><span class="qid">Q18</span><strong>Como as revisões circulam.</strong> A página de normas técnicas de vocês já publica a REV 06 como vigente, então essa parte não precisamos perguntar. O que falta: como a equipe de análise e os projetistas ficam sabendo que saiu revisão nova? Um projeto submetido sob a revisão anterior é avaliado por qual delas? Existe período de transição?
-          <span class="why">Sete revisões em menos de quatro anos, três delas em dois meses. A resposta define como o sistema versiona regras e o que faz com projeto em trânsito quando a norma muda no meio do caminho.</span></li>
-        <li><span class="qid">Q4</span><strong>O que a ferramenta deveria devolver.</strong> Na visão de vocês, a saída ideal é um número de demanda, uma memória de cálculo passo a passo, um documento pronto para submeter, ou um parecer apontando onde está o erro?
-          <span class="why">Define o produto tanto quanto saber quem é o usuário.</span></li>
+        <li><span class="qid">Q18</span><strong>How revisions circulate.</strong> Your technical standards page already publishes REV 06 as in force, so we do not need to ask about that part. What is missing: how do the review team and the designers find out that a new revision is out? Is a project submitted under the previous revision assessed by which of them? Is there a transition period?
+          <span class="why">Seven revisions in less than four years, three of them in two months. The answer defines how the system versions rules and what it does with a project in transit when the standard changes midway.</span></li>
+        <li><span class="qid">Q4</span><strong>What the tool should return.</strong> In your view, is the ideal output a demand figure, a step-by-step calculation record, a document ready to submit, or a written opinion pointing out where the error is?
+          <span class="why">Defines the product as much as knowing who the user is.</span></li>
       </ul>
     </div>
 
     <div class="idea">
-      <span class="k">Hipótese de solução a validar na reunião</span>
-      <p>Um sistema com duas áreas: uma <strong>interna de revisão</strong>, onde o analista registra a conferência e monta a devolutiva de forma estruturada, e uma <strong>externa de retorno</strong>, onde quem submeteu vê exatamente o que foi apontado e reenvia a correção pelo mesmo lugar. Faz sentido para vocês? Resolveria mais do que apenas automatizar o cálculo?</p>
+      <span class="k">Solution hypothesis to validate at the meeting</span>
+      <p>A system with two areas: an <strong>internal review</strong> one, where the analyst records the check and puts together the feedback in a structured way, and an <strong>external return</strong> one, where whoever submitted sees exactly what was pointed out and resubmits the correction through the same place. Does it make sense to you? Would it solve more than just automating the calculation?</p>
     </div>
   </section>
 
   <section>
-    <h2 id="anexo">Anexo · a norma e o cálculo</h2>
-    <p>Material de referência técnica. Não é necessário para conduzir a reunião, mas sustenta tudo que foi afirmado sobre a etapa 03.</p>
+    <h2 id="anexo">Annex · the standard and the calculation</h2>
+    <p>Technical reference material. It is not needed to run the meeting, but it supports everything stated about step 03.</p>
 
-    <h3 class="sub">A norma</h3>
+    <h3 class="sub">The standard</h3>
 
     <div class="normcard">
-      <span class="code">DIS-NOR-053 · REV 06 · 09/09/2025 · 353 páginas</span>
-      <h3>Fornecimento de Energia Elétrica à Edificações com Múltiplas Unidades Consumidoras até 34,5 kV</h3>
-      <p style="margin:10px 0 0;color:var(--ink-2);font-size:16px;">Documento público e gratuito, unificado entre as distribuidoras do grupo Neoenergia: Coelba, Pernambuco, Cosern e Elektro. A metodologia de cálculo está no Anexo I, com cinco exemplos numéricos resolvidos de ponta a ponta, que servem diretamente como casos de teste.</p>
+      <span class="code">DIS-NOR-053 · REV 06 · 2025-09-09 · 353 pages</span>
+      <h3>Fornecimento de Energia Elétrica à Edificações com Múltiplas Unidades Consumidoras até 34,5 kV (Electric Power Supply to Multi-Unit Buildings up to 34.5 kV)</h3>
+      <p style="margin:10px 0 0;color:var(--ink-2);font-size:16px;">Public, free document, unified across the Neoenergia group distributors: Coelba, Pernambuco, Cosern and Elektro. The calculation methodology is in Annex I, with five numerical examples worked from start to finish, which serve directly as test cases.</p>
     </div>
 
-    <p style="margin-top:18px;">A norma complementar <strong>DIS-NOR-030</strong>, também pública, define o método da carga instalada, usado para as unidades individuais e para a área de serviço do condomínio.</p>
+    <p style="margin-top:18px;">The complementary standard <strong>DIS-NOR-030</strong>, also public, defines the installed load method, used for individual units and for the condominium service area.</p>
 
-    <h3 class="sub">Ritmo de revisão</h3>
+    <h3 class="sub">Pace of revision</h3>
 
-    <p>Este é o dado com maior consequência de arquitetura do levantamento.</p>
+    <p>This is the finding of the survey with the greatest architectural consequence.</p>
 
     <div class="tablewrap">
       <table class="grid">
-        <thead><tr><th>Revisão</th><th>Data</th><th>Intervalo</th></tr></thead>
+        <thead><tr><th>Revision</th><th>Date</th><th>Interval</th></tr></thead>
         <tbody>
-          <tr><td class="mono">00</td><td class="mono">29/10/2021</td><td></td></tr>
-          <tr><td class="mono">01</td><td class="mono">21/12/2021</td><td class="mono">2 meses</td></tr>
-          <tr><td class="mono">02</td><td class="mono">22/02/2022</td><td class="mono">2 meses</td></tr>
-          <tr><td class="mono">03</td><td class="mono">16/05/2022</td><td class="mono">3 meses</td></tr>
-          <tr><td class="mono">04</td><td class="mono">22/07/2025</td><td class="mono">3 anos</td></tr>
-          <tr class="burst"><td class="mono">05</td><td class="mono">26/08/2025</td><td class="mono">1 mês</td></tr>
-          <tr class="burst"><td class="mono">06</td><td class="mono">09/09/2025</td><td class="mono">2 semanas</td></tr>
+          <tr><td class="mono">00</td><td class="mono">2021-10-29</td><td></td></tr>
+          <tr><td class="mono">01</td><td class="mono">2021-12-21</td><td class="mono">2 months</td></tr>
+          <tr><td class="mono">02</td><td class="mono">2022-02-22</td><td class="mono">2 months</td></tr>
+          <tr><td class="mono">03</td><td class="mono">2022-05-16</td><td class="mono">3 months</td></tr>
+          <tr><td class="mono">04</td><td class="mono">2025-07-22</td><td class="mono">3 years</td></tr>
+          <tr class="burst"><td class="mono">05</td><td class="mono">2025-08-26</td><td class="mono">1 month</td></tr>
+          <tr class="burst"><td class="mono">06</td><td class="mono">2025-09-09</td><td class="mono">2 weeks</td></tr>
         </tbody>
       </table>
     </div>
 
-    <p style="margin-top:20px;">Sete revisões em menos de quatro anos, e três delas em menos de dois meses. Duas consequências diretas:</p>
-    <p><strong>Os parâmetros não podem ser constantes no código.</strong> Precisam ser dados versionados e persistidos, com cada cálculo registrando qual revisão aplicou. Isso atende de uma vez a rastreabilidade prometida nos objetivos do projeto e o requisito de classes de domínio persistidas da disciplina.</p>
-    <p><strong>Dá para automatizar o acompanhamento.</strong> O PDF tem URL estável e traz a revisão no cabeçalho de cada página. Um verificador periódico consegue detectar revisão nova e alertar. É a única ideia levantada até agora que ataca a categoria <em>Machine</em> do Ishikawa, que segue descoberta.</p>
+    <p style="margin-top:20px;">Seven revisions in less than four years, and three of them in less than two months. Two direct consequences:</p>
+    <p><strong>The parameters cannot be constants in the code.</strong> They need to be versioned, persisted data, with each calculation recording which revision it applied. This meets at once the traceability promised in the project objectives and the course requirement of persisted domain classes.</p>
+    <p><strong>Tracking can be automated.</strong> The PDF has a stable URL and shows the revision in the header of every page. A periodic checker can detect a new revision and raise an alert. It is the only idea raised so far that attacks the Ishikawa <em>Machine</em> category, which remains uncovered.</p>
 
-    <h3 class="sub">A metodologia</h3>
+    <h3 class="sub">The methodology</h3>
 
-    <p>A demanda total da edificação é a soma das demandas residencial, comercial e de serviço:</p>
+    <p>The total demand of the building is the sum of the residential, commercial and service demands:</p>
 
     <div class="formula">Df = (Dr × Fr) + Ds
 
-Dr = D_apto(área útil) × f_coinc(nº de apartamentos) × Nº de apartamentos
+Dr = D_apto(usable floor area) × f_coinc(number of apartments) × Number of apartments
 
 Ds = a + g
   a = (P_iluminação / Fp × Fd) + (P_TUG / Fp × Fd)
-  g = motores. Fator 1,00 no maior, 0,50 nos demais</div>
+  g = motors. Factor 1.00 on the largest, 0.50 on the others</div>
 
-    <p>Sobre o resultado incide ainda um <strong>valor mínimo por tensão de fornecimento</strong>. No exemplo 1 da própria norma, uma edificação com demanda calculada de 32,37 kVA em 380/220 V tem o mínimo de 46 kVA aplicado.</p>
+    <p>A <strong>minimum value by supply voltage</strong> also applies to the result. In example 1 of the standard itself, a building with a calculated demand of 32.37 kVA at 380/220 V has the minimum of 46 kVA applied.</p>
 
-    <p>Quase todo passo é uma consulta a tabela por faixa: demanda do apartamento por área útil, fator de coincidência por número de apartamentos, fator de segurança por faixa de demanda, fator de demanda por tipo de ocupação, potência em kVA por cv do motor. É o tipo de operação em que errar de faixa é fácil e conferir é caro.</p>
+    <p>Almost every step is a lookup in a table by range: apartment demand by usable floor area, coincidence factor by number of apartments, safety factor by demand range, demand factor by type of occupancy, power in kVA per motor cv. It is the kind of operation where picking the wrong range is easy and checking is expensive.</p>
 
-    <h3 class="sub">Tipos de edificação e seus métodos</h3>
+    <h3 class="sub">Building types and their methods</h3>
 
-    <p>Cada tipo usa um método diferente. Essa tabela é a base da questão <strong>Q11</strong>, e praticamente desenha a hierarquia de classes que a disciplina de POO exige.</p>
+    <p>Each type uses a different method. This table is the basis of question <strong>Q11</strong>, and practically draws the class hierarchy that the OOP course requires.</p>
 
     <div class="tablewrap">
       <table class="grid">
-        <thead><tr><th>Tipo de edificação</th><th>Método aplicável</th></tr></thead>
+        <thead><tr><th>Building type</th><th>Applicable method</th></tr></thead>
         <tbody>
-          <tr><td>Uso coletivo residencial</td><td>Área útil na parte residencial. Carga instalada nos serviços do condomínio</td></tr>
-          <tr><td>Uso coletivo não residencial</td><td>Carga instalada, no total e por unidade</td></tr>
-          <tr><td>Misto residencial e comercial</td><td>Partes calculadas em separado e somadas</td></tr>
-          <tr><td>Smart, Studio, Home Studio acima de 15 unidades</td><td class="mono">Área útil com f_coinc fixo de 90%</td></tr>
-          <tr><td>Unidade com carregador veicular</td><td>Área útil somada à recarga, com fator de coincidência por quantidade de carregadores</td></tr>
+          <tr><td>Residential multi-family use</td><td>Usable floor area in the residential part. Installed load in the condominium services</td></tr>
+          <tr><td>Non-residential multi-unit use</td><td>Installed load, in total and per unit</td></tr>
+          <tr><td>Mixed residential and commercial</td><td>Parts calculated separately and added</td></tr>
+          <tr><td>Smart, Studio, Home Studio above 15 units</td><td class="mono">Usable floor area with f_coinc fixed at 90%</td></tr>
+          <tr><td>Unit with vehicle charger</td><td>Usable floor area added to charging, with a coincidence factor by number of chargers</td></tr>
         </tbody>
       </table>
     </div>
@@ -654,15 +654,15 @@ Ds = a + g
   </section>
 
   <section class="sources">
-    <p><strong>Procedência.</strong> Todo fato marcado como confirmado vem de um documento do repositório do projeto ou de uma fonte pública verificada. As hipóteses são inferências da equipe e estão marcadas como tal para que o cliente possa corrigi-las durante a reunião.</p>
+    <p><strong>Provenance.</strong> Every fact marked as confirmed comes from a document in the project repository or from a verified public source. The hypotheses are the team's inferences and are marked as such so the client can correct them during the meeting.</p>
     <ul>
-      <li><strong>DIS-NOR-053 REV 06</strong> — norma da Neoenergia para edificações com múltiplas unidades consumidoras. Metodologia no Anexo I</li>
-      <li><strong>DIS-NOR-030 REV 07</strong> — norma complementar, método da carga instalada</li>
-      <li>Páginas públicas da Neoenergia PE: normas técnicas, projeto particular, projetistas e prestadores de serviço</li>
-      <li><code>docs/tecnico/fontes-normativas.md</code> — levantamento completo, com links e o que segue inacessível</li>
-      <li><code>docs/produto/questoes-em-aberto.md</code> — placar das questões, sincronizado com a pauta acima</li>
+      <li><strong>DIS-NOR-053 REV 06</strong> — Neoenergia standard for multi-unit buildings. Methodology in Annex I</li>
+      <li><strong>DIS-NOR-030 REV 07</strong> — complementary standard, installed load method</li>
+      <li>Neoenergia PE public pages: technical standards, private projects, designers and service providers</li>
+      <li><code>docs/tecnico/fontes-normativas.md</code> — full survey, with links and what remains inaccessible</li>
+      <li><code>docs/produto/questoes-em-aberto.md</code> — question scoreboard, synced with the agenda above</li>
       <li><code>docs/negocio/premissas-desafio.md</code> · <code>analise-causa-raiz.md</code> · <code>benchmarking.md</code></li>
-      <li><code>docs/negocio/mapa-stakeholders.md</code> — atores internos e externos</li>
+      <li><code>docs/negocio/mapa-stakeholders.md</code> — internal and external actors</li>
     </ul>
   </section>
 
