@@ -114,7 +114,7 @@ The designer adds groups of UCs (consumer units) of three types: apartments, com
 
 - **No `.xlsx` import.** Scenario 1 is now met by manual registration; the adjustment to the story text is in #68.
 - **Adding a group is the H3a row**, inside the table: name, use type, quantity and load. The data specific to each type (usable floor area, loads, power per point, load management) is in a `Sheet`, which does not exist in the prototype. The group name and the panel shortcuts open this `Sheet`.
-- **Title block and FATOR (factor) column as in the prototype, with a placeholder:** the technical lead shows a dash until the ART of US05, and FATOR shows "AUTO" until the US04 calculation.
+- **Title block and FATOR (factor) column as in the prototype, with a placeholder:** the responsible technical professional shows a dash until the ART of US05, and FATOR shows "AUTO" until the US04 calculation.
 - **The validation rules live only in the back end.** The front end queries the status and does not repeat the rules in Zod.
 - **Only one tower.** Tower grouping (Annex I, item 9) is left out.
 

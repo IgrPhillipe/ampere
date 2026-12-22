@@ -312,7 +312,7 @@ With the single page of #184, the history is the "Histórico" section of the pro
 
 ### `AT01-US12: Back end of the project summary [Backend]` (#106)
 
-- [x] `GET /api/projects/{id}` now returns technical lead, open findings, version and last activity
+- [x] `GET /api/projects/{id}` now returns responsible technical professional, open findings, version and last activity
 - [x] The designer reads the events of their own project through the `AT01-US08` endpoint. Depends on it
 
 ### `AT02-US12: Single project page [Frontend]` (#107)
@@ -382,7 +382,7 @@ Each story has the epic issue, the back-end task and the front-end task, in this
 
 | Story | Back end | Front end |
 | :--- | :--- | :--- |
-| US10: Designer Registration and Profile (#118) | Delivered. `AT01-US10`: `POST /api/auth/register`, CREA and company in `User`, `GET` and `PUT /api/users/me`, password change, technical lead in the memorial | **Sprint 6.** `AT02-US10`: "Criar Conta" (Create Account) and "Meu Perfil" (My Profile) screens, technical lead in the title block |
+| US10: Designer Registration and Profile (#118) | Delivered. `AT01-US10`: `POST /api/auth/register`, CREA and company in `User`, `GET` and `PUT /api/users/me`, password change, responsible technical professional in the memorial | **Sprint 6.** `AT02-US10`: "Criar Conta" (Create Account) and "Meu Perfil" (My Profile) screens, responsible technical professional in the title block |
 | US11: User Management (#121) | Delivered. `AT01-US11`: CRUD on `/api/users`, active status, temporary password with mandatory change, blocking of inactive accounts in the JWT filter. `AT03-US11` (#182): designer, analyst and administrator roles. `AT04-US11` (#178): designer of a project created by the administrator | Delivered. `AT02-US11`: "Usuários" (Users) screen with search and filters by role and status, temporary password shown only once and mandatory password change on login. The last access filter stays with `AT01-US24` |
 | US16: Designer Dashboard (#133) | **Sprint 7.** `AT01-US16`: `GET /api/dashboard/designer?period=` | **Sprint 7.** `AT02-US16`: "Painel" (Dashboard) screen as the designer's home |
 | US13: Frozen Submission Version (#124) | **Sprint 7.** `AT01-US13`: `ProjectVersion` entity with memorial, calculation and documents, `GET /api/projects/{id}/versions` and `GET .../versions/{n}/memorial`, comparison | **Sprint 8.** `AT02-US13`: versions and "Comparar Versões" (Compare Versions) in the "Histórico" section |
