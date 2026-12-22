@@ -1,190 +1,190 @@
-# Plano da #229: Carga dos Motores pela Tabela 19
+# Plan for #229: Motor Load from Tabela 19
 
-AT07-US03. A carga instalada dos motores passa a sair da potência absorvida (kW) da Tabela 19 da DIS-NOR-030 (Tabela 18 no monofásico), e não da conversão física de `PowerUnit` (1 CV = 0,7355 kW). A validação dos grupos, o limite de 75 kW, `loadPerUnitKw`, o total da etapa e o cálculo passam a usar o mesmo número.
+AT07-US03. The installed load of motors now comes from the absorbed power (kW) of Tabela 19 of DIS-NOR-030 (Tabela 18 for single-phase), and not from the physical conversion of `PowerUnit` (1 CV = 0.7355 kW). Group validation, the 75 kW limit, `loadPerUnitKw`, the step total and the calculation now use the same number.
 
-## Visão Geral
+## Overview
 
-- **Onde está hoje.** `LoadItem.declaredLoadKw()` converte a placa por `PowerUnit.toKilowatts`. Ela alimenta `LoadGroup.loadPerUnitKw`, `ResidentialGroup.getUnitLoadKw` (soma das cargas do trifásico), o limite de 75 kW em `ResidentialGroup.validate`, `ConsumerUnitGroup.declaredLoadKw`, `GroupValidation.totalDeclaredLoadKw`, `IndividualDemand.installedKw` e a verificação `LOW_VOLTAGE_LIMIT`. A demanda (kVA) da parcela `g` já lê a Tabela 18/19 em `LoadCategory.motorKva`.
-- **Tabela 19 já semeada.** `NormativeTableCode.T19_THREE_PHASE_MOTORS` e `T18_SINGLE_PHASE_MOTORS` existem, e `NormativeTableSeed.tabela18/19` gravam as duas colunas: potência absorvida em kW (`value()`) e em kVA (`secondValue()`). Esta issue não muda o seed.
-- **Mesma linha para kW e kVA.** A carga instalada lê a mesma linha que `motorKva` já escolhe: placa em CV ou HP direto, placa em kW convertida para CV, e potência fora da tabela pela linha seguinte (critério 6 de `engine-calculo.md`). O kW vem de `value()` e o kVA continua em `secondValue()`.
-- **Ligação.** Grupo `LOAD`: a ligação da edificação, como na demanda (`DemandContext.connectionType().motorTable()`). Apartamento trifásico: sempre a Tabela 19, pelo contexto da unidade que `ResidentialGroup.individualDemand` já monta.
+- **Where it is today.** `LoadItem.declaredLoadKw()` converts the nameplate through `PowerUnit.toKilowatts`. It feeds `LoadGroup.loadPerUnitKw`, `ResidentialGroup.getUnitLoadKw` (sum of the three-phase loads), the 75 kW limit in `ResidentialGroup.validate`, `ConsumerUnitGroup.declaredLoadKw`, `GroupValidation.totalDeclaredLoadKw`, `IndividualDemand.installedKw` and the `LOW_VOLTAGE_LIMIT` check. The demand (kVA) of component `g` already reads Tabela 18/19 in `LoadCategory.motorKva`.
+- **Tabela 19 already seeded.** `NormativeTableCode.T19_THREE_PHASE_MOTORS` and `T18_SINGLE_PHASE_MOTORS` exist, and `NormativeTableSeed.tabela18/19` save both columns: absorbed power in kW (`value()`) and in kVA (`secondValue()`). This issue does not change the seed.
+- **Same row for kW and kVA.** The installed load reads the same row `motorKva` already picks: nameplate in CV or HP directly, nameplate in kW converted to CV, and power outside the table by the next row (criterion 6 of `engine-calculo.md`). The kW comes from `value()` and the kVA stays in `secondValue()`.
+- **Connection.** `LOAD` group: the building's connection, as in demand (`DemandContext.connectionType().motorTable()`). Three-phase apartment: always Tabela 19, through the unit context that `ResidentialGroup.individualDemand` already builds.
 
-### Como as Tabelas Chegam à Carga Instalada
+### How the Tables Reach the Installed Load
 
-A regra fica no domínio, por polimorfismo de `LoadCategory`, e as tabelas entram pelo `DemandContext` que o cálculo já usa (tabelas, tensão e ligação da edificação). Nenhum service calcula carga. O contrato é o mesmo do plano da #230: a #229 entra primeiro e é dona deste encanamento (Fatias 1 e 2); a #230 só lê `context.tables()` na sua regra.
+The rule lives in the domain, through `LoadCategory` polymorphism, and the tables come in through the `DemandContext` the calculation already uses (tables, voltage and connection of the building). No service calculates load. The contract is the same as in the #230 plan: #229 goes in first and owns this plumbing (Slices 1 and 2); #230 only reads `context.tables()` in its rule.
 
-| Classe | Mudança |
+| Class | Change |
 | :--- | :--- |
-| `LoadCategory` | Novo `installedKw(LoadItem, DemandContext)`: o padrão é a conversão da placa; `MOTORS` lê a coluna kW da tabela de motores; `PUMPS_AND_HOT_TUBS` lê a tabela quando a placa vem em CV ou HP e mantém o kW declarado (decisão 3). `motorKva` vira `motorRating`, que devolve a linha inteira e serve aos dois usos |
-| `LoadItem` | `declaredLoadKw()` sai. Entram `installedKw(DemandContext)`, que delega à categoria, e `plateKw()`, a conversão física, de pacote. `validate(path, usage, context)` repassa o contexto a `LoadCategory.issues` |
-| `ConsumerUnitGroup` e subclasses | `validate(DemandContext)`, `status(DemandContext)`, `loadPerUnitKw(DemandContext)` e `declaredLoadKw(DemandContext)`. `EvChargingGroup` e o apartamento monofásico ignoram o contexto |
-| `ResidentialGroup` | `getUnitLoadKw(DemandContext)` soma as cargas pelo contexto da unidade (trifásico). O limite de 75 kW e `individualDemand` usam esse valor. `spec()` deixa de chamar a soma: o trifásico não grava `unitLoadKw` |
-| `NormativeTables` | Novo `contains(NormativeTableCode)`, implementado em `NormativeTableSet`, para a validação não lançar exceção quando a tabela não está publicada. Mesmo nome no plano da #230 |
-| `ProjectDemandContexts` (novo, `@Service`) | `contextFor(Project)`: tabelas, tensão e ligação da edificação. Recebe `tablesFor` e `fixedRevisions`, que saem de `DemandCalculationService` (revisões fixadas depois do primeiro envio) |
-| `DemandCalculationService` | `compute` passa a pedir o contexto a `ProjectDemandContexts`. `revisionsFixedAt` delega a `ProjectDemandContexts.fixedRevisions` |
+| `LoadCategory` | New `installedKw(LoadItem, DemandContext)`: the default is the nameplate conversion; `MOTORS` reads the kW column of the motor table; `PUMPS_AND_HOT_TUBS` reads the table when the nameplate comes in CV or HP and keeps the declared kW (decision 3). `motorKva` becomes `motorRating`, which returns the whole row and serves both uses |
+| `LoadItem` | `declaredLoadKw()` goes away. `installedKw(DemandContext)`, which delegates to the category, and `plateKw()`, the physical conversion, package-private, come in. `validate(path, usage, context)` passes the context on to `LoadCategory.issues` |
+| `ConsumerUnitGroup` and subclasses | `validate(DemandContext)`, `status(DemandContext)`, `loadPerUnitKw(DemandContext)` and `declaredLoadKw(DemandContext)`. `EvChargingGroup` and the single-phase apartment ignore the context |
+| `ResidentialGroup` | `getUnitLoadKw(DemandContext)` adds up the loads through the unit context (three-phase). The 75 kW limit and `individualDemand` use this value. `spec()` no longer calls the sum: three-phase does not save `unitLoadKw` |
+| `NormativeTables` | New `contains(NormativeTableCode)`, implemented in `NormativeTableSet`, so validation does not throw when the table is not published. Same name as in the #230 plan |
+| `ProjectDemandContexts` (new, `@Service`) | `contextFor(Project)`: tables, voltage and connection of the building. Receives `tablesFor` and `fixedRevisions`, which move out of `DemandCalculationService` (revisions pinned after the first submission) |
+| `DemandCalculationService` | `compute` now asks `ProjectDemandContexts` for the context. `revisionsFixedAt` delegates to `ProjectDemandContexts.fixedRevisions` |
 | `GroupValidation` | `of(groups, context)` |
-| `ValidatedGroup` (novo, record) | `ValidatedGroup(ConsumerUnitGroup group, DemandContext context, List<ValidationIssue> issues)`: a fronteira entre o service e o controller. O service valida uma vez e entrega as pendências prontas |
-| `ConsumerUnitGroupService` | `list`, `create` e `update` devolvem `ValidatedGroup`; `validation` monta `GroupValidation.of(groups, context)`. Pede o contexto a `ProjectDemandContexts`, sem depender de `DemandCalculationService`. As linhas das tabelas vêm por `@EntityGraph` com `rows` `EAGER`, então o mapeamento depois da transação funciona |
-| `ConsumerUnitGroupResponse` | `from(ValidatedGroup)`: lê o contexto para `loadPerUnitKw`, `declaredLoadKw` e `unitLoadKw`, e as pendências e a situação de `issues`, sem chamar `validate` |
+| `ValidatedGroup` (new, record) | `ValidatedGroup(ConsumerUnitGroup group, DemandContext context, List<ValidationIssue> issues)`: the boundary between service and controller. The service validates once and delivers the issues ready |
+| `ConsumerUnitGroupService` | `list`, `create` and `update` return `ValidatedGroup`; `validation` builds `GroupValidation.of(groups, context)`. Asks `ProjectDemandContexts` for the context, without depending on `DemandCalculationService`. The table rows come through `@EntityGraph` with `rows` `EAGER`, so mapping after the transaction works |
+| `ConsumerUnitGroupResponse` | `from(ValidatedGroup)`: reads the context for `loadPerUnitKw`, `declaredLoadKw` and `unitLoadKw`, and the issues and status from `issues`, without calling `validate` |
 
-Motor sem linha na tabela (acima de 200 cv na Tabela 19 ou de 15 cv na 18) ou tabela de motores não publicada vira pendência **Revisar** no item, em `MOTORS.issues`, e bloqueia o cálculo. Nesse caso a carga do item cai na conversão da placa só para exibição. Validação e cálculo nunca divergem: o cálculo não roda com a pendência aberta. Hoje esse caso só aparece como 422 ao calcular.
+A motor without a row in the table (above 200 cv in Tabela 19 or 15 cv in 18) or an unpublished motor table becomes a **"Revisar"** (needs review) issue on the item, in `MOTORS.issues`, and blocks the calculation. In that case the item's load falls back to the nameplate conversion for display only. Validation and calculation never diverge: the calculation does not run with the issue open. Today this case only shows up as a 422 when calculating.
 
-### Valores que Mudam
+### Values That Change
 
-| Caso | Hoje (placa) | Com a tabela |
+| Case | Today (nameplate) | With the table |
 | :--- | ---: | ---: |
-| 1 cv trifásico | 0,7355 kW | 1,05 kW |
-| 10 cv trifásico | 7,355 kW | 8,89 kW |
-| 15 cv trifásico | 11,03 kW | 12,82 kW |
-| 1 cv monofásico | 0,7355 kW | 1,14 kW |
-| Cobertura do `exemplo3()` (2 motores de 1 cv, condicionadores em BTU/h) | 35,871 kW | 36,10 kW |
+| 1 cv three-phase | 0.7355 kW | 1.05 kW |
+| 10 cv three-phase | 7.355 kW | 8.89 kW |
+| 15 cv three-phase | 11.03 kW | 12.82 kW |
+| 1 cv single-phase | 0.7355 kW | 1.14 kW |
+| `exemplo3()` penthouse (2 motors of 1 cv, air conditioners in BTU/h) | 35.871 kW | 36.10 kW |
 
-A demanda em kVA não muda em nenhum caso: a parcela `g` e as bombas em CV já usam a Tabela 18/19.
+The demand in kVA does not change in any case: component `g` and the pumps in CV already use Tabela 18/19.
 
-## 1. Exemplo 3: 36,10 ou 36,50 kW
+## 1. Example 3: 36.10 or 36.50 kW
 
-A issue espera 36,10 kW para a cobertura de `DemandFixtures.exemplo3()`. As cargas da fixture somam 34,40 kW fora dos motores; com 2 × 1,05 kW da Tabela 19, o total é **36,50 kW**, e não 36,10. A diferença de 0,40 kW está fora dos motores.
+The issue expects 36.10 kW for the `DemandFixtures.exemplo3()` penthouse. The fixture loads add up to 34.40 kW outside the motors; with 2 × 1.05 kW from Tabela 19, the total is **36.50 kW**, and not 36.10. The 0.40 kW difference is outside the motors.
 
-A hipótese mais provável é o condicionador de ar: a fixture informa 2 × 2,1 "kW" para a parcela `f` fechar em 4,20 kVA, valor em VA da norma (comentário da fixture: "air conditioners in VA"). Se a norma lista a carga instalada do aparelho em W (2 × 1,9 kW, pela Tabela 11), a soma fecha em 34,00 + 2,10 = 36,10 kW. O motor não tem campo para W e VA separados no condicionador, e a Tabela 11 não está semeada.
+The most likely hypothesis is the air conditioner: the fixture states 2 × 2.1 "kW" so that component `f` closes at 4.20 kVA, a value in VA from the standard (fixture comment: "air conditioners in VA"). If the standard lists the appliance's installed load in W (2 × 1.9 kW, per Tabela 11), the sum closes at 34.00 + 2.10 = 36.10 kW. The engine has no field for separate W and VA on the air conditioner, and Tabela 11 is not seeded.
 
-A conferência é a Fatia 0, no PDF, antes do código. A fixture e o teste citam a DIS-NOR-030, Exemplo 3, p. 52 a 55; a issue cita o Anexo I da DIS-NOR-053, item 1.4. A Fatia 0 confirma qual exemplo dá os 36,10 kW.
+The check is Slice 0, in the PDF, before the code. The fixture and the test cite DIS-NOR-030, Example 3, p. 52 to 55; the issue cites Annex I of DIS-NOR-053, item 1.4. Slice 0 confirms which example gives the 36.10 kW.
 
-**Resolvido na Fatia 0.** O exemplo é o da DIS-NOR-030 (p. 52 a 55), com os condicionadores em 2 × 1.900 W na carga e 2 × 2.100 VA na parcela `f`.
+**Resolved in Slice 0.** The example is the one in DIS-NOR-030 (p. 52 to 55), with the air conditioners at 2 × 1,900 W in the load and 2 × 2,100 VA in component `f`.
 
-**Decisão revista: corrigido nesta issue (Fatia 6).** O condicionador passa a aceitar a capacidade em BTU/h (`PowerUnit.BTU_H`) e lê a Tabela 11, semeada aqui: o W entra na carga instalada por `LoadCategory.AIR_CONDITIONING.installedKw` e o VA na parcela `f`, pelo mesmo padrão dos motores. A fixture declara 2 × 14.000 BTU/h, e o Exemplo 3 chega aos 36,10 kW da norma com `f` em 4,20 kVA. Não há divergência conhecida.
+**Revised decision: fixed in this issue (Slice 6).** The air conditioner now accepts capacity in BTU/h (`PowerUnit.BTU_H`) and reads Tabela 11, seeded here: the W goes into the installed load through `LoadCategory.AIR_CONDITIONING.installedKw` and the VA into component `f`, following the same pattern as the motors. The fixture declares 2 × 14,000 BTU/h, and Example 3 reaches the standard's 36.10 kW with `f` at 4.20 kVA. There is no known divergence.
 
-## 2. Fatias
+## 2. Slices
 
-Cada fatia entra com os testes. Os unitários ficam em `src/test/java/br/com/ampere/domain/` com `DemandFixtures` (tabelas de `NormativeTableSeed.all`); os de integração seguem `DemandCalculationIntegrationTest` e `ConsumerUnitGroupControllerTest`.
+Each slice goes in with its tests. The unit tests are in `src/test/java/br/com/ampere/domain/` with `DemandFixtures` (tables from `NormativeTableSeed.all`); the integration tests follow `DemandCalculationIntegrationTest` and `ConsumerUnitGroupControllerTest`.
 
-### Fatia 0: Conferência do Exemplo 3
+### Slice 0: Check of Example 3
 
-- Ler as páginas do exemplo no PDF (procedimento de `fontes-normativas.md`, sem `pdftotext` para valor) e transcrever a lista de cargas com a carga instalada de cada uma.
-- Registrar em `fontes-normativas.md`, junto dos Exemplos 1 e 2, a tabela do exemplo e de onde sai a diferença entre 36,50 e 36,10 kW.
-- **Pronto quando:** o valor esperado do teste estiver decidido (decisão 1) e a origem dos 0,40 kW estiver escrita.
+- Read the example's pages in the PDF (procedure in `fontes-normativas.md`, without `pdftotext` for values) and transcribe the list of loads with the installed load of each one.
+- Record in `fontes-normativas.md`, next to Examples 1 and 2, the example's table and where the difference between 36.50 and 36.10 kW comes from.
+- **Done when:** the test's expected value is decided (decision 1) and the origin of the 0.40 kW is written down.
 
-### Fatia 1: Carga Instalada pela Tabela no Domínio
+### Slice 1: Installed Load from the Table in the Domain
 
-- `LoadCategory.installedKw` e `motorRating`; `LoadItem.installedKw(context)` e `plateKw()`; `NormativeTables.contains` e a implementação em `NormativeTableSet`.
-- `ConsumerUnitGroup`, `LoadGroup`, `ResidentialGroup` e `EvChargingGroup` com `DemandContext` em `validate`, `status`, `loadPerUnitKw` e `declaredLoadKw`.
-- `MOTORS.issues`: pendência Revisar para motor sem linha na tabela ou tabela não publicada, com o campo `items[i].power` ou `loads[i].power`.
-- `DemandEngine`: `LOW_VOLTAGE_LIMIT` e `Dind` leem `installedKw` já calculado pelo contexto.
-- **Testes:**
-  - `IndividualDemandTest`: a cobertura passa de 35,871 kW ao valor da Fatia 0, na linha do `Dind` e na mensagem de `LOW_VOLTAGE_LIMIT`. A demanda continua em 26,58 kVA.
-  - `ConsumerUnitGroupTest`: o elevador de 10 cv soma 8,89 kW (9,355 vira 10,89 com a iluminação); motor em grupo `LOAD` de edificação monofásica lê a Tabela 18 (1 cv = 1,14 kW); motor de 250 cv fica em Revisar; tabela de motores não publicada fica em Revisar sem lançar exceção; motor declarado em kW lê a linha da potência convertida em CV.
-  - Novo caso no limite: apartamento trifásico com 74 kW pela placa e acima de 75 kW pela tabela fica em Revisar.
-  - `LoadCategoryDemandTest`: bomba em CV entra na carga pela tabela; bomba em kW, pelo valor declarado.
-  - `DemandEngineAnexoITest`: os Exemplos 1 e 2 passam sem mudança nos kVA; acrescentar a carga instalada da área comum do Exemplo 2 (2 × 12,82 + 2 × 2,95 kW de motores).
-- **Pronto quando:** `./mvnw test -Dtest='*Demand*,ConsumerUnitGroupTest'` passa e não sobra chamada a `declaredLoadKw()` de `LoadItem`.
+- `LoadCategory.installedKw` and `motorRating`; `LoadItem.installedKw(context)` and `plateKw()`; `NormativeTables.contains` and the implementation in `NormativeTableSet`.
+- `ConsumerUnitGroup`, `LoadGroup`, `ResidentialGroup` and `EvChargingGroup` with `DemandContext` in `validate`, `status`, `loadPerUnitKw` and `declaredLoadKw`.
+- `MOTORS.issues`: "Revisar" issue for a motor without a row in the table or an unpublished table, with the field `items[i].power` or `loads[i].power`.
+- `DemandEngine`: `LOW_VOLTAGE_LIMIT` and `Dind` read `installedKw` already calculated through the context.
+- **Tests:**
+  - `IndividualDemandTest`: the penthouse goes from 35.871 kW to the value of Slice 0, in the `Dind` row and in the `LOW_VOLTAGE_LIMIT` message. The demand stays at 26.58 kVA.
+  - `ConsumerUnitGroupTest`: the 10 cv elevator adds 8.89 kW (9.355 becomes 10.89 with lighting); a motor in a `LOAD` group of a single-phase building reads Tabela 18 (1 cv = 1.14 kW); a 250 cv motor stays in "Revisar"; an unpublished motor table stays in "Revisar" without throwing; a motor declared in kW reads the row of the power converted to CV.
+  - New case at the limit: a three-phase apartment with 74 kW by nameplate and above 75 kW by the table stays in "Revisar".
+  - `LoadCategoryDemandTest`: a pump in CV enters the load through the table; a pump in kW, through the declared value.
+  - `DemandEngineAnexoITest`: Examples 1 and 2 pass with no change in the kVA; add the installed load of the common area of Example 2 (2 × 12.82 + 2 × 2.95 kW of motors).
+- **Done when:** `./mvnw test -Dtest='*Demand*,ConsumerUnitGroupTest'` passes and no call to `LoadItem`'s `declaredLoadKw()` is left.
 
-### Fatia 2: Contexto nos Services e na API
+### Slice 2: Context in the Services and the API
 
-- `ProjectDemandContexts.contextFor(project)`, com `tablesFor` e `fixedRevisions` vindos de `DemandCalculationService`. `compute` e `revisionsFixedAt` passam a usá-la.
-- `GroupValidation.of(groups, context)` em `DemandCalculationService.calculate`, `ConsumerUnitGroupService.validation` e `DesignerDashboardService.pendingStage`. No painel, rascunho sem `submittedAt` usa `new NormativeTableSet(published)`, já carregado uma vez; o reprovado usa `contextFor`.
-- `ValidatedGroup`: `ConsumerUnitGroupService` valida cada grupo uma vez e devolve o record; `ConsumerUnitGroupController` monta `ConsumerUnitGroupResponse.from(validatedGroup)`.
-- `SpreadsheetExportService` e `CalculationWorkbook.addGroups`, `MemorialPdfService.addConsumerUnits` e `DesignerDashboardService` pedem o contexto a `ProjectDemandContexts` para `loadPerUnitKw` e `status`.
-- `NormativeTableSeed`, `DataSeeder` e `EnumCheckConstraints` ficam para a Fatia 6.
-- **Testes:** `ConsumerUnitGroupControllerTest`: `loadPerUnitKw`, `declaredLoadKw` e `unitLoadKw` de um grupo com motor saem pela tabela no `GET`, no `POST` e no `PUT`; `GET .../validation` soma o mesmo total. `DemandCalculationIntegrationTest`: o grupo em Revisar pela tabela recebe 422 ao calcular, com a mesma mensagem da listagem. Integração sem `publishTables()` com motor: listagem responde 200 com a pendência da tabela não publicada.
-- **Pronto quando:** `./mvnw clean verify` passa, nenhum service soma carga por conta própria, `ConsumerUnitGroupService` não depende de `DemandCalculationService` e `ConsumerUnitGroupResponse` não chama `validate`. É a fatia de que a #230 depende.
+- `ProjectDemandContexts.contextFor(project)`, with `tablesFor` and `fixedRevisions` coming from `DemandCalculationService`. `compute` and `revisionsFixedAt` start using it.
+- `GroupValidation.of(groups, context)` in `DemandCalculationService.calculate`, `ConsumerUnitGroupService.validation` and `DesignerDashboardService.pendingStage`. In the dashboard, a draft without `submittedAt` uses `new NormativeTableSet(published)`, already loaded once; a rejected one uses `contextFor`.
+- `ValidatedGroup`: `ConsumerUnitGroupService` validates each group once and returns the record; `ConsumerUnitGroupController` builds `ConsumerUnitGroupResponse.from(validatedGroup)`.
+- `SpreadsheetExportService` and `CalculationWorkbook.addGroups`, `MemorialPdfService.addConsumerUnits` and `DesignerDashboardService` ask `ProjectDemandContexts` for the context for `loadPerUnitKw` and `status`.
+- `NormativeTableSeed`, `DataSeeder` and `EnumCheckConstraints` are left for Slice 6.
+- **Tests:** `ConsumerUnitGroupControllerTest`: `loadPerUnitKw`, `declaredLoadKw` and `unitLoadKw` of a group with a motor come from the table in `GET`, `POST` and `PUT`; `GET .../validation` adds up the same total. `DemandCalculationIntegrationTest`: a group in "Revisar" because of the table gets 422 when calculating, with the same message as the listing. Integration without `publishTables()` with a motor: the listing responds 200 with the unpublished table issue.
+- **Done when:** `./mvnw clean verify` passes, no service adds up load on its own, `ConsumerUnitGroupService` does not depend on `DemandCalculationService` and `ConsumerUnitGroupResponse` does not call `validate`. This is the slice #230 depends on.
 
-### Fatia 3: Memorial Cita a Tabela 19
+### Slice 3: Memorial Cites Tabela 19
 
-- `ResidentialGroup.individualDemand`: a linha do trifásico com motores diz a origem, por exemplo "Cobertura (trifásico, carga instalada de 36,10 kW, motores pela Tabela 19)".
-- `LoadCategory.MOTORS.demand`: nota por item com a potência absorvida, "Motor trifásico: 2 × 1,05 kW de carga instalada (Tabela 19)", ao lado da nota da linha seguinte que `motorKva` já escreve.
-- `MemorialPdfService.addConsumerUnits`: nota abaixo da tabela "Unidades Consumidoras" quando algum grupo tem motor, citando a Tabela 19 ou 18 da DIS-NOR-030, item 6.27.7, como origem da carga dos motores.
-- **Testes:** `IndividualDemandTest` com a nova linha do `Dind`; `SubmissionIntegrationTest`, que já gera o memorial, com o texto da nota lido do PDF; projeto sem motor não ganha a nota.
-- **Pronto quando:** o PDF de um projeto com motor cita a tabela nas duas seções e o de um sem motor fica igual ao de hoje.
+- `ResidentialGroup.individualDemand`: the row for three-phase with motors states the origin, for example "Cobertura (trifásico, carga instalada de 36,10 kW, motores pela Tabela 19)" (penthouse (three-phase, installed load of 36.10 kW, motors per Tabela 19)).
+- `LoadCategory.MOTORS.demand`: a note per item with the absorbed power, "Motor trifásico: 2 × 1,05 kW de carga instalada (Tabela 19)" (three-phase motor: 2 × 1.05 kW of installed load (Tabela 19)), next to the next-row note that `motorKva` already writes.
+- `MemorialPdfService.addConsumerUnits`: a note below the "Unidades Consumidoras" (consumer units) table when some group has a motor, citing Tabela 19 or 18 of DIS-NOR-030, item 6.27.7, as the origin of the motor load.
+- **Tests:** `IndividualDemandTest` with the new `Dind` row; `SubmissionIntegrationTest`, which already generates the memorial, with the note's text read from the PDF; a project without a motor does not get the note.
+- **Done when:** the PDF of a project with a motor cites the table in both sections and that of one without a motor stays the same as today.
 
-### Fatia 4: Rascunhos com Motores Ficam Desatualizados
+### Slice 4: Drafts with Motors Become Outdated
 
-- `DemandCalculationService.input`: chave `motorInstalledLoad` com o valor `NORMATIVE_TABLE`, gravada só quando algum grupo tem item de `MOTORS` ou bomba em CV ou HP (detalhe na seção 4).
-- **Testes:** integração com um cálculo gravado antes da regra (snapshot sem a chave, inserido direto pelo repositório): com motor, `GET .../calculation/latest` responde `outdated: true` e `changedTables` vazio; sem motor, `outdated: false`. Recalcular limpa o aviso. Projeto em análise com motor continua com `outdated: false`. Envio de projeto aguardando envio com motor recalcula, como `SubmissionService` já faz.
-- **Pronto quando:** só os cálculos de rascunho, reprovado ou aguardando envio com motores aparecem desatualizados.
+- `DemandCalculationService.input`: key `motorInstalledLoad` with the value `NORMATIVE_TABLE`, saved only when some group has a `MOTORS` item or a pump in CV or HP (detail in section 4).
+- **Tests:** integration with a calculation saved before the rule (snapshot without the key, inserted directly through the repository): with a motor, `GET .../calculation/latest` responds `outdated: true` and an empty `changedTables`; without a motor, `outdated: false`. Recalculating clears the warning. A project under review with a motor stays `outdated: false`. Submitting a project awaiting submission with a motor recalculates, as `SubmissionService` already does.
+- **Done when:** only the calculations of draft, rejected or awaiting submission projects with motors appear outdated.
 
-### Fatia 5: Documentação e Conferência
+### Slice 5: Documentation and Check
 
-- `docs/tecnico/engine-calculo.md`: na parcela `g` e em "Demanda Individual", a carga instalada dos motores pela coluna kW da Tabela 18/19; critério novo na tabela "Critérios Adotados" para motor em kW e bomba em CV; trocar "35,87" se citado.
-- `docs/tecnico/fontes-normativas.md`: o Exemplo 3 transcrito na Fatia 0.
-- `PowerUnit`: o javadoc passa a dizer que a conversão física vale para tudo menos motores.
-- `./mvnw spotless:apply` e `./mvnw clean verify`.
-- Conferência no app (seção 6).
-- **Pronto quando:** a documentação não cita mais a conversão de 0,7355 para motor e o checklist de back-end do `CONTRIBUTING.md` passa.
+- `docs/tecnico/engine-calculo.md`: in component `g` and in "Individual Demand", the installed load of motors from the kW column of Tabela 18/19; a new criterion in the "Adopted Criteria" table for a motor in kW and a pump in CV; replace "35,87" if cited.
+- `docs/tecnico/fontes-normativas.md`: Example 3 transcribed in Slice 0.
+- `PowerUnit`: the javadoc now says the physical conversion applies to everything except motors.
+- `./mvnw spotless:apply` and `./mvnw clean verify`.
+- Check in the app (section 6).
+- **Done when:** the documentation no longer cites the 0.7355 conversion for motors and the back-end checklist of `CONTRIBUTING.md` passes.
 
-### Fatia 6: Condicionadores pela Tabela 11
+### Slice 6: Air Conditioners from Tabela 11
 
-- Semeadura do código ausente em banco existente e `CHECK` de `normative_table.code`: commit da #230 (`feat(back): seed the table codes missing from an existing database`), trazido por cherry-pick.
-- `NormativeTableCode.T11_AIR_CONDITIONERS` e `NormativeTableSeed.tabela11`, com W e VA guardados em kW e kVA.
-- `PowerUnit.BTU_H`, com `CHECK` de `power_unit` em `load_group_item` e `residential_group_load`. BTU/h fora da parcela `f` vira pendência Revisar.
-- `LoadCategory.AIR_CONDITIONING`: `installedKw` pelo W da Tabela 11; parcela `f` pelo VA, com nota da linha lida; acima de 60.000 BTU/h ou sem a tabela, Revisar. Em kW, o dado do fabricante, como antes.
-- `DemandFixtures.exemplo3()` e `ScenarioGroups.penthouseLoads` com 2 × 14.000 BTU/h.
-- Front: unidade BTU/h no seletor, só para condicionador (`powerUnitItemsFor`); a prévia da carga deixa o condicionador em BTU/h para o back.
-- **Testes:** Exemplo 3 em 36,10 kW, `f` em 4,20 kVA e demanda de 26,58 kVA; 14.000 BTU/h na linha de 15.000; 80.000 BTU/h em Revisar; BTU/h em motor em Revisar; testes do front para o seletor e a prévia.
-- **Pronto quando:** `./mvnw clean verify` e `pnpm validate && pnpm test && pnpm build` passam.
+- Seeding the missing code into an existing database and the `CHECK` of `normative_table.code`: #230's commit (`feat(back): seed the table codes missing from an existing database`), brought in by cherry-pick.
+- `NormativeTableCode.T11_AIR_CONDITIONERS` and `NormativeTableSeed.tabela11`, with W and VA stored in kW and kVA.
+- `PowerUnit.BTU_H`, with a `CHECK` of `power_unit` in `load_group_item` and `residential_group_load`. BTU/h outside component `f` becomes a "Revisar" issue.
+- `LoadCategory.AIR_CONDITIONING`: `installedKw` from the W of Tabela 11; component `f` from the VA, with a note of the row read; above 60,000 BTU/h or without the table, "Revisar". In kW, the manufacturer's data, as before.
+- `DemandFixtures.exemplo3()` and `ScenarioGroups.penthouseLoads` with 2 × 14,000 BTU/h.
+- Front end: BTU/h unit in the selector, only for air conditioners (`powerUnitItemsFor`); the load preview leaves a BTU/h air conditioner to the back end.
+- **Tests:** Example 3 at 36.10 kW, `f` at 4.20 kVA and demand of 26.58 kVA; 14,000 BTU/h on the 15,000 row; 80,000 BTU/h in "Revisar"; BTU/h on a motor in "Revisar"; front-end tests for the selector and the preview.
+- **Done when:** `./mvnw clean verify` and `pnpm validate && pnpm test && pnpm build` pass.
 
-## 3. Arquivos
+## 3. Files
 
-**Back, código:** `domain/LoadCategory.java`, `domain/LoadItem.java`, `domain/ConsumerUnitGroup.java`, `domain/LoadGroup.java`, `domain/ResidentialGroup.java`, `domain/EvChargingGroup.java`, `domain/DemandEngine.java`, `domain/NormativeTables.java`, `domain/NormativeTableSet.java`, `domain/PowerUnit.java` (javadoc), `service/DemandCalculationService.java`, `service/ProjectDemandContexts.java` (novo), `service/ValidatedGroup.java` (novo), `service/GroupValidation.java`, `service/ConsumerUnitGroupService.java`, `service/DesignerDashboardService.java`, `service/CalculationWorkbook.java`, `service/SpreadsheetExportService.java`, `service/MemorialPdfService.java`, `controller/ConsumerUnitGroupController.java`, `dto/ConsumerUnitGroupResponse.java`.
+**Back end, code:** `domain/LoadCategory.java`, `domain/LoadItem.java`, `domain/ConsumerUnitGroup.java`, `domain/LoadGroup.java`, `domain/ResidentialGroup.java`, `domain/EvChargingGroup.java`, `domain/DemandEngine.java`, `domain/NormativeTables.java`, `domain/NormativeTableSet.java`, `domain/PowerUnit.java` (javadoc), `service/DemandCalculationService.java`, `service/ProjectDemandContexts.java` (new), `service/ValidatedGroup.java` (new), `service/GroupValidation.java`, `service/ConsumerUnitGroupService.java`, `service/DesignerDashboardService.java`, `service/CalculationWorkbook.java`, `service/SpreadsheetExportService.java`, `service/MemorialPdfService.java`, `controller/ConsumerUnitGroupController.java`, `dto/ConsumerUnitGroupResponse.java`.
 
-**Back, testes:** `IndividualDemandTest`, `ConsumerUnitGroupTest`, `LoadCategoryDemandTest`, `DemandEngineAnexoITest`, `DemandFixtures`, `ConsumerUnitGroupControllerTest`, `ConsumerUnitGroupServiceIntegrationTest`, `DemandCalculationIntegrationTest`, `SubmissionIntegrationTest`, `ResidentialConnectionMigrationIntegrationTest` e os testes do seed de cenários (chamadas a `validate` e `status`).
+**Back end, tests:** `IndividualDemandTest`, `ConsumerUnitGroupTest`, `LoadCategoryDemandTest`, `DemandEngineAnexoITest`, `DemandFixtures`, `ConsumerUnitGroupControllerTest`, `ConsumerUnitGroupServiceIntegrationTest`, `DemandCalculationIntegrationTest`, `SubmissionIntegrationTest`, `ResidentialConnectionMigrationIntegrationTest` and the scenario seed tests (calls to `validate` and `status`).
 
 **Docs:** `docs/tecnico/engine-calculo.md`, `docs/tecnico/fontes-normativas.md`.
 
-**Fatia 6:** `domain/NormativeTableCode.java`, `domain/PowerUnit.java`, `config/NormativeTableSeed.java`, `config/EnumCheckConstraints.java`, `config/DataSeeder.java` (commit da #230), `config/ScenarioGroups.java`; no front, `constants/consumer-unit-group.ts`, `GroupSheet/load-item.ts`, `GroupSheet/LoadItemsSection.tsx` e o schema de `powerUnit`.
+**Slice 6:** `domain/NormativeTableCode.java`, `domain/PowerUnit.java`, `config/NormativeTableSeed.java`, `config/EnumCheckConstraints.java`, `config/DataSeeder.java` (#230's commit), `config/ScenarioGroups.java`; in the front end, `constants/consumer-unit-group.ts`, `GroupSheet/load-item.ts`, `GroupSheet/LoadItemsSection.tsx` and the `powerUnit` schema.
 
-**Sem mudança:** o contrato da API além do valor novo `BTU_H` em `powerUnit`, e o banco além dos `CHECK` reescritos na subida.
+**No change:** the API contract beyond the new `BTU_H` value in `powerUnit`, and the database beyond the `CHECK`s rewritten on startup.
 
-## 4. Rascunhos com Cálculo Desatualizado
+## 4. Drafts with an Outdated Calculation
 
-Hoje um cálculo fica desatualizado quando a entrada gravada (`inputSnapshot`) difere da atual ou quando uma tabela usada foi substituída (`changedTables`). A mudança de regra não altera nenhum dos dois: os itens são os mesmos, e a Tabela 19 já constava em `normativeTableIds` de quem tem motor.
+Today a calculation becomes outdated when the saved input (`inputSnapshot`) differs from the current one or when a table used was superseded (`changedTables`). The rule change alters neither: the items are the same, and Tabela 19 was already listed in `normativeTableIds` for whoever has a motor.
 
-A Fatia 4 grava a regra na entrada: `motorInstalledLoad: NORMATIVE_TABLE`, só quando o projeto tem motor ou bomba em CV ou HP. `sameInput` compara a entrada atual com a gravada:
+Slice 4 saves the rule in the input: `motorInstalledLoad: NORMATIVE_TABLE`, only when the project has a motor or a pump in CV or HP. `sameInput` compares the current input with the saved one:
 
-- cálculo antigo de projeto com motor não tem a chave: `outdated: true`, e o projetista recalcula;
-- projeto sem motor não ganha a chave dos dois lados: nada muda;
-- cálculo novo grava a chave: fica atual.
+- an old calculation of a project with a motor does not have the key: `outdated: true`, and the designer recalculates;
+- a project without a motor gets the key on neither side: nothing changes;
+- a new calculation saves the key: it stays current.
 
-A #230 muda `sameInput` para ignorar campos nulos na comparação (o número de cômodos novo é nulo nos grupos antigos). As duas mudanças são compatíveis: `motorInstalledLoad` nunca é nula, então continua marcando os cálculos antigos com motor.
+#230 changes `sameInput` to ignore null fields in the comparison (the new number of rooms is null in old groups). The two changes are compatible: `motorInstalledLoad` is never null, so it keeps flagging the old calculations with motors.
 
-O resto já existe: `latest` só marca desatualizado o projeto que ainda pode ser enviado (rascunho, reprovado, aguardando envio); o envio recalcula o aguardando envio desatualizado; o memorial e a planilha recusam com 409 até recalcular; o "Exige Ação" do Painel aponta a etapa Cálculo. Projeto em análise ou aprovado mantém o cálculo e o memorial emitido na versão (`ProjectVersion`).
+The rest already exists: `latest` only marks as outdated a project that can still be submitted (draft, rejected, awaiting submission); submission recalculates an outdated project awaiting submission; the memorial and the spreadsheet refuse with 409 until recalculated; the dashboard's "Exige Ação" (requires action) points to the "Cálculo" (calculation) step. A project under review or approved keeps the calculation and the memorial issued in the version (`ProjectVersion`).
 
-A alternativa é gravar na entrada a carga instalada de cada grupo. Todo rascunho antigo ficaria desatualizado, com ou sem motor, e a entrada deixaria de ser só o que o projetista informou.
+The alternative is to save each group's installed load in the input. Every old draft would become outdated, with or without a motor, and the input would no longer be only what the designer provided.
 
-## 5. Efeito na API e no Front
+## 5. Effect on the API and the Front End
 
-- **API.** Nenhum campo novo ou removido. Mudam os valores de `loadPerUnitKw`, `declaredLoadKw` e `unitLoadKw` (trifásico) em `GET`, `POST` e `PUT /api/projects/{projectId}/consumer-unit-groups`, de `totalDeclaredLoadKw` em `GET .../consumer-unit-groups/validation`, a linha do `Dind` e a mensagem de `LOW_VOLTAGE_LIMIT` no cálculo, e `outdated` dos rascunhos com motor. Pode aparecer pendência nova em `issues` (motor fora da tabela). O OpenAPI não muda.
-- **Front, sem código.** A tabela e os cartões de grupos, o resumo do projeto e a etapa de unidades leem os números da API e mostram os novos valores sozinhos. O aviso de cálculo desatualizado já existe.
-- **Front, prévia do formulário.** `GroupSheet/unit-load.ts` (`sumLoadsKw`) soma a placa com `powerUnitKw` (0,7355) para a prévia e o aviso de 75 kW do apartamento trifásico. Com motores, a prévia fica abaixo do valor do back até salvar; depois de salvo, a pendência do back aparece no grupo. O comentário "as the back adds" deixa de ser verdade. Decisão 5.
+- **API.** No field added or removed. The values change for `loadPerUnitKw`, `declaredLoadKw` and `unitLoadKw` (three-phase) in `GET`, `POST` and `PUT /api/projects/{projectId}/consumer-unit-groups`, for `totalDeclaredLoadKw` in `GET .../consumer-unit-groups/validation`, the `Dind` row and the `LOW_VOLTAGE_LIMIT` message in the calculation, and `outdated` for drafts with motors. A new item may appear in `issues` (motor outside the table). The OpenAPI does not change.
+- **Front end, no code.** The groups table and cards, the project summary and the units step read the numbers from the API and show the new values on their own. The outdated calculation warning already exists.
+- **Front end, form preview.** `GroupSheet/unit-load.ts` (`sumLoadsKw`) adds up the nameplate with `powerUnitKw` (0.7355) for the preview and the 75 kW warning of the three-phase apartment. With motors, the preview stays below the back-end value until saved; after saving, the back-end issue appears on the group. The comment "as the back adds" stops being true. Decision 5.
 
-## 6. Verificação no App
+## 6. Verification in the App
 
-Subir o Postgres, o back (`./mvnw spring-boot:run` em `app/back`) e o front (`pnpm dev` em `app/front`), com `user@ampere.com` e a senha `senha@123`.
+Start Postgres, the back end (`./mvnw spring-boot:run` in `app/back`) and the front end (`pnpm dev` in `app/front`), with `user@ampere.com` and the password `senha@123`.
 
-- Um rascunho com a área comum dos cenários (elevador de 12 cv): a carga por unidade sobe pela Tabela 19 na lista de grupos, e o cálculo feito antes da mudança aparece como desatualizado. Recalcular limpa o aviso e mantém a demanda em kVA.
-- A cobertura do `ScenarioGroups.penthouseLoads` (cargas do Exemplo 3): carga instalada do valor da Fatia 0 no `Dind` e na verificação dos 75 kW.
-- Um motor de 250 cv num grupo `LOAD`: o grupo fica em Revisar com a mensagem da tabela, e o botão de calcular fica bloqueado.
-- O memorial de um projeto com motor traz a nota da Tabela 19 em "Unidades Consumidoras" e na memória de cálculo.
+- A draft with the scenarios' common area (12 cv elevator): the load per unit goes up per Tabela 19 in the group list, and the calculation made before the change appears as outdated. Recalculating clears the warning and keeps the demand in kVA.
+- The `ScenarioGroups.penthouseLoads` penthouse (Example 3 loads): installed load at the value of Slice 0 in `Dind` and in the 75 kW check.
+- A 250 cv motor in a `LOAD` group: the group stays in "Revisar" with the table message, and the calculate button is blocked.
+- The memorial of a project with a motor carries the Tabela 19 note in "Unidades Consumidoras" and in the calculation record.
 
-## 7. Ponto de Contato com a #230
+## 7. Point of Contact with #230
 
-A #230 (carga mínima de iluminação e tomadas) cria uma pendência em `ResidentialGroup.validate` que lê a Tabela 5. É o mesmo problema desta issue, tabela normativa dentro da validação, e os dois planos usam um contrato só:
+#230 (minimum lighting and outlet load) creates an issue in `ResidentialGroup.validate` that reads Tabela 5. It is the same problem as this issue, a normative table inside validation, and the two plans use a single contract:
 
-- **Domínio:** `validate(DemandContext)` e `status(DemandContext)` em `ConsumerUnitGroup` e subclasses; a #230 lê `context.tables()`. `NormativeTables.contains(NormativeTableCode)` nos dois planos.
-- **Service:** `ProjectDemandContexts.contextFor(Project)`, `GroupValidation.of(groups, context)` e `ValidatedGroup` na fronteira com o controller. A proposta da #230 (`validate(NormativeTables)`, `ProjectTables`) sai.
-- **Ordem:** a #229 entra primeiro e é dona do encanamento. **A #230 depende da Fatia 2 da #229 mesclada na `main`** e só acrescenta a regra da Tabela 5.
-- **Seed:** a semeadura do código ausente e o `CHECK` de `normative_table.code` são da #230 (commit trazido por cherry-pick); a #229 semeia só a Tabela 11 sobre eles, e a #230 a Tabela 5.
-- **`sameInput`:** a chave `motorInstalledLoad` desta issue e o descarte de campos nulos da #230 convivem (seção 4).
-- **Valores esperados:** a #229 fixa a carga instalada nova de `DemandFixtures.exemplo3()`, de `ScenarioGroups.penthouseLoads` e do cenário `2026-2047` de `DemoScenarios`. A #230, que entra depois, só acrescenta cômodos e atualiza os números se mudarem.
-- **Conflito de arquivo** que sobra: `ResidentialGroup.validate`, `ConsumerUnitGroupTest` e as fixtures de apartamento trifásico, resolvidos pela ordem acima.
+- **Domain:** `validate(DemandContext)` and `status(DemandContext)` in `ConsumerUnitGroup` and subclasses; #230 reads `context.tables()`. `NormativeTables.contains(NormativeTableCode)` in both plans.
+- **Service:** `ProjectDemandContexts.contextFor(Project)`, `GroupValidation.of(groups, context)` and `ValidatedGroup` at the boundary with the controller. #230's proposal (`validate(NormativeTables)`, `ProjectTables`) is dropped.
+- **Order:** #229 goes in first and owns the plumbing. **#230 depends on Slice 2 of #229 merged into `main`** and only adds the Tabela 5 rule.
+- **Seed:** seeding the missing code and the `CHECK` of `normative_table.code` belong to #230 (commit brought in by cherry-pick); #229 seeds only Tabela 11 on top of them, and #230 Tabela 5.
+- **`sameInput`:** this issue's `motorInstalledLoad` key and #230's discarding of null fields coexist (section 4).
+- **Expected values:** #229 sets the new installed load of `DemandFixtures.exemplo3()`, of `ScenarioGroups.penthouseLoads` and of the `2026-2047` scenario of `DemoScenarios`. #230, which goes in later, only adds rooms and updates the numbers if they change.
+- **File conflict** that remains: `ResidentialGroup.validate`, `ConsumerUnitGroupTest` and the three-phase apartment fixtures, resolved by the order above.
 
-## 8. Riscos e Decisões em Aberto
+## 8. Risks and Open Decisions
 
-1. **Valor do Exemplo 3 (decidido: 36,10 kW, pela Tabela 11 na Fatia 6).** Com a fixture atual, a Tabela 19 dá 36,50 kW, não 36,10 kW (seção 1). Recomendo a Fatia 0 decidir entre corrigir a fixture para a lista da norma, se a diferença for um dado transcrito errado, ou fixar o teste em 36,50 kW e registrar os 0,40 kW como divergência em `engine-calculo.md`, se a diferença for W contra VA do condicionador (Tabela 11, fora do escopo).
-2. **Motor declarado em kW.** A linha da tabela é escolhida pela potência convertida em CV, como na demanda, e a carga instalada passa a ser a absorvida da tabela (10 kW de placa entram como cerca de 12 kW). A alternativa é manter o kW declarado. Recomendo seguir a tabela: kW e kVA da mesma linha.
-3. **Bombas em CV ou HP.** O critério 7 já manda a bomba em CV para a tabela de motores no kVA. Recomendo a carga instalada seguir a mesma linha; a issue cita só motores.
-4. **Motor fora da tabela ou tabela não publicada.** Vira pendência Revisar no grupo, e a carga exibida cai na placa. A alternativa, `loadPerUnitKw` nulo, esconde o total da etapa. Recomendo a pendência com a placa na exibição.
-5. **Prévia do front.** Recomendo manter a prévia pela placa, corrigir o comentário de `unit-load.ts` e deixar o número final e o aviso dos 75 kW com o back depois de salvar. Copiar a Tabela 19 para o front fere a regra de não embutir valor normativo no código, e não há rota de leitura das tabelas para o projetista. Se a diferença perto dos 75 kW incomodar, uma issue de front própria.
-6. **Assinaturas em cascata.** `validate` e `status` com contexto mudam dezenas de chamadas nos testes. `DemandFixtures` ganha `validate(group)` e `status(group)` com o contexto padrão para conter a mudança.
-7. **Consultas a mais.** A listagem, a validação e o painel passam a carregar as tabelas do projeto. São 18 tabelas pequenas por `@EntityGraph`; no painel, as publicadas já são lidas uma vez para todos os rascunhos. O reprovado no painel faz uma consulta a mais por projeto (`fixedRevisions`).
-8. **Revisões fixadas.** Reprovado depois do primeiro envio lê a Tabela 19 da versão 1 (`ProjectDemandContexts.contextFor` usa `tablesFor`), na validação e no cálculo. Sem isso, a listagem e o cálculo poderiam ler revisões diferentes.
-9. **Projetos já enviados.** Em análise ou aprovado com motor guardam a carga pela placa no cálculo e no memorial emitido. A listagem de grupos desses projetos mostra o número novo, diferente do memorial da versão. Só some num reenvio. Os cenários do seed com `SEED_RESET_SCENARIOS=true` recalculam com a regra nova.
-10. **Nome do exemplo.** A issue cita o Exemplo 3 do Anexo I da DIS-NOR-053; o código cita o Exemplo 3 da DIS-NOR-030. O Exemplo 3 do Anexo I em `DemandEngineAnexoITest` é o agrupamento de blocos, desativado. A Fatia 0 acerta a citação nos comentários e na documentação.
+1. **Value of Example 3 (decided: 36.10 kW, per Tabela 11 in Slice 6).** With the current fixture, Tabela 19 gives 36.50 kW, not 36.10 kW (section 1). I recommend Slice 0 decide between fixing the fixture to the standard's list, if the difference is a wrongly transcribed data point, or pinning the test at 36.50 kW and recording the 0.40 kW as a divergence in `engine-calculo.md`, if the difference is W against VA of the air conditioner (Tabela 11, out of scope).
+2. **Motor declared in kW.** The table row is picked by the power converted to CV, as in demand, and the installed load becomes the absorbed power of the table (10 kW on the nameplate go in as about 12 kW). The alternative is to keep the declared kW. I recommend following the table: kW and kVA from the same row.
+3. **Pumps in CV or HP.** Criterion 7 already sends a pump in CV to the motor table for kVA. I recommend the installed load follow the same row; the issue cites only motors.
+4. **Motor outside the table or unpublished table.** It becomes a "Revisar" issue on the group, and the displayed load falls back to the nameplate. The alternative, a null `loadPerUnitKw`, hides the step total. I recommend the issue with the nameplate on display.
+5. **Front-end preview.** I recommend keeping the preview by nameplate, fixing the comment in `unit-load.ts` and leaving the final number and the 75 kW warning to the back end after saving. Copying Tabela 19 to the front end breaks the rule of not embedding normative values in the code, and there is no table read route for the designer. If the difference near 75 kW is a bother, a separate front-end issue.
+6. **Cascading signatures.** `validate` and `status` with context change dozens of calls in the tests. `DemandFixtures` gains `validate(group)` and `status(group)` with the default context to contain the change.
+7. **Extra queries.** The listing, the validation and the dashboard now load the project's tables. There are 18 small tables through `@EntityGraph`; in the dashboard, the published ones are already read once for all drafts. A rejected project in the dashboard does one extra query per project (`fixedRevisions`).
+8. **Pinned revisions.** A project rejected after the first submission reads Tabela 19 from version 1 (`ProjectDemandContexts.contextFor` uses `tablesFor`), in validation and in calculation. Without this, the listing and the calculation could read different revisions.
+9. **Already submitted projects.** Under review or approved with a motor, they keep the nameplate load in the calculation and the issued memorial. The group listing of these projects shows the new number, different from the version's memorial. It only goes away on a resubmission. The seed scenarios with `SEED_RESET_SCENARIOS=true` recalculate with the new rule.
+10. **Name of the example.** The issue cites Example 3 of Annex I of DIS-NOR-053; the code cites Example 3 of DIS-NOR-030. Example 3 of Annex I in `DemandEngineAnexoITest` is the block grouping, disabled. Slice 0 corrects the citation in the comments and the documentation.
