@@ -49,6 +49,8 @@ Fase de construção da solução.
 
 ## Rastreabilidade: Fase → Documento
 
+A Imersão está concluída.
+
 | Fase | Atividade | Documento |
 | :------------ | :---------------------------------- | :---------------------------------------------------------------------- |
 | Imersão | Definição e exploração do problema | [`negocio/premissas-desafio.md`](negocio/premissas-desafio.md) |
@@ -58,13 +60,14 @@ Fase de construção da solução.
 | Imersão | Objetivos do projeto | [`produto/objetivos-projeto.md`](produto/objetivos-projeto.md) |
 | Imersão | Mapa de stakeholders | [`negocio/mapa-stakeholders.md`](negocio/mapa-stakeholders.md) |
 | Imersão | Cronograma inicial | [`cronograma-projetos3.md`](cronograma-projetos3.md) |
+| Imersão | Fontes normativas | [`tecnico/fontes-normativas.md`](tecnico/fontes-normativas.md) |
 | Ideação | Brainstorming | [`produto/ideacao.md`](produto/ideacao.md) |
 | Ideação | Análise de riscos | [`produto/ideacao.md`](produto/ideacao.md) |
 | Ideação | Solução final com justificativa | [`produto/ideacao.md`](produto/ideacao.md) |
 | Ideação | Histórias de usuário (BDD) | [`produto/user-stories.md`](produto/user-stories.md) |
 | Ideação | Matriz esforço × impacto | [`produto/matriz-esforco-impacto.md`](produto/matriz-esforco-impacto.md) |
 | Ideação | Protótipos de baixa fidelidade | [Figma: Protótipo LO-FI](https://www.figma.com/design/gSwTyjY0iSzmDNAe4s6XeE/Prot%C3%B3tipo-LO-FI?node-id=18-4) |
-| Ideação | Papéis e responsabilidades | [`../README.md`](../README.md) (tabela Equipe e Papéis) |
+| Ideação | Papéis e responsabilidades | [`../README.md`](../README.md) (tabela Team and Roles) |
 | Ideação | Tecnologias | [`tecnico/README.md`](tecnico/README.md) |
 | Ideação | Revisão do cronograma | [`cronograma-projetos3.md`](cronograma-projetos3.md) |
 | Desenvolvimento | Priorização e Sprints | [`produto/plano-entrega-03.md`](produto/plano-entrega-03.md) |
