@@ -67,4 +67,4 @@ A definição formal de papéis e responsabilidades é atividade da aula 4.
 - Kellwen Igor Liberato da Costa
 - Lucas Gabriel Cardoso Souza
 
-Papéis e contatos: [`../README.md`](../README.md#equipe-e-papéis)
+Papéis e contatos: [`../README.md`](../README.md#team-and-roles)

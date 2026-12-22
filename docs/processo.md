@@ -67,7 +67,7 @@ A Imersão está concluída.
 | Ideação | Histórias de usuário (BDD) | [`produto/user-stories.md`](produto/user-stories.md) |
 | Ideação | Matriz esforço × impacto | [`produto/matriz-esforco-impacto.md`](produto/matriz-esforco-impacto.md) |
 | Ideação | Protótipos de baixa fidelidade | [Figma: Protótipo LO-FI](https://www.figma.com/design/gSwTyjY0iSzmDNAe4s6XeE/Prot%C3%B3tipo-LO-FI?node-id=18-4) |
-| Ideação | Papéis e responsabilidades | [`../README.md`](../README.md) (tabela Equipe e Papéis) |
+| Ideação | Papéis e responsabilidades | [`../README.md`](../README.md) (tabela Team and Roles) |
 | Ideação | Tecnologias | [`tecnico/README.md`](tecnico/README.md) |
 | Ideação | Revisão do cronograma | [`cronograma-projetos3.md`](cronograma-projetos3.md) |
 | Desenvolvimento | Priorização e Sprints | [`produto/plano-entrega-03.md`](produto/plano-entrega-03.md) |
