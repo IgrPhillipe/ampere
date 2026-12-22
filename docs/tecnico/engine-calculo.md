@@ -275,7 +275,7 @@ Checks run by the engine and reported with the result:
 
 | Validation                          | Rule                                                                                                                                    | Source                     |
 | :---------------------------------- | :-------------------------------------------------------------------------------------------------------------------------------------- | :------------------------- |
-| Minimum by voltage                  | `Final Ded` never below the minimum of the declared voltage                                                                             | 053, Annex I, item 8       |
+| Minimum by voltage                  | `Ded final` never below the minimum of the declared voltage                                                                             | 053, Annex I, item 8       |
 | Transformer limit                   | With charging on the service meter or on an exclusive additional meter, `Ds + Dve` cannot exceed **50% of the transformer's power rating** | 053, item 6.26.2        |
 | Network study                       | Station power added to the unit's other loads above **20 kW** requires a study of the distribution network                              | 030, item 6.26.4.2         |
 | Safety factor justification         | `Fr` above the recommended value in Quadro 37 requires an attached justification                                                        | 053, Annex I, item 5       |
