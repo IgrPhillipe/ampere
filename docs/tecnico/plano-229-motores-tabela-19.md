@@ -103,7 +103,7 @@ Each slice goes in with its tests. The unit tests are in `src/test/java/br/com/a
 
 ### Slice 5: Documentation and Check
 
-- `docs/tecnico/engine-calculo.md`: in component `g` and in "Individual Demand", the installed load of motors from the kW column of Tabela 18/19; a new criterion in the "Adopted Criteria" table for a motor in kW and a pump in CV; replace "35,87" if cited.
+- `docs/tecnico/engine-calculo.md`: in component `g` and in "Individual Apartment Demand (Dind)", the installed load of motors from the kW column of Tabela 18/19; a new criterion in the "Criteria Adopted in the Implementation" table for a motor in kW and a pump in CV; replace "35,87" if cited.
 - `docs/tecnico/fontes-normativas.md`: Example 3 transcribed in Slice 0.
 - `PowerUnit`: the javadoc now says the physical conversion applies to everything except motors.
 - `./mvnw spotless:apply` and `./mvnw clean verify`.

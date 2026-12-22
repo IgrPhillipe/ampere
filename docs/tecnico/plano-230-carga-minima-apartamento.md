@@ -6,7 +6,7 @@ AT08-US03. Item 6.27.1.1 of DIS-NOR-030 requires considering, in a three-phase a
 
 - **Where it goes in.** In group validation, not in the calculation. The demand of the apartment's component `a` stays the same (Tabela 6 on the total, power factor 1.00). A load below the minimum becomes a "Revisar" (needs review) issue and blocks the calculation, like the 75 kW limit.
 - **Three-phase only.** Single-phase declares the total load (item 6.28.1) and has no per-component loads to check.
-- **Lighting.** `cômodos × 100 W`, one light point per room or corridor. The value comes from the item's text, not from a table, and is a domain constant, in the same pattern as `LOW_VOLTAGE_LIMIT_KW` (item 6.2.1).
+- **Lighting.** `rooms × 100 W`, one light point per room or corridor. The value comes from the item's text, not from a table, and is a domain constant, in the same pattern as `LOW_VOLTAGE_LIMIT_KW` (item 6.2.1).
 - **Outlets.** Minimum of Tabela 5 by area. A table value, so persisted and versioned like the others.
 - **Separation between lighting and outlets.** It already exists in the load item: `LampTechnology` says whether the component `a` item is lighting (with the lamp) or general-use outlets. The front end already shows the field "Iluminação ou tomadas" (lighting or outlets) on the apartment loads, but the back end only requires it outside residential.
 
@@ -160,7 +160,7 @@ Each slice goes in with its test and ends with `./mvnw spotless:apply` and `./mv
 
 - 8 rooms and 0.8 kW of lighting: no issue; equal to the minimum passes.
 - 8 rooms and 0.79 kW: "Revisar", with 0.8 kW, 8 rooms and item 6.26.1.1 in the message.
-- Lighting in two items, one with quantity 4: add up `quantidade × potência` before comparing.
+- Lighting in two items, one with quantity 4: add up `quantity × power` before comparing.
 - Rooms provided and no lighting item: "Revisar", with `field: "rooms"`.
 - No rooms: "Falta Dado" on `rooms` and no lighting issue.
 - Single-phase with rooms in the request: the field is discarded and no new issue appears.

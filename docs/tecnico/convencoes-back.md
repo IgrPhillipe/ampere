@@ -146,7 +146,7 @@ The message is **screen text in Portuguese**. The front end discards any message
 
 ### Validation
 
-Annotate the input `record` and use `@Valid` in the controller. The messages become `errors: [{ field, defaultMessage }]` in the response, and the front end builds `"campo: mensagem"` from them.
+Annotate the input `record` and use `@Valid` in the controller. The messages become `errors: [{ field, defaultMessage }]` in the response, and the front end builds `"campo: mensagem"` ("field: message") from them.
 
 ```java
 public record ExampleRequest(
@@ -464,7 +464,7 @@ public record ProjectResponse(String id, String name) {
 
 **The `id` goes out as a String.** The front end declares `id: z.string()` and rejects a number. This is the most common error at this step.
 
-The `@NotBlank` message is screen text: it appears to the user as `"name: O nome é obrigatório."`.
+The `@NotBlank` message is screen text: it appears to the user as `"name: O nome é obrigatório."` (name is required).
 
 ### 1.4 Service: `service/ProjectService.java`
 
@@ -631,7 +631,7 @@ The message is what the user reads: in Portuguese and without jargon. The front 
 - **The front end receives the response and does not render**: check that the `id` goes out as a string and that success is wrapped in `data`.
 - **Homebrew JDK 21 not on the PATH**: the formula is *keg-only*. Export `JAVA_HOME=/opt/homebrew/opt/openjdk@21/libexec/openjdk.jdk/Contents/Home` or register the JDK with the `sudo ln -sfn ...` that `brew install openjdk@21` prints.
 - **`OPTIONS` preflight returning 401**: front end on another domain without `CORS_ALLOWED_ORIGINS`. A front end served by the deploy's own proxy is same-origin and does not need the variable.
-- **`500` on every query for a new column**: `ddl-auto=update` does not change a column type or add a `NOT NULL` column to a table with rows; it logs a `WARN` at boot and starts with an incomplete schema. With access to the database, run `docker compose down -v` and `DataSeeder` repopulates it. `-v` also deletes the test database, in the same container; recreate it before `verify`:
+- **`500` on every query that touches a new column**: `ddl-auto=update` does not change a column type or add a `NOT NULL` column to a table with rows; it logs a `WARN` at boot and starts with an incomplete schema. With access to the database, run `docker compose down -v` and `DataSeeder` repopulates it. `-v` also deletes the test database, in the same container; recreate it before `verify`:
   ```bash
   docker exec ampere-db-1 psql -U ampere -d ampere -c "CREATE DATABASE ampere_test OWNER ampere;"
   ```

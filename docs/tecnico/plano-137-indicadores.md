@@ -38,11 +38,11 @@ The remaining queries are targeted: projects under review, workload per analyst,
 | `totals.approved` | `ReviewHistory` | Distinct projects with `APPROVED` in the period |
 | `totals.rejected` | `ReviewHistory` | Distinct projects with `REJECTED` in the period. A project rejected and approved in the same period counts in both |
 | `totals.underReview` | `ProjectRepository` | `status = UNDER_REVIEW` and `submittedAt` filled in, today, without a period. Analyst: `countByReviewerIdAndStatusIn(id, {UNDER_REVIEW})`. Admin: `countByStatusAndSubmittedAtIsNotNull(UNDER_REVIEW)`, which already exists |
-| `averageReviewDays` | `ReviewHistory` | For each decision in the period, `Timestamps.daysBetween(envio do mesmo ciclo, decisão)`. Average with 1 decimal place (`HALF_UP`), like the designer's `averageDaysToApproval`; `null` without decisions. A decision without a submission in the cycle is left out |
-| `averageCycleDays` | `ReviewHistory` | For each `APPROVED` in the period, `daysBetween(primeiro SUBMITTED do projeto, aprovação)`. Average with 1 decimal place; `null` without an approval with a recorded submission |
+| `averageReviewDays` | `ReviewHistory` | For each decision in the period, `Timestamps.daysBetween(submission of the same cycle, decision)`. Average with 1 decimal place (`HALF_UP`), like the designer's `averageDaysToApproval`; `null` without decisions. A decision without a submission in the cycle is left out |
+| `averageCycleDays` | `ReviewHistory` | For each `APPROVED` in the period, `daysBetween(project's first SUBMITTED, approval)`. Average with 1 decimal place; `null` without an approval with a recorded submission |
 | `weekly[]` | `ReviewHistory` | From the Monday of the week of `since` to the Monday of today's week, including empty ones. `received` counts submission events and `decided` decision events with `localDate(occurredAt)` in the week and `>= since` |
 | `monthlyRejection[]` | `ReviewHistory` | From the month of `since` to today's month. `REJECTED / (APPROVED + REJECTED)` of the month's events in the period, × 100, with 1 decimal place; `null` in a month without decisions |
-| `deadlines.met`, `deadlines.overdue` | `ReviewHistory` | For each decision in the period, the review days used up to it: the sum of `daysBetween(envio, decisão)` of the cycles up to its own. `<= Project.REVIEW_PERIOD_DAYS` (30) meets the deadline; above, overdue. It is the same number `Project.elapsedReviewDays` gives in the current cycle, since resubmission moves the start of the deadline back by the days used |
+| `deadlines.met`, `deadlines.overdue` | `ReviewHistory` | For each decision in the period, the review days used up to it: the sum of `daysBetween(submission, decision)` of the cycles up to its own. `<= Project.REVIEW_PERIOD_DAYS` (30) meets the deadline; above, overdue. It is the same number `Project.elapsedReviewDays` gives in the current cycle, since resubmission moves the start of the deadline back by the days used |
 | `findingsRanking[]` | `FindingRepository` | `rankByOwner` with the analyst's scope in place of the owner: `status <> DRAFT`, `createdAt >= since`, grouped by `stage` and `standardItem`, `COUNT` descending, then `stage` and `standardItem`, the first 10 |
 | `findingsRanking[].projects[]` | `FindingRepository` | Second query: `DISTINCT stage, standardItem, project.id, name, protocol` of the findings with the stages and items of the top 10. In Java, only the exact pairs of the top 10 (with a null `standardItem` as its own key), in protocol order |
 | `municipalities[]` | `ReviewHistory` + `ProjectRepository` | Projects of `totals.received`, loaded by id, grouped by `municipality` and `state`. The 5 largest; ties by municipality, in Portuguese alphabetical order (`Collator` pt-BR), and then state |
@@ -94,7 +94,7 @@ Removed in the review of PR 259: the front end did not read `workload`, and the 
 ### Slice 7: Documentation and Check
 
 - `app/back/README.md`, section "Analyst Dashboard": replaces `Project.deadline` with the days-used rule, records the tie-breaks and the cut of the first month and the first week, and removes the notice that the front end shows an error until the back end arrives.
-- `docs/produto/user-stories.md`: checks off "Calculate the team's indicators" and "Display the ranking".
+- `docs/produto/user-stories.md`: checks off "Calculate the team indicators" and "Show the ranking".
 - `./mvnw spotless:apply` and `./mvnw clean verify`.
 - Check in the app (section 4).
 

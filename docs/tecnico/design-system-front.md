@@ -8,7 +8,7 @@ recreating colors, spacing and components in a different way.
 Order of precedence:
 
 1. The [Hi-Fi Prototype](https://www.figma.com/design/tbMeH3sx9YwDVb6oz7bCBG/Prot%C3%B3tipo-HI-FI)
-   defines the style and structure: typography, colors, rules, spacing and the
+   defines the style and structure: typography, colors, rule lines, spacing and the
    page "Documentação: Hierarquia visual" (documentation: visual hierarchy), which explains each rule. The front end
    adjusts to Figma, not the other way around.
 2. The user story's issue defines behavior, states and mandatory content.
@@ -76,7 +76,7 @@ tabela?" (approve and publish the table?)).
 
 Interface text uses neither dashes nor middle dots, either as a separator or
 as an empty value. Separate with a comma, a colon, "e" (and) or parentheses, and replace the
-empty value with meaningful text ("Não informado" (not informed), "Sem cálculo" (no calculation), "Pendente" (pending)).
+empty value with meaningful text ("Não informado" (not provided), "Sem cálculo" (no calculation), "Pendente" (pending)).
 Ranges are written with "a" (to) ("1 a 6 de 6 projetos" (1 to 6 of 6 projects)).
 
 Dates use `DD/MM/YYYY` ("09/10/2026"), always through `formatDate` and `formatDateTime`
@@ -93,7 +93,7 @@ from `@features/shared`, never with a loose dayjs `format`.
 | Conclusion field | `#00702E` | `bg-primary` |
 | Official result highlight | `#F0F2EC` | `bg-accent` |
 | Light beige | `#F3EFE7` | `bg-muted` |
-| Rules | `#DED7C9`, `#D4CBBA`, `#EAE4D9` | `border-border`, `border-border-strong`, `border-border-soft` |
+| Rule lines | `#DED7C9`, `#D4CBBA`, `#EAE4D9` | `border-border`, `border-border-strong`, `border-border-soft` |
 | Attention | `#FF9C1A` | `bg-attention`, only in the margin bar or on a dot |
 | Destructive action | `#9A5200` | `text-destructive`, only in text links |
 
