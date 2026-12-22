@@ -93,7 +93,7 @@ statuses in Portuguese, numbers in pt-BR and dates in Recife time.
 
 `DemoScenarioSeeder` creates, by protocol, the projects for each case in the system: drafts, review, rejections, approvals and normative table revisions. Each scenario is added only if the protocol is free, with consistent dates and deadlines relative to the moment of the seed. A seed project created before the protocol history existed gets the events of its own story on the next startup, without a reset. `ampere.seed.reset-scenarios=true` (or `SEED_RESET_SCENARIOS=true`) deletes and recreates only the seed projects, with new dates. The scenarios are in [`docs/produto/dados-de-demonstracao.md`](../../docs/produto/dados-de-demonstracao.md). In production, `SPRING_PROFILES_ACTIVE=prod,demo` turns on both seeds and keeps `JWT_SECRET` required; in that case the seed never changes a project it did not create.
 
-The checker (`conferente`) exists for the double reading of the normative tables: whoever enters a table does not publish it. The `revisor` account is the analyst; in an old database, where it was `admin`, `DataSeeder` moves it to `reviewer`.
+The verifier (`conferente`) exists for the double reading of the normative tables: whoever enters a table does not publish it. The `revisor` account is the analyst; in an old database, where it was `admin`, `DataSeeder` moves it to `reviewer`.
 
 ```bash
 curl -s -X POST http://localhost:8080/api/auth/login \
@@ -461,7 +461,7 @@ There are **nine** persisted domain classes, above the course minimum of three: 
 
 ## Limitations
 
-- No versioned migrations: Hibernate creates the schema from the entities. Outdated schema and recovery: [When to Lock](../../docs/tecnico/convencoes-back.md#when-to-lock)
+- No versioned migrations: Hibernate creates the schema from the entities. Outdated schema and recovery: [When You Get Stuck](../../docs/tecnico/convencoes-back.md#when-you-get-stuck)
 - Routes that do not yet have an explicit rule accept any authenticated user
 
 ---
