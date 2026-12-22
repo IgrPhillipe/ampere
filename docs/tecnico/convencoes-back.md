@@ -621,7 +621,7 @@ The message is what the user reads: in Portuguese and without jargon. The front 
 
 ---
 
-## When to Lock
+## When You Get Stuck
 
 - **`Non-resolvable parent POM`**: the Spring Boot version in `pom.xml` does not exist in Maven Central. The Initializr id (`4.1.1.RELEASE`) is not the dependency's (`4.1.1`).
 - **`Connection refused` on port 5432**: the database is not up. Run `docker compose up -d db`.
