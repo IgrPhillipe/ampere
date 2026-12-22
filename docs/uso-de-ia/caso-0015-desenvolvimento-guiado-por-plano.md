@@ -1,23 +1,23 @@
-# Caso 0015: Desenvolvimento Guiado por Plano
+# Case 0015: Plan-Driven Development
 
-Data: 21/11/2026. Fase: Desenvolvimento. Tipo: benefício.
+Date: 2026-11-21. Phase: Development. Type: benefit.
 
-## Atividade
+## Activity
 
-Implementação de issues com regra normativa ou impacto em várias camadas: indicadores da análise (#137), carga dos motores pela Tabela 19 (#229) e carga mínima do apartamento (#230).
+Implementation of issues with a normative rule or impact on several layers: review indicators (#137), motor load from Tabela 19 (#229) and minimum apartment load (#230).
 
-## O que a IA Fez
+## What the AI Did
 
-Antes do código, escreveu um plano por issue em `docs/tecnico/`: onde a regra está hoje, modelo de domínio, arquivos afetados, decisões em aberto, riscos e fatias com critério de pronto. As decisões que dependiam do grupo ficaram marcadas como pendentes até serem resolvidas.
+Before the code, it wrote a plan per issue in `docs/tecnico/`: where the rule is today, domain model, affected files, open decisions, risks and slices with a done criterion. The decisions that depended on the group were marked as pending until resolved.
 
-## Resultado
+## Result
 
-Benefício. O integrante revisou o desenho no documento, onde mudar custa pouco, e não no diff. As decisões resolvidas ficaram registradas no próprio plano. Ao final, o plano foi atualizado para descrever o que foi construído, e virou documentação técnica da issue.
+Benefit. The team member reviewed the design in the document, where changing is cheap, and not in the diff. The resolved decisions were recorded in the plan itself. At the end, the plan was updated to describe what was built, and became technical documentation of the issue.
 
-## Evidência
+## Evidence
 
-[`plano-137-indicadores.md`](../tecnico/plano-137-indicadores.md), [`plano-229-motores-tabela-19.md`](../tecnico/plano-229-motores-tabela-19.md) e [`plano-230-carga-minima-apartamento.md`](../tecnico/plano-230-carga-minima-apartamento.md). Commit `ef98402b` registra as decisões resolvidas da #230. Commits `2ca5c802` e `0e229cb8` alinham os planos ao que foi construído.
+[`plano-137-indicadores.md`](../tecnico/plano-137-indicadores.md), [`plano-229-motores-tabela-19.md`](../tecnico/plano-229-motores-tabela-19.md) and [`plano-230-carga-minima-apartamento.md`](../tecnico/plano-230-carga-minima-apartamento.md). Commit `ef98402b` records the resolved decisions of #230. Commits `2ca5c802` and `0e229cb8` align the plans with what was built.
 
-## Aprendizado
+## Lesson
 
-Para issue com regra de negócio complexa, revisar o plano antes do código. O plano só vale se for atualizado no fim; senão, vira documentação desatualizada.
+For an issue with a complex business rule, review the plan before the code. The plan is only worth something if it is updated at the end; otherwise, it becomes outdated documentation.

@@ -1,25 +1,25 @@
-# Caso 0003: Suposição sobre a Devolutiva de Reprovação
+# Case 0003: Assumption about the Rejection Feedback
 
-Data: 17/08/2026. Fase: Ideação. Tipo: suposição não verificada.
+Date: 2026-08-17. Phase: Ideation. Type: unverified assumption.
 
-## Atividade
+## Activity
 
-Mapeamento do ciclo de vida do projeto elétrico, da contratação ao retrabalho.
+Mapping of the electrical project life cycle, from hiring to rework.
 
-## O que a IA Fez
+## What the AI Did
 
-Marcou a etapa de retorno como desconhecida e escreveu, por analogia com o benchmarking, que provavelmente a Neoenergia não informava ao projetista onde estava o erro, já que nenhuma concessionária comparada oferecia esse recurso.
+It marked the return step as unknown and wrote, by analogy with the benchmarking, that Neoenergia probably did not tell the designer where the error was, since none of the compared utilities offered that feature.
 
-## Resultado
+## Result
 
-Suposição incorreta. A página pública de projeto particular da Neoenergia PE declara que o resultado da análise é informado com as ressalvas, os motivos da reprovação e as providências corretivas necessárias, por e-mail ao endereço cadastrado.
+Incorrect assumption. Neoenergia PE's public page on private projects states that the result of the review is reported with the reservations, the reasons for rejection and the necessary corrective actions, by email to the registered address.
 
-A analogia com o benchmarking era plausível, mas o benchmarking media a existência de um recurso em ferramenta de software, não a obrigação de comunicar o motivo no processo administrativo. São coisas diferentes, e a IA tratou como se fossem a mesma.
+The analogy with the benchmarking was plausible, but the benchmarking measured the existence of a feature in a software tool, not the obligation to communicate the reason in the administrative process. These are different things, and the AI treated them as if they were the same.
 
-## Evidência
+## Evidence
 
-Versão v1 do documento "Ciclo do Projeto Elétrico" marcava a etapa 07 como não verificada, com a inferência registrada. Versão v3 corrigiu para confirmado, com a fonte.
+Version v1 of the document "Ciclo do Projeto Elétrico" (Electrical Project Cycle) marked step 07 as unverified, with the inference recorded. Version v3 corrected it to confirmed, with the source.
 
-## Aprendizado
+## Lesson
 
-Analogia entre contextos diferentes não é evidência. Antes de inferir comportamento do cliente a partir de concorrentes, é preciso checar se existe fonte direta. Neste caso, ela estava a uma busca de distância.
+An analogy between different contexts is not evidence. Before inferring the client's behavior from competitors, it is necessary to check whether a direct source exists. In this case, it was one search away.

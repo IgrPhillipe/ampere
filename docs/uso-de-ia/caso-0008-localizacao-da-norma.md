@@ -1,33 +1,33 @@
-# Caso 0008: Localização da DIS-NOR-053 e Extração da Metodologia
+# Case 0008: Locating DIS-NOR-053 and Extracting the Methodology
 
-Data: 17/08/2026. Fase: Imersão. Tipo: benefício.
+Date: 2026-08-17. Phase: Immersion. Type: benefit.
 
-## Atividade
+## Activity
 
-Investigação de qual documento normativo rege o cálculo de demanda na Neoenergia PE. A questão estava registrada como o maior bloqueio do projeto, e a expectativa era depender de resposta do cliente.
+Investigating which normative document governs the demand calculation at Neoenergia PE. The question was recorded as the biggest blocker of the project, and the expectation was to depend on an answer from the client.
 
-## O que a IA Fez
+## What the AI Did
 
-Pesquisou fontes públicas, localizou a página de normas técnicas da Neoenergia Pernambuco e identificou a **DIS-NOR-053 REV 06**, de 09/09/2025, com 353 páginas. Baixou o PDF, extraiu o texto e localizou a metodologia de cálculo no Anexo I, com as fórmulas, os métodos por tipo de edificação, as tabelas paramétricas e cinco exemplos numéricos resolvidos. Extraiu também o histórico de revisões.
+It searched public sources, located the technical standards page of Neoenergia Pernambuco and identified **DIS-NOR-053 REV 06**, of 2025-09-09, with 353 pages. It downloaded the PDF, extracted the text and located the calculation methodology in Annex I, with the formulas, the methods by building type, the parametric tables and five worked numerical examples. It also extracted the revision history.
 
-## Resultado
+## Result
 
-Benefício. A questão deixou de ser bloqueio. O time passou a ter a especificação real do motor de cálculo e cinco casos de teste prontos, sem depender de resposta do cliente.
+Benefit. The question stopped being a blocker. The team came to have the real specification of the calculation engine and five ready test cases, without depending on an answer from the client.
 
-O histórico de revisões (sete em menos de quatro anos, três delas em dois meses) virou requisito de arquitetura: parâmetros normativos como dados versionados, não constantes no código.
+The revision history (seven in less than four years, three of them in two months) became an architecture requirement: normative parameters as versioned data, not constants in the code.
 
-## Evidência
+## Evidence
 
 [`tecnico/fontes-normativas.md`](../tecnico/fontes-normativas.md), commit `9d429df`.
 
-## Desfecho: Confirmado pela Cliente
+## Outcome: Confirmed by the Client
 
-No encontro de **18/08/2026**, Talita, da Neoenergia, indicou as normas usadas no cálculo de demanda. A professora Chaina repassou os links no Classroom em **20/08/2026**. Vieram as mesmas duas normas, com os mesmos ponteiros que o time havia localizado três dias antes: DIS-NOR-053, Anexo I, página 106, e DIS-NOR-030, item 6.27, página 47.
+At the meeting of **2026-08-18**, Talita, from Neoenergia, indicated the standards used in the demand calculation. Professor Chaina passed the links on in Classroom on **2026-08-20**. They were the same two standards, with the same pointers the team had located three days earlier: DIS-NOR-053, Annex I, page 106, and DIS-NOR-030, item 6.27, page 47.
 
-A busca independente antecipou a resposta e acertou o alvo. A reunião do dia 18 foi de validação, e não de descoberta, conforme a aposta registrada abaixo.
+The independent search anticipated the answer and hit the target. The meeting on the 18th was one of validation, not of discovery, as in the bet recorded below.
 
-## Aprendizado
+## Lesson
 
-Nem toda lacuna depende do cliente. Antes de transformar uma dúvida em pergunta de reunião, é preciso verificar se a resposta é pública. Neste caso, a diferença foi entre uma reunião de "nos expliquem o problema" e uma de "validem nosso entendimento".
+Not every gap depends on the client. Before turning a doubt into a meeting question, it is necessary to verify whether the answer is public. In this case, the difference was between a meeting of "explain the problem to us" and one of "validate our understanding".
 
-O mesmo vale para as dúvidas restantes sobre a norma: a divergência entre o Quadro 33 da 053 e a Tabela 13 da 030 parecia pergunta para a distribuidora e foi resolvida pela leitura do Anexo I, item 13. Antes de escrever a pergunta, ler a fonte inteira.
+The same applies to the remaining doubts about the standard: the divergence between Quadro 33 of 053 and Tabela 13 of 030 looked like a question for the distributor and was resolved by reading Annex I, item 13. Before writing the question, read the whole source.

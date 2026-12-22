@@ -1,25 +1,25 @@
-# Caso 0012: Envio Sugerido sem Considerar o Ambiente Local
+# Case 0012: Push Suggested without Considering the Local Environment
 
-Data: 21/11/2026. Fase: Desenvolvimento. Tipo: contexto não considerado.
+Date: 2026-11-21. Phase: Development. Type: context not considered.
 
-## Atividade
+## Activity
 
-Envio da AT03-US09 (issue #212) ao repositório remoto, em uma máquina Windows.
+Pushing AT03-US09 (issue #212) to the remote repository, on a Windows machine.
 
-## O que a IA Fez
+## What the AI Did
 
-Indicou que a tarefa estava pronta para envio e sugeriu os comandos de commit e push.
+It indicated that the task was ready to be pushed and suggested the commit and push commands.
 
-## Resultado
+## Result
 
-Limitação. O hook de pre-push barrou o envio. No Windows, a conversão automática de fim de linha para CRLF fazia a checagem de formatação falhar em mais de mil arquivos, porque o projeto exige LF. O código estava correto; a causa era a configuração do Git na máquina, que a IA não considerou.
+Limitation. The pre-push hook blocked the push. On Windows, the automatic line ending conversion to CRLF made the formatting check fail on more than a thousand files, because the project requires LF. The code was correct; the cause was the Git configuration on the machine, which the AI did not consider.
 
-Na mesma tarefa, 21 testes da suíte completa falharam por timeout, causado por duas execuções pesadas em paralelo, e não pela mudança. Com tempo limite maior, os 90 testes dos arquivos afetados passaram.
+In the same task, 21 tests of the full suite failed by timeout, caused by two heavy runs in parallel, and not by the change. With a longer time limit, the 90 tests of the affected files passed.
 
-## Evidência
+## Evidence
 
-`app/front/.husky/pre-push` executa `pnpm validate:ci` quando há mudança em `app/front`. `app/front/.editorconfig` define `end_of_line = lf`. O envio foi concluído no PR #261.
+`app/front/.husky/pre-push` runs `pnpm validate:ci` when there is a change in `app/front`. `app/front/.editorconfig` defines `end_of_line = lf`. The push was completed in PR #261.
 
-## Aprendizado
+## Lesson
 
-A IA não conhece o que não está escrito, como a configuração da máquina do integrante. "Pronto para envio" só vale depois que o hook passa. Quando uma validação falha em massa, verificar primeiro o ambiente, e não o código.
+The AI does not know what is not written down, such as the configuration of the team member's machine. "Pronto para envio" (ready to be pushed) only counts after the hook passes. When a validation fails in bulk, check the environment first, not the code.

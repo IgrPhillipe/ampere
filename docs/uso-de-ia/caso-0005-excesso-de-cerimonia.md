@@ -1,25 +1,25 @@
-# Caso 0005: Matrizes de Risco e Decisão Desproporcionais ao Problema
+# Case 0005: Risk and Decision Matrices Disproportionate to the Problem
 
-Data: 17/08/2026. Fase: Ideação. Tipo: excesso de complexidade.
+Date: 2026-08-17. Phase: Ideation. Type: excessive complexity.
 
-## Atividade
+## Activity
 
-Montagem do board para as atividades de análise de riscos e escolha da proposta final.
+Building the board for the risk analysis activities and the choice of the final proposal.
 
-## O que a IA Fez
+## What the AI Did
 
-Construiu uma matriz de probabilidade por impacto em grade 3×3, uma tabela de riscos de cinco colunas e uma matriz de decisão de sete colunas, com escala de risco e critério de decisão ponderado a definir. Cinco zonas no board.
+It built a probability by impact matrix on a 3×3 grid, a five-column risk table and a seven-column decision matrix, with a risk scale and a weighted decision criterion still to be defined. Five zones on the board.
 
-## Resultado
+## Result
 
-Excesso. Para quatro propostas em uma sessão de uma tarde, matriz ponderada e mapa de calor custam mais do que informam. Duas questões em aberto (escala de risco e critério de decisão) existiam apenas por causa dessas ferramentas.
+Excess. For four proposals in a one-afternoon session, a weighted matrix and a heat map cost more than they tell. Two open questions (risk scale and decision criterion) existed only because of these tools.
 
-O board foi reduzido a um comparativo único de seis colunas, com o risco expresso como "do que depende que não controlamos". As duas questões deixaram de existir.
+The board was reduced to a single six-column comparison, with the risk expressed as "do que depende que não controlamos" (what it depends on that we do not control). The two questions ceased to exist.
 
-## Evidência
+## Evidence
 
-Commit `9b5b70e` montou o board com cinco zonas. Commit `05456ad` reduziu para três zonas e uma tabela.
+Commit `9b5b70e` built the board with five zones. Commit `05456ad` reduced it to three zones and one table.
 
-## Aprendizado
+## Lesson
 
-Método deve ser proporcional à decisão. FMEA e matriz de Pugh existem para dezenas de itens e times grandes; com quatro propostas, a discussão decide melhor que a aritmética. Antes de escolher a ferramenta, considerar quantos itens ela vai ordenar.
+The method must be proportional to the decision. FMEA and the Pugh matrix exist for dozens of items and large teams; with four proposals, discussion decides better than arithmetic. Before choosing the tool, consider how many items it is going to rank.
