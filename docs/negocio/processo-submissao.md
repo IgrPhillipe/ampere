@@ -8,10 +8,10 @@ Phase: **Immersion** ([`../processo.md`](../processo.md)). Normative calculation
 
 | Aspect | Findings of the survey |
 | :---------------------- | :------------------------------------------------------------------------------------------ |
-| Channel for MV, large customers and distributed generation | Corporate Customers Portal and [distributed generation portal](https://gdneoenergiapernambuco.neoenergia.com/) |
+| Channel for MV, large customers and distributed generation | Portal Clientes Corporativos (corporate customers portal) and [distributed generation portal](https://gdneoenergiapernambuco.neoenergia.com/) |
 | Channel for low voltage above 50 kW | Email `projetos.pe@neoenergia.com` |
 | Simplified forms | Mandatory since 2024-02-01 |
-| Required documents | Request letter, the engineer's **ART** (technical responsibility record), signed drawings and **descriptive memorial containing the demand calculation**, protection calculation and voltage drop |
+| Required documents | Request letter, the engineer's **ART** (technical responsibility record), signed drawings and **descriptive memorial containing the demand calculation**, protection and voltage drop calculations |
 | Review deadline | **30 days**, suspended if requested information is missing |
 | Response | Sent to the registered email, **with the reasons for rejection and the necessary corrective measures** |
 | Resubmission | Same process, after correction. Some projects go through **3 to 4 reviews** before final approval |

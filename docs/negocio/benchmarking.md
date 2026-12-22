@@ -43,7 +43,7 @@ Each criterion answers an explicit point of the challenge.
 
 **Discarded criteria:** requiring registration/CREA (the ART is mandatory in this type of project; it is a legal requirement, not a gap) and an interface for the "end customer" (the real user is the designer who submits and the analyst who reviews).
 
-The survey produced evidence for **question 13** of [`open questions`](../produto/questoes-em-aberto.md): CEMIG's APR Web portal is restricted to a technical lead registered with CREA. At least one utility makes access conditional on accreditation.
+The survey produced evidence for **question 13** of [`open questions`](../produto/questoes-em-aberto.md): CEMIG's APR Web portal is restricted to a responsible technical professional registered with CREA. At least one utility makes access conditional on accreditation.
 
 ---
 
@@ -58,7 +58,7 @@ Links for each reference are in the [Sources](#sources) section.
 | Reference | Description |
 |---|---|
 | **COPEL PEW** | Official system for project submission and history. It receives finished documentation, but the demand calculation is done by hand before submission. |
-| **CEMIG** | Portal for requesting Load Analysis and Electrical Project (APR Web), restricted to a technical lead registered with CREA. It eliminates in-person service, but the calculation remains the designer's responsibility. |
+| **CEMIG** | Portal for requesting Load Analysis and Electrical Project (APR Web), restricted to a responsible technical professional registered with CREA. It eliminates in-person service, but the calculation remains the designer's responsibility. |
 | **Enel** | Online simulator that calculates residential demand according to LIG BT 2014 and NBR 5410. Immediate result, but isolated from the official process and restricted to a single unit. |
 | **CPFL** | Portal for private projects with published technical standards defining the calculation model. Clear rules, but entirely manual application. |
 
@@ -175,20 +175,20 @@ Enel marks the boundary: it calculates and standardizes, and still does not serv
 **CEMIG**
 
 - [New connection or load change for specific demands](https://www.cemig.com.br/como-solicitar-os-principais-servicos/ligacao-nova-e-aumento-de-carga/ligacao-nova-ou-alteracao-de-carga-para-demandas-especificas/): request flow
-- [APR Web System User Manual (PDF)](https://www.cemig.com.br/wp-content/uploads/2025/10/Sistema-APR-Web-Manual-do-Usuario.pdf): confirms access is restricted to a technical lead registered with CREA
+- [APR Web System User Manual (PDF)](https://www.cemig.com.br/wp-content/uploads/2025/10/Sistema-APR-Web-Manual-do-Usuario.pdf): confirms access is restricted to a responsible technical professional registered with CREA
 - [Technical Connection Standards](https://www.cemig.com.br/normas-tecnicas/normas-tecnicas-de-conexao/)
-- [ND 5.5: Electric Power Supply at Secondary Voltage (PDF)](https://www.cemig.com.br/wp-content/uploads/2025/10/nd5_5_000001p.pdf)
-- [ND 5.30: Requirements for Connecting LV Network Users (PDF)](https://www.cemig.com.br/wp-content/uploads/2024/04/ND_5.30_Conexao-em-BT.pdf)
+- [ND 5.5: Fornecimento de Energia Elétrica em Tensão Secundária (Electric Power Supply at Secondary Voltage) (PDF)](https://www.cemig.com.br/wp-content/uploads/2025/10/nd5_5_000001p.pdf)
+- [ND 5.30: Requisitos para Conexão de Acessantes em BT (Requirements for Connecting LV Network Users) (PDF)](https://www.cemig.com.br/wp-content/uploads/2024/04/ND_5.30_Conexao-em-BT.pdf)
 
 **Enel**
 
 - [New low-voltage connection](https://www.enel.com.br/pt-saopaulo/Para_Voce/ligacao-nova/baixa-tensao.html): demand simulator
-- [LIG BT 2014: Supply at secondary voltage](https://www.eneldistribuicaosp.com.br/normas-tecnicas/lig-bt-2014): calculation method used by the simulator
+- [LIG BT 2014: Fornecimento em tensão secundária (Supply at secondary voltage)](https://www.eneldistribuicaosp.com.br/normas-tecnicas/lig-bt-2014): calculation method used by the simulator
 
 **CPFL**
 
 - [CPFL Technical Standards](https://www.cpfl.com.br/normas-tecnicas)
-- [GED 4621: Grouped metering for supply at secondary voltage (PDF)](https://sites.cpfl.com.br/documentos-tecnicos/GED-4621.pdf): defines the calculation model for 3 to 12 UCs on the same lot, total demand up to 75 kVA. It is the reference closest to the challenge's scope.
+- [GED 4621: Medição agrupada para fornecimento em tensão secundária (Grouped metering for supply at secondary voltage) (PDF)](https://sites.cpfl.com.br/documentos-tecnicos/GED-4621.pdf): defines the calculation model for 3 to 12 UCs on the same lot, total demand up to 75 kVA. It is the reference closest to the challenge's scope.
 
 **AltoQi**
 
@@ -197,5 +197,5 @@ Enel marks the boundary: it calculates and standardizes, and still does not serv
 
 ### Technical Standards Cited
 
-- ABNT NBR 5410: Low-voltage electrical installations
-- ABNT NBR 14039: Medium-voltage electrical installations (1.0 kV to 36.2 kV)
+- ABNT NBR 5410: Instalações elétricas de baixa tensão (Low-voltage electrical installations)
+- ABNT NBR 14039: Instalações elétricas de média tensão (Medium-voltage electrical installations) (1.0 kV to 36.2 kV)
