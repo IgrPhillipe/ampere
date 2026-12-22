@@ -33,23 +33,6 @@ Documentação por camada:
 
 ---
 
-## Descoberta e Análise
-
-O projeto tem três fases: **Imersão**, **Ideação** e **Desenvolvimento do MVP** ([`docs/processo.md`](docs/processo.md)). A Imersão está concluída e produziu os documentos abaixo.
-
-| Documento | Conteúdo |
-| :--- | :--- |
-| [Premissas do desafio](docs/negocio/premissas-desafio.md) | O desafio apresentado pela Neoenergia PE: problema, impacto e proposta de solução |
-| [Análise de causa raiz](docs/negocio/analise-causa-raiz.md) | 5 Porquês e Ishikawa sobre a reprovação de projetos |
-| [Benchmarking](docs/negocio/benchmarking.md) | COPEL, CEMIG, Enel, CPFL e AltoQi comparadas em 9 critérios. Nenhuma une cálculo e aprovação |
-| [Objetivos do projeto](docs/produto/objetivos-projeto.md) | Metas do MVP e sua relação com a descoberta |
-| [Mapa de stakeholders](docs/negocio/mapa-stakeholders.md) | Atores afetados, por proximidade com o problema e posição dentro ou fora da Neoenergia |
-| [Processo de submissão](docs/negocio/processo-submissao.md) | Fluxo atual de envio, análise e devolução do projeto |
-| [Fontes normativas](docs/tecnico/fontes-normativas.md) | DIS-NOR-053, DIS-NOR-030, metodologia de cálculo e revisões |
-| [Questões em aberto](docs/produto/questoes-em-aberto.md) | Decisões pendentes para transformar objetivos em requisitos |
-
----
-
 ## Deploy
 
 | Ambiente | URL |
