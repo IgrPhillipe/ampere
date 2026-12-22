@@ -1,72 +1,45 @@
 # AMPERE: Automação e Modelagem para Projetos de Energia em Redes Edificadas
 
-O AMPERE automatiza o cálculo de demanda elétrica de edificações com múltiplas unidades consumidoras. A ferramenta aplica de forma padronizada as regras normativas vigentes da Neoenergia Pernambuco, elimina erros de interpretação das normas e reduz a reprovação de projetos por falhas de cálculo.
+Calculadora de demanda elétrica para edificações com múltiplas unidades, com regras da Neoenergia Pernambuco, registro passo a passo e análise de projetos.
 
----
+[Demo](https://ampere-virid.vercel.app) · [API](https://ampere-4eyz.onrender.com/api)
 
-## Visão Geral
+## Funcionalidades
 
-A Neoenergia Pernambuco recebe cerca de 1.400 projetos elétricos por ano de edificações com múltiplas unidades consumidoras. Cerca de 50 % são reprovados por erros no cálculo de demanda. A complexidade das tabelas, dos parâmetros e das regras normativas induz a erros tanto os clientes quanto as equipes de análise.
+- Cálculo de demanda pelas regras vigentes da Neoenergia Pernambuco
+- Registro da regra aplicada em cada etapa do cálculo
+- Análise de projetos com apontamentos, decisão e histórico
+- Memorial de cálculo em PDF assinado
+- Tabelas normativas versionadas por revisão
+- Perfis de projetista, analista e administrador
 
-O AMPERE calcula a demanda com as regras normativas vigentes, sempre do mesmo modo, e registra a regra usada em cada etapa.
+## Stack
 
-Detalhes em [`docs/negocio/premissas-desafio.md`](docs/negocio/premissas-desafio.md).
-
----
-
-## Tecnologias
-
-| Camada | Tecnologia | Papel |
-| :--- | :--- | :--- |
-| Back-end | Java e Spring Boot | API REST e motor de cálculo de demanda com classes de domínio |
-| Banco de dados | PostgreSQL | Entidades persistidas e tabelas normativas versionadas por revisão |
-| Front-end | React e Vite | Interface do projetista e do analista, consumindo a API |
-| Prototipação | Figma | Protótipos Lo-Fi e Hi-Fi das telas dos dois perfis |
-| Documentação | Markdown | Decisões, normas e processo, versionados junto com o código |
-| Gestão | Trello e GitHub Issues | Backlog, issues e acompanhamento semanal |
-
-Documentação por camada:
-
-- [`app/back/README.md`](app/back/README.md)
-- [`app/front/README.md`](app/front/README.md)
-- [`docs/tecnico/README.md`](docs/tecnico/README.md)
-
----
-
-## Deploy
-
-| Ambiente | URL |
-| :--- | :--- |
-| Front-end | https://ampere-virid.vercel.app |
-| Back-end (API) | https://ampere-4eyz.onrender.com/api |
-
----
+- **Frontend:** React 19, Vite 8, TypeScript 6, TanStack Router, Tailwind CSS 4
+- **Backend:** Java 21, Spring Boot 4, Spring Data JPA
+- **Database:** PostgreSQL
+- **Testing:** JUnit, Vitest 5
+- **Tooling:** Maven, pnpm, Biome 2, Spotless, Figma, Markdown, Trello, GitHub Issues
+- **Infra:** Docker, Vercel, Render
 
 ## Como Rodar
 
-O front consome a API real, e a API persiste as classes de domínio no PostgreSQL.
-
-**Back-end** (Java 21, Spring Boot e PostgreSQL). Requer Docker.
+Requer Docker, Node 24+ e pnpm.
 
 ```bash
-cd app/back && cp .env.example .env && docker compose up
+git clone git@github.com:IgrPhillipe/ampere.git
+cd ampere
+cp app/back/.env.example app/back/.env
+cp app/front/.env.example app/front/.env
+pnpm install
+pnpm --dir app/front install
+pnpm dev # banco, API e front; Ctrl+C derruba os três
 ```
 
-A API sobe em `http://localhost:8080/api`, com a documentação em `/api/docs`. Com a JDK 21 instalada, a aplicação também roda localmente contra o banco em container. Detalhes em [`app/back/README.md`](app/back/README.md).
-
-**Front-end** (React 19, Vite e TypeScript). Requer Node 24+ e pnpm.
-
-```bash
-cd app/front && cp .env.example .env && pnpm install && pnpm dev
-```
-
-O front sobe em `http://localhost:5173` e faz proxy de `/api` para o back-end, que precisa estar rodando. Credenciais de teste e comandos em [`app/front/README.md`](app/front/README.md).
-
-**Tudo junto.** Com os dois `.env` criados e as dependências do front instaladas, a raiz sobe banco, API e front num terminal só. `Ctrl+C` derruba os três.
-
-```bash
-pnpm install && pnpm dev
-```
+App: `http://localhost:5173`. API: `http://localhost:8080/api`, documentação em `/api/docs`.
+Variáveis: [back-end](app/back/.env.example) e [front-end](app/front/.env.example).
+Credenciais de teste e comandos: [front-end](app/front/README.md).
+Execução local com a JDK 21: [back-end](app/back/README.md).
 
 ---
 
@@ -367,6 +340,11 @@ Critérios de cada entrega: [`docs/cronograma-poo.md`](docs/cronograma-poo.md) (
 | Protótipo Hi-Fi | [Figma](https://www.figma.com/design/tbMeH3sx9YwDVb6oz7bCBG/Prot%C3%B3tipo-HI-FI) |
 | Protótipo Lo-Fi | [Figma](https://www.figma.com/design/gSwTyjY0iSzmDNAe4s6XeE/Prot%C3%B3tipo-LO-FI?node-id=18-4) |
 | Drive | [Google Drive](https://drive.google.com/drive/u/1/folders/13xm3xImWBu0tH-wV9_ENizb65mgrkQ3l) |
+| Documentação | [`docs/README.md`](docs/README.md) |
+| Processo e descoberta | [`docs/processo.md`](docs/processo.md) |
+| Documentação técnica | [`docs/tecnico/README.md`](docs/tecnico/README.md) |
+| Back-end | [`app/back/README.md`](app/back/README.md) |
+| Front-end | [`app/front/README.md`](app/front/README.md) |
 | Cronograma de Projetos 3 | [`docs/cronograma-projetos3.md`](docs/cronograma-projetos3.md) |
 | Cronograma de POO | [`docs/cronograma-poo.md`](docs/cronograma-poo.md) |
 
