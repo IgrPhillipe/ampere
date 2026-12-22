@@ -1,71 +1,71 @@
-# Documentação Técnica
+# Technical Documentation
 
-Ponto de entrada da documentação técnica. Back-end em Java com Spring Boot sobre PostgreSQL; front-end em React com Vite, consumindo a API REST.
+Entry point for the technical documentation. Back end in Java with Spring Boot over PostgreSQL; front end in React with Vite, consuming the REST API.
 
-## Motor de Cálculo
+## Calculation Engine
 
-O núcleo da solução é um **motor de cálculo de demanda elétrica** que aplica as regras normativas da Neoenergia Pernambuco de forma automatizada e rastreável.
+The core of the solution is an **electrical demand calculation engine** that applies the Neoenergia Pernambuco normative rules in an automated and traceable way.
 
-Responsabilidades previstas:
+Planned responsibilities:
 
-- Receber os parâmetros do projeto elétrico (tipo de edificação, unidades consumidoras, cargas)
-- Selecionar e aplicar a tabela normativa correspondente
-- Executar as fórmulas de demanda (individual e coletiva)
-- Retornar o resultado com indicação das regras aplicadas em cada etapa
+- Receive the electrical project parameters (building type, consumer units, loads)
+- Select and apply the corresponding normative table
+- Run the demand formulas (individual and collective)
+- Return the result, indicating the rules applied at each step
 
-O levantamento normativo está concluído e verificado contra os PDFs. As fórmulas, os métodos por tipo de edificação, as treze tabelas paramétricas e os cinco exemplos resolvidos que servem de suíte de regressão estão em [`fontes-normativas.md`](fontes-normativas.md).
+The normative survey is complete and verified against the PDFs. The formulas, the methods by building type, the thirteen parametric tables and the five worked examples that serve as the regression suite are in [`fontes-normativas.md`](fontes-normativas.md).
 
-O método é repartido entre duas normas: **DIS-NOR-053 REV 06** para a estrutura do cálculo e o método da área útil; **DIS-NOR-030 REV 07** para o método da carga instalada. As duas são revisadas de forma independente, por isso cada cálculo registra as duas revisões aplicadas. Entradas, saídas, validações normativas e o registro de rastreabilidade por cálculo estão em [`engine-calculo.md`](engine-calculo.md).
+The method is split between two standards: **DIS-NOR-053 REV 06** for the structure of the calculation and the usable floor area method; **DIS-NOR-030 REV 07** for the installed load method. The two are revised independently, so each calculation records both revisions applied. Inputs, outputs, normative validations and the per-calculation traceability record are in [`engine-calculo.md`](engine-calculo.md).
 
-A norma foi revisada sete vezes em menos de quatro anos. Os parâmetros normativos são dados versionados e persistidos, não constantes no código, e cada cálculo registra a revisão aplicada.
-
----
-
-## Design OOP (Requisito POO)
-
-A disciplina de **Programação Orientada a Objetos** exige que o motor seja modelado explicitamente com classes de domínio. Herança, polimorfismo e encapsulamento de cada entrega estão nas seções "Requisitos de POO" do [README](../../README.md); as classes persistidas, em [`app/back/README.md`](../../app/back/README.md).
-
-Premissas iniciais em [`docs/negocio/premissas-desafio.md`](../negocio/premissas-desafio.md#requisito-poo).
+The standard was revised seven times in less than four years. The normative parameters are versioned and persisted data, not constants in the code, and each calculation records the revision applied.
 
 ---
 
-## Front-end
+## OOP Design (OOP Requirement)
 
-Scaffold em `app/front`: React 19 com Vite 8, TanStack Router e Query,
-Tailwind 4 e shadcn/ui sobre Base UI. O front consome a API real; o MSW é
-opcional em desenvolvimento, ativado por `VITE_ENABLE_MSW`.
+The **Object-Oriented Programming** course requires the engine to be explicitly modeled with domain classes. Inheritance, polymorphism and encapsulation for each delivery are in the "OOP Requirements" sections of the [README](../../README.md); the persisted classes, in [`app/back/README.md`](../../app/back/README.md).
 
-| Documento                                          | Conteúdo                                                                                                                                                                       |
+Initial premises in [`docs/negocio/premissas-desafio.md`](../negocio/premissas-desafio.md#oop-requirement).
+
+---
+
+## Front End
+
+Scaffold in `app/front`: React 19 with Vite 8, TanStack Router and Query,
+Tailwind 4 and shadcn/ui over Base UI. The front end consumes the real API; MSW is
+optional in development, enabled by `VITE_ENABLE_MSW`.
+
+| Document                                           | Content                                                                                                                                                                        |
 | :------------------------------------------------- | :----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [`convencoes-front.md`](convencoes-front.md)       | **Documento único da stack.** Estrutura, nomes e aliases; camadas, roteamento, auth, erros e tema; receitas passo a passo para criar feature, service, rota e componente |
-| [`design-system-front.md`](design-system-front.md) | Identidade visual Neoenergia, tokens, componentes compartilhados, navegação e regras de uso da logo                                                                            |
+| [`convencoes-front.md`](convencoes-front.md)       | **Single document for the stack.** Structure, names and aliases; layers, routing, auth, errors and theme; step-by-step recipes to create a feature, service, route and component |
+| [`design-system-front.md`](design-system-front.md) | Neoenergia visual identity, tokens, shared components, navigation and logo usage rules                                                                                         |
 
-Como executar: [`app/front/README.md`](../../app/front/README.md).
+How to run: [`app/front/README.md`](../../app/front/README.md).
 
-Estado atual: login pela API, com o token JWT guardado no cliente. Pendências em [`pendencias.md`](../pendencias.md).
+Current state: login through the API, with the JWT token stored on the client. Open items in [`pendencias.md`](../pendencias.md).
 
 ---
 
-## Back-end
+## Back End
 
-Scaffold em `app/back`: Java 21 com Spring Boot 4.1 e Spring Data JPA sobre PostgreSQL, tudo containerizado.
+Scaffold in `app/back`: Java 21 with Spring Boot 4.1 and Spring Data JPA over PostgreSQL, all containerized.
 
-| Documento                                  | Conteúdo                                                                                                                                                              |
+| Document                                   | Content                                                                                                                                                               |
 | :----------------------------------------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [`convencoes-back.md`](convencoes-back.md) | **Documento único da stack.** Nomenclatura e pacotes; camadas, contrato com o front, banco e Docker; receita passo a passo para criar uma entidade ponta a ponta |
-| [`assinatura-documentos.md`](assinatura-documentos.md) | Assinatura PAdES do memorial, registro dos documentos emitidos, QR code, verificação interna e configuração da chave |
+| [`convencoes-back.md`](convencoes-back.md) | **Single document for the stack.** Naming and packages; layers, contract with the front end, database and Docker; step-by-step recipe to create an entity end to end |
+| [`assinatura-documentos.md`](assinatura-documentos.md) | PAdES signature of the memorial, record of issued documents, QR code, internal verification and key configuration |
 
-Como executar: [`app/back/README.md`](../../app/back/README.md).
+How to run: [`app/back/README.md`](../../app/back/README.md).
 
-Estado atual: autenticação por JWT, com as tabelas normativas e a fila restritas aos papéis `reviewer` e `admin` e cada projeto restrito ao seu dono. O schema é gerado pelo Hibernate (`ddl-auto=update`), sem migrations versionadas. Pendências em [`pendencias.md`](../pendencias.md).
+Current state: JWT authentication, with the normative tables and the queue restricted to the `reviewer` and `admin` roles and each project restricted to its owner. The schema is generated by Hibernate (`ddl-auto=update`), without versioned migrations. Open items in [`pendencias.md`](../pendencias.md).
 
 ---
 
-## Convenções Gerais
+## General Conventions
 
-- Idioma do código: inglês
-- Texto de UI: português
-- Rotas finas, lógica centralizada em services/classes de domínio
-- Sem SQL/lógica de negócio nas camadas de entrada HTTP
+- Code language: English
+- UI text: Portuguese
+- Thin routes, logic centralized in services and domain classes
+- No SQL or business logic in the HTTP entry layers
 
-A tabela completa de nomenclatura está no [`CONTRIBUTING.md`](../../CONTRIBUTING.md).
+The full naming table is in [`CONTRIBUTING.md`](../../CONTRIBUTING.md).

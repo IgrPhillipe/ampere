@@ -1,83 +1,83 @@
-# Assinatura e Verificação dos Documentos Oficiais
+# Signing and Verification of Official Documents
 
-O AMPERE emite dois documentos oficiais: o memorial de cálculo em PDF (no envio e na aprovação com ressalvas) e a planilha de cálculo em XLSX. Cada arquivo emitido entra no registro `issued_document`, e a página interna `/verificar-autenticidade`, restrita a analistas e administradores, confere o arquivo ou o código impresso nele.
+AMPERE issues two official documents: the calculation memorial as a PDF (at submission and at approval with remarks) and the calculation spreadsheet as XLSX. Each issued file goes into the `issued_document` record, and the internal page `/verificar-autenticidade`, restricted to analysts and administrators, checks the file or the code printed on it.
 
-Os PDFs enviados pelo projetista (ART, diagrama, planta) e os CSVs de lista e fila não são documentos oficiais e ficam fora.
+The PDFs uploaded by the designer (ART, the technical responsibility record; diagram; plan) and the list and queue CSVs are not official documents and are left out.
 
-## Registro
+## Record
 
-`IssuedDocument` guarda, para cada arquivo entregue:
+`IssuedDocument` stores, for each delivered file:
 
-| Campo | Conteúdo |
+| Field | Content |
 | :--- | :--- |
-| `type` | `SUBMISSION_MEMORIAL`, `APPROVAL_MEMORIAL` ou `CALCULATION_SPREADSHEET` |
-| `project`, `version` | Projeto e versão. A planilha de um cálculo ainda não enviado fica sem versão |
-| `sha256` | SHA-256 dos bytes exatos servidos; único |
-| `verificationCode` | `XXXX-XXXX-XXXX-XXXX`, impresso no documento; único |
-| `issuedAt`, `issuedBy` | Data da emissão e quem emitiu: o projetista no envio, o analista na aprovação, quem baixou a planilha |
-| `signerCertificateSha256` | SHA-256 do certificado que assinou o PDF; nulo na planilha |
+| `type` | `SUBMISSION_MEMORIAL`, `APPROVAL_MEMORIAL` or `CALCULATION_SPREADSHEET` |
+| `project`, `version` | Project and version. The spreadsheet of a calculation not yet submitted has no version |
+| `sha256` | SHA-256 of the exact bytes served; unique |
+| `verificationCode` | `XXXX-XXXX-XXXX-XXXX`, printed on the document; unique |
+| `issuedAt`, `issuedBy` | Issue date and who issued it: the designer at submission, the analyst at approval, whoever downloaded the spreadsheet |
+| `signerCertificateSha256` | SHA-256 of the certificate that signed the PDF; null for the spreadsheet |
 
-- O registro é imutável: o `ProjectVersionGuard` recusa `UPDATE` e `DELETE` na tabela, como nas de versão. As linhas saem com o projeto (`ON DELETE CASCADE`), o que só acontece com rascunho excluído ou no reset do seed.
-- Os memoriais emitidos antes do registro continuam verificáveis: sem linha em `issued_document`, a verificação procura o hash e o código em `project_version` e `approval_memorial`. O schema segue com `ddl-auto=update`, sem migração.
-- O índice de `project_id` se chama `idx_issued_document_project`. O `ddl-auto=update` cria um índice que falta pelo nome e nunca apaga nem renomeia: num banco criado antes do nome, os índices de nome gerado (`project_id` e `signer_certificate_sha256`) continuam lá, sem efeito no resultado, e podem ser apagados à mão.
+- The record is immutable: `ProjectVersionGuard` refuses `UPDATE` and `DELETE` on the table, as on the version tables. The rows are removed with the project (`ON DELETE CASCADE`), which only happens with a deleted draft or on the seed reset.
+- Memorials issued before the record existed remain verifiable: with no row in `issued_document`, the verification looks up the hash and the code in `project_version` and `approval_memorial`. The schema still uses `ddl-auto=update`, without migration.
+- The index on `project_id` is named `idx_issued_document_project`. `ddl-auto=update` creates a missing index by name and never drops or renames: on a database created before the name, the indexes with generated names (`project_id` and `signer_certificate_sha256`) are still there, with no effect on the result, and can be dropped by hand.
 
-## Memorial em PDF
+## PDF Memorial
 
-1. Renderiza sem código e tira o código do SHA-256 dessa renderização.
-2. Renderiza de novo com o código no rodapé e o QR code.
-3. Assina o resultado e grava o SHA-256 do PDF assinado, em `ProjectVersion` (ou `ApprovalMemorial`) e no registro.
+1. Renders without a code and derives the code from the SHA-256 of that rendering.
+2. Renders again with the code in the footer and the QR code.
+3. Signs the result and stores the SHA-256 of the signed PDF, in `ProjectVersion` (or `ApprovalMemorial`) and in the record.
 
-- **Assinatura.** PAdES baseline B (`/SubFilter /ETSI.CAdES.detached`), invisível, com o atributo `signing-certificate-v2` e a data em `/M`. O CMS é gerado pelo BouncyCastle sobre o `PdfStamper` do OpenPDF (`PdfSigner`).
-- **Certificado.** O certificado do AMPERE é autoassinado, sem cadeia de uma AC da ICP-Brasil. O Adobe Reader mostra o documento como assinado por "AMPERE" e íntegro, mas com a identidade "desconhecida" até alguém confiar no certificado. A garantia de origem vem da verificação no portal, feita pela Neoenergia, não do leitor de PDF.
-- **Rodapé.** Protocolo, versão, data, código de verificação e um QR code com `<FRONT_URL>/verificar-autenticidade?codigo=<código>`. O QR também é um link clicável no PDF. Quem abre sem sessão passa pelo login e volta à página com o código preenchido: o `?redirect=` do login e da troca de senha só aceita um caminho interno (começa com `/`, sem `//` nem `/\`), com a query preservada. O projetista que abre o link volta ao painel com o aviso de que a verificação é feita pela Neoenergia.
+- **Signature.** PAdES baseline B (`/SubFilter /ETSI.CAdES.detached`), invisible, with the `signing-certificate-v2` attribute and the date in `/M`. The CMS is generated by BouncyCastle over OpenPDF's `PdfStamper` (`PdfSigner`).
+- **Certificate.** The AMPERE certificate is self-signed, without a chain to an ICP-Brasil certificate authority. Adobe Reader shows the document as signed by "AMPERE" and intact, but with the identity "desconhecida" (unknown) until someone trusts the certificate. The guarantee of origin comes from verification on the portal, done by Neoenergia, not from the PDF reader.
+- **Footer.** Protocol, version, date, verification code and a QR code with `<FRONT_URL>/verificar-autenticidade?codigo=<código>`. The QR code is also a clickable link in the PDF. Whoever opens it without a session goes through login and returns to the page with the code filled in: the `?redirect=` of login and of password change only accepts an internal path (starts with `/`, without `//` or `/\`), with the query preserved. A designer who opens the link goes back to the dashboard with the notice that verification is done by Neoenergia.
 
-## Planilha XLSX
+## XLSX Spreadsheet
 
-Cada download gera uma cópia nova, com código aleatório e linha própria no registro. Para o registro não crescer sem limite a partir de um `GET`, cada usuário baixa até 10 planilhas por minuto; acima disso a API responde `429` com `Retry-After` e não registra nada. A aba "Autenticidade" traz protocolo, versão, data e autor da emissão, código e link de verificação; o rodapé de impressão de todas as abas repete protocolo, versão e código. Antes do envio, a aba mostra "Cálculo ainda não enviado" na versão, e o rodapé omite a versão.
+Each download generates a new copy, with a random code and its own row in the record. So that the record does not grow without limit from a `GET`, each user downloads up to 10 spreadsheets per minute; above that the API responds `429` with `Retry-After` and records nothing. The "Autenticidade" (Authenticity) tab has the protocol, version, issue date and author, code and verification link; the print footer of every tab repeats the protocol, version and code. Before submission, the tab shows "Cálculo ainda não enviado" (Calculation not yet submitted) as the version, and the footer omits the version.
 
-A planilha não tem assinatura criptográfica: a garantia é o hash registrado. Salvar de novo no Excel muda os bytes, e a verificação pelo arquivo falha.
+The spreadsheet has no cryptographic signature: the guarantee is the recorded hash. Saving it again in Excel changes the bytes, and verification by file fails.
 
-## Verificação
+## Verification
 
-`GET /api/memorial-verifications/{code}` e `POST /api/memorial-verifications` (multipart, campo `file`) exigem o papel `reviewer` ou `admin`: sem token respondem 401, e o projetista recebe 403. O `POST` aceita 20 envios por minuto por usuário autenticado; acima disso responde `429` com `Retry-After`.
+`GET /api/memorial-verifications/{code}` and `POST /api/memorial-verifications` (multipart, field `file`) require the `reviewer` or `admin` role: without a token they respond 401, and the designer gets 403. The `POST` accepts 20 uploads per minute per authenticated user; above that it responds `429` with `Retry-After`.
 
-| Entrada | Confere |
+| Input | Checks |
 | :--- | :--- |
-| Código | Existe no registro (ou numa versão antiga). Confirma o documento, não o arquivo em mãos |
-| XLSX | O SHA-256 está no registro |
-| PDF | O SHA-256 está no registro **e** a assinatura está íntegra, cobre o arquivo inteiro e foi feita com um certificado confiável. Memorial antigo, sem assinatura e sem linha no registro, passa só pelo hash de `project_version` ou `approval_memorial` |
+| Code | Exists in the record (or in an old version). Confirms the document, not the file in hand |
+| XLSX | The SHA-256 is in the record |
+| PDF | The SHA-256 is in the record **and** the signature is intact, covers the whole file and was made with a trusted certificate. An old memorial, without a signature and without a row in the record, passes on the hash in `project_version` or `approval_memorial` alone |
 
-A resposta traz o código do documento registrado e, para quem pode abrir o projeto (o administrador ou o analista atribuído, por `ProjectService.canOpen`), o projeto: id (em texto), nome, projetista, município e situação. O service repete a regra de papel do `SecurityConfig` (`requireReviewer`). Na verificação por código, a tela diz que o código está registrado e que só o arquivo atesta que nada mudou. O resultado toma o lugar do formulário: o PDF original na área principal, lido de `/versions/{number}/memorial` ou `/approval-memorial`, com o PDF enviado ao lado quando há um; na lateral, o resultado, o registro e o projeto com o link para ele. "Nova Verificação" volta ao formulário. A planilha original não é guardada, só o hash, então não há original para exibir.
+The response includes the code of the registered document and, for whoever can open the project (the administrator or the assigned analyst, per `ProjectService.canOpen`), the project: id (as text), name, designer, municipality and status. The service repeats the role rule of `SecurityConfig` (`requireReviewer`). In verification by code, the screen says that the code is registered and that only the file attests that nothing changed. The result takes the place of the form: the original PDF in the main area, read from `/versions/{number}/memorial` or `/approval-memorial`, with the uploaded PDF beside it when there is one; in the sidebar, the result, the record and the project with a link to it. "Nova Verificação" (New Verification) returns to the form. The original spreadsheet is not stored, only the hash, so there is no original to display.
 
-A assinatura é lida dos bytes crus: o arquivo tem um único `/ByteRange`, que precisa começar em 0, terminar no fim do arquivo e deixar de fora exatamente a string `/Contents`. Um segundo `/ByteRange` responde `INVALID` antes de qualquer conferência criptográfica, porque o memorial tem uma assinatura só. Nenhum parser de PDF roda e nenhum stream é descomprimido. O custo de um arquivo hostil (uma bomba de compressão ou milhares de cópias do dicionário de assinatura, por exemplo) fica em uma leitura linear dos bytes e no máximo uma conferência de CMS. Uma assinatura guardada dentro de um stream comprimido aparece como ausente.
+The signature is read from the raw bytes: the file has a single `/ByteRange`, which must start at 0, end at the end of the file and leave out exactly the `/Contents` string. A second `/ByteRange` responds `INVALID` before any cryptographic check, because the memorial has only one signature. No PDF parser runs and no stream is decompressed. The cost of a hostile file (a compression bomb or thousands of copies of the signature dictionary, for example) is one linear read of the bytes and at most one CMS check. A signature kept inside a compressed stream appears as absent.
 
-O campo `signature` da resposta, só no PDF enviado:
+The `signature` field of the response, only for an uploaded PDF:
 
-| Valor | Quando |
+| Value | When |
 | :--- | :--- |
-| `VALID` | Íntegra e feita com um certificado confiável: o atual ou um aposentado listado em `SIGNING_TRUSTED_FINGERPRINTS` |
-| `INVALID` | Bytes alterados depois da assinatura, atualização incremental acrescentada, mais de um `/ByteRange` ou assinatura ilegível |
-| `UNTRUSTED` | Íntegra, mas feita com um certificado fora da configuração, mesmo que uma linha do registro aponte para ele |
-| `ABSENT` | Sem assinatura |
+| `VALID` | Intact and made with a trusted certificate: the current one or a retired one listed in `SIGNING_TRUSTED_FINGERPRINTS` |
+| `INVALID` | Bytes changed after signing, incremental update appended, more than one `/ByteRange` or unreadable signature |
+| `UNTRUSTED` | Intact, but made with a certificate outside the configuration, even if a row in the record points to it |
+| `ABSENT` | No signature |
 
-A confiança vem só da configuração, nunca do banco: uma linha forjada em `issued_document` não torna um certificado confiável. O PDF que tem linha no registro sempre exige `VALID`; `ABSENT` só é aceito pelo caminho antigo, quando o hash está em `project_version` ou `approval_memorial` sem linha no registro.
+Trust comes only from the configuration, never from the database: a forged row in `issued_document` does not make a certificate trusted. A PDF that has a row in the record always requires `VALID`; `ABSENT` is only accepted through the old path, when the hash is in `project_version` or `approval_memorial` with no row in the record.
 
-A resposta traz também `documentType` e `issuedAt`. Sem correspondência, `verified` é falso e só `signature` vem preenchido.
+The response also includes `documentType` and `issuedAt`. With no match, `verified` is false and only `signature` is filled in.
 
-## Chave e Configuração
+## Key and Configuration
 
-| Variável | Conteúdo |
+| Variable | Content |
 | :--- | :--- |
-| `SIGNING_KEYSTORE` | PKCS12 com a chave e o certificado do AMPERE, em base64. Obrigatória no profile `prod` |
-| `SIGNING_KEYSTORE_PASSWORD` | Senha do PKCS12 |
-| `SIGNING_TRUSTED_FINGERPRINTS` | SHA-256 dos certificados aposentados, separados por vírgula. Opcional; o certificado atual é sempre confiável |
-| `FRONT_URL` | Origem do front, base do link e do QR code. Obrigatória no profile `prod`, em `https` e fora de `localhost`: o link fica para sempre dentro do PDF assinado |
+| `SIGNING_KEYSTORE` | PKCS12 with the AMPERE key and certificate, in base64. Required in the `prod` profile |
+| `SIGNING_KEYSTORE_PASSWORD` | PKCS12 password |
+| `SIGNING_TRUSTED_FINGERPRINTS` | SHA-256 of the retired certificates, comma-separated. Optional; the current certificate is always trusted |
+| `FRONT_URL` | Front-end origin, base of the link and the QR code. Required in the `prod` profile, in `https` and not on `localhost`: the link stays inside the signed PDF forever |
 
-Ao subir, a API assina um texto de teste com a chave do `SIGNING_KEYSTORE`, confere a assinatura com o certificado e confere a validade dele. Chave que não corresponde ao certificado, certificado vencido ou ainda não válido impedem a subida no profile `prod`; fora dele, a API registra um aviso no log e sobe.
+On startup, the API signs a test text with the key in `SIGNING_KEYSTORE`, checks the signature with the certificate and checks the certificate's validity. A key that does not match the certificate, an expired or not-yet-valid certificate prevent startup in the `prod` profile; outside it, the API logs a warning and starts.
 
-Fora de `prod`, sem `FRONT_URL`, os links apontam para `http://localhost:5173`; sem `SIGNING_KEYSTORE`, a API gera um certificado efêmero (`CN=AMPERE (desenvolvimento)`) a cada subida e registra um aviso no log. Os testes usam esse caminho. Nenhuma chave real fica no repositório.
+Outside `prod`, without `FRONT_URL`, the links point to `http://localhost:5173`; without `SIGNING_KEYSTORE`, the API generates an ephemeral certificate (`CN=AMPERE (desenvolvimento)`) on each startup and logs a warning. The tests use this path. No real key is kept in the repository.
 
-Gerar o PKCS12 de produção (validade de 5 anos):
+Generate the production PKCS12 (5-year validity):
 
 ```bash
 openssl req -x509 -newkey rsa:3072 -sha256 -days 1825 -nodes -keyout ampere.key -out ampere.crt -subj "/CN=AMPERE/O=AMPERE/C=BR" -addext "keyUsage=critical,digitalSignature,nonRepudiation"
@@ -91,9 +91,9 @@ openssl pkcs12 -export -inkey ampere.key -in ampere.crt -name ampere -out ampere
 base64 -i ampere.p12 | tr -d '\n'
 ```
 
-O resultado do último comando vai em `SIGNING_KEYSTORE`. Guarde `ampere.p12` e a senha fora do repositório e apague `ampere.key`.
+The output of the last command goes in `SIGNING_KEYSTORE`. Keep `ampere.p12` and the password outside the repository and delete `ampere.key`.
 
-Trocar a chave exige listar o certificado antigo em `SIGNING_TRUSTED_FINGERPRINTS`, ou os memoriais que ele assinou deixam de conferir. O SHA-256 sai de:
+Changing the key requires listing the old certificate in `SIGNING_TRUSTED_FINGERPRINTS`, or the memorials it signed stop verifying. The SHA-256 comes from:
 
 ```bash
 openssl x509 -in ampere.crt -noout -fingerprint -sha256
