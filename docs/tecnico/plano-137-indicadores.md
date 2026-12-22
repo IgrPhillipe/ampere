@@ -1,18 +1,18 @@
-# Plano da #137: Back-end dos Indicadores da Análise
+# Plan for #137: Back End of the Review Indicators
 
-AT01-US17. Entrega `GET /api/dashboard/review?period=` no contrato que o front já valida em `app/front/src/services/dashboard/schemas/review-dashboard.schema.ts`. O `GET /api/review-queue/mine` saiu do escopo: os projetos decididos vêm de `GET /api/review-queue` com `filter=APPROVED` ou `REJECTED`.
+AT01-US17. Delivers `GET /api/dashboard/review?period=` in the contract the front end already validates in `app/front/src/services/dashboard/schemas/review-dashboard.schema.ts`. `GET /api/review-queue/mine` left the scope: the decided projects come from `GET /api/review-queue` with `filter=APPROVED` or `REJECTED`.
 
-## Visão Geral
+## Overview
 
-- **Rota.** `DashboardController.review`, com `period` em `DashboardPeriod` (padrão `LAST_30_DAYS`) e o mesmo `AuthenticatedUser.of(jwt...)` do painel do projetista.
-- **Segurança.** `/dashboard/review` em `hasAnyRole(REVIEWING_ROLES)` no `SecurityConfig`, junto de `/review-queue`. O service repete a checagem com `user.requireReviewer()`.
-- **Escopo.** `Long reviewerId = user.isReviewer() ? user.id() : null`, como `ReviewQueueService.analystScope`. O analista vê os projetos cujo `Project.reviewer` é ele hoje, decididos ou não. O admin vê todos os projetos enviados, inclusive os sem analista.
-- **Período.** `since = period.since(today).atStartOfDay(ZONE)`, com `ZONE = America/Recife`, sem limite superior.
-- **Fonte.** O histórico (`ProjectEvent`), porque `Project.submit()` sobrescreve `submittedAt` e `reviewClockStartedAt`. `ProjectEvent.version` é o `reviewCycle` do projeto no momento do evento e casa com `ProjectVersion.number`: cada ciclo tem um envio (`SUBMITTED` ou `RESUBMITTED`) e no máximo uma decisão (`APPROVED` ou `REJECTED`) com a mesma `version`.
+- **Route.** `DashboardController.review`, with `period` in `DashboardPeriod` (default `LAST_30_DAYS`) and the same `AuthenticatedUser.of(jwt...)` as the designer dashboard.
+- **Security.** `/dashboard/review` in `hasAnyRole(REVIEWING_ROLES)` in `SecurityConfig`, next to `/review-queue`. The service repeats the check with `user.requireReviewer()`.
+- **Scope.** `Long reviewerId = user.isReviewer() ? user.id() : null`, as `ReviewQueueService.analystScope`. The analyst sees the projects whose `Project.reviewer` is them today, decided or not. The admin sees all submitted projects, including those without an analyst.
+- **Period.** `since = period.since(today).atStartOfDay(ZONE)`, with `ZONE = America/Recife`, with no upper limit.
+- **Source.** The history (`ProjectEvent`), because `Project.submit()` overwrites `submittedAt` and `reviewClockStartedAt`. `ProjectEvent.version` is the project's `reviewCycle` at the time of the event and matches `ProjectVersion.number`: each cycle has one submission (`SUBMITTED` or `RESUBMITTED`) and at most one decision (`APPROVED` or `REJECTED`) with the same `version`.
 
-### Estratégia de Consulta
+### Query Strategy
 
-Uma consulta traz o histórico de análise inteiro dos projetos no escopo que tiveram algum evento de análise desde `since`:
+One query brings the entire review history of the projects in scope that had some review event since `since`:
 
 ```sql
 SELECT event.project.id, event.type, event.version, event.occurredAt
@@ -26,102 +26,102 @@ WHERE event.type IN (SUBMITTED, RESUBMITTED, APPROVED, REJECTED)
 ORDER BY event.project.id, event.occurredAt, event.id
 ```
 
-Um objeto puro, `ReviewHistory`, agrupa as linhas por projeto e ciclo e calcula totais, semanas, meses, tempos, prazos e reprovações repetidas em Java. Fica testável sem banco, e os campos que olham para antes do período (primeiro envio, prazo acumulado, contagem de reprovações) saem da mesma lista. O volume é pequeno: dezenas de projetos por analista.
+A pure object, `ReviewHistory`, groups the rows by project and cycle and calculates totals, weeks, months, times, deadlines and repeated rejections in Java. It can be tested without a database, and the fields that look before the period (first submission, accumulated deadline, rejection count) come from the same list. The volume is small: dozens of projects per analyst.
 
-As consultas restantes são pontuais: projetos em análise, carga por analista, ranking de apontamentos e alertas das versões enviadas.
+The remaining queries are targeted: projects under review, workload per analyst, findings ranking and alerts of the submitted versions.
 
-## 1. Campos do Schema
+## 1. Schema Fields
 
-| Campo | Fonte | Cálculo |
+| Field | Source | Calculation |
 | :--- | :--- | :--- |
-| `totals.received` | `ReviewHistory` | Projetos distintos com `SUBMITTED` ou `RESUBMITTED` em `occurredAt >= since` |
-| `totals.approved` | `ReviewHistory` | Projetos distintos com `APPROVED` no período |
-| `totals.rejected` | `ReviewHistory` | Projetos distintos com `REJECTED` no período. Um projeto reprovado e aprovado no mesmo período conta nos dois |
-| `totals.underReview` | `ProjectRepository` | `status = UNDER_REVIEW` e `submittedAt` preenchido, hoje, sem período. Analista: `countByReviewerIdAndStatusIn(id, {UNDER_REVIEW})`. Admin: `countByStatusAndSubmittedAtIsNotNull(UNDER_REVIEW)`, que já existe |
-| `averageReviewDays` | `ReviewHistory` | Para cada decisão no período, `Timestamps.daysBetween(envio do mesmo ciclo, decisão)`. Média com 1 casa (`HALF_UP`), como `averageDaysToApproval` do projetista; `null` sem decisões. Decisão sem envio no ciclo fica de fora |
-| `averageCycleDays` | `ReviewHistory` | Para cada `APPROVED` no período, `daysBetween(primeiro SUBMITTED do projeto, aprovação)`. Média com 1 casa; `null` sem aprovação com envio registrado |
-| `weekly[]` | `ReviewHistory` | Da segunda-feira da semana de `since` à segunda da semana de hoje, inclusive as vazias. `received` conta eventos de envio e `decided` eventos de decisão com `localDate(occurredAt)` na semana e `>= since` |
-| `monthlyRejection[]` | `ReviewHistory` | Do mês de `since` ao mês de hoje. `REJECTED / (APPROVED + REJECTED)` dos eventos do mês no período, × 100, com 1 casa; `null` no mês sem decisão |
-| `deadlines.met`, `deadlines.overdue` | `ReviewHistory` | Para cada decisão no período, os dias de análise usados até ela: a soma de `daysBetween(envio, decisão)` dos ciclos até o dela. `<= Project.REVIEW_PERIOD_DAYS` (30) cumpre o prazo; acima, vencido. É o mesmo número que `Project.elapsedReviewDays` dá no ciclo corrente, já que o reenvio recua o início do prazo pelos dias usados |
-| `findingsRanking[]` | `FindingRepository` | `rankByOwner` com o escopo do analista no lugar do dono: `status <> DRAFT`, `createdAt >= since`, agrupado por `stage` e `standardItem`, `COUNT` decrescente, depois `stage` e `standardItem`, os 10 primeiros |
-| `findingsRanking[].projects[]` | `FindingRepository` | Segunda consulta: `DISTINCT stage, standardItem, project.id, name, protocol` dos apontamentos com as etapas e os itens do top 10. Em Java, só os pares exatos do top 10 (com `standardItem` nulo como chave própria), em ordem de protocolo |
-| `municipalities[]` | `ReviewHistory` + `ProjectRepository` | Projetos de `totals.received`, carregados por id, agrupados por `municipality` e `state`. Os 5 maiores; empate por município, em ordem alfabética do português (`Collator` pt-BR), e depois UF |
-| `repeatedRejections[]` | `ReviewHistory` + `ProjectRepository` | Projetos com 2 ou mais `REJECTED` no histórico e o último deles no período. `rejections` é a contagem; do maior ao menor, empate por protocolo. Sem limite |
-| `alertsByCategory[]` | `ReviewHistory` + `ProjectVersionRepository` | Projetos de `totals.received` por `buildingType.category()`. `alerts` soma os `CalculationCheck` com `WARNING` do cálculo da versão enviada, a do último envio do projeto no período (`ProjectVersion.number = event.version`). Só categorias com projeto, na ordem do enum |
+| `totals.received` | `ReviewHistory` | Distinct projects with `SUBMITTED` or `RESUBMITTED` at `occurredAt >= since` |
+| `totals.approved` | `ReviewHistory` | Distinct projects with `APPROVED` in the period |
+| `totals.rejected` | `ReviewHistory` | Distinct projects with `REJECTED` in the period. A project rejected and approved in the same period counts in both |
+| `totals.underReview` | `ProjectRepository` | `status = UNDER_REVIEW` and `submittedAt` filled in, today, without a period. Analyst: `countByReviewerIdAndStatusIn(id, {UNDER_REVIEW})`. Admin: `countByStatusAndSubmittedAtIsNotNull(UNDER_REVIEW)`, which already exists |
+| `averageReviewDays` | `ReviewHistory` | For each decision in the period, `Timestamps.daysBetween(envio do mesmo ciclo, decisão)`. Average with 1 decimal place (`HALF_UP`), like the designer's `averageDaysToApproval`; `null` without decisions. A decision without a submission in the cycle is left out |
+| `averageCycleDays` | `ReviewHistory` | For each `APPROVED` in the period, `daysBetween(primeiro SUBMITTED do projeto, aprovação)`. Average with 1 decimal place; `null` without an approval with a recorded submission |
+| `weekly[]` | `ReviewHistory` | From the Monday of the week of `since` to the Monday of today's week, including empty ones. `received` counts submission events and `decided` decision events with `localDate(occurredAt)` in the week and `>= since` |
+| `monthlyRejection[]` | `ReviewHistory` | From the month of `since` to today's month. `REJECTED / (APPROVED + REJECTED)` of the month's events in the period, × 100, with 1 decimal place; `null` in a month without decisions |
+| `deadlines.met`, `deadlines.overdue` | `ReviewHistory` | For each decision in the period, the review days used up to it: the sum of `daysBetween(envio, decisão)` of the cycles up to its own. `<= Project.REVIEW_PERIOD_DAYS` (30) meets the deadline; above, overdue. It is the same number `Project.elapsedReviewDays` gives in the current cycle, since resubmission moves the start of the deadline back by the days used |
+| `findingsRanking[]` | `FindingRepository` | `rankByOwner` with the analyst's scope in place of the owner: `status <> DRAFT`, `createdAt >= since`, grouped by `stage` and `standardItem`, `COUNT` descending, then `stage` and `standardItem`, the first 10 |
+| `findingsRanking[].projects[]` | `FindingRepository` | Second query: `DISTINCT stage, standardItem, project.id, name, protocol` of the findings with the stages and items of the top 10. In Java, only the exact pairs of the top 10 (with a null `standardItem` as its own key), in protocol order |
+| `municipalities[]` | `ReviewHistory` + `ProjectRepository` | Projects of `totals.received`, loaded by id, grouped by `municipality` and `state`. The 5 largest; ties by municipality, in Portuguese alphabetical order (`Collator` pt-BR), and then state |
+| `repeatedRejections[]` | `ReviewHistory` + `ProjectRepository` | Projects with 2 or more `REJECTED` in the history and the last of them in the period. `rejections` is the count; from largest to smallest, ties by protocol. No limit |
+| `alertsByCategory[]` | `ReviewHistory` + `ProjectVersionRepository` | Projects of `totals.received` by `buildingType.category()`. `alerts` adds up the `CalculationCheck`s with `WARNING` of the calculation of the submitted version, that of the project's last submission in the period (`ProjectVersion.number = event.version`). Only categories with a project, in enum order |
 
-Os `id` saem como string. O analista e o admin usam as mesmas regras; muda só `reviewerId`.
+The `id`s go out as strings. The analyst and the admin use the same rules; only `reviewerId` changes.
 
-## 2. Fatias
+## 2. Slices
 
-Cada fatia entra com o teste junto. O arquivo de integração é `src/test/java/br/com/ampere/service/ReviewDashboardIntegrationTest.java`, no estilo de `ReviewQueueIntegrationTest` e `DesignerDashboardIntegrationTest`: `@SpringBootTest`, `@AutoConfigureMockMvc`, `@Transactional`, usuários criados no `@BeforeEach` com `senha@123`, projetos e eventos gravados direto pelos repositórios (helper `event(project, type, version, occurredAt)`) e asserções por `jsonPath` sobre a resposta da API. O banco é o `ampere_test` do Postgres local.
+Each slice goes in with its test. The integration file is `src/test/java/br/com/ampere/service/ReviewDashboardIntegrationTest.java`, in the style of `ReviewQueueIntegrationTest` and `DesignerDashboardIntegrationTest`: `@SpringBootTest`, `@AutoConfigureMockMvc`, `@Transactional`, users created in `@BeforeEach` with `senha@123`, projects and events saved directly through the repositories (helper `event(project, type, version, occurredAt)`) and `jsonPath` assertions on the API response. The database is `ampere_test` on the local Postgres.
 
-### Fatia 1: Rota, Segurança e Totais
+### Slice 1: Route, Security and Totals
 
-- `SecurityConfig`: `/dashboard/review` em `hasAnyRole(REVIEWING_ROLES)`.
-- `DashboardController.review` e `ReviewDashboardService.dashboard(period, user)`.
-- `dto/ReviewDashboardResponse.java`: o record completo, com os campos ainda não calculados vazios ou nulos.
-- `service/ReviewHistory.java`: agrupamento por projeto e ciclo e `totals`.
-- `ProjectEventRepository.findReviewHistory(reviewerId, since, types)`, com projeção `ReviewEventRow`.
-- `DashboardPeriod`: javadoc deixa de citar só o projetista.
-- **Testes:** projetista recebe 403; período inválido, 400; o analista não conta projeto sem analista nem de outro analista; o admin conta os dois; um projeto reenviado no período conta uma vez em `received`; `underReview` ignora o período; cada período conta só os próprios eventos.
+- `SecurityConfig`: `/dashboard/review` in `hasAnyRole(REVIEWING_ROLES)`.
+- `DashboardController.review` and `ReviewDashboardService.dashboard(period, user)`.
+- `dto/ReviewDashboardResponse.java`: the complete record, with the fields not yet calculated empty or null.
+- `service/ReviewHistory.java`: grouping by project and cycle, and `totals`.
+- `ProjectEventRepository.findReviewHistory(reviewerId, since, types)`, with the `ReviewEventRow` projection.
+- `DashboardPeriod`: the javadoc no longer mentions only the designer.
+- **Tests:** a designer gets 403; invalid period, 400; the analyst does not count a project without an analyst or of another analyst; the admin counts both; a project resubmitted in the period counts once in `received`; `underReview` ignores the period; each period counts only its own events.
 
-### Fatia 2: Semanas e Taxa de Reprovação
+### Slice 2: Weeks and Rejection Rate
 
-- `ReviewHistory`: `weekly` e `monthlyRejection`.
-- **Testes:** `service/ReviewHistoryTest.java` (unitário, com `today` fixo): semanas vazias no meio, semana que começa antes de `since`, virada de ano no `CURRENT_YEAR`, mês sem decisão com `null`, 1 reprovação em 3 decisões = 33,3. Na integração, um caso com o número de entradas de `LAST_30_DAYS` (5 ou 6 semanas, 2 meses).
+- `ReviewHistory`: `weekly` and `monthlyRejection`.
+- **Tests:** `service/ReviewHistoryTest.java` (unit, with a fixed `today`): empty weeks in the middle, a week that starts before `since`, year turnover in `CURRENT_YEAR`, a month without decisions with `null`, 1 rejection in 3 decisions = 33.3. In integration, one case with the number of entries of `LAST_30_DAYS` (5 or 6 weeks, 2 months).
 
-### Fatia 3: Tempos e Prazos
+### Slice 3: Times and Deadlines
 
-- `ReviewHistory`: `averageReviewDays`, `averageCycleDays` e `deadlines`.
-- **Testes:** no unitário, reprovação no dia 10, reenvio, aprovação 25 dias depois do reenvio: 35 dias usados, prazo vencido; decisão no 30º dia cumpre; decisão sem envio no ciclo fica de fora; aprovação sem `SUBMITTED` não entra no ciclo. Na integração, um projeto decidido com prazo cumprido e outro vencido, e médias `null` sem decisão.
+- `ReviewHistory`: `averageReviewDays`, `averageCycleDays` and `deadlines`.
+- **Tests:** in the unit test, rejection on day 10, resubmission, approval 25 days after the resubmission: 35 days used, deadline missed; a decision on the 30th day meets it; a decision without a submission in the cycle is left out; an approval without `SUBMITTED` does not enter the cycle. In integration, one project decided within the deadline and another overdue, and `null` averages without decisions.
 
-### Fatia 4: Carga por Analista
+### Slice 4: Workload per Analyst
 
-Saiu na revisão do PR 259: o front não lia `workload`, e o gestor já vê a carga em "Carga por Analista" (`GET /api/dashboard/admin`).
+Removed in the review of PR 259: the front end did not read `workload`, and the manager already sees the workload in "Carga por Analista" (workload per analyst) (`GET /api/dashboard/admin`).
 
-### Fatia 5: Ranking de Apontamentos
+### Slice 5: Findings Ranking
 
-- `FindingRepository.rankInScope(reviewerId, since, pageable)` e `findRankedProjects(reviewerId, since)`, com `LEFT JOIN finding.project.reviewer`.
-- **Testes:** rascunho não conta; apontamento antes do período não conta; o analista não vê apontamento de projeto de outro analista; `standardItem` nulo forma linha própria; `projects[]` traz cada projeto uma vez, em ordem de protocolo; limite de 10.
+- `FindingRepository.rankInScope(reviewerId, since, pageable)` and `findRankedProjects(reviewerId, since)`, with `LEFT JOIN finding.project.reviewer`.
+- **Tests:** a draft does not count; a finding before the period does not count; the analyst does not see a finding from another analyst's project; a null `standardItem` forms its own row; `projects[]` brings each project once, in protocol order; limit of 10.
 
-### Fatia 6: Municípios, Reprovações Repetidas e Alertas
+### Slice 6: Municipalities, Repeated Rejections and Alerts
 
-- `ReviewHistory`: ids recebidos e reprovações por projeto.
-- `ProjectRepository`: busca por ids com `buildingType` (`@EntityGraph`).
-- `ProjectVersionRepository.countWarnings(projectIds)`: `project.id`, `number` e `COUNT` dos checks `WARNING` do `calculation`.
-- **Testes:** top 5 com empate pelo nome; projeto com 2 reprovações, a última fora do período, não aparece; com 1 reprovação, não aparece; alertas somam só a versão do último envio no período; categoria sem projeto não aparece.
+- `ReviewHistory`: received ids and rejections per project.
+- `ProjectRepository`: search by ids with `buildingType` (`@EntityGraph`).
+- `ProjectVersionRepository.countWarnings(projectIds)`: `project.id`, `number` and `COUNT` of the `WARNING` checks of the `calculation`.
+- **Tests:** top 5 with a tie broken by name; a project with 2 rejections, the last one outside the period, does not appear; with 1 rejection, does not appear; alerts add up only the version of the last submission in the period; a category without a project does not appear.
 
-### Fatia 7: Documentação e Conferência
+### Slice 7: Documentation and Check
 
-- `app/back/README.md`, seção "Painel do Analista": troca `Project.deadline` pela regra dos dias usados, registra os desempates e o recorte do primeiro mês e da primeira semana, e tira o aviso de que o front mostra erro até o back entrar.
-- `docs/produto/user-stories.md`: marca "Calcular os indicadores da equipe" e "Exibir o ranking".
-- `./mvnw spotless:apply` e `./mvnw clean verify`.
-- Conferência no app (seção 4).
+- `app/back/README.md`, section "Analyst Dashboard": replaces `Project.deadline` with the days-used rule, records the tie-breaks and the cut of the first month and the first week, and removes the notice that the front end shows an error until the back end arrives.
+- `docs/produto/user-stories.md`: checks off "Calculate the team's indicators" and "Display the ranking".
+- `./mvnw spotless:apply` and `./mvnw clean verify`.
+- Check in the app (section 4).
 
-## 3. Riscos e Decisões em Aberto
+## 3. Risks and Open Decisions
 
-1. **Não existe `Project.deadline`.** O README cita o campo, mas o prazo é calculado (`reviewClockStartedAt + 30`) e muda no reenvio. O plano reconstrói os dias usados pelo histórico. Decisão sem envio no mesmo ciclo (histórico incompleto) fica fora de tempos e prazos, mas conta nos totais.
-2. **Escopo pela atribuição atual, não pelo autor da decisão.** É a regra da fila e da US17, mas o projeto reatribuído leva junto o histórico: as decisões de um analista passam a contar para outro. A alternativa, `event.author`, diverge da listagem de "Projetos" e do ranking. Recomendo manter a atribuição atual e registrar no README.
-3. **Join implícito.** `event.project.reviewer.id` em JPQL pode virar `INNER JOIN` e sumir com os projetos sem analista do admin. Todas as consultas usam `LEFT JOIN` explícito, e há teste do admin com projeto sem analista.
-4. **Totais e séries não somam igual.** `totals.received` conta projetos distintos e `weekly[].received` conta eventos: um projeto enviado e reenviado no período aparece uma vez no total e duas nas semanas. Idem `approved + rejected` contra `decided`. O front não pode exigir a igualdade.
-5. **Primeira semana e primeiro mês.** Contam só os eventos a partir de `since`: em `LAST_30_DAYS`, o primeiro mês sai parcial. A alternativa é contar o mês inteiro, o que mistura eventos fora do período. Recomendo o recorte e o registro no README.
-6. **"Dias corridos com decimais".** Cada decisão conta dias de calendário inteiros, no fuso de Recife, e só a média tem decimal, como no painel do projetista.
-7. **Alertas do cálculo enviado.** Vêm da `ProjectVersion` do último envio no período. Projeto sem versão (base antiga sem o `ProjectVersionBackfill`) entra com 0 alertas. A categoria é a atual do projeto, que pode ter mudado entre ciclos.
-8. **Município como texto.** O agrupamento é pelo texto exato; "Recife" e "RECIFE" viram linhas diferentes. O endereço vem do CEP, então o risco é baixo; não há normalização no plano.
-9. **Sem limite em `repeatedRejections`.** O README não define; com o volume atual a lista é curta. Se crescer, limitar a 10 como o ranking.
-10. **Ordem do ranking por etapa.** O desempate por `stage` em JPQL segue o nome do enum, não a ordem das abas. Mesmo comportamento do projetista.
-11. **Desempenho.** O cálculo em Java carrega o histórico de análise dos projetos ativos no período. No `CURRENT_YEAR` do admin isso é a base inteira do ano, ainda pequena. O índice `idx_project_event_timeline` serve à ordenação; se pesar, um índice em `(type, occurred_at)`.
+1. **There is no `Project.deadline`.** The README cites the field, but the deadline is calculated (`reviewClockStartedAt + 30`) and changes on resubmission. The plan reconstructs the days used from the history. A decision without a submission in the same cycle (incomplete history) is left out of times and deadlines, but counts in the totals.
+2. **Scope by the current assignment, not by the author of the decision.** It is the rule of the queue and of US17, but a reassigned project takes its history with it: one analyst's decisions start counting for another. The alternative, `event.author`, diverges from the "Projetos" (projects) listing and from the ranking. I recommend keeping the current assignment and recording it in the README.
+3. **Implicit join.** `event.project.reviewer.id` in JPQL can become an `INNER JOIN` and drop the admin's projects without an analyst. All queries use an explicit `LEFT JOIN`, and there is an admin test with a project without an analyst.
+4. **Totals and series do not add up the same.** `totals.received` counts distinct projects and `weekly[].received` counts events: a project submitted and resubmitted in the period appears once in the total and twice in the weeks. Likewise `approved + rejected` against `decided`. The front end cannot require equality.
+5. **First week and first month.** They count only the events from `since` on: in `LAST_30_DAYS`, the first month comes out partial. The alternative is to count the whole month, which mixes in events outside the period. I recommend the cut and recording it in the README.
+6. **"Dias corridos com decimais"** (calendar days with decimals). Each decision counts whole calendar days, in the Recife time zone, and only the average has a decimal, as in the designer dashboard.
+7. **Alerts of the submitted calculation.** They come from the `ProjectVersion` of the last submission in the period. A project without a version (an old database without the `ProjectVersionBackfill`) goes in with 0 alerts. The category is the project's current one, which may have changed between cycles.
+8. **Municipality as text.** Grouping is by the exact text; "Recife" and "RECIFE" become different rows. The address comes from the CEP (Brazilian postal code), so the risk is low; there is no normalization in the plan.
+9. **No limit in `repeatedRejections`.** The README does not define one; with the current volume the list is short. If it grows, limit it to 10 like the ranking.
+10. **Ranking order by stage.** The `stage` tie-break in JPQL follows the enum name, not the order of the tabs. Same behavior as the designer's.
+11. **Performance.** The calculation in Java loads the review history of the projects active in the period. In the admin's `CURRENT_YEAR` that is the whole year's database, still small. The `idx_project_event_timeline` index serves the sorting; if it gets heavy, an index on `(type, occurred_at)`.
 
-## 4. Verificação no App
+## 4. Verification in the App
 
-Subir o Postgres, o back (`./mvnw spring-boot:run` em `app/back`) e o front (`pnpm dev` em `app/front`). Os seeds criam os usuários com a senha `senha@123` e os cenários com datas relativas ao momento do seed; `SEED_RESET_SCENARIOS=true` recria as datas.
+Start Postgres, the back end (`./mvnw spring-boot:run` in `app/back`) and the front end (`pnpm dev` in `app/front`). The seeds create the users with the password `senha@123` and the scenarios with dates relative to the moment of the seed; `SEED_RESET_SCENARIOS=true` recreates the dates.
 
-Desde o redesenho dos painéis (#258), os indicadores ficam no fim da coluna de acompanhamento do Painel do analista e do gestor, a partir da seção "Projetos no Período", que traz o período na legenda. O seletor de período fica no topo; a faixa verde e o "Exige Ação" mostram sempre hoje.
+Since the dashboard redesign (#258), the indicators sit at the end of the tracking column of the analyst's and the manager's "Painel" (dashboard), starting from the section "Projetos no Período" (projects in the period), which carries the period in the caption. The period selector is at the top; the green band and "Exige Ação" (requires action) always show today.
 
-- **`analista@ampere.com` (Ana Analista).** A seção "Projetos no Período" e as seguintes contam só os projetos atribuídos a ela. Os projetos do ranking abrem. Não há reprovação repetida no escopo dela; "Mais de Uma Reprovação" mostra a mensagem de vazio.
-- **`revisor@ampere.com`.** Tem os dois cenários com duas reprovações; "Mais de Uma Reprovação" lista os dois em "Últimos 90 dias".
-- **`admin@ampere.com`.** Os indicadores da equipe ficam abaixo de "Carga por Analista" e "Usuários", e os recebidos incluem o projeto que espera atribuição.
-- **Projetista.** A chamada direta responde 403:
+- **`analista@ampere.com` (Ana Analista).** The section "Projetos no Período" and the following ones count only the projects assigned to her. The ranking's projects open. There is no repeated rejection in her scope; "Mais de Uma Reprovação" (more than one rejection) shows the empty message.
+- **`revisor@ampere.com`.** Has the two scenarios with two rejections; "Mais de Uma Reprovação" lists both in "Últimos 90 dias" (last 90 days).
+- **`admin@ampere.com`.** The team's indicators sit below "Carga por Analista" and "Usuários" (users), and the received ones include the project awaiting assignment.
+- **Designer.** The direct call responds 403:
 
 ```bash
 TOKEN=$(curl -s -X POST http://localhost:8080/api/auth/login -H 'Content-Type: application/json' -d '{"email":"user@ampere.com","password":"senha@123"}' | jq -r '.data.token')
@@ -131,4 +131,4 @@ TOKEN=$(curl -s -X POST http://localhost:8080/api/auth/login -H 'Content-Type: a
 curl -s -o /dev/null -w '%{http_code}\n' -H "Authorization: Bearer $TOKEN" 'http://localhost:8080/api/dashboard/review?period=LAST_90_DAYS'
 ```
 
-Trocar o período no Painel muda só os indicadores; a faixa verde e o "Exige Ação" não mudam.
+Changing the period on the "Painel" changes only the indicators; the green band and "Exige Ação" do not change.
