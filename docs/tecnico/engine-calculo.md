@@ -58,13 +58,13 @@ Each table is registered with:
 Rules of the administrative area:
 
 - **Mandatory double reading.** A revision only leaves draft after verification by a person other than the one who registered it.
-- **Only the registrant changes the draft.** The verifier reads what was typed and approves the version they read; anything changed afterwards goes back to verification. Deleting the draft is up to the registrant or the manager, so that an abandoned draft does not lock the table.
+- **Only the registrant changes the draft.** The verifier reads what was typed and approves the version they read; anything changed afterwards goes back to verification. Deleting the draft is up to the registrant or the manager, so that an abandoned draft does not block the table.
 - **One pending revision per table.** Another revision of the same table only enters after the pending one is approved or deleted. The database also guarantees the rule for two registrations at the same instant.
 - **The five examples of Annex I are the publication gate.** Before publishing a revision, the system runs the five worked examples of the standard with the newly registered parameters. If any stops adding up, the revision is not published, which blocks typing errors in the parameters.
 - **A published revision is not edited.** A new standard creates a new revision, and the previous one becomes superseded. An old calculation keeps pointing to the revision under which it was made.
 - **One row per table in the listing.** The row shows the revision in force or, if the table was never published, the one awaiting review. When the revision in force has a draft awaiting approval, the row gets the "Revisão Pendente" (Pending Revision) badge. Clicking the row or the card opens the revision the row shows; only the "Revisar" (Review) or "Editar" (Edit) action and the attention bar lead to the draft. Superseded revisions leave the listing and stay in the history.
 - **Filter and search by table.** A table is included when a single revision of it has the filtered status and the searched term. The row shows the first of those revisions in this order: in force, awaiting review, most recent superseded. In the "Substituída" filter, the row shows the old revision as it was, without the pending badge.
-- **Revision history.** The table lists the revisions of the same code, those awaiting review first and the published ones from newest to oldest, with who registered, who approved and the validity period: "10/07/2026 a 15/11/2026" (from the first date to the second) on the superseded one, from its approval to that of the next revision, and "Desde 15/11/2026" (Since that date) on the one in force. Any revision opens on its own screen through the "Abrir" (Open) button, read-only; only the draft opens as editable for whoever registered it. The comparison shows the rows of two of them: added, removed and changed.
+- **Revision history.** The table lists the revisions of the same code, those awaiting review first and the published ones from newest to oldest, with who registered, who approved and the validity period: "10/07/2026 a 15/11/2026" (from the first date to the second) on the superseded one, from its approval to that of the next revision, and "Desde 15/11/2026" (Since that date) on the one in force. Any revision opens on the same screen through the "Abrir" (Open) button, read-only; only the draft opens as editable for whoever registered it. The comparison shows the rows of two of them: added, removed and changed.
 
 Tables to register:
 
@@ -210,7 +210,7 @@ The system accepts inputs for **all nine demand components** present in the buil
 | **Other motors → factor 0.50**     | All the others enter with 0.50                                                                                                     |
 | **Motors of equal power**          | With two or more of the same power, only **one** counts as the largest; the others go to the 0.50 group                            |
 | **Mandatory simultaneous start**   | Motors that must start simultaneously as required by the process have their powers **added** and count as a single motor           |
-| **Power conversion**               | Nameplate CV or HP converted by **Tabela 19** (three-phase) or **18** (single-phase), not by an own calculation: kVA in the demand, kW in the installed load |
+| **Power conversion**               | Nameplate CV or HP converted by **Tabela 19** (three-phase) or **18** (single-phase), not by a separate calculation: kVA in the demand, kW in the installed load |
 | **Outside the table**              | A motor above the last row, or an unpublished motor table, leaves the group in "Revisar" and blocks the calculation                |
 
 ---
@@ -285,7 +285,7 @@ Checks run by the engine and reported with the result:
 
 | Document                      | Description                                                                                                                                                                          |
 | :---------------------------- | :----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Descriptive memorial (PDF)** | Generated in the format required by item 6.27.7.1: project identification, consumer units, calculation record, expected demand, total installed power and technical lead              |
+| **Descriptive memorial (PDF)** | Generated in the format required by item 6.27.7.1: project identification, consumer units, calculation record, expected demand, total installed power and responsible technical professional              |
 | **Consumer unit spreadsheet (.xlsx)** | Export of the groups with the factors applied by the system                                                                                                                  |
 
 ### Traceability: Record per Calculation
@@ -339,7 +339,7 @@ Points on which the standards are silent and for which the US04 engine adopted a
 | 1 | The demand considered is the top of the range of Tabelas 1 and 2 (Annex II, p. 123) in which the calculated one falls; it is the "minimum by voltage". Above the last range (300 kVA), the calculation comes out with no service entrance and with an alert | Same procedure as Examples 1 and 2: 32.37 kVA becomes 46 kVA, 196.73 kVA becomes 229 kVA |
 | 2 | Projected current over the calculated demand: `kVA × 1000 / (√3 × V linha)` for three-phase and `/ V fase` for single-phase. Tabelas 1 and 2 are for three-phase entrance: a single-phase connection gets an alert to check the entrance against DIS-NOR-030, item 6.28 | The standards give no formula; over the top of the range, the current would exceed the circuit breaker of the range itself |
 | 3 | The factors of each demand component apply to the whole group: items × group quantity | A group of 8 identical stores has 8 times the appliances of one |
-| 4 | In component `a`, every item states whether it is lighting (and with which lamps) or general-purpose outlets; without that the group stays at "Falta Dado" (Missing Data) | Tabela 22 separates the two loads and the power factor comes from the lamp: assuming outlet would undersize the lighting |
+| 4 | In component `a`, every item states whether it is lighting (and with which lamps) or general-purpose outlets; without that the group stays at "Falta Dado" (Missing Data) | Tabela 22 separates the two loads and the power factor comes from the lamp: assuming outlets would undersize the lighting |
 | 5 | A common area uses the row "Administração de edifícios de uso coletivo" (administration of multi-occupancy buildings) of Tabela 22 (1.00 lighting, 0.50 outlets); commercial load uses "Bancos, lojas e semelhantes" (banks, stores and similar) (1.00) | Example 1 uses the former; Example 2 uses "Auditórios" (auditoriums) (1.00) for the same common area. The final result of Example 2 does not change |
 | 6 | A motor whose power is absent from Tabela 18/19 enters through the next row, and the calculation record states which | Never undersizes |
 | 7 | Pumps declared in CV or HP get the kVA and the installed load from the motor table; in kW, power factor 1.00 and the declared load | Item 6.27.9 gives a power factor of 1.00; the nameplate power usually comes in CV |
@@ -350,7 +350,7 @@ Points on which the standards are silent and for which the US04 engine adopted a
 | 12 | A motor declared in kW is read on the row of the power converted to CV, and the installed load is the absorbed power of that row | kW and kVA come from the same row of Tabela 18/19 |
 | 13 | An air conditioner in BTU/h not in Tabela 11 enters through the next row, and the calculation record states which; above 60,000 BTU/h, the group goes to "Revisar". BTU/h only applies to component `f` | Example 3 reads 14,000 BTU/h on the 15,000 row |
 | 14 | The outlet minimum of Tabela 5 (030, 6.26.1.1) is read by the group's usable floor area, not the built area | The group only states the usable floor area, which is that of Quadro 35; the message says "área útil" (usable floor area) |
-| 15 | Above 250 m², or without Tabela 5 in the project's revisions, the outlet minimum is not checked and raises no pending issue; the lighting one still applies | Above 250 m² the standard requires the outlets to be declared and the table has no row. A protocol fixed before Tabela 5 came into force does not get it and would have no way to resolve the pending issue. In the already seeded database, the seed puts it in force since the first verification, and the existing protocols get it |
+| 15 | Above 250 m², or without Tabela 5 in the project's revisions, the outlet minimum is not checked and raises no pending issue; the lighting one still applies | Above 250 m² the standard requires the outlets to be declared and the table has no row. A protocol fixed before Tabela 5 came into force does not get it and would have no way to resolve the pending issue. In the already seeded database, the seed puts it in force as of the first verification, and the existing protocols get it |
 
 ## Divergences between the Standards and Criterion Adopted
 

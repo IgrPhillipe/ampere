@@ -1,6 +1,6 @@
 # Signing and Verification of Official Documents
 
-AMPERE issues two official documents: the calculation memorial as a PDF (at submission and at approval with remarks) and the calculation spreadsheet as XLSX. Each issued file goes into the `issued_document` record, and the internal page `/verificar-autenticidade`, restricted to analysts and administrators, checks the file or the code printed on it.
+AMPERE issues two official documents: the calculation memorial as a PDF (at submission and at approval with reservations) and the calculation spreadsheet as XLSX. Each issued file goes into the `issued_document` record, and the internal page `/verificar-autenticidade`, restricted to analysts and administrators, checks the file or the code printed on it.
 
 The PDFs uploaded by the designer (ART, the technical responsibility record; diagram; plan) and the list and queue CSVs are not official documents and are left out.
 

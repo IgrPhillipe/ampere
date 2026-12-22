@@ -215,7 +215,7 @@ Location of the charging rules in each standard, whose item numbering is similar
 | Demand factor of the grouping (Quadro 33) | 053, 6.26.1 |
 | 50% transformer limit | 053, 6.26.2 |
 | Load limiting systems | 053, 6.26.3 |
-| Additional QDM (metering and distribution panel) in the garage and second consumer unit | 053, 6.26.4 |
+| Additional QDM in the garage and second consumer unit | 053, 6.26.4 |
 | Installed load from the nameplate and the 3.3 kW note | **030**, 6.26.4.1 |
 | 20 kW limit with network study | **030**, 6.26.4.2 |
 | REN nº 1.000/2021, arts. 554 and 555 | **030**, 6.26.4.3 and 6.26.4.4 |
