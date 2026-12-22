@@ -72,7 +72,7 @@ Centralized management dashboard to track, filter and consult the processing sta
 ### User Story
 > **As an** external designer,  
 > **I want** to track all my projects and the status of each one in a central dashboard,  
-> **So that** I know exactly which ones require action without relying on email or phone.
+> **So that** I know which ones require action without relying on email or phone.
 
 ### Conversation (Business Rules and Interface)
 The listing must show:
@@ -138,7 +138,7 @@ The system does not import spreadsheets: the data is entered in the form itself.
 
 #### Scenario 1 (Positive): Automatic Selection of the Governing Standard
 - **Given** the designer is on the "Dados da edificação" (building data) step
-- **When** they fill in the technical parameters selecting type "Residencial multifamiliar" (multi-family residential), voltage "380/220 V" and standard "Coletivo" (collective)
+- **When** they fill in the technical parameters selecting type "Residencial multifamiliar" (multi-family residential), voltage "380/220 V" and service entrance standard "Coletivo" (collective)
 - **Then** the system defines and automatically shows the field "Norma aplicável: DIS-NOR-053 REV 06 e DIS-NOR-030 REV 07" (applicable standard: DIS-NOR-053 REV 06 and DIS-NOR-030 REV 07)
 - **And** enables the "Avançar" (next) button.
 
@@ -503,12 +503,12 @@ It has shortcuts that open the exact step where the divergence occurred. The des
 `US10` `Priority: Medium` `Sprint 6`
 
 ### Description
-Registration of the external designer with the professional data that identifies the technical lead on the project, on the title block and on the memorial.
+Registration of the external designer with the professional data that identifies the responsible technical professional on the project, on the title block and on the memorial.
 
 ### User Story
 > **As an** external designer,  
 > **I want** to create my account and keep my professional data in the system,  
-> **So that** my projects are identified with the technical lead without my having to type the data on every submission.
+> **So that** my projects are identified with the responsible technical professional without my having to type the data on every submission.
 
 ### Conversation (Business Rules and Interface)
 The login screen gets the "Criar Conta" (create account) link. Registration asks for:
@@ -518,11 +518,11 @@ The login screen gets the "Criar Conta" (create account) link. Registration asks
 
 The email is unique in the system and the password follows the minimum policy (8 characters, with a letter and a number). The created account receives the designer role; analysts are created by the administrator ([US11](#us11-user-management)).
 
-The "Meu Perfil" (my profile) page, in the user menu, allows editing the data and changing the password. The name and CREA now fill the "Responsável técnico" (technical lead) field of the project title block and the identification of the PDF memorial.
+The "Meu Perfil" (my profile) page, in the user menu, allows editing the data and changing the password. The name and CREA now fill the "Responsável técnico" (responsible technical professional) field of the project title block and the identification of the PDF memorial.
 
 ### Confirmation (Acceptance Criteria - BDD)
 
-#### Scenario 1 (Positive): Registration Completed and Technical Lead Filled In
+#### Scenario 1 (Positive): Registration Completed and Responsible Technical Professional Filled In
 - **Given** the designer is on the "Criar Conta" screen
 - **When** they fill in a valid name, email, password and CREA and click "Criar Conta"
 - **Then** the system creates the account with the designer role and opens "Meus Projetos" (my projects)
@@ -537,7 +537,7 @@ The "Meu Perfil" (my profile) page, in the user menu, allows editing the data an
 ### Implementation Checklist
 - [x] Create a designer account with professional data and password policy
 - [x] Edit the profile and change the password
-- [x] Show the technical lead on the title block and on the memorial
+- [x] Show the responsible technical professional on the title block and on the memorial
 
 ---
 
@@ -605,7 +605,7 @@ Single project page, opened from the listing or the review queue, with the summa
   - Under review, analyst (4 or 5): protocol, with the date received; response deadline; applied standards; findings; and the responsible analyst for those who are not that analyst, such as the manager
   - Approved and expired (4): protocol, with the approval date; validity; applied standards; approved demand
   - For those who review, the strip ends with the findings of the review, blocking and pending, in any status: rejected with 4 cells, approved with 5
-  - "Ver Detalhes": technical lead, units, demand, date submitted or received, elapsed and suspended days, suspended deadline of a rejected project, analyst, last activity and the date the revisions were fixed, without repeating what the strip already shows
+  - "Ver Detalhes": responsible technical professional, units, demand, date submitted or received, elapsed and suspended days, suspended deadline of a rejected project, analyst, last activity and the date the revisions were fixed, without repeating what the strip already shows
   - Actions next to the name, as text links: "Enviar para Análise" (submit for review) (owner, draft, enabled with the check complete), "Reenviar Projeto" (resubmit project) (owner, rejected), "Excluir Projeto" (delete project) on a draft ([US20](#us20-draft-project-deletion)) and "Atribuir Analista" (assign analyst) or "Trocar Analista" (change analyst) for the manager on a project under review
 - Sections: "Visão Geral" (overview), "Dados da Edificação" (building data) (`/dados`), "Unidades Consumidoras" (consumer units) (`/unidades`), "Cálculo de Demanda" (demand calculation) (`/calculo`), Memorial (`/memorial`), "Documentos" (documents) (`/documentos`) and "Histórico" (history) (`/historico`). Each section indicates whether it is complete, outdated or has findings; in a submitted project, all appear complete
 - "Visão Geral": written opinion, one card per section with what it has and what is missing, findings to respond to and resubmission when rejected ([US09](#us09-fixing-findings-and-versioned-resubmission)), next steps when under review
@@ -828,10 +828,10 @@ Dashboard of the review team's indicators and history of each analyst's written 
 ### User Story
 > **As a** Neoenergia analyst,  
 > **I want** to follow the review indicators and the most frequent errors in the projects received,  
-> **So that** the team sizes the demand and guides designers on recurring failures.
+> **So that** the team can gauge its workload and guide designers on recurring failures.
 
 ### Conversation (Business Rules and Interface)
-The analyst's "Painel" (dashboard) and "Projetos" (projects) replace the Review Queue, the Indicators and My Written Opinions of prototype H7 (20 Nov). "Projetos" lists the projects assigned to them, under review and already decided. The "Painel" follows the layout of the other dashboards: in the strip, under review, nearing the deadline, reviewed today and rejection in the month; in the follow-up column, those close to the deadline and the total by status; in "Exige Ação" (requires action), those overdue or due today, with "Analisar" (review).
+The analyst's "Painel" (dashboard) and "Projetos" (projects) replace "Fila de Análise" (review queue), "Indicadores" (indicators) and "Meus Pareceres" (my written opinions) of prototype H7 (20 Nov). "Projetos" lists the projects assigned to them, under review and already decided. The "Painel" follows the layout of the other dashboards: in the strip, under review, nearing the deadline, reviewed today and rejection rate in the month; in the follow-up column, those close to the deadline and the total by status; in "Exige Ação" (requires action), those overdue or due today, with "Analisar" (review).
 
 The period selector ("Últimos 30 dias" (last 30 days), "Últimos 90 dias" (last 90 days) and "Ano corrente" (current year)) sits at the top of the analyst's and manager's "Painel" and applies only to the indicators: the strip and "Exige Ação" always show today. After what is already in the follow-up column come the period indicators:
 - Projects received, approved and rejected in the period
@@ -931,7 +931,7 @@ Export of the demand calculation and the listings as a spreadsheet, for use outs
 > **So that** I can archive, check or reuse the data in other tools.
 
 ### Conversation (Business Rules and Interface)
-- **Demand calculation:** the "Exportar Planilha" (export spreadsheet) button, beside the memorial download, generates an `.xlsx` with an identification sheet, a UC groups sheet and one for each calculation step, the formula, the details, the item of the standard and the value. The result, checks and applied tables sheets repeat the rest of the calculation screen.
+- **Demand calculation:** the "Exportar Planilha" (export spreadsheet) button, beside the memorial download, generates an `.xlsx` with an identification sheet, a UC groups sheet and one sheet with each calculation step, its formula, the details, the item of the standard and the value. The result, checks and applied tables sheets repeat the rest of the calculation screen.
 - **Listings:** "Meus Projetos" (my projects) and the "Fila de Análise" (review queue) export to `.csv` the rows that are filtered on the screen, with the columns and statuses in Portuguese.
 
 Numbers come out in the Brazilian format, with a decimal comma, dates in Recife time, and the file name carries the protocol or the export date.
