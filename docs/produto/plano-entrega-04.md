@@ -219,7 +219,7 @@ Presentation on Saturday, 5 Dec. It counts as one of the two Projetos 3 grades.
 # Delivery 04 Stories
 
 ## US07: Calculation Record Audit and Specific Findings (#94)
-`Sprint 4`, `US07`. Prototype: [H7 · Project review](https://www.figma.com/design/tbMeH3sx9YwDVb6oz7bCBG/Prot%C3%B3tipo-HI-FI?node-id=2083-2).
+`Sprint 4`, `US07`. Prototype: [H7: Project review](https://www.figma.com/design/tbMeH3sx9YwDVb6oz7bCBG/Prot%C3%B3tipo-HI-FI?node-id=2083-2).
 
 ### Scope cut
 
@@ -284,7 +284,7 @@ Presentation on Saturday, 5 Dec. It counts as one of the two Projetos 3 grades.
 - [ ] "Excluir Grupo" (Delete Group) now asks for confirmation (pending item 30)
 
 ## US08: Protocol Timeline and History (#102)
-`Sprint 6`, `US08`. Prototype: [H8 · Protocol history](https://www.figma.com/design/tbMeH3sx9YwDVb6oz7bCBG/Prot%C3%B3tipo-HI-FI?node-id=2085-2).
+`Sprint 6`, `US08`. Prototype: [H8: Protocol history](https://www.figma.com/design/tbMeH3sx9YwDVb6oz7bCBG/Prot%C3%B3tipo-HI-FI?node-id=2085-2).
 
 ### Scope cut
 
@@ -308,7 +308,7 @@ With the single page of #184, the history is the "Histórico" section of the pro
 - [x] Empty state for a project with no events
 
 ## US12: Project Details and Processing History (#105)
-`Sprint 6`, `US12`. Prototype: [H1b · Project details](https://www.figma.com/design/tbMeH3sx9YwDVb6oz7bCBG/Prot%C3%B3tipo-HI-FI?node-id=2155-2).
+`Sprint 6`, `US12`. Prototype: [H1b: Project details](https://www.figma.com/design/tbMeH3sx9YwDVb6oz7bCBG/Prot%C3%B3tipo-HI-FI?node-id=2155-2).
 
 ### `AT01-US12: Back end of the project summary [Backend]` (#106)
 
