@@ -706,7 +706,7 @@ Notification center on the header bell for both roles, without sending email.
 > **So that** I act at the right time without having to check each project.
 
 ### Conversation (Business Rules and Interface)
-The header bell shows the number of unread notifications and opens the notification panel (prototypes "Painel · Notificações" (dashboard, notifications) of each role).
+The header bell shows the number of unread notifications and opens the notification panel (prototypes "Painel: Notificações" (dashboard, notifications) of each role).
 
 Notified events:
 - **Designer:** project approved, project rejected with the number of findings, finding reopened in the re-review and approval about to expire ([US15](#us15-review-deadlines-and-approval-validity))

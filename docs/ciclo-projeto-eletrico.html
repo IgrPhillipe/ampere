@@ -253,8 +253,8 @@
     <dl class="meta">
       <div><dt>Project</dt><dd>Electrical Demand Calculation</dd></div>
       <div><dt>Team</dt><dd>Group 4</dd></div>
-      <div><dt>Course</dt><dd>Projetos 3 (Projects 3) · CESAR School</dd></div>
-      <div><dt>Phase</dt><dd>Ideation · Part 1</dd></div>
+      <div><dt>Course</dt><dd>Projetos 3 (Projects 3), CESAR School</dd></div>
+      <div><dt>Phase</dt><dd>Ideation, Part 1</dd></div>
       <div><dt>Revision</dt><dd>2026-08-17</dd></div>
     </dl>
   </header>
@@ -398,7 +398,7 @@
       </div>
       <div class="body">
         <p>Someone hires the building's electrical project. The stakeholder map lists developers, construction companies and owners as boxes separate from the designers, which suggests that whoever pays and whoever designs are rarely the same person. Submission requires a request letter signed by the "interessado" (interested party), but who that interested party is has not been defined.</p>
-        <p class="src">Basis: mapa-stakeholders.md · public documentation on private projects</p>
+        <p class="src">Basis: mapa-stakeholders.md; public documentation on private projects</p>
         <div class="ask">
           <span class="k">Still unknown</span>Who hires, whether it is the same person who designs, and whether the party who hires has a role in the correction when the project is rejected.
           <div class="qref"><span class="qtag">Q13</span></div>
@@ -430,7 +430,7 @@
       </div>
       <div class="body">
         <p>Demand is calculated entirely by hand, applying many tables and parameters that admit divergent interpretations. This is where the error originates. The methodology is detailed in DIS-NOR-053, with formulas, tables and five worked examples. The details are in the last section of this document.</p>
-        <p class="src">Basis: DIS-NOR-053 REV 06, Annex I · premissas-desafio.md · analise-causa-raiz.md</p>
+        <p class="src">Basis: DIS-NOR-053 REV 06, Annex I; premissas-desafio.md; analise-causa-raiz.md</p>
       </div>
     </div>
 
@@ -458,7 +458,7 @@
       </div>
       <div class="body">
         <p>The review has a published deadline of <strong>30 days</strong>, suspended if requested information is missing. But how the team checks the calculation remains unknown: do they redo the whole computation, use a spreadsheet, follow a script? It is the most relevant gap left.</p>
-        <p class="src">Basis: deadline confirmed in a public source · method is not public</p>
+        <p class="src">Basis: deadline confirmed in a public source; method is not public</p>
         <div class="ask">
           <span class="k">Still unknown</span>The checking method, whether it happens inside a system or outside it, and whether the analyst has data, history and indicators at hand or only views the project.
           <div class="qref"><span class="qtag">Q1b</span><span class="qtag">Q9</span></div>
@@ -474,7 +474,7 @@
       </div>
       <div class="body">
         <p>About half of the projects are rejected. A previous attempt simplified the criteria for demand below 50 kVA and reduced rejections in that range; above it the problem persists. Approval, when granted, is valid for 36 months.</p>
-        <p class="src">Basis: premissas-desafio.md · validity confirmed in a public source</p>
+        <p class="src">Basis: premissas-desafio.md; validity confirmed in a public source</p>
         <div class="ask">
           <span class="k">Still unknown</span>Whether the errors are in applying the rule or in the input data. Automating the calculation kills the first type of error and does not kill the second.
           <div class="qref"><span class="qtag">Q10</span></div>
@@ -504,7 +504,7 @@
     <p style="margin-bottom:30px;">All open questions, in cycle order. In italics, why each one matters for the product decision.</p>
 
     <div class="block">
-      <div class="bh">Steps 01 and 02 · before the project arrives</div>
+      <div class="bh">Steps 01 and 02: before the project arrives</div>
       <ul class="qs">
         <li><span class="qid">Q13</span><strong>How it starts.</strong> I have a finished project today. Whom do I send it to, whom do I talk to, what do I need? Is the person who hires the project the same one who prepares it? Does the designer need to be accredited, with CREA and ART verified, or can anyone submit?
           <span class="why">Defines who enters the system and whether there is a prior registration to model.</span></li>
@@ -514,7 +514,7 @@
     </div>
 
     <div class="block">
-      <div class="bh">Step 03 · the calculation</div>
+      <div class="bh">Step 03: the calculation</div>
       <ul class="qs">
         <li><span class="qid">Q11</span><strong>Building type in focus.</strong> The standard treats residential, non-residential, mixed and Smart/Studio with different methods. Which of these types concentrates the volume of projects, and which concentrates the rejections? Should the MVP cover all of them or focus on one?
           <span class="why">Each type is a distinct calculation method. Focusing on one reduces the MVP scope without losing the problem.</span></li>
@@ -526,7 +526,7 @@
     </div>
 
     <div class="block">
-      <div class="bh">Step 04 · the submission</div>
+      <div class="bh">Step 04: the submission</div>
       <ul class="qs">
         <li><span class="qid">Q14</span><strong>Format of what is submitted.</strong> What arrives today: PDF, DWG, spreadsheet, filled-in form? Is there a mandatory standard format? Does the standard define the format of the calculation memorial, or only its content?
           <span class="why">Defines whether the system receives structured data or needs to extract it from a document.</span></li>
@@ -540,7 +540,7 @@
     </div>
 
     <div class="block">
-      <div class="bh">Step 05 · the review</div>
+      <div class="bh">Step 05: the review</div>
       <ul class="qs">
         <li><span class="qid">Q1b</span><strong>Current flow on both sides.</strong> What does the designer use to do the calculation today, and with what material in hand? What does the review team receive, what does it check, in what order, and how does it put together the feedback when it rejects?
           <span class="why">Without this there is no way to write a user story or draw a screen.</span></li>
@@ -548,7 +548,7 @@
     </div>
 
     <div class="block">
-      <div class="bh">Step 06 · the decision</div>
+      <div class="bh">Step 06: the decision</div>
       <ul class="qs">
         <li><span class="qid">Q10</span><strong>Nature of the errors.</strong> Among the rejected projects, are the mistakes more in <strong>applying the rule</strong> (wrong method for the building type, wrong range in the table, incorrect coincidence or safety factor, forgotten demand component) or in the <strong>input data</strong> (number of units, usable floor area, power entered wrong)? Is there a record or classification of the rejections?
           <span class="why">It decides whether the product works. Automating the calculation eliminates rule errors and does not eliminate input errors: if the designer types 14 units where there are 15, the tool calculates correctly on top of the wrong data.</span></li>
@@ -556,7 +556,7 @@
     </div>
 
     <div class="block">
-      <div class="bh">Step 07 · the return</div>
+      <div class="bh">Step 07: the return</div>
       <ul class="qs">
         <li><span class="qid">Q15</span><strong>Feedback and resubmission.</strong> How does the review get back to the designer, in practice? Does the corrected project restart the process from scratch, with a new 30-day deadline, or is there a separate queue for resubmitting corrections? Can the designer follow where it stands?
           <span class="why">Defines whether the tool can shorten the rework cycle or only the first-submission one.</span></li>
@@ -582,13 +582,13 @@
   </section>
 
   <section>
-    <h2 id="anexo">Annex · the standard and the calculation</h2>
+    <h2 id="anexo">Annex: the standard and the calculation</h2>
     <p>Technical reference material. It is not needed to run the meeting, but it supports everything stated about step 03.</p>
 
     <h3 class="sub">The standard</h3>
 
     <div class="normcard">
-      <span class="code">DIS-NOR-053 · REV 06 · 2025-09-09 · 353 pages</span>
+      <span class="code">DIS-NOR-053, REV 06, 2025-09-09, 353 pages</span>
       <h3>Fornecimento de Energia Elétrica à Edificações com Múltiplas Unidades Consumidoras até 34,5 kV (Electric Power Supply to Multi-Unit Buildings up to 34.5 kV)</h3>
       <p style="margin:10px 0 0;color:var(--ink-2);font-size:16px;">Public, free document, unified across the Neoenergia group distributors: Coelba, Pernambuco, Cosern and Elektro. The calculation methodology is in Annex I, with five numerical examples worked from start to finish, which serve directly as test cases.</p>
     </div>
